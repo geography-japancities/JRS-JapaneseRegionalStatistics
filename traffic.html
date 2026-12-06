@@ -56,7 +56,7 @@
 <div id="bar">
   <span><span>データ <select id="ds"></select></span></span>
   <span><span>指標 <select id="metric"></select></span></span>
-  <span id="ctlMode"><span>表示 <select id="dmode"><option value="fill">塗りつぶし</option><option value="point">地点</option></select></span></span>
+  <span id="ctlMode"><span>表示 <select id="dmode"><option value="fill">塗りつぶし</option><option value="point">地点</option></select></span> <label id="ctlLines" style="display:none"><input type="checkbox" id="showLines" checked> 路線・ルート線</label></span>
   <button id="docsBtn" type="button">データについて</button>
   <span id="msg">読み込み中…</span>
 </div>
@@ -79,11 +79,11 @@
 <dl>
 <dt>バス停留所（P11・2022年度、CC BY 4.0）</dt><dd>同一地点でも事業者ごとに別地物となる原典仕様のため、名称・座標が一致する地点（32,471組）を含む総件数278,515件。地点表示は全件を描くため重い場合がある。</dd>
 <dt>高速バス停留所（P36・2023年度、CC BY 4.0）</dt><dd>高速バス停留所9,224件。バス停留所と同じく事業者別の地物を含む。</dd>
-<dt>バスルート（N07・2022年度、CC BY 4.0）</dt><dd>バス路線の区間延長。原典総延長172,405.5kmのうち自治体に割り当てられたのは99.21%。</dd>
+<dt>バスルート（N07・2022年度、CC BY 4.0）</dt><dd>バス路線の区間延長。原典総延長172,405.5kmのうち自治体に割り当てられたのは99.21%。地点表示ではズーム10以上で、表示範囲の都道府県のルート線（簡略化済み）を読み込んでバス停と結んで表示する。</dd>
 </dl>
 <h3>鉄道</h3>
 <dl>
-<dt>鉄道（N02・2025年版、CC BY 4.0）</dt><dd>路線区間21,933件・27,849.7km、駅10,234件（路線別レコード数。物理的な駅数はグループ単位で9,046）。駅の形状は線のため代表点を表示。</dd>
+<dt>鉄道（N02・2025年版、CC BY 4.0）</dt><dd>路線区間21,933件・27,849.7km、駅10,234件（路線別レコード数。物理的な駅数はグループ単位で9,046）。駅の形状は線のため代表点を表示。地点表示では区間線（簡略化済み）もあわせて表示し、駅同士を結ぶ。</dd>
 <dt>鉄道時系列（N05・2025年現役区間、非商用）</dt><dd>設置期間が2025年を含む区間のみを現役として集計（全レコードの単純合計は時期重複で二重計上になるため不採用）。パネルに供用開始年別の延長を表示する。</dd>
 <dt>駅別乗降客数（S12・2024年度、CC BY 4.0）</dt><dd>事業者公表の1日平均乗降客数。駅10,263件のうち公表値があるのは7,770件で、値のない駅がある自治体は「公表値はありません」と注記する。全国合計119,632,021人/日。</dd>
 <dt>交通流動量 駅別乗降数（S05-c、非商用）</dt><dd>パーソントリップ調査ベースのトリップ数で、対象は首都圏（2008年調査）・近畿圏（2000年調査）の2圏域のみ。駅別乗降客数（S12）とは出典・年次・定義が全て異なるため、合算や直接比較はできない。</dd>
@@ -155,7 +155,7 @@ const DS = {
 };
 const GROUPS = {road: ['road', 'emergency', 'logistics', 'highway_ts', 'roadmesh'], bus: ['busstop', 'expbusstop', 'busroute'], rail: ['rail', 'rail_ts', 'pax', 'flow'], air: ['airport', 'airport_ts', 'air_flow', 'heliport'], sea: ['port', 'fishport', 'sea_flow', 'ferry']};
 const GROUP_LABEL = {road: '道路', bus: 'バス', rail: '鉄道', air: '空港・航空', sea: '港湾・海運'};
-const AREA = {}; GJ.features.forEach(f => AREA[f.properties.code] = f.properties.area_km2);
+const AREA = {}; GJ.features.forEach(f => AREA[f.properties.code] = f.properties.area);
 const RAMP = ['#16324f', '#1f6fb2', '#2ea6c8', '#7fd069', '#f2e394', '#e4572e'];
 function ramp(t) {
   const x = Math.max(0, Math.min(1, t)) * (RAMP.length - 1); const i = Math.floor(x), fr = x - i;
@@ -165,13 +165,35 @@ function ramp(t) {
 }
 
 let group = 'road', curDs = 'road', curMetric = 0, mode = 'fill', lastFeature = null, drawSeq = 0;
-let muniLayer = null, pointLayer = null;
+let muniLayer = null, pointLayer = null, lineLayer = null;
 const dataPromises = {};
+const LINE_KIND = {rail: 'rail', pax: 'rail', flow: 'rail', busstop: 'bus', expbusstop: 'bus', busroute: 'bus'};
+const PREF_BBOX = {};
+GJ.features.forEach(f => { const pr = f.properties.pref; const b = PREF_BBOX[pr] || (PREF_BBOX[pr] = [f.properties.lon, f.properties.lat, f.properties.lon, f.properties.lat]); b[0] = Math.min(b[0], f.properties.lon); b[1] = Math.min(b[1], f.properties.lat); b[2] = Math.max(b[2], f.properties.lon); b[3] = Math.max(b[3], f.properties.lat); });
+const PREF_CODE = {};
+GJ.features.forEach(f => { PREF_CODE[f.properties.pref] = f.properties.code.slice(0, 2); });
 const map = L.map('map').setView([37.6, 137.8], 6);
 
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src + ' が読み込めません（HTMLと同じフォルダに置いてください）')); document.head.appendChild(s); }); }
 function ensureStats() { if (window.TRAFFIC) return Promise.resolve(); if (!dataPromises.stats) dataPromises.stats = loadScript('traffic_data_stats.js'); return dataPromises.stats; }
 function ensurePoints(key) { if (window.TRAFFIC_POINTS && window.TRAFFIC_POINTS[key]) return Promise.resolve(); const id = 'pts_' + key; if (!dataPromises[id]) dataPromises[id] = loadScript('traffic_points_' + key + '.js'); return dataPromises[id]; }
+function ensureRailLines() { if (window.TRAFFIC_LINES && window.TRAFFIC_LINES.rail) return Promise.resolve(); if (!dataPromises.lines_rail) dataPromises.lines_rail = loadScript('traffic_lines_rail.js'); return dataPromises.lines_rail; }
+function ensureBusPref(code) { if (window.TRAFFIC_BUSLINES && window.TRAFFIC_BUSLINES[code]) return Promise.resolve(); const id = 'bus_' + code; if (!dataPromises[id]) dataPromises[id] = loadScript('traffic_buslines_p' + code + '.js'); return dataPromises[id]; }
+function ringPip(lon, lat, ring) { let inside = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1]; if (((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / (yj - yi) + xi)) inside = !inside; } return inside; }
+function geomPip(lon, lat, geom) { if (!geom) return false; const polys = geom.type === 'Polygon' ? [geom.coordinates] : (geom.type === 'MultiPolygon' ? geom.coordinates : []); for (const poly of polys) { if (ringPip(lon, lat, poly[0]) && !poly.slice(1).some(r => ringPip(lon, lat, r))) return true; } return false; }
+function findMuni(lon, lat) { for (const f of GJ.features) { if (geomPip(lon, lat, f.geometry)) return f; } let best = null, bd = 1e18; for (const f of GJ.features) { const d = (f.properties.lon - lon) ** 2 + (f.properties.lat - lat) ** 2; if (d < bd) { bd = d; best = f; } } return best; }
+
+async function drawBusLines() {
+  if (map.getZoom() < 10) return '／バスルート線はズーム10以上で表示';
+  const b = map.getBounds();
+  const need = Object.keys(PREF_BBOX).filter(pr => { const bb = PREF_BBOX[pr]; return bb[0] <= b.getEast() + 0.2 && bb[2] >= b.getWest() - 0.2 && bb[1] <= b.getNorth() + 0.2 && bb[3] >= b.getSouth() - 0.2; }).map(pr => PREF_CODE[pr]);
+  await Promise.all(need.map(ensureBusPref));
+  const all = [];
+  for (const code of need) { const ls = (window.TRAFFIC_BUSLINES || {})[code] || []; for (const cs of ls) all.push(cs.map(c => [c[1], c[0]])); }
+  if (lineLayer) { map.removeLayer(lineLayer); lineLayer = null; }
+  lineLayer = L.polyline(all, {renderer: L.canvas(), color: '#ffb703', weight: 1, opacity: 0.5}).addTo(map);
+  return '／バスルート線を表示（' + need.length + '県分）';
+}
 
 function groupOf(dkey) { for (const g in GROUPS) if (GROUPS[g].includes(dkey)) return g; return 'road'; }
 
@@ -182,10 +204,27 @@ async function draw() {
   const ds = DS[curDs];
   if (muniLayer) { map.removeLayer(muniLayer); muniLayer = null; }
   if (pointLayer) { map.removeLayer(pointLayer); pointLayer = null; }
+  if (lineLayer) { map.removeLayer(lineLayer); lineLayer = null; }
   if (mode === 'point' && ds.points) {
     try { await ensurePoints(curDs); } catch (e) { if (seq === drawSeq) $('msg').textContent = e.message; return; }
     if (seq !== drawSeq) return;
     muniLayer = L.geoJSON(GJ, {style: {color: '#33507a', weight: 0.5, fillColor: '#101c30', fillOpacity: 0.55}, interactive: false}).addTo(map);
+    let lineNote = '';
+    const lk = LINE_KIND[curDs];
+    if (lk && $('showLines').checked) {
+      try {
+        if (lk === 'rail') {
+          await ensureRailLines();
+          if (seq !== drawSeq) return;
+          const lines = (window.TRAFFIC_LINES.rail || []).map(cs => cs.map(c => [c[1], c[0]]));
+          lineLayer = L.polyline(lines, {renderer: L.canvas(), color: '#8ecae6', weight: 1.2, opacity: 0.55}).addTo(map);
+          lineNote = '／鉄道区間線を表示';
+        } else {
+          lineNote = await drawBusLines();
+          if (seq !== drawSeq) return;
+        }
+      } catch (e) { lineNote = ''; }
+    }
     const pts = window.TRAFFIC_POINTS[curDs] || [];
     pointLayer = L.layerGroup();
     const renderer = L.canvas();
@@ -194,18 +233,19 @@ async function draw() {
       let html = '<b>' + escS(p[0]) + '</b>';
       if (p.length > 3 && ds.pextra) html += '<div class="pp-sub">' + ds.pextra + ': ' + (ds.pextra === '開港年' ? p[3] + '年' : fmt(p[3], 0)) + '</div>';
       mk.bindPopup(html);
+      mk.on('click', () => showPointInfo(p));
       pointLayer.addLayer(mk);
     }
     pointLayer.addTo(map);
     $('legend').innerHTML = '';
-    $('msg').textContent = ds.name + ': ' + pts.length.toLocaleString('ja-JP') + '地点を表示（クリックで名称を表示）';
+    $('msg').textContent = ds.name + ': ' + pts.length.toLocaleString('ja-JP') + '地点を表示（クリックで右パネルに詳細）' + lineNote;
     return;
   }
   const m = ds.metrics[curMetric];
   const vals = {}; const arr = [];
   for (const f of GJ.features) {
     const row = (window.TRAFFIC[f.properties.code] || {})[curDs];
-    const v = row ? m.get(row, f.properties.area_km2) : null;
+    const v = row ? m.get(row, f.properties.area) : null;
     vals[f.properties.code] = v;
     if (v !== null && v > 0) arr.push(v);
   }
@@ -225,13 +265,27 @@ async function draw() {
   if (lastFeature) showInfo(lastFeature);
 }
 
-function showInfo(f) {
+function showPointInfo(p) {
+  const ds = DS[curDs];
+  let h = '<h2>' + escS(p[0]) + '</h2><div class="sub">' + ds.name + 'の地点</div>';
+  h += '<table>';
+  if (p.length > 3 && ds.pextra) h += '<tr><td>' + ds.pextra + '</td><td>' + (ds.pextra === '開港年' ? p[3] + '年' : fmt(p[3], 0)) + '</td></tr>';
+  h += '<tr><td>座標</td><td>' + p[2].toFixed(5) + ', ' + p[1].toFixed(5) + '</td></tr></table>';
+  const f = findMuni(p[1], p[2]);
+  if (f) {
+    lastFeature = f;
+    h += '<h3>所属自治体：' + escS(f.properties.name) + '（' + escS(f.properties.pref) + '）</h3>' + buildMuniRows(f);
+  }
+  $('panel').innerHTML = h;
+}
+
+function buildMuniRows(f) {
   const p = f.properties; const ds = DS[curDs];
   const row = (window.TRAFFIC[p.code] || {})[curDs];
-  let h = '<h2>' + escS(p.name) + '</h2><div class="sub">' + escS(p.pref) + '／面積 ' + fmt(p.area_km2, 2) + ' km²</div>';
+  let h = '';
   h += '<h3>' + ds.name + '</h3>';
   if (row) {
-    h += '<table>' + ds.metrics.map(mm => '<tr><td>' + mm.label + '</td><td>' + fmt(mm.get(row, p.area_km2), mm.dec) + ' ' + mm.unit + '</td></tr>').join('') + '</table>';
+    h += '<table>' + ds.metrics.map(mm => '<tr><td>' + mm.label + '</td><td>' + fmt(mm.get(row, p.area), mm.dec) + ' ' + mm.unit + '</td></tr>').join('') + '</table>';
   } else h += '<p class="note">このデータセットのデータはありません。</p>';
   if (curDs === 'pax' && row && row[0] === null) h += '<p class="note">駅はありますが、乗降客数の公表値はありません。</p>';
   if (curDs === 'rail_ts' && window.TRAFFIC_ERA[p.code]) {
@@ -240,9 +294,14 @@ function showInfo(f) {
   const g = groupOf(curDs);
   h += '<h3>' + GROUP_LABEL[g] + 'の他のデータ</h3><table>' + GROUPS[g].filter(k => k !== curDs).map(k => {
     const r = (window.TRAFFIC[p.code] || {})[k]; const m0 = DS[k].metrics[0];
-    return '<tr><td>' + DS[k].name + '</td><td>' + (r ? fmt(m0.get(r, p.area_km2), m0.dec) + ' ' + m0.unit : '-') + '</td></tr>';
+    return '<tr><td>' + DS[k].name + '</td><td>' + (r ? fmt(m0.get(r, p.area), m0.dec) + ' ' + m0.unit : '-') + '</td></tr>';
   }).join('') + '</table>';
-  $('panel').innerHTML = h;
+  return h;
+}
+
+function showInfo(f) {
+  const p = f.properties;
+  $('panel').innerHTML = '<h2>' + escS(p.name) + '</h2><div class="sub">' + escS(p.pref) + '／面積 ' + fmt(p.area, 2) + ' km²</div>' + buildMuniRows(f);
 }
 
 function buildDsSelect() {
@@ -254,6 +313,7 @@ function buildMetricSelect() {
   $('metric').innerHTML = DS[curDs].metrics.map((m, i) => '<option value="' + i + '">' + m.label + '</option>').join('');
   $('metric').value = curMetric;
   $('ctlMode').style.display = DS[curDs].points ? '' : 'none';
+  $('ctlLines').style.display = LINE_KIND[curDs] ? '' : 'none';
   if (!DS[curDs].points) { mode = 'fill'; $('dmode').value = 'fill'; }
 }
 function setGroup(g) {
@@ -267,6 +327,9 @@ document.querySelectorAll('#subtabs a').forEach(a => a.addEventListener('click',
 $('ds').addEventListener('change', () => { curDs = $('ds').value; curMetric = 0; buildMetricSelect(); draw(); });
 $('metric').addEventListener('change', () => { curMetric = Number($('metric').value); if (mode !== 'fill') { mode = 'fill'; $('dmode').value = 'fill'; } draw(); });
 $('dmode').addEventListener('change', () => { mode = $('dmode').value; draw(); });
+$('showLines').addEventListener('change', () => { if (mode === 'point') draw(); });
+let busMoveTimer = null;
+map.on('moveend', () => { if (mode === 'point' && LINE_KIND[curDs] === 'bus' && $('showLines').checked) { clearTimeout(busMoveTimer); busMoveTimer = setTimeout(draw, 350); } });
 $('docsBtn').addEventListener('click', () => { $('docsDrawer').classList.add('open'); $('docsOverlay').classList.add('open'); });
 $('docsClose').addEventListener('click', () => { $('docsDrawer').classList.remove('open'); $('docsOverlay').classList.remove('open'); });
 $('docsOverlay').addEventListener('click', () => { $('docsDrawer').classList.remove('open'); $('docsOverlay').classList.remove('open'); });
