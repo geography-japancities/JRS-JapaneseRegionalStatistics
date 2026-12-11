@@ -1,0 +1,51 @@
+/* 地理データベース 共通スタイル (2026-12-15 切り出し)
+   全14ページ共通ルール。ページ固有スタイルは各HTMLの <style> に残し、
+   このファイルの後に読み込まれるためページ側で上書きできる。 */
+
+#tabs a{color:#9db4d0;text-decoration:none;padding:7px 18px;border-radius:8px 8px 0 0;font-size:15px}
+#tabs a.active{background:#16233a;color:#fff;font-weight:bold;border-bottom:3px solid #f39c12}
+#subtabs a{color:#9db4d0;text-decoration:none;padding:4px 12px;border-radius:6px;font-size:13px}
+#subtabs a.active{background:#35507a;color:#fff;font-weight:bold}
+#panel .empty{color:#9db4d0;font-size:14px;line-height:1.7}
+#docsBtn{margin-left:auto;background:#1d2f45;color:#cfe3f5;border:1px solid #3a5a80;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:12px;white-space:nowrap}
+#docsBtn:hover{background:#274a6b}
+#docsOverlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:1200}
+#docsOverlay.open{opacity:1;pointer-events:auto}
+#docsDrawer.open{transform:translateX(0)}
+#docsDrawer h2{font-size:16px;margin:0 30px 6px 0}
+#docsDrawer h3{font-size:13.5px;margin:20px 0 4px;color:#ffd94d;border-bottom:1px solid #2a4258;padding-bottom:3px}
+#docsDrawer dl{margin:0}
+#docsClose{position:absolute;top:12px;right:14px;background:none;border:none;color:#cfe3f5;font-size:20px;cursor:pointer}
+.dtag{display:inline-block;padding:0 6px;border-radius:3px;font-size:10.5px;font-weight:bold;margin:0 2px;vertical-align:1px;color:#fff;white-space:nowrap}
+.dtag.t1{background:#1f6fb2}
+.dtag.t2{background:#e4572e}
+#dtagCurrent{color:#ffd97a}
+#dtagCurrent .dtagDef{color:#9db4d0}
+body{display:flex;flex-direction:column}
+#tabs,#midtabs,#subtabs,#bar{flex:none}
+#tabs,#subtabs{flex-wrap:wrap}
+#main,#graphMain{flex:1;min-height:0}
+#main{position:relative}
+#map,#panel,#graphPane,#graphView,#graphArea,#graphPanel{height:auto!important}
+*{scrollbar-width:thin;scrollbar-color:#35507a #0d1626}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0d1626}
+::-webkit-scrollbar-thumb{background:#35507a;border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:#46679c}
+#midtabs a.active{background:#f39c12;color:#16233a;font-weight:bold;border-color:#f39c12}
+#tabs{order:1}
+#midtabs{order:2}
+#subtabs{order:3}
+#bar{order:4}
+#legend{order:5}
+#main,#graphMain{order:6}
+#tabs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
+#midtabs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+#subtabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+#subtabs>span{display:contents}
+#tabs a,#midtabs a,#subtabs a{color:#9db4d0;text-decoration:none;text-align:center;box-sizing:border-box;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid #2a3d5c;border-radius:6px;background:#12203a}
+#tabs a{padding:6px 4px;font-size:13.5px}
+#subtabs a{padding:4px 6px;font-size:13px}
+#tabs a:hover,#midtabs a:hover,#subtabs a:hover{background:#1b2f52;color:#d7e5f2}
+#tabs a.active{background:#2c4a7c;color:#fff;font-weight:bold;border-color:#5b83b8;border-bottom:3px solid #f39c12}
+#subtabs a.active{background:#35507a;color:#fff;font-weight:bold;border-color:#5b83b8}
