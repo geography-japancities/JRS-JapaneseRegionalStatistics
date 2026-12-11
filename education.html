@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>教育 | 地理データベース</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -43,22 +46,79 @@
 #docsDrawer dd { margin: 0 0 2px 5.2em; }
 #docsDrawer p.note { color: #a9c0d4; margin: 4px 0; }
 #docsClose { position: absolute; top: 12px; right: 14px; background: none; border: none; color: #cfe3f5; font-size: 20px; cursor: pointer; }
+
+/* ---------- グラフ表示（選択自治体の分析） ---------- */
+#graphPane{flex:1;height:calc(100vh - 178px);overflow-y:auto;background:#0b1220;padding:16px 22px;box-sizing:border-box}
+#graphPane h2{margin:0 0 2px;font-size:20px}
+#graphPane .sub{color:#9db4d0;font-size:13px;margin-bottom:10px}
+#graphPane h3{margin:18px 0 6px;font-size:14px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
+#graphPane table{border-collapse:collapse;font-size:13px;min-width:420px}
+#graphPane td,#graphPane th{padding:3px 10px 3px 0;vertical-align:top;border-bottom:1px solid #1b2a44;text-align:left;font-weight:normal}
+#graphPane td.k{color:#9db4d0;white-space:nowrap}
+#graphPane .ranknote{font-size:12px;color:#9db4d0;margin-top:3px}
+#graphPane .gnote{font-size:12px;color:#9db4d0;line-height:1.6;margin-top:6px}
+#graphPane .gxmetric{margin-top:10px;font-size:13px;color:#cfe0f4}
+#graphPane select{padding:4px 8px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px;max-width:340px}
+#graphPane svg text{fill:#cfe0f4;font-size:11px}
+#graphPane svg .axl{fill:#7d94b2;font-size:10px}
+#graphPane .gxlegend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#cfe0f4;padding:4px 0}
+.seg{display:inline-flex;border:1px solid #35507a;border-radius:6px;overflow:hidden;vertical-align:middle}
+.seg button{background:#0d1626;color:#9db4d0;border:0;padding:4px 12px;cursor:pointer;font-size:13px}
+.seg button.on{background:#35507a;color:#fff;font-weight:bold}
+
+  /* UI整理 2026-12-11: 操作バーのグループ化・注記/凡例の置き場統一（機能・データ不変） */
+  #bar{gap:6px 10px}
+  #bar>span{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;background:#101c30;border:1px solid #22385c;border-radius:6px;padding:3px 8px}
+  #bar select{max-width:min(440px,54vw)}
+  #msg{flex:1 1 260px;min-width:0;line-height:1.5;font-size:12.5px;background:none;border:none;padding:0}
+  #legend{gap:4px 10px;align-items:center;font-size:12.5px;border-top:1px solid #1b2a44}
+  #dtagBar{padding:4px 8px;font-size:12.5px}
+  #panel h3,#graphPanel h3{margin-top:14px}
+  #panel td.v,#graphPanel td.v{text-align:right;white-space:nowrap}
+</style>
+
+<style id="ctlPanelStyle">
+/* グループC共通 2026-12-11: 操作・凡例パネル＋微スクロール解消 */
+html,body{height:100%}
+body{display:flex;flex-direction:column;overflow:hidden}
+#tabs,#subtabs{flex:none}
+#bar{display:none}
+#main{flex:1;min-height:0;position:relative;display:flex}
+#map{flex:1;height:auto;min-height:0}
+#panel{height:auto;min-height:0}
+#graphPane{height:auto;min-height:0;flex:1}
+@media(min-width:900px){body:not(.ctl-closed) #graphPane{padding-left:340px}}
+#ctlPanel{position:absolute;top:10px;left:10px;width:300px;max-width:calc(100% - 20px);max-height:calc(100% - 20px);overflow-y:auto;overflow-x:hidden;background:rgba(10,18,32,.9);color:#e8eef7;border:1px solid #35507a;border-radius:10px;z-index:1000;box-shadow:0 4px 18px rgba(0,0,0,.5);box-sizing:border-box;font-size:13px}
+#ctlPanelBtn{display:block;width:100%;text-align:left;background:rgba(22,35,58,.95);color:#fff;border:0;padding:9px 12px;font-size:14px;font-weight:bold;cursor:pointer;border-radius:10px 10px 0 0}
+body.ctl-closed #ctlPanelBtn{border-radius:10px}
+#ctlPanelBody{padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+body.ctl-closed #ctlPanelBody{display:none}
+#ctlPanelBody>span,#ctlPanelBody>label{display:block}
+#ctlPanel select{max-width:100%;width:100%;box-sizing:border-box;padding:4px 6px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px;margin-top:2px}
+#ctlPanel input[type=range]{max-width:100%;width:100%}
+#ctlPanel #docsBtn{margin-left:0;align-self:flex-start}
+#ctlPanel #msg{display:block;line-height:1.5}
+#ctlPanel #legend{padding:8px 0 0;background:transparent;border-top:1px solid #2a3d5f;display:flex;gap:6px 10px;flex-wrap:wrap;font-size:12.5px;color:#cfe0f4}
+#ctlPanel #legend i{display:inline-block;width:12px;height:12px;margin-right:4px;border:1px solid #666;vertical-align:-1px}
+#ctlPanel #dtagBar{flex-direction:column;align-items:flex-start;gap:4px;background:transparent;border-top:1px solid #22385c;padding:8px 0 0}
+.cmpSec{margin:14px 0 4px;font-size:13px;color:#ffd94d}
+@media(min-width:700px){body:not(.ctl-closed) .leaflet-top.leaflet-left{left:320px}}
 </style>
 </head>
 <body>
-<nav id="tabs"><a href="region_map.html">地域区分</a><a href="terrain.html">自然・地形</a><a href="landuse.html">土地利用</a><a href="landprice.html">地価</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="education.html" class="active">教育</a><a href="medical.html">医療・介護</a></nav>
+<nav id="tabs"><a href="region_map.html">地域区分</a><a href="terrain.html">自然・地形</a><a href="landuse.html">土地利用</a><a href="landprice.html">地価</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html" class="active">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a></nav>
 <nav id="subtabs"><span data-subgroup="region"><a href="#school-elem" data-view="school-elem" class="active">小学校区</a><a href="#school-jun" data-view="school-jun">中学校区</a></span></nav>
-<div id="bar">
+<div id="bar"></div>
+<div id="docsOverlay"></div>
+<aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><p class="note">出典・ライセンス・計算式・抽出方法・指標の注意点をまとめています。</p><h3>共通</h3><dl><dt>自治体</dt><dd>2020年国勢調査時点の市区町村1,896件（政令指定都市は行政区単位）。境界は国土数値情報の行政区域データに基づく。</dd><dt>データ</dt><dd>特記なきものは国土交通省「国土数値情報ダウンロードサービス」のデータセットを利用。</dd></dl><h3>学区（小学校区・中学校区）</h3><dl><dt>出典</dt><dd>国土数値情報 A27 小学校区データ／A32 中学校区データ。いずれも2016年（平成28年）版が最新版で、全国で小学区14,660・中学区7,037。対象は公立学校のみ。</dd><dt>ライセンス</dt><dd>国土数値情報の利用規約に従う（出典明示で利用可）。</dd><dt>学区名</dt><dd>原典に独立した「学区域名」の属性がないため、学校名から「○○小学校区」の形式で生成した。</dd><dt>所属の判定</dt><dd>各学区の「主たる自治体」は、学区面積が最も大きい自治体として幾何的に判定した（原典の行政区コードは一部の政令市で市単位で付与されており、行政区単位に割り付けられないため）。地図の塗り分けと一覧の件数は主たる自治体の学区のみで数え、それ以外の重なりは「近隣自治体の学区」として分けて表示する。</dd><dt>割合</dt><dd>学区ポリゴンと2020年自治体ポリゴンを等積投影（EPSG:6933）で交差し、自治体面積に占める割合を算出。0.1%未満の境界ずれ（スリバー）は除外。学区が自治体境界をまたぐ場合は、重なった全自治体に計上している。</dd><dt>注意</dt><dd>学校選択制などの地域では学区同士が重なり、割合の合計が100%を超える自治体がある（小学区28・中学区62自治体）。</dd><dt>注意</dt><dd>水戸市・土浦市など、自前の学区が原典に収録されていない自治体がある（主たる学区が無い自治体: 小学区314・中学区308）。その場合は「収録されていません」と表示する。離島の3学区は2020年境界側に島ポリゴンが無く割当てから除外した。</dd><dt>注意</dt><dd>2016年時点のデータのため、その後の学校の統廃合・新設・学区変更は反映されていない。</dd></dl><h3>1次データ／2次データの区別（項目8で追加）</h3><p><span class="dtag t1">1次データ</span> 出典の公表値・原典の属性値をそのまま用いたデータ。<span class="dtag t2">2次データ</span> 1次データをサイト側で計算・集計・按分・再構成して算出したデータ。指標セレクトの選択肢とページ上部の凡例に［1次］／［2次］を付記している。</p><p style="margin:6px 0 2px"><b>このページの2次データの定義</b></p><dl><dt style="float:none;width:auto">被覆率 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）</dd><dt style="float:none;width:auto">面積 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">原典ポリゴンと自治体の重なり面積（按分集計）</dd><dt style="float:none;width:auto">行政区域塗り（被覆率） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）</dd><dt style="float:none;width:auto">（カバー率で塗り分け） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">人口カバー率＝半径圏内メッシュ人口÷自治体総人口×100</dd><dt style="float:none;width:auto">塗りつぶし <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">カバー率・被覆率による塗り分け（2次データ）</dd></dl><p class="note">地域区分・管轄区分・指定地域への所属そのものは原典の分類・関係データ（1次データ）。施設の人口カバー率、災害・保護保全の被覆率と面積、施設件数などの自治体集計は2次データ。</p></aside>
+<div id="main"><div id="ctlPanel"><button id="ctlPanelBtn" type="button" aria-expanded="true">操作・凡例 ▾</button><div id="ctlPanelBody">
   <span id="ctlScheme"><span>方式 <select id="scheme"></select></span></span><span id="ctlMetro" style="display:none"><span>年代 <select id="metroYear"><option value="2020">2020年国勢調査</option><option value="2015">2015年国勢調査</option><option value="2010">2010年国勢調査</option></select></span></span><span id="ctlDesig" style="display:none"><span>条件不利 <select id="desig"></select></span></span><span id="ctlHaz" style="display:none"><span>災害 <select id="haz"></select></span></span><span id="ctlFac" style="display:none"><span>施設 <select id="fac"></select></span></span><span id="ctlCovR" style="display:none"><span>カバー半径 <select id="covR"></select></span></span>
   <span id="ctlSchool"><label><input type="checkbox" id="showDistricts" checked> 学区ポリゴンを表示</label></span>
+  <span id="ctlGraph" class="seg"><button type="button" data-vm="map" class="on">地図</button><button type="button" data-vm="graph">グラフ</button></span>
   <button id="docsBtn" type="button">データについて</button>
   <span id="msg">読み込み中…</span>
-</div>
-<div id="legend"></div>
-<div id="docsOverlay"></div>
-<aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><p class="note">出典・ライセンス・計算式・抽出方法・指標の注意点をまとめています。</p><h3>共通</h3><dl><dt>自治体</dt><dd>2020年国勢調査時点の市区町村1,896件（政令指定都市は行政区単位）。境界は国土数値情報の行政区域データに基づく。</dd><dt>データ</dt><dd>特記なきものは国土交通省「国土数値情報ダウンロードサービス」のデータセットを利用。</dd></dl><h3>学区（小学校区・中学校区）</h3><dl><dt>出典</dt><dd>国土数値情報 A27 小学校区データ／A32 中学校区データ。いずれも2016年（平成28年）版が最新版で、全国で小学区14,660・中学区7,037。対象は公立学校のみ。</dd><dt>ライセンス</dt><dd>国土数値情報の利用規約に従う（出典明示で利用可）。</dd><dt>学区名</dt><dd>原典に独立した「学区域名」の属性がないため、学校名から「○○小学校区」の形式で生成した。</dd><dt>所属の判定</dt><dd>各学区の「主たる自治体」は、学区面積が最も大きい自治体として幾何的に判定した（原典の行政区コードは一部の政令市で市単位で付与されており、行政区単位に割り付けられないため）。地図の塗り分けと一覧の件数は主たる自治体の学区のみで数え、それ以外の重なりは「近隣自治体の学区」として分けて表示する。</dd><dt>割合</dt><dd>学区ポリゴンと2020年自治体ポリゴンを等積投影（EPSG:6933）で交差し、自治体面積に占める割合を算出。0.1%未満の境界ずれ（スリバー）は除外。学区が自治体境界をまたぐ場合は、重なった全自治体に計上している。</dd><dt>注意</dt><dd>学校選択制などの地域では学区同士が重なり、割合の合計が100%を超える自治体がある（小学区28・中学区62自治体）。</dd><dt>注意</dt><dd>水戸市・土浦市など、自前の学区が原典に収録されていない自治体がある（主たる学区が無い自治体: 小学区314・中学区308）。その場合は「収録されていません」と表示する。離島の3学区は2020年境界側に島ポリゴンが無く割当てから除外した。</dd><dt>注意</dt><dd>2016年時点のデータのため、その後の学校の統廃合・新設・学区変更は反映されていない。</dd></dl></aside>
-<div id="main">
-  <div id="map"></div>
+<div id="legend"></div></div></div>
+  <div id="map"></div><div id="graphPane" style="display:none"></div>
   <aside id="panel"><div class="empty">地図上の自治体をクリックすると、ここに情報が表示されます。</div></aside>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -76,7 +136,7 @@ SCHEMES['大都市圏・都市圏（2020年国勢調査）'] = {};
 
 const HAZ_NAMES = ["洪水浸水想定区域", "土砂災害警戒区域", "土砂災害特別警戒区域", "津波浸水想定区域", "高潮浸水想定区域", "地すべり防止区域", "急傾斜地崩壊危険区域", "災害危険区域", "砂防指定地", "雨水出水浸水想定区域"];
 
-const FAC_NAMES = ["工業用地", "公共施設", "発電施設", "医療機関", "市町村役場等及び公的集会施設", "燃料給油所", "福祉施設", "廃棄物処理施設", "研究機関", "消防署", "警察署", "上水道関連施設", "下水道関連施設", "地場産業関連施設", "ニュータウン", "文化施設", "国・都道府県の機関", "学校", "郵便局", "物流拠点", "集客施設", "市区町村役場", "道の駅"];
+const FAC_NAMES = ["工業用地", "公共施設", "発電施設", "医療機関", "市町村役場等及び公的集会施設", "燃料給油所", "福祉施設", "廃棄物処理施設", "研究機関", "消防署", "警察署", "上水道関連施設", "下水道関連施設", "地場産業関連施設", "ニュータウン", "文化施設", "国・都道府県の機関", "学校", "郵便局", "物流拠点", "集客施設", "市区町村役場"];
 const FAC_L05 = 0;
 
 
@@ -123,7 +183,12 @@ L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',
 let layer = null, selected = null;
 const $ = id => document.getElementById(id);
 const sel = $('scheme');
-Object.keys(SCHEMES).filter(s=>!METRO_SETS[s]).forEach(s=>{ const o=document.createElement('option'); o.textContent=s; sel.appendChild(o); });
+/* optgroup化: 地方区分／国家機関の管轄／インフラ */
+const SCHEME_GROUPS=[['地方区分',['標準8地方区分','衆議院比例ブロック']],['国家機関の管轄',null],['インフラ',['電力エリア']]];
+{ const names=Object.keys(SCHEMES).filter(s=>!METRO_SETS[s]); const used=new Set();
+  SCHEME_GROUPS.forEach(([label,list])=>{ const items=list?list.filter(n=>names.includes(n)):names.filter(n=>!used.has(n)&&n!=='電力エリア');
+    if(!items.length)return; const g=document.createElement('optgroup'); g.label=label;
+    items.forEach(n=>{ used.add(n); const o=document.createElement('option'); o.textContent=n; g.appendChild(o); }); sel.appendChild(g); }); }
 function regionOf(scheme, f){
   const ms = METRO_SETS[scheme];
   if(ms){
@@ -273,7 +338,7 @@ function drawSchool(){
   }
   const key = isElem ? 'e' : 'j';
   const cnt = code => { const s = SCHOOL_STATS[code]; return s && s[key] ? s[key].filter(d => d[3] === 1).length : 0; };
-  const ccolor = n => !n ? '#39424e' : n === 1 ? '#d0d1e6' : n <= 2 ? '#a6bddb' : n <= 4 ? '#74a9cf' : n <= 8 ? '#3690c0' : n <= 15 ? '#0570b0' : n <= 30 ? '#034e7b' : '#023858';
+  const ccolor = n => !n ? '#39424e' : n === 1 ? '#023858' : n <= 2 ? '#034e7b' : n <= 4 ? '#0570b0' : n <= 8 ? '#3690c0' : n <= 15 ? '#74a9cf' : n <= 30 ? '#a6bddb' : '#e8f0fa'; /* 明るいほど学区数が多い */
   let withData = 0;
   GJ.features.forEach(f => { if (cnt(f.properties.code)) withData++; });
   layer = L.geoJSON(GJ, {
@@ -282,13 +347,13 @@ function drawSchool(){
   }).addTo(map);
   $('legend').innerHTML =
     '<span><span class="sw" style="background:#39424e"></span>データなし</span>' +
-    '<span><span class="sw" style="background:#d0d1e6"></span>1件</span>' +
-    '<span><span class="sw" style="background:#a6bddb"></span>2件</span>' +
-    '<span><span class="sw" style="background:#74a9cf"></span>3〜4件</span>' +
+    '<span><span class="sw" style="background:#023858"></span>1件</span>' +
+    '<span><span class="sw" style="background:#034e7b"></span>2件</span>' +
+    '<span><span class="sw" style="background:#0570b0"></span>3〜4件</span>' +
     '<span><span class="sw" style="background:#3690c0"></span>5〜8件</span>' +
-    '<span><span class="sw" style="background:#0570b0"></span>9〜15件</span>' +
-    '<span><span class="sw" style="background:#034e7b"></span>16〜30件</span>' +
-    '<span><span class="sw" style="background:#023858"></span>31件〜</span>';
+    '<span><span class="sw" style="background:#74a9cf"></span>9〜15件</span>' +
+    '<span><span class="sw" style="background:#a6bddb"></span>16〜30件</span>' +
+    '<span><span class="sw" style="background:#e8f0fa"></span>31件〜</span><span>明るいほど学区数が多い</span>';
   $('msg').textContent = `${isElem ? '小学校区' : '中学校区'}（国土数値情報${isElem ? 'A27' : 'A32'}・2016年版）: 学区のある自治体 ${withData} 件 ／ 全国 ${isElem ? '14,660' : '7,037'} 学区`;
   if ($('showDistricts').checked){
     const gjObj = isElem ? window.SCHOOL_ELEM : window.SCHOOL_JUN;
@@ -381,17 +446,17 @@ function draw(){
     };
     const covLegend =
       `<span><span class="sw" style="background:#39424e"></span>なし・0%</span>` +
-      `<span><span class="sw" style="background:#c7e9b4"></span>0超〜25%</span>` +
-      `<span><span class="sw" style="background:#7fcdbb"></span>25〜50%</span>` +
+      `<span><span class="sw" style="background:#20507e"></span>0超〜25%</span>` +
+      `<span><span class="sw" style="background:#2c7fb8"></span>25〜50%</span>` +
       `<span><span class="sw" style="background:#41b6c4"></span>50〜75%</span>` +
-      `<span><span class="sw" style="background:#2c7fb8"></span>75〜90%</span>` +
-      `<span><span class="sw" style="background:#253494"></span>90%超</span>`;
+      `<span><span class="sw" style="background:#7fcdbb"></span>75〜90%</span>` +
+      `<span><span class="sw" style="background:#d9f0c0"></span>90%超</span><span>明るいほど率が高い（優れている方を明るく表示）</span>`;
     if (isPub){
       let nCov = 0;
       GJ.features.forEach(f=>{ if((FAC_PUB[f.properties.code]||{})[fi]) nCov++; });
       const r = covRadius();
       const rl = r >= 1000 ? (r/1000) + 'km' : r + 'm';
-      const fcolor = cv => (cv == null || cv === 0) ? '#39424e' : cv<=25 ? '#c7e9b4' : cv<=50 ? '#7fcdbb' : cv<=75 ? '#41b6c4' : cv<=90 ? '#2c7fb8' : '#253494';
+      const fcolor = cv => (cv == null || cv === 0) ? '#39424e' : cv<=25 ? '#20507e' : cv<=50 ? '#2c7fb8' : cv<=75 ? '#41b6c4' : cv<=90 ? '#7fcdbb' : '#d9f0c0';
       layer = L.geoJSON(GJ, {
         style: f => { return {color:'#0b1220', weight:0.5, fillColor: fcolor(pubCov(f.properties.code, fi)), fillOpacity:0.85}; },
         onEachFeature: clickFac
@@ -403,7 +468,7 @@ function draw(){
     let nCov = 0;
     GJ.features.forEach(f=>{ const e=(FAC[f.properties.code]||{})[fi]; if(e) nCov++; });
     if (isL05){
-      const fcolor = r => !r ? '#39424e' : r<=25 ? '#c7e9b4' : r<=50 ? '#7fcdbb' : r<=75 ? '#41b6c4' : r<=90 ? '#2c7fb8' : '#253494';
+      const fcolor = r => !r ? '#39424e' : r<=25 ? '#20507e' : r<=50 ? '#2c7fb8' : r<=75 ? '#41b6c4' : r<=90 ? '#7fcdbb' : '#d9f0c0';
       const fval = f => { const e=(FAC[f.properties.code]||{})[fi]; if(!e) return 0; return f.properties.area ? 100*e[1]/f.properties.area : 0; };
       layer = L.geoJSON(GJ, {
         style: f => { return {color:'#0b1220', weight:0.5, fillColor: fcolor(fval(f)), fillOpacity:0.85}; },
@@ -413,7 +478,7 @@ function draw(){
       $('msg').textContent = `施設「${fname}」の面積割合: 対象 ${nCov} 市町村（工業用地 ${FAC_NAT[fi][0].toLocaleString()}区域・${FAC_NAT[fi][1].toLocaleString()} km²）`;
       return;
     }
-    const ccolor = n => !n ? '#39424e' : n===1 ? '#d0d1e6' : n<=3 ? '#a6bddb' : n<=5 ? '#74a9cf' : n<=10 ? '#3690c0' : n<=20 ? '#0570b0' : n<=50 ? '#034e7b' : '#023858';
+    const ccolor = n => !n ? '#39424e' : n===1 ? '#023858' : n<=3 ? '#034e7b' : n<=5 ? '#0570b0' : n<=10 ? '#3690c0' : n<=20 ? '#74a9cf' : n<=50 ? '#a6bddb' : '#e8f0fa';
     const cval = f => { const e=(FAC[f.properties.code]||{})[fi]; return e ? e[0] : 0; };
     layer = L.geoJSON(GJ, {
       style: f => { return {color:'#0b1220', weight:0.5, fillColor: ccolor(cval(f)), fillOpacity:0.85}; },
@@ -421,13 +486,13 @@ function draw(){
     }).addTo(map);
     $('legend').innerHTML =
       `<span><span class="sw" style="background:#39424e"></span>なし・0件</span>` +
-      `<span><span class="sw" style="background:#d0d1e6"></span>1件</span>` +
-      `<span><span class="sw" style="background:#a6bddb"></span>2〜3件</span>` +
-      `<span><span class="sw" style="background:#74a9cf"></span>4〜5件</span>` +
+      `<span><span class="sw" style="background:#023858"></span>1件</span>` +
+      `<span><span class="sw" style="background:#034e7b"></span>2〜3件</span>` +
+      `<span><span class="sw" style="background:#0570b0"></span>4〜5件</span>` +
       `<span><span class="sw" style="background:#3690c0"></span>6〜10件</span>` +
-      `<span><span class="sw" style="background:#0570b0"></span>11〜20件</span>` +
-      `<span><span class="sw" style="background:#034e7b"></span>21〜50件</span>` +
-      `<span><span class="sw" style="background:#023858"></span>51件〜</span>`;
+      `<span><span class="sw" style="background:#74a9cf"></span>11〜20件</span>` +
+      `<span><span class="sw" style="background:#a6bddb"></span>21〜50件</span>` +
+      `<span><span class="sw" style="background:#e8f0fa"></span>51件〜</span><span>明るいほど件数が多い</span>`;
     $('msg').textContent = `施設「${fname}」の件数: 対象 ${nCov} 市町村（全国 ${FAC_NAT[fi][0].toLocaleString()}件）`;
     return;
   }
@@ -456,7 +521,7 @@ function draw(){
       `<span><span class="sw" style="background:#fd8d3c"></span>1〜5%</span>` +
       `<span><span class="sw" style="background:#f16913"></span>5〜15%</span>` +
       `<span><span class="sw" style="background:#d94801"></span>15〜30%</span>` +
-      `<span><span class="sw" style="background:#8c2d04"></span>30%超</span>`;
+      `<span><span class="sw" style="background:#8c2d04"></span>30%超</span><span>明るいほど被覆率が低い（優れている方を明るく表示）</span>`;
     $('msg').textContent = `災害「${hname}」: 被覆あり ${nCov} 市町村` + (nFull ? `（うち被覆率100% ${nFull}）` : '');
     return;
   }
@@ -508,7 +573,7 @@ sel.addEventListener('change', ()=>{ draw(); if (lastFeature) showInfo(lastFeatu
 // ---------- 大タブ／小タブ ----------
 const FAC_GROUPS = {
   'facility-admin': ['国・都道府県の機関','市区町村役場','市町村役場等及び公的集会施設','警察署','消防署','郵便局'],
-  'facility-public': ['公共施設','医療機関','福祉施設','文化施設','学校','道の駅'],
+  'facility-public': ['公共施設','医療機関','福祉施設','文化施設','学校'],
   'facility-other': ['工業用地','発電施設','燃料給油所','廃棄物処理施設','研究機関','上水道関連施設','下水道関連施設','地場産業関連施設','ニュータウン','物流拠点','集客施設']};
 const FAC_GROUP_LABELS = {'facility-admin':'一般行政機関','facility-public':'公共利用施設','facility-other':'その他の施設'};
 const VIEW_MAJOR = {'school-elem':'region','school-jun':'region'};
@@ -518,7 +583,9 @@ let lastFeature = null;
 function curScheme(){ return view === 'region-metro' ? METRO_KEY($('metroYear').value) : sel.value; }
 function setFacOptions(v){
   facSel.innerHTML = '';
-  FAC_GROUPS[v].forEach(n=>{ const o = document.createElement('option'); o.value = n; o.textContent = n; facSel.appendChild(o); });
+  const _fg = document.createElement('optgroup'); _fg.label = (typeof FAC_GROUP_LABELS !== 'undefined' && FAC_GROUP_LABELS[v]) || '施設';
+  FAC_GROUPS[v].forEach(n=>{ const o = document.createElement('option'); o.value = n; o.textContent = n; _fg.appendChild(o); });
+  facSel.appendChild(_fg);
 }
 function setView(v){
   if (!VIEW_MAJOR[v]) v = 'school-elem';
@@ -609,6 +676,696 @@ document.getElementById('docsOverlay').addEventListener('click', closeDocs);
   rz.addEventListener('dblclick', () => { manual = false; panel.style.maxWidth = ''; autoFit(); });
   setTimeout(autoFit, 600);
 })();
+</script>
+<script>
+// ---------- グラフ表示：共通ヘルパー（選択自治体の分析用） ----------
+let gxMode = 'map';
+function gxEsc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function gxFmt(v, dec){ if (v == null || isNaN(v)) return '-'; return dec > 0 ? Number(v).toLocaleString('ja-JP', {minimumFractionDigits: dec, maximumFractionDigits: dec}) : Math.round(v).toLocaleString('ja-JP'); }
+function gxMean(a){ const b = a.filter(v => v != null && !isNaN(v)); return b.length ? b.reduce((x, y) => x + y, 0) / b.length : null; }
+function gxBars(rows, W){
+  const rowH = 34, barH = 11;
+  const H = rows.length * rowH + 4;
+  const max = Math.max.apply(null, rows.map(r => r.value || 0).concat([0]));
+  let s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
+  rows.forEach((r, i) => {
+    const y = i * rowH + 4;
+    const w = max > 0 ? Math.max(0, (r.value || 0) / max * (W - 8)) : 0;
+    const lab = r.label.length > 42 ? r.label.slice(0, 41) + '…' : r.label;
+    s += '<text x="0" y="' + (y + 11) + '">' + gxEsc(lab) + '</text>';
+    s += '<text x="' + W + '" y="' + (y + 11) + '" text-anchor="end">' + gxEsc(r.valText || '') + '</text>';
+    s += '<rect x="0" y="' + (y + 16) + '" width="' + W + '" height="' + barH + '" fill="#16283c"/>';
+    if (w > 0) s += '<rect x="0" y="' + (y + 16) + '" width="' + w.toFixed(1) + '" height="' + barH + '" fill="' + (r.color || '#3690c0') + '"/>';
+  });
+  return s + '</svg>';
+}
+function gxLine(series, W, H, xticks){
+  const padL = 48, padR = 10, padT = 10, padB = 22;
+  let xmin = Infinity, xmax = -Infinity, ymax = 0;
+  series.forEach(sr => sr.pts.forEach(p => { if (p[0] < xmin) xmin = p[0]; if (p[0] > xmax) xmax = p[0]; if (p[1] > ymax) ymax = p[1]; }));
+  if (!isFinite(xmin)) return '';
+  if (ymax <= 0) ymax = 1;
+  const X = v => padL + (v - xmin) / ((xmax - xmin) || 1) * (W - padL - padR);
+  const Y = v => padT + (1 - v / ymax) * (H - padT - padB);
+  let s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
+  for (let i = 0; i <= 4; i++){
+    const v = ymax * i / 4, y = Y(v);
+    s += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="#22344f" stroke-width="1"/>';
+    s += '<text class="axl" x="' + (padL - 4) + '" y="' + (y + 3) + '" text-anchor="end">' + gxFmt(v, ymax < 10 ? 1 : 0) + '</text>';
+  }
+  (xticks || []).forEach(t => { if (t[0] < xmin || t[0] > xmax) return; const x = X(t[0]); s += '<text class="axl" x="' + x + '" y="' + (H - 6) + '" text-anchor="middle">' + t[1] + '</text>'; });
+  series.forEach(sr => {
+    if (!sr.pts.length) return;
+    const d = sr.pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ');
+    s += '<polyline points="' + d + '" fill="none" stroke="' + sr.color + '" stroke-width="2"' + (sr.dash ? ' stroke-dasharray="5 4"' : '') + '/>';
+    sr.pts.forEach(p => { s += '<circle cx="' + X(p[0]).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="2" fill="' + sr.color + '"/>'; });
+  });
+  return s + '</svg>';
+}
+function gxRank(entries, code){
+  const me = entries.find(e => e.code === code);
+  if (!me || me.v == null) return null;
+  let gN = 0, tN = 0, gP = 0, tP = 0;
+  for (const e of entries){
+    if (e.v == null) continue;
+    tN++; if (e.v > me.v) gN++;
+    if (e.pref === me.pref){ tP++; if (e.v > me.v) gP++; }
+  }
+  return { nat: gN + 1, natN: tN, pref: gP + 1, prefN: tP };
+}
+function gxWardOf(p){ const m = /^(.+市)(.+区)$/.exec(p.name); return m ? { city: m[1], ward: m[2] } : null; }
+function gxCityOptions(prefName, selCode){
+  let h = '<option value="__pref"' + (gxTargetPref ? ' selected' : '') + '>（都道府県全体）</option>';
+  const feats = GJ.features.filter(f => f.properties.pref === prefName);
+  let selCity = null;
+  if (selCode){
+    const sf = feats.find(f => f.properties.code === selCode);
+    if (sf && sf.properties.kind === '政令市の区'){ const w = gxWardOf(sf.properties); if (w) selCity = w.city; }
+  }
+  const doneCity = {};
+  for (const f of feats){
+    const p = f.properties;
+    if (p.kind === '政令市の区'){
+      const w = gxWardOf(p);
+      if (!w || doneCity[w.city]) continue;
+      doneCity[w.city] = 1;
+      h += '<option value="city:' + gxEsc(w.city) + '"' + (selCity === w.city ? ' selected' : '') + '>' + gxEsc(w.city) + '</option>';
+    } else {
+      h += '<option value="' + p.code + '"' + (p.code === selCode ? ' selected' : '') + '>' + gxEsc(p.name) + '</option>';
+    }
+  }
+  return h;
+}
+function gxWardOptions(prefName, city, selCode){
+  let h = '';
+  for (const f of GJ.features){
+    const p = f.properties;
+    if (p.pref !== prefName || p.kind !== '政令市の区') continue;
+    const w = gxWardOf(p);
+    if (!w || w.city !== city) continue;
+    h += '<option value="' + p.code + '"' + (p.code === selCode ? ' selected' : '') + '>' + gxEsc(w.ward) + '</option>';
+  }
+  return h;
+}
+function gxMuniSelect(selCode){
+  const prefs = [], seen = {};
+  for (const f of GJ.features){ const pp = f.properties.pref; if (!seen[pp]){ seen[pp] = 1; prefs.push(pp); } }
+  let selPref = '', selCity = null;
+  if (selCode){
+    const sf = GJ.features.find(f => f.properties.code === selCode);
+    if (sf){
+      selPref = sf.properties.pref;
+      if (sf.properties.kind === '政令市の区'){ const w = gxWardOf(sf.properties); if (w) selCity = w.city; }
+    }
+  }
+  if (gxTargetPref){
+    selPref = gxTargetPref;
+    const sf2 = selCode ? GJ.features.find(f => f.properties.code === selCode) : null;
+    if (!sf2 || sf2.properties.pref !== gxTargetPref) selCity = null;
+  }
+  let h = '<div style="margin:8px 0 4px">自治体 <select id="gxPref"><option value="">（都道府県）</option>';
+  for (const pp of prefs) h += '<option value="' + gxEsc(pp) + '"' + (pp === selPref ? ' selected' : '') + '>' + gxEsc(pp) + '</option>';
+  h += '</select> <select id="gxCity"><option value="">（市区町村）</option>';
+  if (selPref) h += gxCityOptions(selPref, selCode);
+  h += '</select> <select id="gxWard" style="display:' + (selCity ? '' : 'none') + '"><option value="">（区）</option>';
+  if (selCity) h += gxWardOptions(selPref, selCity, selCode);
+  return h + '</select></div>';
+}
+function gxFinalize(code){
+  if (gxCmpOn){
+    if (!gxCmpList.includes(code)){
+      if (gxCmpList.length >= GX_CMP_MAX){ alert('比較は最大' + GX_CMP_MAX + '自治体までです。'); }
+      else gxCmpList.push(code);
+    }
+    gxRender();
+    return;
+  }
+  gxTargetPref = null;
+  const f = GJ.features.find(x => x.properties.code === code);
+  if (f){
+    lastFeature = f;
+    if (typeof showInfo === 'function' && (typeof unitMode === 'undefined' || unitMode === 'muni')){ try { showInfo(f); } catch (e) {} }
+  }
+  gxRender();
+}
+function gxSelectMuni(code){ gxFinalize(code); }
+function gxWireMuni(){
+  const ps = document.getElementById('gxPref'), cs = document.getElementById('gxCity'), ws = document.getElementById('gxWard');
+  if (!ps || !cs) return;
+  ps.addEventListener('change', () => {
+    cs.innerHTML = '<option value="">（市区町村）</option>' + (ps.value ? gxCityOptions(ps.value, '') : '');
+    if (ws){ ws.style.display = 'none'; ws.innerHTML = '<option value="">（区）</option>'; }
+    gxTargetPref = ps.value || null;
+    if (gxTargetPref) gxRender();
+  });
+  cs.addEventListener('change', () => {
+    if (!cs.value) return;
+    if (cs.value === '__pref'){ gxTargetPref = ps.value; if (ws) ws.style.display = 'none'; gxRender(); return; }
+    if (cs.value.indexOf('city:') === 0){
+      const city = cs.value.slice(5);
+      const wards = GJ.features.filter(f => f.properties.pref === ps.value && f.properties.kind === '政令市の区' && (gxWardOf(f.properties) || {}).city === city);
+      if (ws){
+        ws.innerHTML = '<option value="">（区）</option>' + wards.map(f => '<option value="' + f.properties.code + '">' + gxEsc(gxWardOf(f.properties).ward) + '</option>').join('');
+        ws.style.display = '';
+      }
+      if (wards.length) gxFinalize(wards[0].properties.code);
+    } else {
+      if (ws) ws.style.display = 'none';
+      gxFinalize(cs.value);
+    }
+  });
+  if (ws) ws.addEventListener('change', () => { if (ws.value) gxFinalize(ws.value); });
+}
+
+// ---------- 図表統合フェーズ: 県集計ターゲット + 比較モード ----------
+let gxTargetPref = null;
+let gxCmpOn = false;
+let gxCmpChartType = 'bar'; // 比較グラフ: 棒 ⇔ 折れ線
+const gxCmpList = [];
+const GX_CMP_MAX = 10;
+function gxCmpStats(vals){
+  const v = vals.filter(x => x != null && isFinite(x)).slice().sort((a, b) => a - b);
+  if (!v.length) return null;
+  const sum = v.reduce((a, b) => a + b, 0);
+  return { n: v.length, sum, max: v[v.length - 1], min: v[0], mean: sum / v.length,
+           med: v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2 };
+}
+function gxCmpBar(){
+  let h = '<div style="margin:4px 0">表示 <button type="button" id="gxCmpToggle">' + (gxCmpOn ? '通常表示に戻す' : '比較モード') + '</button>';
+  if (gxCmpOn){
+    h += '<span style="font-size:12px;color:#9db4d0">比較リスト（最大' + GX_CMP_MAX + '自治体）: カスケードで自治体を選ぶと追加されます。</span><div>';
+    h += gxCmpList.map((c, i) => {
+      const f = GJ.features.find(x => x.properties.code === c);
+      return '<span style="display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;background:#16283c;border:1px solid #35507a;border-radius:10px;font-size:12px">' + gxEsc(f ? f.properties.pref + ' ' + f.properties.name : c) + ' <a href="#" data-gxcmpdel="' + i + '" style="color:#f1948a;text-decoration:none">×</a></span>';
+    }).join('') || '<span style="font-size:12px;color:#9db4d0">（未選択）</span>';
+    h += '</div>';
+  }
+  return h + '</div>';
+}
+function gxWireCmp(){
+  const b = document.getElementById('gxCmpToggle');
+  if (b) b.addEventListener('click', () => {
+    gxCmpOn = !gxCmpOn;
+    if (gxCmpOn && !gxCmpList.length && lastFeature && lastFeature.properties && lastFeature.properties.code.length === 5) gxCmpList.push(lastFeature.properties.code);
+    gxRender();
+  });
+  document.querySelectorAll('[data-gxcmpdel]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); gxCmpList.splice(Number(a.getAttribute('data-gxcmpdel')), 1); gxRender();
+  }));
+  const ctSel = document.querySelector('.cmpChartType');
+  if (ctSel) ctSel.addEventListener('change', () => { gxCmpChartType = ctSel.value; gxRender(); });
+}
+function gxCompareHtml(){
+  const meta = (typeof gxCmpMeta === 'function') ? gxCmpMeta() : null;
+  if (!meta) return '<p class="gnote">比較できる指標がありません。</p>';
+  let h = '<h3>比較：' + gxEsc(meta.label) +
+    (window.CMPCHART ? window.CMPCHART.tagChip(meta.label, meta.tag || 2) : '') +
+    '（' + gxEsc(meta.unit) + '）</h3>';
+  if (!gxCmpList.length){ h += '<p class="gnote">カスケードで自治体を選んで追加してください。</p>'; return h; }
+  const vals = gxCmpList.map(c => { try { return meta.get(c); } catch (e) { return null; } });
+  if (window.CMPCHART){
+    h += window.CMPCHART.toggleHtml(gxCmpChartType, !!meta.years, 'select', meta.noSeriesNote);
+    h += window.CMPCHART.chartHtml({ type: gxCmpChartType, years: meta.years || null,
+      fmt: v => gxFmt(v, meta.dec),
+      series: gxCmpList.map((c, i) => {
+        const f = GJ.features.find(x => x.properties.code === c);
+        let values = [vals[i]];
+        if (meta.series){ try { values = meta.series(c); } catch (e) { values = meta.years.map(() => null); } }
+        return { name: f ? f.properties.pref + ' ' + f.properties.name : c, values: values };
+      }) });
+    if (meta.chartNote) h += '<p class="gnote">' + gxEsc(meta.chartNote) + '</p>';
+  }
+  h += '<h4 class="cmpSec">自治体別データ</h4><table><tr><th>自治体</th><th>値</th></tr>';
+  gxCmpList.forEach((c, i) => {
+    const f = GJ.features.find(x => x.properties.code === c);
+    h += '<tr><td class="k">' + gxEsc(f ? f.properties.pref + ' ' + f.properties.name : c) + '</td><td>' + (vals[i] == null ? 'データなし' : gxFmt(vals[i], meta.dec) + ' ' + gxEsc(meta.unit)) + '</td></tr>';
+  });
+  h += '</table>';
+  const st = gxCmpStats(vals);
+  if (st){
+    h += '<h4 class="cmpSec">計算データ（合算・平均等）［2次］</h4><table>';
+    h += '<tr><td class="k"><b>合算</b></td><td>' + (meta.summable ? gxFmt(st.sum, meta.dec) + ' ' + gxEsc(meta.unit) : '合算なし') + '</td></tr>';
+    h += '<tr><td class="k"><b>最大値</b></td><td>' + gxFmt(st.max, meta.dec) + ' ' + gxEsc(meta.unit) + '</td></tr>';
+    h += '<tr><td class="k"><b>最小値</b></td><td>' + gxFmt(st.min, meta.dec) + ' ' + gxEsc(meta.unit) + '</td></tr>';
+    h += '<tr><td class="k"><b>平均値' + (meta.summable ? '' : '（参考値）') + '</b></td><td>' + gxFmt(st.mean, meta.dec) + ' ' + gxEsc(meta.unit) + '</td></tr>';
+    h += '<tr><td class="k"><b>中央値</b></td><td>' + gxFmt(st.med, meta.dec) + ' ' + gxEsc(meta.unit) + '</td></tr>';
+    h += '</table>';
+  }
+  h += meta.summable
+    ? '<p class="gnote">合算は、データのある自治体の値の単純合計です。平均・中央値はデータのある ' + (st ? st.n : 0) + ' 自治体の値についての統計です。</p>'
+    : '<p class="gnote">この指標は比率・密度のため、値の合算は意味を持たないので「合算なし」としています。平均値は各自治体の値の単純平均（参考値）です。</p>';
+  if (meta.note) h += '<p class="gnote">' + gxEsc(meta.note) + '</p>';
+  return h;
+}
+
+function gxSetMode(m){
+  gxMode = m;
+  document.querySelectorAll('#ctlGraph button').forEach(b => b.classList.toggle('on', b.dataset.vm === m));
+  const gp = document.getElementById('graphPane');
+  if (m === 'graph'){
+    document.getElementById('map').style.display = 'none';
+    gp.style.display = '';
+    if (lastFeature && lastFeature.properties && lastFeature.properties.code.length === 5) gxTargetPref = null;
+    else if (!gxTargetPref && !lastFeature) gxTargetPref = '東京都';
+    gxRender();
+  } else {
+    gp.style.display = 'none';
+    document.getElementById('map').style.display = '';
+    if (typeof map !== 'undefined' && map && map.invalidateSize) setTimeout(() => map.invalidateSize(), 60);
+  }
+}
+document.querySelectorAll('#ctlGraph button').forEach(b => b.addEventListener('click', () => gxSetMode(b.dataset.vm)));
+
+
+// ---------- グラフ表示：教育（選択自治体の学区の内訳・学区数の分布） ----------
+async function gxRender(){
+  const gp = document.getElementById('graphPane');
+  if (!window.SCHOOL_STATS){
+    gp.innerHTML = '<h2>グラフ：学区</h2><p class="gnote">データを読み込んでいます…</p>';
+    try { await loadSchool('stats'); } catch (e) { gp.innerHTML = '<p class="gnote">' + gxEsc(e.message) + '</p>'; return; }
+    if (gxMode !== 'graph') return;
+  }
+  const W = Math.max(340, gp.clientWidth - 48);
+  const isElem = view === 'school-elem';
+  const key = isElem ? 'e' : 'j';
+  const label = isElem ? '小学校区' : '中学校区';
+  const dsName = isElem ? 'A27' : 'A32';
+  const ownList = c => { const s = SCHOOL_STATS[c]; return s && s[key] ? s[key].filter(d => d[3] === 1) : []; };
+  const ownCnt = c => ownList(c).length;
+  let h = '<h2>グラフ：選択した自治体の学区分析</h2>';
+  h += '<div class="sub">国土数値情報 ' + dsName + '（' + label + '）・2016年版、公立のみ。単年版で時系列ではありません。</div>';
+  const f = (lastFeature && lastFeature.properties.code.length === 5) ? lastFeature : null;
+  h += gxMuniSelect(f ? f.properties.code : '');
+  h += gxCmpBar();
+  if (gxCmpOn){ gp.innerHTML = h + gxCompareHtml(); gxWireMuni(); gxWireCmp(); return; }
+  if (gxTargetPref){ gp.innerHTML = h + gxPrefHtml(); gxWireMuni(); gxWireCmp(); return; }
+  if (!f){
+    h += '<p class="gnote">地図で自治体をクリックするか、上のリストから自治体を選ぶと、その自治体の学区の内訳を表示します。</p>';
+    gp.innerHTML = h; gxWireMuni(); return;
+  }
+  const p = f.properties, code = p.code;
+  const own = ownList(code).slice().sort((a, b) => b[2] - a[2]);
+  const spill = (SCHOOL_STATS[code] && SCHOOL_STATS[code][key]) ? SCHOOL_STATS[code][key].filter(d => d[3] !== 1) : [];
+  h += '<h3>' + gxEsc(p.name) + '（' + gxEsc(p.pref) + '）の' + label + 'の内訳（面積割合）</h3>';
+  if (own.length){
+    const rows = own.slice(0, 30).map(d => ({ label: d[0], value: d[2], valText: gxFmt(d[2], 1) + '%', color: '#3690c0' }));
+    h += gxBars(rows, W);
+    if (own.length > 30) h += '<div class="gnote">上位30件のみ表示しています（全 ' + own.length + ' 件は地図のパネルに表示されます）。</div>';
+    h += '<div class="gnote">割合は自治体面積に占める各学区の面積割合です。学校選択制などで学区が重なる地域では、合計が100%を超えることがあります。</div>';
+  } else {
+    h += '<p class="gnote">この自治体の' + label + 'は原典（国土数値情報' + dsName + '・2016年版）に収録されていません（自治体未提供等による原典側の欠落です）。</p>';
+  }
+  const cntE = (SCHOOL_STATS[code] && SCHOOL_STATS[code].e) ? SCHOOL_STATS[code].e.filter(d => d[3] === 1).length : 0;
+  const cntJ = (SCHOOL_STATS[code] && SCHOOL_STATS[code].j) ? SCHOOL_STATS[code].j.filter(d => d[3] === 1).length : 0;
+  const maxShare = own.length ? own[0][2] : null;
+  const sumShare = own.length ? own.reduce((a, d) => a + d[2], 0) : null;
+  let tbl = '<h3>' + gxEsc(p.name) + 'の学区指標</h3><table>';
+  tbl += '<tr><td class="k">主たる小学校区</td><td>' + cntE + ' 件</td></tr>';
+  tbl += '<tr><td class="k">主たる中学校区</td><td>' + cntJ + ' 件</td></tr>';
+  tbl += '<tr><td class="k">' + label + 'の最大学区の面積割合</td><td>' + (maxShare != null ? gxFmt(maxShare, 1) + '%' : '-') + '</td></tr>';
+  tbl += '<tr><td class="k">' + label + 'の面積割合の合計</td><td>' + (sumShare != null ? gxFmt(sumShare, 1) + '%' : '-') + '</td></tr>';
+  tbl += '<tr><td class="k">境界付近で重なる近隣自治体の' + label + '</td><td>' + spill.length + ' 件</td></tr>';
+  tbl += '</table>';
+  const entries = GJ.features.filter(ff => SCHOOL_STATS[ff.properties.code]).map(ff => ({ code: ff.properties.code, pref: ff.properties.pref, v: ownCnt(ff.properties.code) }));
+  const rk = gxRank(entries, code);
+  if (rk) tbl += '<div class="ranknote">参考：主たる' + label + 'の数の順位は 全国 ' + rk.nat + ' 位（データのある ' + rk.natN + ' 自治体中）／県内 ' + rk.pref + ' 位（' + rk.prefN + ' 自治体中）。順位は参考指標です。</div>';
+  h += tbl;
+  gp.innerHTML = h; gxWireMuni();
+}
+document.querySelectorAll('#subtabs a[data-view]').forEach(a => a.addEventListener('click', () => setTimeout(() => { if (gxMode === 'graph') gxRender(); }, 0)));
+
+// ---------- 県集計表示 (教育): 主たる学区数の自治体合計 ----------
+function gxCmpMeta(){
+  const k = (view === 'school-elem') ? 'e' : 'j';
+  const lab = (view === 'school-elem') ? '小学校区' : '中学校区';
+  return { label: '主たる' + lab + '数', unit: '件', dec: 0, summable: true,
+    note: '学区は複数の自治体にまたがることがあり、自治体ごとの主たる学区数の合計には重複計上が含まれ得ます。',
+    get: code => { const s = window.SCHOOL_STATS[code]; return s && s[k] ? s[k].filter(d => d[3] === 1).length : null; } };
+}
+function gxPrefHtml(){
+  const isElem = view === 'school-elem';
+  const key = isElem ? 'e' : 'j';
+  const label = isElem ? '小学校区' : '中学校区';
+  const feats = GJ.features.filter(f => f.properties.pref === gxTargetPref);
+  let sumE = 0, sumJ = 0, nData = 0;
+  for (const f of feats){
+    const s = window.SCHOOL_STATS[f.properties.code];
+    if (!s) continue;
+    nData++;
+    if (s.e) sumE += s.e.filter(d => d[3] === 1).length;
+    if (s.j) sumJ += s.j.filter(d => d[3] === 1).length;
+  }
+  let h = '<h3>' + gxEsc(gxTargetPref) + '（都道府県全体）の学区</h3><table>';
+  h += '<tr><td class="k">主たる小学校区（自治体合計）</td><td>' + sumE + ' 件</td></tr>';
+  h += '<tr><td class="k">主たる中学校区（自治体合計）</td><td>' + sumJ + ' 件</td></tr>';
+  h += '<tr><td class="k">データのある自治体</td><td>' + nData + ' / ' + feats.length + '</td></tr>';
+  h += '</table>';
+  h += '<div class="gnote">教育には都道府県集計ファイルがないため、県表示は自治体ごとの主たる' + label + '数の単純合計です。学区は複数の自治体にまたがることがあり、合計には重複計上が含まれ得ます。学区ごとの内訳は自治体を選ぶと表示されます。</div>';
+  return h;
+}
+
+document.getElementById('docsDrawer').insertAdjacentHTML('beforeend',
+  '<h3>グラフ表示について</h3><dl>' +
+  '<dt>目的</dt><dd>グラフは、選択した自治体自身の学区の内訳（面積割合）を読むための表示です。全自治体のランキング表は設けておらず、県・全国との比較は順位の参考指標としてのみ小さく表示します。</dd>' +
+  '<dt>年次</dt><dd>学区データは国土数値情報A27／A32の2016年版のみ（公立のみ）で、時系列表示は行いません。</dd>' +
+  '<dt>注意</dt><dd>面積割合は自治体面積に対する学区ポリゴンの重なり面積の割合で、学区が重なる地域では合計が100%を超えることがあります。原典に収録されていない自治体は順位の母数から除いています。</dd></dl>');
+
+</script>
+<style>
+.dtag{display:inline-block;padding:0 6px;border-radius:3px;font-size:10.5px;font-weight:bold;margin:0 2px;vertical-align:1px;color:#fff;white-space:nowrap}
+.dtag.t1{background:#1f6fb2}.dtag.t2{background:#e4572e}
+#dtagBar{padding:5px 8px;background:#101c30;color:#cfe0f4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;border-top:1px solid #22385c}
+#dtagCurrent{color:#ffd97a}
+#dtagCurrent .dtagDef{color:#9db4d0}
+#docsDrawer .dtag{font-size:10px}
+</style>
+<script>
+window.DTAG_REG = {"被覆率": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）"}, "面積": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積（按分集計）"}, "行政区域塗り（被覆率）": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）"}, "（カバー率で塗り分け）": {"t": 2, "def": "人口カバー率＝半径圏内メッシュ人口÷自治体総人口×100"}, "塗りつぶし": {"t": 2, "def": "カバー率・被覆率による塗り分け（2次データ）"}, "地域ポリゴン": {"t": 1, "def": "原典ポリゴンをそのまま表示"}, "地点": {"t": 1, "def": "原典の地点をそのまま表示"}};
+window.DTAG_PRIMARY = ["consMetric", "hazMode", "facMode"];
+(function(){
+  function stripSuffix(t){return t.replace(/ ［[12]次］$/,'').trim();}
+  function dtagVisible(el){var n=el;while(n&&n!==document.body){if(n.style&&n.style.display==='none')return false;n=n.parentElement;}return true;}
+  function dtagBadge(){
+    var cur=document.getElementById('dtagCurrent'); if(!cur)return;
+    var found=null;
+    for(var i=0;i<window.DTAG_PRIMARY.length;i++){
+      var sel=document.getElementById(window.DTAG_PRIMARY[i]);
+      if(sel&&dtagVisible(sel)&&sel.selectedIndex>=0){
+        var lbl=stripSuffix(sel.options[sel.selectedIndex].textContent);
+        var e=window.DTAG_REG[lbl];
+        if(e){found={label:lbl,e:e};break;}
+      }
+    }
+    if(found){
+      cur.innerHTML='表示中：'+found.label+' <span class="dtag t'+found.e.t+'">'+(found.e.t===1?'1次データ':'2次データ')+'</span>'+(found.e.def?' <span class="dtagDef">'+found.e.def+'</span>':'');
+    } else cur.innerHTML='';
+    dtagChips();
+  }
+  function dtagChips(){
+    for(var i=0;i<window.DTAG_PRIMARY.length;i++){
+      var sel=document.getElementById(window.DTAG_PRIMARY[i]);
+      if(!sel||!sel.parentNode)continue;
+      var chip=document.getElementById('dtagChip-'+window.DTAG_PRIMARY[i]);
+      if(!chip){chip=document.createElement('span');chip.id='dtagChip-'+window.DTAG_PRIMARY[i];chip.style.marginLeft='6px';sel.parentNode.insertBefore(chip,sel.nextSibling);}
+      var html='';
+      if(sel.selectedIndex>=0){
+        var lbl=stripSuffix(sel.options[sel.selectedIndex].textContent);
+        var e=window.DTAG_REG[lbl];
+        if(e)html='<span class="dtag t'+e.t+'">'+(e.t===1?'1次データ':'2次データ')+'</span>';
+      }
+      if(chip.innerHTML!==html)chip.innerHTML=html;
+    }
+  }
+  var pending=false;
+  function dtagApply(){
+    document.querySelectorAll('select').forEach(function(sel){
+      Array.prototype.forEach.call(sel.options,function(o){
+        if(o.getAttribute('data-dtag'))return;
+        var e=window.DTAG_REG[o.textContent.trim()];
+        if(e){o.setAttribute('data-dtag',e.t);}
+      });
+    });
+    dtagBadge();
+  }
+  function schedule(){if(pending)return;pending=true;setTimeout(function(){pending=false;dtagApply();},250);}
+  function dtagInit(){
+    if(document.getElementById('dtagBar'))return;
+    var bar=document.createElement('div');bar.id='dtagBar';
+    bar.innerHTML='<span><span class="dtag t1">1次データ</span>出典の公表値・原典の値をそのまま表示</span><span><span class="dtag t2">2次データ</span>1次データから計算・集計した値（定義は「データについて」参照）</span><span id="dtagCurrent"></span>';
+    var anchor=document.getElementById('legend')||document.getElementById('bar');
+    if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(bar,anchor.nextSibling);
+    else if(document.body)document.body.appendChild(bar);
+    dtagApply();
+    if(document.body)new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+    document.addEventListener('change',function(){setTimeout(dtagBadge,60);},true);
+    setInterval(dtagBadge,1500);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',dtagInit);else dtagInit();
+})();
+</script>
+<!-- CMPCHART:BEGIN -->
+<script>
+// ===== 比較モードのグラフ表示 (共通スニペット) =====
+// census / housing / landuse / landprice / terrain / facility / traffic /
+// tourism / education の比較モードで共通に使う。
+// - 時系列がある指標: 自治体ごとに色分けした系列を、棒グラフ (年ごとに
+//   自治体の棒を並べる) ⇔ 折れ線 (系列を重ねる) で切り替えて表示する。
+//   切替UIは各ページの既存の折れ線⇔棒切替の流儀に合わせる
+//   (census/housing=ボタン、graph_ui系/gx系=セレクト)。
+// - 単年・単一値の指標: 自治体ごとの値を横棒で並べる (切替は出さない)。
+// - 欠測・秘匿・対象外 (null) は0として描かず、棒・点を描かない。
+//   折れ線は欠測区間で線を切る。
+// - 1次 (青) / 2次 (橙) タグは DTAG_REG (項目8) を引いてチップ表示する。
+//   指標名が登録名と異なるものは下の別名表と、呼び出し側の明示指定で補う。
+(function () {
+  'use strict';
+  var COLORS = ['#f39c12', '#2ea6c8', '#7fd069', '#e74c3c', '#b07fe8',
+                '#ffd94d', '#4dd0c4', '#f1948a', '#85c1e9', '#c9a86a'];
+  // グラフ用データの指標名 → 項目8の判定 (work/NOTES_data_tags.md) への別名。
+  // census の時系列グラフ指標は地図側指標と名前が少し違うもの、社会増減・
+  // 自然増減 (項目8の後に追加) を含む。判定根拠:
+  //  - 実数 (人口・世帯数・転入者数・出生数等) は公表値そのまま = 1次
+  //  - 世帯類型の割合・社会増加率・転入超過率・人口動態の率・自然増減数
+  //    (出生数-死亡数) はサイト側計算 = 2次
+  //    (work/migration/build_mig_series.py, work/vital/build_vital_series.py,
+  //     work/census/build_series.py の算出式で確認)
+  var TAG_ALIAS = {
+    '人口': 1, '性比（女100人当たり男）': 1,
+    '年少人口（0〜14歳）': 1, '生産年齢人口（15〜64歳）': 1, '老年人口（65歳以上）': 1,
+    '年少人口割合': 1, '老年人口割合': 1,
+    '自宅外通勤者数': 1, '通学者数': 1,
+    '核家族世帯数': 1, '単独世帯数': 1, '高齢単独世帯数': 1, '高齢夫婦世帯数': 1,
+    '夫婦のみ世帯数': 1, '夫婦と子世帯数': 1, '男親と子世帯数': 1, '女親と子世帯数': 1,
+    '三世代世帯数': 1,
+    '高齢夫婦世帯割合': 2, '夫婦のみ世帯割合': 2, '夫婦と子世帯割合': 2,
+    '男親と子世帯割合': 2, '女親と子世帯割合': 2,
+    '第1次産業就業者数': 1, '第2次産業就業者数': 1, '第3次産業就業者数': 1,
+    '転入者数（国内）': 1, '転出者数（国内）': 1, '転入超過数（国内）': 1,
+    '社会増加数': 1, '若年層（20〜39歳）転入超過数': 1,
+    '国外からの転入者数': 1, '国外への転出者数': 1,
+    '社会増加率': 2, '転入超過率': 2,
+    '出生数': 1, '死亡数': 1, '婚姻件数': 1, '離婚件数': 1,
+    '自然増減数': 2,
+    '出生率（人口千対）': 2, '死亡率（人口千対）': 2, '自然増減率（人口千対）': 2,
+    '婚姻率（人口千対）': 2, '離婚率（人口千対）': 2
+  };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function resolveTag(label, override) {
+    if (override === 1 || override === 2) return override;
+    var reg = window.DTAG_REG || {};
+    var cands = [label];
+    if (label) {
+      var s = String(label).replace(/^\d{4}年\s*/, '');
+      cands.push(s);
+      cands.push(s.replace(/\s*の(割合|件数|面積)$/, ''));
+      var sp = s.lastIndexOf(' ');
+      if (sp > 0) cands.push(s.slice(sp + 1));
+      cands.push('用途別シェア：' + s.replace(/\s*の割合$/, ''));
+    }
+    for (var i = 0; i < cands.length; i++) {
+      if (cands[i] && reg[cands[i]]) return reg[cands[i]].t;
+      if (cands[i] && TAG_ALIAS[cands[i]]) return TAG_ALIAS[cands[i]];
+    }
+    return null;
+  }
+  function tagChip(label, override) {
+    var t = resolveTag(label, override);
+    if (!t) return '';
+    return ' <span class="dtag t' + t + '" data-cmp-tag="' + t + '">' +
+      (t === 1 ? '1次データ' : '2次データ') + '</span>';
+  }
+  // 折れ線⇔棒の切替UI。style: 'buttons' (census/housing) / 'select' (他)。
+  // 時系列がない場合は切替を出さず、その旨を小さく添える。
+  function toggleHtml(type, hasSeries, style, noSeriesNote) {
+    if (!hasSeries) {
+      return '<div class="cmpChartCtl" style="font-size:12px;color:#9db4d0;margin:4px 0">' +
+        (noSeriesNote || '単年・単一値の指標のため、自治体ごとの棒グラフで表示しています。') + '</div>';
+    }
+    if (style === 'buttons') {
+      return '<div class="cmpChartCtl" style="margin:4px 0"><span style="font-size:12px;color:#9db4d0">グラフ形式</span>' +
+        '<button class="viewBtn cmpTypeBtn' + (type === 'line' ? ' active' : '') + '" data-cmp-gtype="line" type="button">折れ線</button>' +
+        '<button class="viewBtn cmpTypeBtn' + (type === 'bar' ? ' active' : '') + '" data-cmp-gtype="bar" type="button">棒グラフ</button></div>';
+    }
+    var sel = 'padding:4px 8px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px';
+    return '<div class="cmpChartCtl" style="margin:4px 0"><label style="font-size:13px">グラフ ' +
+      '<select class="cmpChartType" style="' + sel + '">' +
+      '<option value="line"' + (type === 'line' ? ' selected' : '') + '>折れ線</option>' +
+      '<option value="bar"' + (type === 'bar' ? ' selected' : '') + '>棒グラフ</option></select></label></div>';
+  }
+  function legendHtml(series) {
+    return '<div class="cmpLegend" style="font-size:12px;color:#cfe0f4;margin:2px 0 4px">' +
+      series.map(function (s, i) {
+        return '<span style="margin-right:14px"><span style="display:inline-block;width:12px;height:12px;background:' +
+          COLORS[i % COLORS.length] + ';vertical-align:middle;margin-right:4px"></span>' + esc(s.name) + '</span>';
+      }).join('') + '</div>';
+  }
+  // opts: {series:[{name,values:[num|null]}], years:[num]|null,
+  //        type:'bar'|'line', fmt:function(v)->string}
+  function chartHtml(opts) {
+    var series = opts.series || [];
+    var years = (opts.years && opts.years.length > 1) ? opts.years : null;
+    var fmt = opts.fmt || function (v) { return String(Math.round(v)); };
+    var all = [], missing = 0;
+    series.forEach(function (s) {
+      s.values.forEach(function (v) {
+        if (v != null && isFinite(v)) all.push(v); else missing++;
+      });
+    });
+    if (!series.length) return '';
+    if (!all.length) {
+      return '<p class="gnote note cmpChartNone">選択した自治体には、この指標のデータがありません' +
+        '（欠測・秘匿・対象外は0として描きません）。</p>';
+    }
+    var note = missing
+      ? '<p class="gnote note">欠測・秘匿・対象外の自治体・年（' + missing + '件）は棒・点を描かず、0として扱っていません。折れ線は欠測区間で切れています。</p>'
+      : '';
+    if (!years) return hBarHtml(series, fmt) + note;
+    if (opts.type === 'line') return legendHtml(series) + lineHtml(series, years, fmt) + note;
+    return legendHtml(series) + groupedBarHtml(series, years, fmt) + note;
+  }
+  function axisRange(all, includeZero) {
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+    if (includeZero) { lo = Math.min(0, lo); hi = Math.max(0, hi); }
+    if (hi === lo) { hi = lo + 1; if (!includeZero) lo -= 1; }
+    var pad = (hi - lo) * 0.08;
+    hi += pad; if (lo < 0 || !includeZero) lo -= pad;
+    return [lo, hi];
+  }
+  function frame(W, H, lo, hi, ml, mr, mt, mb, fmt) {
+    var iw = W - ml - mr, ih = H - mt - mb;
+    var Y = function (v) { return mt + ih - (v - lo) / (hi - lo) * ih; };
+    var s = '<svg class="cmpChartSvg" viewBox="0 0 ' + W + ' ' + H + '" ' +
+      'style="width:100%;height:auto;background:#0b1220;border:1px solid #1b2a44;border-radius:6px">';
+    for (var g = 0; g <= 4; g++) {
+      var tv = lo + (hi - lo) * g / 4, y = Y(tv);
+      s += '<line x1="' + ml + '" x2="' + (ml + iw) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) +
+        '" stroke="#1b2a44" stroke-width="1"/>';
+      s += '<text x="' + (ml - 6) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" fill="#9db4d0" font-size="11">' +
+        esc(fmt(tv)) + '</text>';
+    }
+    if (lo < 0 && hi > 0) {
+      s += '<line x1="' + ml + '" x2="' + (ml + iw) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) +
+        '" stroke="#35507a" stroke-width="1"/>';
+    }
+    return { svg: s, Y: Y, iw: iw, ih: ih };
+  }
+  function xLabels(years, ml, iw, H, grouped) {
+    var step = Math.max(1, Math.ceil(years.length / 12));
+    var s = '';
+    years.forEach(function (yr, i) {
+      if (i % step !== 0 && i !== years.length - 1) return;
+      var x = grouped
+        ? ml + iw / years.length * (i + 0.5)
+        : ml + (years.length === 1 ? iw / 2 : iw * i / (years.length - 1));
+      s += '<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="#9db4d0" font-size="11">' +
+        esc(yr) + '</text>';
+    });
+    return s;
+  }
+  function groupedBarHtml(series, years, fmt) {
+    var W = 880, H = 320, ml = 78, mr = 16, mt = 14, mb = 30;
+    var all = [];
+    series.forEach(function (s) { s.values.forEach(function (v) { if (v != null && isFinite(v)) all.push(v); }); });
+    var r = axisRange(all, true), f = frame(W, H, r[0], r[1], ml, mr, mt, mb, fmt);
+    var s = f.svg.replace('class="cmpChartSvg"', 'class="cmpChartSvg" data-cmp-chart="bar"');
+    var gw = f.iw / years.length, bw = gw * 0.78 / series.length;
+    series.forEach(function (sr, si) {
+      sr.values.forEach(function (v, i) {
+        if (v == null || !isFinite(v)) return;
+        var x = ml + gw * i + gw * 0.11 + bw * si;
+        var y0 = f.Y(0), y1 = f.Y(v);
+        s += '<rect class="cmpBar" data-name="' + esc(sr.name) + '" data-year="' + years[i] +
+          '" data-value="' + v + '" x="' + x.toFixed(1) + '" y="' + Math.min(y0, y1).toFixed(1) +
+          '" width="' + Math.max(bw - 1, 1).toFixed(1) + '" height="' + Math.max(Math.abs(y1 - y0), v === 0 ? 0 : 1).toFixed(1) +
+          '" fill="' + COLORS[si % COLORS.length] + '" opacity="0.9"><title>' +
+          esc(sr.name) + ' ' + years[i] + '年: ' + esc(fmt(v)) + '</title></rect>';
+      });
+    });
+    return s + xLabels(years, ml, f.iw, H, true) + '</svg>';
+  }
+  function lineHtml(series, years, fmt) {
+    var W = 880, H = 320, ml = 78, mr = 16, mt = 14, mb = 30;
+    var all = [];
+    series.forEach(function (s) { s.values.forEach(function (v) { if (v != null && isFinite(v)) all.push(v); }); });
+    var r = axisRange(all, false), f = frame(W, H, r[0], r[1], ml, mr, mt, mb, fmt);
+    var s = f.svg.replace('class="cmpChartSvg"', 'class="cmpChartSvg" data-cmp-chart="line"');
+    var X = function (i) { return ml + f.iw * i / (years.length - 1); };
+    series.forEach(function (sr, si) {
+      var color = COLORS[si % COLORS.length], seg = [];
+      var flush = function () {
+        if (seg.length > 1) {
+          s += '<path class="cmpLine" data-name="' + esc(sr.name) + '" d="M' +
+            seg.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' L') +
+            '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round"/>';
+        }
+        seg = [];
+      };
+      sr.values.forEach(function (v, i) {
+        if (v == null || !isFinite(v)) { flush(); return; }
+        seg.push([X(i), f.Y(v)]);
+      });
+      flush();
+      sr.values.forEach(function (v, i) {
+        if (v == null || !isFinite(v)) return;
+        s += '<circle class="cmpPt" data-name="' + esc(sr.name) + '" data-year="' + years[i] +
+          '" data-value="' + v + '" cx="' + X(i).toFixed(1) + '" cy="' + f.Y(v).toFixed(1) +
+          '" r="3" fill="' + color + '"><title>' + esc(sr.name) + ' ' + years[i] + '年: ' +
+          esc(fmt(v)) + '</title></circle>';
+      });
+    });
+    return s + xLabels(years, ml, f.iw, H, false) + '</svg>';
+  }
+  // 単一値: 自治体ごとの横棒。欠測は棒を描かず「欠測」と表示する。
+  function hBarHtml(series, fmt) {
+    var vals = series.map(function (s) { return s.values.length ? s.values[0] : null; });
+    var all = vals.filter(function (v) { return v != null && isFinite(v); });
+    var r = axisRange(all, true), lo = r[0], hi = r[1];
+    var W = 880, rowH = 34, ml = 210, mr = 130, mt = 8;
+    var H = series.length * rowH + mt + 8, iw = W - ml - mr;
+    var X = function (v) { return ml + (v - lo) / (hi - lo) * iw; };
+    var s = '<svg class="cmpChartSvg" data-cmp-chart="hbar" viewBox="0 0 ' + W + ' ' + H + '" ' +
+      'style="width:100%;height:auto;background:#0b1220;border:1px solid #1b2a44;border-radius:6px">';
+    if (lo < 0) {
+      s += '<line x1="' + X(0).toFixed(1) + '" x2="' + X(0).toFixed(1) + '" y1="' + mt + '" y2="' + (H - 8) +
+        '" stroke="#35507a" stroke-width="1"/>';
+    }
+    series.forEach(function (sr, i) {
+      var y = mt + i * rowH, v = vals[i];
+      var name = sr.name.length > 20 ? sr.name.slice(0, 19) + '…' : sr.name;
+      s += '<text x="' + (ml - 8) + '" y="' + (y + 20) + '" text-anchor="end" fill="#cfe0f4" font-size="12">' +
+        esc(name) + '<title>' + esc(sr.name) + '</title></text>';
+      if (v == null || !isFinite(v)) {
+        s += '<text class="cmpMissing" data-name="' + esc(sr.name) + '" x="' + (ml + 4) + '" y="' + (y + 20) +
+          '" fill="#5b7cae" font-size="12">欠測（データなし）</text>';
+        return;
+      }
+      var x0 = X(Math.min(0, v)), x1 = X(Math.max(0, v));
+      s += '<rect class="cmpBar" data-name="' + esc(sr.name) + '" data-value="' + v + '" x="' + x0.toFixed(1) +
+        '" y="' + (y + 6) + '" width="' + Math.max(x1 - x0, v === 0 ? 0 : 1).toFixed(1) + '" height="16" fill="' +
+        COLORS[i % COLORS.length] + '" opacity="0.9"><title>' + esc(sr.name) + ': ' + esc(fmt(v)) + '</title></rect>';
+      s += '<text x="' + (v >= 0 ? x1 + 6 : x0 - 6).toFixed(1) + '" y="' + (y + 20) + '" text-anchor="' +
+        (v >= 0 ? 'start' : 'end') + '" fill="#cfe0f4" font-size="12">' + esc(fmt(v)) + '</text>';
+    });
+    return s + '</svg>';
+  }
+  window.CMPCHART = {
+    colors: COLORS, esc: esc, resolveTag: resolveTag, tagChip: tagChip,
+    toggleHtml: toggleHtml, chartHtml: chartHtml
+  };
+})();
+
+</script>
+<!-- CMPCHART:END -->
+
+<script>
+/* グループC共通: 操作・凡例パネル開閉（初期は開） */
+(function(){var b=document.getElementById('ctlPanelBtn');if(!b)return;
+b.addEventListener('click',function(){var closed=document.body.classList.toggle('ctl-closed');
+b.setAttribute('aria-expanded',String(!closed));b.textContent='操作・凡例 '+(closed?'▸':'▾');
+if(window.map&&map.invalidateSize)setTimeout(function(){map.invalidateSize();},50);});})();
 </script>
 </body>
 </html>

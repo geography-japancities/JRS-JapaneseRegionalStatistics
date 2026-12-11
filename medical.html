@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>医療・介護 | 地理データベース</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -44,19 +47,46 @@
 #docsDrawer p.note { color: #a9c0d4; margin: 4px 0; }
 #docsClose { position: absolute; top: 12px; right: 14px; background: none; border: none; color: #cfe3f5; font-size: 20px; cursor: pointer; }
 </style>
+
+<style id="ctlPanelStyle">
+/* グループC共通 2026-12-11: 操作・凡例パネル＋微スクロール解消 */
+html,body{height:100%}
+body{display:flex;flex-direction:column;overflow:hidden}
+#tabs,#subtabs{flex:none}
+#bar{display:none}
+#main{flex:1;min-height:0;position:relative;display:flex}
+#map{flex:1;height:auto;min-height:0}
+#panel{height:auto;min-height:0}
+#graphPane{height:auto;min-height:0;flex:1}
+@media(min-width:900px){body:not(.ctl-closed) #graphPane{padding-left:340px}}
+#ctlPanel{position:absolute;top:10px;left:10px;width:300px;max-width:calc(100% - 20px);max-height:calc(100% - 20px);overflow-y:auto;overflow-x:hidden;background:rgba(10,18,32,.9);color:#e8eef7;border:1px solid #35507a;border-radius:10px;z-index:1000;box-shadow:0 4px 18px rgba(0,0,0,.5);box-sizing:border-box;font-size:13px}
+#ctlPanelBtn{display:block;width:100%;text-align:left;background:rgba(22,35,58,.95);color:#fff;border:0;padding:9px 12px;font-size:14px;font-weight:bold;cursor:pointer;border-radius:10px 10px 0 0}
+body.ctl-closed #ctlPanelBtn{border-radius:10px}
+#ctlPanelBody{padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+body.ctl-closed #ctlPanelBody{display:none}
+#ctlPanelBody>span,#ctlPanelBody>label{display:block}
+#ctlPanel select{max-width:100%;width:100%;box-sizing:border-box;padding:4px 6px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px;margin-top:2px}
+#ctlPanel input[type=range]{max-width:100%;width:100%}
+#ctlPanel #docsBtn{margin-left:0;align-self:flex-start}
+#ctlPanel #msg{display:block;line-height:1.5}
+#ctlPanel #legend{padding:8px 0 0;background:transparent;border-top:1px solid #2a3d5f;display:flex;gap:6px 10px;flex-wrap:wrap;font-size:12.5px;color:#cfe0f4}
+#ctlPanel #legend i{display:inline-block;width:12px;height:12px;margin-right:4px;border:1px solid #666;vertical-align:-1px}
+#ctlPanel #dtagBar{flex-direction:column;align-items:flex-start;gap:4px;background:transparent;border-top:1px solid #22385c;padding:8px 0 0}
+.cmpSec{margin:14px 0 4px;font-size:13px;color:#ffd94d}
+@media(min-width:700px){body:not(.ctl-closed) .leaflet-top.leaflet-left{left:320px}}
+</style>
 </head>
 <body>
-<nav id="tabs"><a href="region_map.html">地域区分</a><a href="terrain.html">自然・地形</a><a href="landuse.html">土地利用</a><a href="landprice.html">地価</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="education.html">教育</a><a href="medical.html" class="active">医療・介護</a></nav>
+<nav id="tabs"><a href="region_map.html">地域区分</a><a href="terrain.html">自然・地形</a><a href="landuse.html">土地利用</a><a href="landprice.html">地価</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html" class="active">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a></nav>
 <nav id="subtabs"><span data-subgroup="region"><a href="#medical-2nd" data-view="medical-2nd" class="active">二次医療圏</a></span></nav>
-<div id="bar">
+<div id="bar"></div>
+<div id="docsOverlay"></div>
+<aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><p class="note">出典・ライセンス・計算式・抽出方法・指標の注意点をまとめています。</p><h3>共通</h3><dl><dt>自治体</dt><dd>2020年国勢調査時点の市区町村1,896件（政令指定都市は行政区単位）。境界は国土数値情報の行政区域データに基づく。</dd><dt>データ</dt><dd>特記なきものは国土交通省「国土数値情報ダウンロードサービス」のデータセットを利用。</dd></dl><h3>二次医療圏</h3><dl><dt>出典</dt><dd>国土数値情報 A38 医療圏データ（2014年度版。A38はこの版が最新・唯一）。全国344圏。</dd><dt>方法</dt><dd>自治体の代表点（庁舎位置付近）で圏域ポリゴンを判定。代表点が外れた8件は最寄り圏へ割当（いずれもA38自身の構成自治体リストと一致）。</dd><dt>注意</dt><dd>2014年時点の圏域のため、その後の圏域再編・市町村合併は未反映。圏名は全国で重複が多いため、重複する圏には都道府県名を付記して区別している。</dd></dl><h3>1次データ／2次データの区別（項目8で追加）</h3><p><span class="dtag t1">1次データ</span> 出典の公表値・原典の属性値をそのまま用いたデータ。<span class="dtag t2">2次データ</span> 1次データをサイト側で計算・集計・按分・再構成して算出したデータ。指標セレクトの選択肢とページ上部の凡例に［1次］／［2次］を付記している。</p><p style="margin:6px 0 2px"><b>このページの2次データの定義</b></p><dl><dt style="float:none;width:auto">被覆率 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）</dd><dt style="float:none;width:auto">面積 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">原典ポリゴンと自治体の重なり面積（按分集計）</dd><dt style="float:none;width:auto">行政区域塗り（被覆率） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）</dd><dt style="float:none;width:auto">（カバー率で塗り分け） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">人口カバー率＝半径圏内メッシュ人口÷自治体総人口×100</dd><dt style="float:none;width:auto">塗りつぶし <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">カバー率・被覆率による塗り分け（2次データ）</dd></dl><p class="note">地域区分・管轄区分・指定地域への所属そのものは原典の分類・関係データ（1次データ）。施設の人口カバー率、災害・保護保全の被覆率と面積、施設件数などの自治体集計は2次データ。</p></aside>
+<div id="main"><div id="ctlPanel"><button id="ctlPanelBtn" type="button" aria-expanded="true">操作・凡例 ▾</button><div id="ctlPanelBody">
   <span id="ctlScheme"><span>方式 <select id="scheme"></select></span></span><span id="ctlMetro" style="display:none"><span>年代 <select id="metroYear"><option value="2020">2020年国勢調査</option><option value="2015">2015年国勢調査</option><option value="2010">2010年国勢調査</option></select></span></span><span id="ctlDesig" style="display:none"><span>条件不利 <select id="desig"></select></span></span><span id="ctlHaz" style="display:none"><span>災害 <select id="haz"></select></span></span><span id="ctlFac" style="display:none"><span>施設 <select id="fac"></select></span></span><span id="ctlCovR" style="display:none"><span>カバー半径 <select id="covR"></select></span></span>
   <button id="docsBtn" type="button">データについて</button>
   <span id="msg">読み込み中…</span>
-</div>
-<div id="legend"></div>
-<div id="docsOverlay"></div>
-<aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><p class="note">出典・ライセンス・計算式・抽出方法・指標の注意点をまとめています。</p><h3>共通</h3><dl><dt>自治体</dt><dd>2020年国勢調査時点の市区町村1,896件（政令指定都市は行政区単位）。境界は国土数値情報の行政区域データに基づく。</dd><dt>データ</dt><dd>特記なきものは国土交通省「国土数値情報ダウンロードサービス」のデータセットを利用。</dd></dl><h3>二次医療圏</h3><dl><dt>出典</dt><dd>国土数値情報 A38 医療圏データ（2014年度版。A38はこの版が最新・唯一）。全国344圏。</dd><dt>方法</dt><dd>自治体の代表点（庁舎位置付近）で圏域ポリゴンを判定。代表点が外れた8件は最寄り圏へ割当（いずれもA38自身の構成自治体リストと一致）。</dd><dt>注意</dt><dd>2014年時点の圏域のため、その後の圏域再編・市町村合併は未反映。圏名は全国で重複が多いため、重複する圏には都道府県名を付記して区別している。</dd></dl></aside>
-<div id="main">
+<div id="legend"></div></div></div>
   <div id="map"></div>
   <aside id="panel"><div class="empty">地図上の自治体をクリックすると、ここに情報が表示されます。</div></aside>
 </div>
@@ -75,7 +105,7 @@ SCHEMES['大都市圏・都市圏（2020年国勢調査）'] = {};
 
 const HAZ_NAMES = ["洪水浸水想定区域", "土砂災害警戒区域", "土砂災害特別警戒区域", "津波浸水想定区域", "高潮浸水想定区域", "地すべり防止区域", "急傾斜地崩壊危険区域", "災害危険区域", "砂防指定地", "雨水出水浸水想定区域"];
 
-const FAC_NAMES = ["工業用地", "公共施設", "発電施設", "医療機関", "市町村役場等及び公的集会施設", "燃料給油所", "福祉施設", "廃棄物処理施設", "研究機関", "消防署", "警察署", "上水道関連施設", "下水道関連施設", "地場産業関連施設", "ニュータウン", "文化施設", "国・都道府県の機関", "学校", "郵便局", "物流拠点", "集客施設", "市区町村役場", "道の駅"];
+const FAC_NAMES = ["工業用地", "公共施設", "発電施設", "医療機関", "市町村役場等及び公的集会施設", "燃料給油所", "福祉施設", "廃棄物処理施設", "研究機関", "消防署", "警察署", "上水道関連施設", "下水道関連施設", "地場産業関連施設", "ニュータウン", "文化施設", "国・都道府県の機関", "学校", "郵便局", "物流拠点", "集客施設", "市区町村役場"];
 const FAC_L05 = 0;
 
 
@@ -122,7 +152,12 @@ L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',
 let layer = null, selected = null;
 const $ = id => document.getElementById(id);
 const sel = $('scheme');
-Object.keys(SCHEMES).filter(s=>!METRO_SETS[s]).forEach(s=>{ const o=document.createElement('option'); o.textContent=s; sel.appendChild(o); });
+/* optgroup化: 地方区分／国家機関の管轄／インフラ */
+const SCHEME_GROUPS=[['地方区分',['標準8地方区分','衆議院比例ブロック']],['国家機関の管轄',null],['インフラ',['電力エリア']]];
+{ const names=Object.keys(SCHEMES).filter(s=>!METRO_SETS[s]); const used=new Set();
+  SCHEME_GROUPS.forEach(([label,list])=>{ const items=list?list.filter(n=>names.includes(n)):names.filter(n=>!used.has(n)&&n!=='電力エリア');
+    if(!items.length)return; const g=document.createElement('optgroup'); g.label=label;
+    items.forEach(n=>{ used.add(n); const o=document.createElement('option'); o.textContent=n; g.appendChild(o); }); sel.appendChild(g); }); }
 function regionOf(scheme, f){
   const ms = METRO_SETS[scheme];
   if(ms){
@@ -281,17 +316,17 @@ function draw(){
     };
     const covLegend =
       `<span><span class="sw" style="background:#39424e"></span>なし・0%</span>` +
-      `<span><span class="sw" style="background:#c7e9b4"></span>0超〜25%</span>` +
-      `<span><span class="sw" style="background:#7fcdbb"></span>25〜50%</span>` +
+      `<span><span class="sw" style="background:#20507e"></span>0超〜25%</span>` +
+      `<span><span class="sw" style="background:#2c7fb8"></span>25〜50%</span>` +
       `<span><span class="sw" style="background:#41b6c4"></span>50〜75%</span>` +
-      `<span><span class="sw" style="background:#2c7fb8"></span>75〜90%</span>` +
-      `<span><span class="sw" style="background:#253494"></span>90%超</span>`;
+      `<span><span class="sw" style="background:#7fcdbb"></span>75〜90%</span>` +
+      `<span><span class="sw" style="background:#d9f0c0"></span>90%超</span><span>明るいほど率が高い（優れている方を明るく表示）</span>`;
     if (isPub){
       let nCov = 0;
       GJ.features.forEach(f=>{ if((FAC_PUB[f.properties.code]||{})[fi]) nCov++; });
       const r = covRadius();
       const rl = r >= 1000 ? (r/1000) + 'km' : r + 'm';
-      const fcolor = cv => (cv == null || cv === 0) ? '#39424e' : cv<=25 ? '#c7e9b4' : cv<=50 ? '#7fcdbb' : cv<=75 ? '#41b6c4' : cv<=90 ? '#2c7fb8' : '#253494';
+      const fcolor = cv => (cv == null || cv === 0) ? '#39424e' : cv<=25 ? '#20507e' : cv<=50 ? '#2c7fb8' : cv<=75 ? '#41b6c4' : cv<=90 ? '#7fcdbb' : '#d9f0c0';
       layer = L.geoJSON(GJ, {
         style: f => { return {color:'#0b1220', weight:0.5, fillColor: fcolor(pubCov(f.properties.code, fi)), fillOpacity:0.85}; },
         onEachFeature: clickFac
@@ -303,7 +338,7 @@ function draw(){
     let nCov = 0;
     GJ.features.forEach(f=>{ const e=(FAC[f.properties.code]||{})[fi]; if(e) nCov++; });
     if (isL05){
-      const fcolor = r => !r ? '#39424e' : r<=25 ? '#c7e9b4' : r<=50 ? '#7fcdbb' : r<=75 ? '#41b6c4' : r<=90 ? '#2c7fb8' : '#253494';
+      const fcolor = r => !r ? '#39424e' : r<=25 ? '#20507e' : r<=50 ? '#2c7fb8' : r<=75 ? '#41b6c4' : r<=90 ? '#7fcdbb' : '#d9f0c0';
       const fval = f => { const e=(FAC[f.properties.code]||{})[fi]; if(!e) return 0; return f.properties.area ? 100*e[1]/f.properties.area : 0; };
       layer = L.geoJSON(GJ, {
         style: f => { return {color:'#0b1220', weight:0.5, fillColor: fcolor(fval(f)), fillOpacity:0.85}; },
@@ -313,7 +348,7 @@ function draw(){
       $('msg').textContent = `施設「${fname}」の面積割合: 対象 ${nCov} 市町村（工業用地 ${FAC_NAT[fi][0].toLocaleString()}区域・${FAC_NAT[fi][1].toLocaleString()} km²）`;
       return;
     }
-    const ccolor = n => !n ? '#39424e' : n===1 ? '#d0d1e6' : n<=3 ? '#a6bddb' : n<=5 ? '#74a9cf' : n<=10 ? '#3690c0' : n<=20 ? '#0570b0' : n<=50 ? '#034e7b' : '#023858';
+    const ccolor = n => !n ? '#39424e' : n===1 ? '#023858' : n<=3 ? '#034e7b' : n<=5 ? '#0570b0' : n<=10 ? '#3690c0' : n<=20 ? '#74a9cf' : n<=50 ? '#a6bddb' : '#e8f0fa';
     const cval = f => { const e=(FAC[f.properties.code]||{})[fi]; return e ? e[0] : 0; };
     layer = L.geoJSON(GJ, {
       style: f => { return {color:'#0b1220', weight:0.5, fillColor: ccolor(cval(f)), fillOpacity:0.85}; },
@@ -321,13 +356,13 @@ function draw(){
     }).addTo(map);
     $('legend').innerHTML =
       `<span><span class="sw" style="background:#39424e"></span>なし・0件</span>` +
-      `<span><span class="sw" style="background:#d0d1e6"></span>1件</span>` +
-      `<span><span class="sw" style="background:#a6bddb"></span>2〜3件</span>` +
-      `<span><span class="sw" style="background:#74a9cf"></span>4〜5件</span>` +
+      `<span><span class="sw" style="background:#023858"></span>1件</span>` +
+      `<span><span class="sw" style="background:#034e7b"></span>2〜3件</span>` +
+      `<span><span class="sw" style="background:#0570b0"></span>4〜5件</span>` +
       `<span><span class="sw" style="background:#3690c0"></span>6〜10件</span>` +
-      `<span><span class="sw" style="background:#0570b0"></span>11〜20件</span>` +
-      `<span><span class="sw" style="background:#034e7b"></span>21〜50件</span>` +
-      `<span><span class="sw" style="background:#023858"></span>51件〜</span>`;
+      `<span><span class="sw" style="background:#74a9cf"></span>11〜20件</span>` +
+      `<span><span class="sw" style="background:#a6bddb"></span>21〜50件</span>` +
+      `<span><span class="sw" style="background:#e8f0fa"></span>51件〜</span><span>明るいほど件数が多い</span>`;
     $('msg').textContent = `施設「${fname}」の件数: 対象 ${nCov} 市町村（全国 ${FAC_NAT[fi][0].toLocaleString()}件）`;
     return;
   }
@@ -356,7 +391,7 @@ function draw(){
       `<span><span class="sw" style="background:#fd8d3c"></span>1〜5%</span>` +
       `<span><span class="sw" style="background:#f16913"></span>5〜15%</span>` +
       `<span><span class="sw" style="background:#d94801"></span>15〜30%</span>` +
-      `<span><span class="sw" style="background:#8c2d04"></span>30%超</span>`;
+      `<span><span class="sw" style="background:#8c2d04"></span>30%超</span><span>明るいほど被覆率が低い（優れている方を明るく表示）</span>`;
     $('msg').textContent = `災害「${hname}」: 被覆あり ${nCov} 市町村` + (nFull ? `（うち被覆率100% ${nFull}）` : '');
     return;
   }
@@ -408,7 +443,7 @@ sel.addEventListener('change', ()=>{ draw(); if (lastFeature) showInfo(lastFeatu
 // ---------- 大タブ／小タブ ----------
 const FAC_GROUPS = {
   'facility-admin': ['国・都道府県の機関','市区町村役場','市町村役場等及び公的集会施設','警察署','消防署','郵便局'],
-  'facility-public': ['公共施設','医療機関','福祉施設','文化施設','学校','道の駅'],
+  'facility-public': ['公共施設','医療機関','福祉施設','文化施設','学校'],
   'facility-other': ['工業用地','発電施設','燃料給油所','廃棄物処理施設','研究機関','上水道関連施設','下水道関連施設','地場産業関連施設','ニュータウン','物流拠点','集客施設']};
 const FAC_GROUP_LABELS = {'facility-admin':'一般行政機関','facility-public':'公共利用施設','facility-other':'その他の施設'};
 const VIEW_MAJOR = {'medical-2nd':'region'};
@@ -418,7 +453,9 @@ let lastFeature = null;
 function curScheme(){ return view === 'region-metro' ? METRO_KEY($('metroYear').value) : sel.value; }
 function setFacOptions(v){
   facSel.innerHTML = '';
-  FAC_GROUPS[v].forEach(n=>{ const o = document.createElement('option'); o.value = n; o.textContent = n; facSel.appendChild(o); });
+  const _fg = document.createElement('optgroup'); _fg.label = (typeof FAC_GROUP_LABELS !== 'undefined' && FAC_GROUP_LABELS[v]) || '施設';
+  FAC_GROUPS[v].forEach(n=>{ const o = document.createElement('option'); o.value = n; o.textContent = n; _fg.appendChild(o); });
+  facSel.appendChild(_fg);
 }
 function setView(v){
   if (!VIEW_MAJOR[v]) v = 'medical-2nd';
@@ -509,6 +546,86 @@ document.getElementById('docsOverlay').addEventListener('click', closeDocs);
   rz.addEventListener('dblclick', () => { manual = false; panel.style.maxWidth = ''; autoFit(); });
   setTimeout(autoFit, 600);
 })();
+</script>
+<style>
+.dtag{display:inline-block;padding:0 6px;border-radius:3px;font-size:10.5px;font-weight:bold;margin:0 2px;vertical-align:1px;color:#fff;white-space:nowrap}
+.dtag.t1{background:#1f6fb2}.dtag.t2{background:#e4572e}
+#dtagBar{padding:5px 8px;background:#101c30;color:#cfe0f4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;border-top:1px solid #22385c}
+#dtagCurrent{color:#ffd97a}
+#dtagCurrent .dtagDef{color:#9db4d0}
+#docsDrawer .dtag{font-size:10px}
+</style>
+<script>
+window.DTAG_REG = {"被覆率": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）"}, "面積": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積（按分集計）"}, "行政区域塗り（被覆率）": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）"}, "（カバー率で塗り分け）": {"t": 2, "def": "人口カバー率＝半径圏内メッシュ人口÷自治体総人口×100"}, "塗りつぶし": {"t": 2, "def": "カバー率・被覆率による塗り分け（2次データ）"}, "地域ポリゴン": {"t": 1, "def": "原典ポリゴンをそのまま表示"}, "地点": {"t": 1, "def": "原典の地点をそのまま表示"}};
+window.DTAG_PRIMARY = ["consMetric", "hazMode", "facMode"];
+(function(){
+  function stripSuffix(t){return t.replace(/ ［[12]次］$/,'').trim();}
+  function dtagVisible(el){var n=el;while(n&&n!==document.body){if(n.style&&n.style.display==='none')return false;n=n.parentElement;}return true;}
+  function dtagBadge(){
+    var cur=document.getElementById('dtagCurrent'); if(!cur)return;
+    var found=null;
+    for(var i=0;i<window.DTAG_PRIMARY.length;i++){
+      var sel=document.getElementById(window.DTAG_PRIMARY[i]);
+      if(sel&&dtagVisible(sel)&&sel.selectedIndex>=0){
+        var lbl=stripSuffix(sel.options[sel.selectedIndex].textContent);
+        var e=window.DTAG_REG[lbl];
+        if(e){found={label:lbl,e:e};break;}
+      }
+    }
+    if(found){
+      cur.innerHTML='表示中：'+found.label+' <span class="dtag t'+found.e.t+'">'+(found.e.t===1?'1次データ':'2次データ')+'</span>'+(found.e.def?' <span class="dtagDef">'+found.e.def+'</span>':'');
+    } else cur.innerHTML='';
+    dtagChips();
+  }
+  function dtagChips(){
+    for(var i=0;i<window.DTAG_PRIMARY.length;i++){
+      var sel=document.getElementById(window.DTAG_PRIMARY[i]);
+      if(!sel||!sel.parentNode)continue;
+      var chip=document.getElementById('dtagChip-'+window.DTAG_PRIMARY[i]);
+      if(!chip){chip=document.createElement('span');chip.id='dtagChip-'+window.DTAG_PRIMARY[i];chip.style.marginLeft='6px';sel.parentNode.insertBefore(chip,sel.nextSibling);}
+      var html='';
+      if(sel.selectedIndex>=0){
+        var lbl=stripSuffix(sel.options[sel.selectedIndex].textContent);
+        var e=window.DTAG_REG[lbl];
+        if(e)html='<span class="dtag t'+e.t+'">'+(e.t===1?'1次データ':'2次データ')+'</span>';
+      }
+      if(chip.innerHTML!==html)chip.innerHTML=html;
+    }
+  }
+  var pending=false;
+  function dtagApply(){
+    document.querySelectorAll('select').forEach(function(sel){
+      Array.prototype.forEach.call(sel.options,function(o){
+        if(o.getAttribute('data-dtag'))return;
+        var e=window.DTAG_REG[o.textContent.trim()];
+        if(e){o.setAttribute('data-dtag',e.t);}
+      });
+    });
+    dtagBadge();
+  }
+  function schedule(){if(pending)return;pending=true;setTimeout(function(){pending=false;dtagApply();},250);}
+  function dtagInit(){
+    if(document.getElementById('dtagBar'))return;
+    var bar=document.createElement('div');bar.id='dtagBar';
+    bar.innerHTML='<span><span class="dtag t1">1次データ</span>出典の公表値・原典の値をそのまま表示</span><span><span class="dtag t2">2次データ</span>1次データから計算・集計した値（定義は「データについて」参照）</span><span id="dtagCurrent"></span>';
+    var anchor=document.getElementById('legend')||document.getElementById('bar');
+    if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(bar,anchor.nextSibling);
+    else if(document.body)document.body.appendChild(bar);
+    dtagApply();
+    if(document.body)new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+    document.addEventListener('change',function(){setTimeout(dtagBadge,60);},true);
+    setInterval(dtagBadge,1500);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',dtagInit);else dtagInit();
+})();
+</script>
+
+<script>
+/* グループC共通: 操作・凡例パネル開閉（初期は開） */
+(function(){var b=document.getElementById('ctlPanelBtn');if(!b)return;
+b.addEventListener('click',function(){var closed=document.body.classList.toggle('ctl-closed');
+b.setAttribute('aria-expanded',String(!closed));b.textContent='操作・凡例 '+(closed?'▸':'▾');
+if(window.map&&map.invalidateSize)setTimeout(function(){map.invalidateSize();},50);});})();
 </script>
 </body>
 </html>

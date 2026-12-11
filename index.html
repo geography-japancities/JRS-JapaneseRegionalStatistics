@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>地理データベース</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   body { margin: 0; background: #0b1220; color: #d7e5f2; font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif; }
   .wrap { max-width: 880px; margin: 0 auto; padding: 48px 20px 64px; }
@@ -19,7 +22,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>地理データベース</h1>
+  <h1 style="display:flex;align-items:center;gap:14px"><img src="favicon.svg" alt="" width="44" height="44" style="border-radius:10px">地理データベース</h1>
   <p class="lead">全国1,896市区町村を対象に、国土数値情報・政府統計などの公的データを自治体単位で集計し、地図で比較できるようにした個人データベースです。見たいテーマを選んでください。</p>
   <div class="grid">
     <a class="card" href="region_map.html"><div class="t">地域区分</div><div class="d">国家機関の管轄区分24方式、都市圏、条件不利地域、災害地域の被覆率</div></a>
@@ -28,8 +31,18 @@
     <a class="card" href="landprice.html"><div class="t">地価</div><div class="d">公示地価・都道府県地価調査の地点と自治体別集計</div></a>
     <a class="card" href="facility.html"><div class="t">施設</div><div class="d">行政機関・公共施設・学校など23種の施設件数と人口カバー率</div></a>
     <a class="card" href="traffic.html"><div class="t">交通</div><div class="d">道路・バス・鉄道・空港・港湾など20データセットの延長・件数・乗降客数</div></a>
+<a class="card" href="tourism.html"><div class="t">観光</div><div class="d">都道府県指定文化財・世界遺産・観光資源・宿泊容量・地域資源（国土数値情報）</div></a>
     <a class="card" href="education.html"><div class="t">教育</div><div class="d">小学校区・中学校区の分布と自治体別の学区一覧</div></a>
     <a class="card" href="medical.html"><div class="t">医療・介護</div><div class="d">二次医療圏（全国344圏）の管轄範囲</div></a>
+    <a class="card" href="census.html"><div class="t">人口・世帯</div><div class="d">国勢調査の人口・年齢・世帯・外国人・就業・通勤通学、人口移動報告の社会増減、人口動態統計の自然増減</div></a>
+    <a class="card" href="housing.html"><div class="t">住宅・土地（住宅・土地統計調査）</div><div class="d">住宅総数・空き家率・建て方・構造・建築時期・所有の関係（2003〜2023年、対象は市・区と人口1万5千人以上の町村）</div></a>
+    <a class="card" href="economy.html"><div class="t">経済</div><div class="d">事業所・企業（経済センサス等2001〜2024年）、商業、製造業、工場立地（都道府県単位1974〜2025年）、県民計算（2011〜2023年度）、市町村民計算（公表30府県）、地域経済循環（RESAS）</div></a>
+  </div>
+  <div style="margin-top:28px;background:#0e1a29;border:1px solid #1e3a56;border-radius:10px;padding:14px 20px;font-size:13px;line-height:1.9">
+    <span style="display:inline-block;padding:0 6px;border-radius:3px;font-size:10.5px;font-weight:bold;color:#fff;background:#1f6fb2">1次データ</span>
+    出典の公表値・原典の属性値をそのまま用いたデータ　
+    <span style="display:inline-block;padding:0 6px;border-radius:3px;font-size:10.5px;font-weight:bold;color:#fff;background:#e4572e">2次データ</span>
+    1次データをサイト側で計算・集計・按分して算出したデータ（割合・密度・カバー率・平均値など。定義は各ページの「データについて」に明記）
   </div>
   <footer>データ出典：国土数値情報（国土交通省）ほか。自治体境界は2020年時点の1,896市区町村。各ページの「データについて」に出典・計算方法・注意点を記載しています。</footer>
 </div>
