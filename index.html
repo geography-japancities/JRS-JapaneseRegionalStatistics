@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<script>/*2026-12-16 FOUC対策:描画前にテーマ確定*/try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<style>/*critical:タブ左詰め・背景ちらつき防止*/html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}#tabs,#midtabs,#subtabs{display:grid;gap:4px}#tabs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}#midtabs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#subtabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>地理データベース</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -15,12 +17,12 @@
   body { margin: 0; background: #0b1220; color: #d7e5f2; font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif; }
   .wrap { max-width: 880px; margin: 0 auto; padding: 48px 20px 64px; }
   h1 { font-size: 28px; margin: 0 0 8px; letter-spacing: .04em; }
-  .lead { color: #9db8d2; font-size: 14px; line-height: 1.8; margin: 0 0 36px; }
+  .lead { color: #9db8d2; font-size: 15px; line-height: 1.8; margin: 0 0 36px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
   a.card, div.card { display: block; background: #0e1a29; border: 1px solid #1e3a56; border-radius: 10px; padding: 18px 20px; color: #d7e5f2; text-decoration: none; transition: border-color .15s, background .15s; }
   a.card:hover { border-color: #2ea6c8; background: #12253c; }
-  a.card .t, div.card .t { font-size: 17px; font-weight: bold; margin-bottom: 6px; }
-  a.card .d, div.card .d { font-size: 12.5px; color: #9db8d2; line-height: 1.7; }
+  a.card .t, div.card .t { font-size:18px; font-weight: bold; margin-bottom: 6px; }
+  a.card .d, div.card .d { font-size:13px; color: #9db8d2; line-height: 1.7; }
   footer { margin-top: 40px; font-size: 12px; color: #5f7a99; line-height: 1.8; }
   div.card .d a { color: #7fd4f2; }
 </style>
@@ -45,12 +47,13 @@
     <a class="card" href="finance.html"><div class="t">財政</div><div class="d">市町村・都道府県決算（地方財政状況調査2008〜2024年度）の歳入・歳出内訳、財政力指数・経常収支比率・健全化判断比率・ラスパイレス指数、ふるさと納税受入（2008〜2025年度）と住民税控除</div></a>
   </div>
   <div style="margin-top:28px;background:#0e1a29;border:1px solid #1e3a56;border-radius:10px;padding:14px 20px;font-size:13px;line-height:1.9">
-    <span style="display:inline-block;padding:0 6px;border-radius:3px;font-size:10.5px;font-weight:bold;color:#fff;background:#1f6fb2">1次データ</span>
+    <span style="display:inline-block;padding:0 6px;border-radius:3px;font-size:11px;font-weight:bold;color:#fff;background:#1f6fb2">1次データ</span>
     出典の公表値・原典の属性値をそのまま用いたデータ　
-    <span style="display:inline-block;padding:0 6px;border-radius:3px;font-size:10.5px;font-weight:bold;color:#fff;background:#e4572e">2次データ</span>
+    <span style="display:inline-block;padding:0 6px;border-radius:3px;font-size:11px;font-weight:bold;color:#fff;background:#e4572e">2次データ</span>
     1次データをサイト側で計算・集計・按分して算出したデータ（割合・密度・カバー率・平均値など。定義は各ページの「データについて」に明記）
   </div>
   <footer>データ出典：国土数値情報（国土交通省）ほか。自治体境界は2020年時点の1,896市区町村。各ページの「データについて」に出典・計算方法・注意点を記載しています。</footer>
 </div>
+<script src="ui_common.js"></script>
 </body>
 </html>

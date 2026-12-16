@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script>/*2026-12-16 FOUC対策:描画前にテーマ確定*/try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<style>/*critical:タブ左詰め・背景ちらつき防止*/html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}#tabs,#midtabs,#subtabs{display:grid;gap:4px}#tabs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}#midtabs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#subtabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}</style>
+<title>地理データベース マップ確認</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  body{margin:0;font-family:sans-serif}
+  #bar{padding:8px;background:#10243e;color:#fff;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  #bar input{width:340px;max-width:90vw;padding:4px}
+  #bar select,#bar button{padding:4px 8px}
+  #map{height:calc(100vh - 52px)}
+  #msg{font-size:13px;color:#ffd97a}
+  .pop b{font-size:15px}
+  .pop small{color:#555}
+</style>
+</head>
+<body>
+<div id="bar">
+  <span>Supabase URL <input id="url" placeholder="https://xxxxx.supabase.co"></span>
+  <span>anon key <input id="key" placeholder="eyJ..."></span>
+  <button id="load">読み込む</button>
+  <select id="typeFilter"><option value="">すべての種別</option></select>
+  <span id="msg">URLとキーはこのPCの中だけに保存されます</span>
+</div>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map = L.map('map').setView([37.5, 138.0], 6);
+window.map=map;/*2026-12-16 カメラ記憶用*/
+L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',
+  {attribution:'地図: 地理院タイル（国土地理院）', maxZoom:18}).addTo(map);
+let layer = L.layerGroup().addTo(map);
+let entries = [];
+const COLORS = {prefecture:'#e74c3c', municipality:'#2471a3', ward:'#7d3c98',
+  region:'#f39c12', river:'#1abc9c', mountain:'#935116', lake:'#2e86c1',
+  island:'#148f77', watershed:'#16a085', other:'#555'};
+const $ = id => document.getElementById(id);
+$('url').value = localStorage.getItem('sb_url') || '';
+$('key').value = localStorage.getItem('sb_key') || '';
+
+async function fetchAll(path){
+  const base = $('url').value.trim().replace(/\/+$/,'').replace(/\/rest\/v1$/,'');
+  const key = $('key').value.trim();
+  const out = []; const size = 1000;
+  for(let from=0;; from+=size){
+    const r = await fetch(`${base}/rest/v1/${path}`, {headers:{
+      apikey:key, Authorization:'Bearer '+key,
+      Range:`${from}-${from+size-1}`}});
+    if(!r.ok) throw new Error(await r.text());
+    const rows = await r.json();
+    out.push(...rows);
+    if(rows.length < size) break;
+  }
+  return out;
+}
+function draw(){
+  layer.clearLayers();
+  const f = $('typeFilter').value;
+  let n = 0;
+  for(const e of entries){
+    if(f && e.entry_type !== f) continue;
+    if(e.lat == null || e.lng == null) continue;
+    n++;
+    const c = COLORS[e.entry_type] || COLORS.other;
+    const m = L.circleMarker([e.lat, e.lng],
+      {radius: e.entry_type==='region'?9:5, color:c, fillColor:c, fillOpacity:.75, weight:1});
+    const attrs = e.attributes ? Object.entries(e.attributes)
+      .map(([k,v])=>`${k}: ${Array.isArray(v)? v.join('、') : v}`).join('<br>') : '';
+    m.bindPopup(`<div class="pop"><b>${e.name}</b><br><small>${e.entry_type}`+
+      `${e.pref_code? ' / 県コード '+e.pref_code:''}${e.muni_code? ' / 市区町村コード '+e.muni_code:''}</small>`+
+      `${attrs? '<br>'+attrs:''}${e.description? '<br>'+e.description:''}</div>`);
+    m.addTo(layer);
+  }
+  $('msg').textContent = `${n}件を表示中（全${entries.length}件）`;
+}
+$('typeFilter').addEventListener('change', draw);
+$('load').addEventListener('click', async ()=>{
+  try{
+    localStorage.setItem('sb_url', $('url').value.trim());
+    localStorage.setItem('sb_key', $('key').value.trim());
+    $('msg').textContent = '読み込み中…';
+    entries = await fetchAll('entries?select=*');
+    const types = [...new Set(entries.map(e=>e.entry_type))].sort();
+    $('typeFilter').innerHTML = '<option value="">すべての種別</option>' +
+      types.map(t=>`<option>${t}</option>`).join('');
+    draw();
+  }catch(err){ $('msg').textContent = 'エラー: ' + err.message; }
+});
+if($('url').value && $('key').value) $('load').click();
+</script>
+<script src="ui_common.js"></script>
+</body>
+</html>

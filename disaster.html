@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<script>/*2026-12-16 FOUC対策:描画前にテーマ確定*/try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<style>/*critical:タブ左詰め・背景ちらつき防止*/html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}#tabs,#midtabs,#subtabs{display:grid;gap:4px}#tabs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}#midtabs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#subtabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}</style>
 <title>災害 | 地理データベース</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
@@ -24,9 +26,9 @@
   #main{display:flex}
   #map{flex:1;height:calc(100vh - 133px);background:#0b1220}
   #panel{width:350px;max-width:42vw;height:calc(100vh - 133px);overflow-y:auto;background:#0d1626;border-left:1px solid #35507a;padding:14px;box-sizing:border-box}
-  #panel h2{margin:0 0 2px;font-size:21px}
+  #panel h2{margin:0 0 2px;font-size:18px}
   #panel .sub{color:#9db4d0;font-size:13px;margin-bottom:10px}
-  #panel h3{margin:16px 0 6px;font-size:14px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
+  #panel h3{margin:16px 0 6px;font-size:15px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
   #panel table{border-collapse:collapse;width:100%;font-size:13px}
   #panel td{padding:3px 6px 3px 0;vertical-align:top;border-bottom:1px solid #1b2a44}
   #panel td.k{color:#9db4d0;white-space:nowrap;width:42%}
@@ -63,9 +65,9 @@
   #bar{gap:6px 10px}
   #bar>span{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;background:#101c30;border:1px solid #22385c;border-radius:6px;padding:3px 8px}
   #bar select{max-width:min(440px,54vw)}
-  #msg{flex:1 1 260px;min-width:0;line-height:1.5;font-size:12.5px;background:none;border:none;padding:0}
-  #legend{gap:4px 10px;align-items:center;font-size:12.5px;border-top:1px solid #1b2a44}
-  #dtagBar{padding:4px 8px;font-size:12.5px}
+  #msg{flex:1 1 260px;min-width:0;line-height:1.5;font-size:13px;background:none;border:none;padding:0}
+  #legend{gap:4px 10px;align-items:center;font-size:13px;border-top:1px solid #1b2a44}
+  #dtagBar{padding:4px 8px;font-size:13px}
   #panel h3,#graphPanel h3{margin-top:14px}
   #panel td.v,#graphPanel td.v{text-align:right;white-space:nowrap}
 </style>
@@ -76,7 +78,7 @@
 #graphView .gh:first-child{margin-top:0}
 #graphView .gnote{font-size:12px;color:#9db4d0;line-height:1.7;margin:6px 0}
 #graphView .grank{display:inline-block;font-size:12px;color:#cfe0f4;background:#16233a;border:1px solid #2a3d5f;border-radius:6px;padding:4px 10px;margin:8px 0 2px}
-#graphView table.gt{border-collapse:collapse;font-size:12.5px;margin:6px 0}
+#graphView table.gt{border-collapse:collapse;font-size:13px;margin:6px 0}
 #graphView table.gt th,#graphView table.gt td{border:1px solid #1b2a44;padding:3px 8px;text-align:right;white-space:nowrap}
 #graphView table.gt th{background:#16233a;color:#cfe0f4;text-align:center}
 #graphView table.gt td:first-child{color:#9db4d0;text-align:left}
@@ -93,7 +95,7 @@
 #ctlGraph button.gact{background:#f39c12;color:#0b1220;font-weight:bold}
 /* GRAPHUI:END */
 </style>
-<style id="unified-layout">
+<style>
 /* 統一レイアウト(2026-12-14): 全ページ共通のタブ・スクロール・高さ計算。
    bodyをflex縦並びにし、タブ類は自然高さ、#main/#graphMainが残り全部を使う。
    calc(100vh - Npx) 方式のページ間差(178/133px等)と中タブ追加時のずれを解消。 */
@@ -112,11 +114,12 @@ html,body{height:100dvh;overflow:hidden}
 
 
 </style>
+<script src="geo_pref_scale.js"></script>
 </head>
 <body>
 <nav id="tabs"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html" class="active">災害</a><a href="energy.html">エネルギー・発電</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a></nav>
 <nav id="subtabs"><span data-subgroup="disaster"><a href="#disaster-hazard" data-view="hazard" class="active">災害地域</a><a href="#disaster-quake" data-view="quake">活断層・地震</a><a href="#disaster-detail" data-view="terrain65">地震・火山・降雪詳細</a></span></nav>
-<div id="bar">
+<div id="bar"><span class="ctl" id="unitWrap">表示単位 <select id="unitSel"><option value="muni">市区町村</option><option value="pref">都道府県</option></select></span>
   <span class="ctl" id="ctlHaz" style="display:none"><span>災害 <select id="haz"></select></span> <span>表示 <select id="hazMode"><option value="fill">行政区域塗り（被覆率）</option><option value="poly">地域ポリゴン</option></select></span><span class="legend" id="hazLegend"></span></span>
   <span class="ctl" id="ctlWater" style="display:none">
     <label><input type="checkbox" id="showRivers" checked> 河川（水系で色分け）</label>
@@ -130,7 +133,7 @@ html,body{height:100dvh;overflow:hidden}
   <span class="ctl" id="ctlElev" style="display:none">
     <span>傾斜の誇張 <input type="range" id="exagg" min="0" max="2.5" step="0.1" value="1.2"> <b id="exaggVal">1.2</b>倍</span>
     <span>カメラの傾き <input type="range" id="pitch" min="0" max="80" step="1" value="0"> <b id="pitchVal">0</b>°</span>
-    <span>表示単位 <select id="unitSel"><option value="muni">市区町村</option><option value="pref">都道府県</option></select></span>
+    
     <span>指標 <select id="elevMetric">
       <optgroup label="標高"><option value="mean">平均標高</option>
       <option value="max">最高標高</option>
@@ -309,13 +312,13 @@ function luValue(code, metric){
   return null;
 }
 const SCALE_SHARE = {stops:[1,3,10,25,50,75], colors:['#4a1a08','#8c2d04','#d94801','#f16913','#fd8d3c','#fdae6b','#ffffcc']}; // 明るいほど大きい。境界は分位数を参考に低値側を細分
-const SCALE_01 = {stops:[0.2,0.4,0.6,0.8], colors:['#08306b','#2171b5','#6baed6','#c6dbef','#ffffff']};
+const SCALE_01 = {stops:[0.2,0.4,0.6,0.8], colors:['#0b2a4a','#2171b5','#6baed6','#c6dbef','#ffffff']};
 const SCALE_RATIO = {stops:[0.5,0.8,1,1.5,2], colors:['#2166ac','#92c5de','#f7f7f7','#f4a582','#d6604d','#b2182b']};
 const SCALE_DIV = {stops:[0.5,1,1.5,2], colors:['#2a1a4a','#756bb1','#9e9ac8','#bcbddc','#dadaeb','#ffffff']};
 const SCALE_POP = {stops:[5000,15000,40000,100000,250000], colors:['#4a1a08','#8c2d04','#d94801','#f16913','#fd8d3c','#ffffcc']}; // 分位数参考（中央値約4.3万人）
 const SCALE_AREA = {stops:[2,4,8,20,40], colors:['#4a1a08','#8c2d04','#d94801','#f16913','#fd8d3c','#ffffcc']}; // 分位数参考（中央値約8km²）
 const SCALE_DENS = {stops:[3000,4000,5000,7000,10000,15000], colors:['#4a1a08','#8c2d04','#d94801','#f16913','#fd8d3c','#fdae6b','#ffffcc']}; // 分位数参考（中央値約4,843人/km²）
-const SCALE_N = {stops:[1,2,3,5,10], colors:['#08306b','#08519c','#2171b5','#6baed6','#c6dbef','#ffffff']};
+const SCALE_N = {stops:[1,2,3,5,10], colors:['#0b2a4a','#08519c','#2171b5','#6baed6','#c6dbef','#ffffff']};
 const SCALE_PCT = {stops:[10,30,50,70,90], colors:['#4a1a08','#8c2d04','#d94801','#f16913','#fd8d3c','#ffffcc']};
 function luScale(metric){
   if (metric.startsWith('share_')) return SCALE_SHARE;
@@ -448,6 +451,7 @@ const map = new maplibregl.Map({
     ] }
 });
 map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-left');
+window.map=map;/*2026-12-16 カメラ記憶用*/
 // ---------- データの遅延読み込み（タブごとに別ファイル） ----------
 function setVis(id, v){ if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', v); }
 const dataPromises = {};
@@ -649,18 +653,18 @@ function basicInfoRows(p){
   `<tr><td class="k">緯度・経度</td><td>${p.lat ?? '-'} / ${p.lon ?? '-'}</td></tr>`;
 }
 const ELEV_SCALES = {
-  mean: { stops: [100, 300, 500, 800, 1200, 1800], colors: ['#1d3a1d', '#2e7d32', '#66bb6a', '#c9e29a', '#f2e6a2', '#e8c07a', '#ffffff'], fmt: v => fmt(v) + ' m' },
-  max: { stops: [500, 1000, 1500, 2000, 2500, 3000], colors: ['#1d3a1d', '#2e7d32', '#66bb6a', '#c9e29a', '#f2e6a2', '#e8c07a', '#ffffff'], fmt: v => fmt(v) + ' m' },
-  slope: { stops: [3, 8, 15, 20, 25, 30], colors: ['#ffffcc', '#a6d854', '#e5e06a', '#fdae61', '#f46d43', '#d73027', '#5a000f'], fmt: v => v + '°' },
-  steep: { stops: [1, 5, 10, 20, 35, 50], colors: ['#ffffcc', '#a6d854', '#e5e06a', '#fdae61', '#f46d43', '#d73027', '#5a000f'], fmt: v => v + '%' },
-  hab: { stops: [20, 40, 60, 80, 90, 95], colors: ['#5a000f', '#d73027', '#f46d43', '#fdae61', '#a6d854', '#66bb6a', '#eaffea'], fmt: v => v + '%' },
-  lpi3: { stops: [50, 70, 85, 95, 99], colors: ['#5a000f', '#d73027', '#fdae61', '#a6d854', '#66bb6a', '#eaffea'], fmt: v => v + '%' },
-  pp3: { stops: [0.1, 0.2, 0.3, 0.45, 0.6], colors: ['#5a000f', '#d73027', '#fdae61', '#a6d854', '#66bb6a', '#eaffea'], fmt: v => '' + v },
-  patch3: { stops: [2, 3, 4, 6, 11], colors: ['#eaffea', '#66bb6a', '#a6d854', '#fee08b', '#fdae61', '#5a000f'], fmt: v => v + 'パッチ' },
-  relief: { stops: [100, 300, 600, 1000, 1500, 2200], colors: ['#1d3a1d', '#2e7d32', '#66bb6a', '#c9e29a', '#f2e6a2', '#e8c07a', '#ffffff'], fmt: v => fmt(v) + ' m' },
-  flat3: { stops: [5, 15, 30, 50, 75, 90], colors: ['#5a000f', '#d73027', '#f46d43', '#fdae61', '#a6d854', '#66bb6a', '#eaffea'], fmt: v => v + '%' },
-  flat8: { stops: [25, 50, 70, 85, 95, 99], colors: ['#5a000f', '#d73027', '#f46d43', '#fdae61', '#a6d854', '#66bb6a', '#eaffea'], fmt: v => v + '%' },
-  steep15: { stops: [1, 5, 10, 20, 35, 50], colors: ['#ffffcc', '#a6d854', '#e5e06a', '#fdae61', '#f46d43', '#d73027', '#5a000f'], fmt: v => v + '%' },
+  mean: { stops: [100, 300, 500, 800, 1200, 1800], colors: ['#0d2b16','#14532d','#1e7a3c','#35a852','#6fce7e','#b5e7a8','#f2fbe8'], fmt: v => fmt(v) + ' m' },
+  max: { stops: [500, 1000, 1500, 2000, 2500, 3000], colors: ['#0d2b16','#14532d','#1e7a3c','#35a852','#6fce7e','#b5e7a8','#f2fbe8'], fmt: v => fmt(v) + ' m' },
+  slope: { stops: [3, 8, 15, 20, 25, 30], colors: ['#fff1e0','#f9b183','#ef7d54','#cf3a2e','#a11f1f','#6e1414','#3d0a0a'], fmt: v => v + '°' },
+  steep: { stops: [1, 5, 10, 20, 35, 50], colors: ['#fff1e0','#f9b183','#ef7d54','#cf3a2e','#a11f1f','#6e1414','#3d0a0a'], fmt: v => v + '%' },
+  hab: { stops: [20, 40, 60, 80, 90, 95], colors: ['#0d2b16','#14532d','#1e7a3c','#35a852','#6fce7e','#b5e7a8','#f2fbe8'], fmt: v => v + '%' },
+  lpi3: { stops: [50, 70, 85, 95, 99], colors: ['#0d2b16', '#14532d', '#35a852', '#6fce7e', '#b5e7a8', '#f2fbe8'], fmt: v => v + '%' },
+  pp3: { stops: [0.1, 0.2, 0.3, 0.45, 0.6], colors: ['#0d2b16', '#14532d', '#35a852', '#6fce7e', '#b5e7a8', '#f2fbe8'], fmt: v => '' + v },
+  patch3: { stops: [2, 3, 4, 6, 11], colors: ['#f2fbe8', '#b5e7a8', '#6fce7e', '#35a852', '#1e7a3c', '#0d2b16'], fmt: v => v + 'パッチ' },
+  relief: { stops: [100, 300, 600, 1000, 1500, 2200], colors: ['#0d2b16','#14532d','#1e7a3c','#35a852','#6fce7e','#b5e7a8','#f2fbe8'], fmt: v => fmt(v) + ' m' },
+  flat3: { stops: [5, 15, 30, 50, 75, 90], colors: ['#0d2b16','#14532d','#1e7a3c','#35a852','#6fce7e','#b5e7a8','#f2fbe8'], fmt: v => v + '%' },
+  flat8: { stops: [25, 50, 70, 85, 95, 99], colors: ['#0d2b16','#14532d','#1e7a3c','#35a852','#6fce7e','#b5e7a8','#f2fbe8'], fmt: v => v + '%' },
+  steep15: { stops: [1, 5, 10, 20, 35, 50], colors: ['#fff1e0','#f9b183','#ef7d54','#cf3a2e','#a11f1f','#6e1414','#3d0a0a'], fmt: v => v + '%' },
   habdens: { stops: [100, 300, 1000, 3000, 10000, 30000], colors: ['#4a1a08', '#8c2d04', '#d94801', '#f16913', '#fd8d3c', '#fdae6b', '#ffffcc'], fmt: v => fmt(v) + '人/km²' }
 };
 // ---------- 2次指標（2026-12-14追加） ----------
@@ -724,6 +728,15 @@ function updateWaterMetric(){
     return;
   }
   const sc = WATER_SCALES[m];
+  if (unitMode === 'pref'){
+    const vals = window.PREF_GJ.features.map(ft => waterPrefValue(ft.properties.code));
+    const qsc = prefQuantileScale(vals, sc.colors, sc.fmt);
+    const n = choroplethPref(pc => waterPrefValue(pc), qsc, 0.55);
+    $('waterLegend').innerHTML = legendHtml('waterMetric', qsc, '明るいほど多い（優劣ではなく大小）。一級・二級河川のみ。都道府県表示は県内自治体行の和集合で数え、境界値は都道府県の分位数')
+      .replace('。境界値は固定', '');
+    $('msg').textContent = '水系（都道府県表示・和集合）: 値あり ' + n + ' 都道府県';
+    return;
+  }
   const expr = ['match', ['get', 'code']];
   for (const f of GJ.features){
     const c = waterCounts(f.properties.code);
@@ -841,15 +854,31 @@ function consTotalRate(p){
 }
 function consColor(v, metric){
   if (v === null || v === undefined || v <= 0) return '#39424e';
-  if (metric === 'rate') return v < 10 ? '#08306b' : v < 30 ? '#2171b5' : v < 50 ? '#41b6c4' : v < 80 ? '#7fcdbb' : '#ffffcc';
-  return v < 1 ? '#08306b' : v < 10 ? '#2171b5' : v < 50 ? '#41b6c4' : v < 200 ? '#7fcdbb' : '#ffffcc';
+  if (metric === 'rate') return v < 10 ? '#0b2a4a' : v < 30 ? '#14508c' : v < 50 ? '#1f7fc1' : v < 80 ? '#3fa7d6' : '#8fd0ee';
+  return v < 1 ? '#0b2a4a' : v < 10 ? '#14508c' : v < 50 ? '#1f7fc1' : v < 200 ? '#3fa7d6' : '#8fd0ee';
 }
 function updateCons(){
   const ds = $('cons').value, metric = $('consMetric').value;
   const total = metric === 'totalrate';
   const NAMES = {park: '自然公園地域（国土数値情報A10・2015年度版）', nature: '自然保全地域（国土数値情報A11・2015年度版）', bird: '鳥獣保護区（国土数値情報A15・2015年度版）'};
   const valOf = p => { if (total) return consTotalRate(p); const d = (window.CONSERVATION || {})[p.code]; if (!d || !d[ds]) return null; return metric === 'rate' ? d[ds][1] : d[ds][0]; };
-  const totalColor = v => (v === null || v === undefined || v <= 0) ? '#39424e' : v < 10 ? '#08306b' : v < 30 ? '#2171b5' : v < 50 ? '#41b6c4' : v < 80 ? '#7fcdbb' : v < 120 ? '#ffffcc' : '#ffffff';
+  const totalColor = v => (v === null || v === undefined || v <= 0) ? '#39424e' : v < 10 ? '#0b2a4a' : v < 30 ? '#14508c' : v < 50 ? '#1f7fc1' : v < 80 ? '#3fa7d6' : v < 120 ? '#8fd0ee' : '#eaf6ff';
+  if (unitMode === 'pref'){
+    const vals = {}; let np = 0;
+    for (const ft of window.PREF_GJ.features){ const v = consPrefValue(ft.properties.code); vals[ft.properties.code] = v; if (v != null && v > 0) np++; }
+    const areaScale = prefQuantileScale(Object.values(vals), ['#39424e','#08306b','#2171b5','#41b6c4','#7fcdbb','#ffffcc'], v => fmtPrefVal(v) + ' km²');
+    const exprP = ['match', ['get', 'code']];
+    for (const ft of window.PREF_GJ.features){
+      const v = vals[ft.properties.code];
+      exprP.push(ft.properties.code, v == null ? '#39424e' : total ? totalColor(v) : metric === 'rate' ? consColor(v, metric) : stepped(v, areaScale.stops, areaScale.colors));
+    }
+    exprP.push('#39424e');
+    map.setPaintProperty('muni-fill', 'fill-color', exprP);
+    map.setPaintProperty('muni-fill', 'fill-opacity', 0.82);
+    $('consLegend').innerHTML = '<span class="lb">都道府県表示：面積は県内合計、被覆率は合計面積÷県面積で再計算（延べは重なり二重計上）。鳥取県・宮崎県は鳥獣保護区が原典欠落のため鳥獣保護区・延べ被覆率は無色（対象外・0埋めなし）。面積の境界値は都道府県の分位数、被覆率の境界値は固定</span>';
+    $('msg').textContent = (total ? '保護保全の延べ被覆率（3種合計・いずれも2015年度版）' : NAMES[ds]) + '（都道府県表示）: 被覆あり ' + np + ' 都道府県' + ((total || ds === 'bird') ? ' ※鳥取県・宮崎県は対象外' : '');
+    return;
+  }
   const expr = ['match', ['get', 'code']];
   let n = 0;
   for (const feat of GJ.features){
@@ -862,14 +891,14 @@ function updateCons(){
   map.setPaintProperty('muni-fill', 'fill-opacity', 0.82);
   const sw = items => items.map(([c, t]) => `<span class="sw" style="background:${c}"></span><span class="lb">${t}</span>`).join('');
   if (total){
-    $('consLegend').innerHTML = sw([['#39424e','なし・0%／データなし'],['#08306b','0超〜10%'],['#2171b5','10〜30%'],['#41b6c4','30〜50%'],['#7fcdbb','50〜80%'],['#ffffcc','80〜120%'],['#ffffff','120%超']])
+    $('consLegend').innerHTML = sw([['#39424e','なし・0%／データなし'],['#0b2a4a','0超〜10%'],['#14508c','10〜30%'],['#1f7fc1','30〜50%'],['#3fa7d6','50〜80%'],['#8fd0ee','80〜120%'],['#ffffff','120%超']])
       + `<span class="lb">自然公園＋自然保全＋鳥獣保護区の被覆率合計（延べ。重なり分は二重計上で100%を超える場合がある）。鳥取県・宮崎県は鳥獣保護区が原典欠落のためデータなし</span>`;
     $('msg').textContent = `保護保全の延べ被覆率（3種合計・いずれも2015年度版）: 被覆あり ${n} 市町村 ※鳥取県・宮崎県はデータなし`;
     return;
   }
   $('consLegend').innerHTML = (metric === 'rate'
-    ? sw([['#39424e','なし・0%'],['#08306b','0超〜10%'],['#2171b5','10〜30%'],['#41b6c4','30〜50%'],['#7fcdbb','50〜80%'],['#ffffcc','80%超']])
-    : sw([['#39424e','なし・0'],['#08306b','0超〜1 km²'],['#2171b5','1〜10'],['#41b6c4','10〜50'],['#7fcdbb','50〜200'],['#ffffcc','200超']])
+    ? sw([['#39424e','なし・0%'],['#0b2a4a','0超〜10%'],['#14508c','10〜30%'],['#1f7fc1','30〜50%'],['#3fa7d6','50〜80%'],['#8fd0ee','80%超']])
+    : sw([['#39424e','なし・0'],['#0b2a4a','0超〜1 km²'],['#14508c','1〜10'],['#1f7fc1','10〜50'],['#3fa7d6','50〜200'],['#8fd0ee','200超']])
       + `<span class="lb">明るいほど大きい（優劣ではなく大小）。境界値は固定</span>`);
   $('msg').textContent = `${NAMES[ds]}: 被覆あり ${n} 市町村` + (ds === 'bird' ? ' ※鳥取県・宮崎県は原典にファイルがなく表示できません' : '');
 }
@@ -1042,10 +1071,10 @@ function showPoint(q){
 
 // ---------- 気候・地質土壌・活断層地震 (2026-12-15追加) ----------
 const CLIMATE_SCALES = {
-  temp: { idx: 0, stops: [5, 8, 11, 14, 17, 20], colors: ['#08306b', '#2171b5', '#41b6c4', '#a6d854', '#f6d743', '#fdae61', '#ffffff'], fmt: v => v + '℃', note: '明るいほど暖かい（優劣ではなく大小）。平年値1991〜2020年' },
-  precip: { idx: 1, stops: [1000, 1300, 1600, 2000, 2500, 3200], colors: ['#3a2a12', '#6b4a1f', '#2171b5', '#41b6c4', '#7fcdbb', '#c7e9f5', '#ffffff'], fmt: v => fmt(v) + 'mm', note: '明るいほど降水量が多い（優劣ではなく大小）。平年値1991〜2020年' },
-  sun: { idx: 2, stops: [1400, 1600, 1750, 1900, 2050, 2200], colors: ['#2a2a3a', '#4a4a6b', '#8a7a3a', '#c9a83a', '#f6d743', '#fff2a8', '#ffffff'], fmt: v => fmt(v) + '時間', note: '明るいほど日照時間が長い（優劣ではなく大小）。平年値1991〜2020年' },
-  snow: { idx: 3, stops: [10, 30, 60, 100, 150, 250], colors: ['#1b2a44', '#2e5a8a', '#4292c6', '#7fcdbb', '#c7e9f5', '#eaf6ff', '#ffffff'], fmt: v => v + 'cm', note: '明るいほど最深積雪が深い（優劣ではなく大小）。平年値1991〜2020年。灰色は積雪の平年値が作成されていない区域（0ではない）' }
+  temp: { idx: 0, stops: [5, 8, 11, 14, 17, 20], colors: ['#3d1a04','#6e2f08','#a34d0d','#d97a16','#f2a541','#f9cd8a','#fff6e0'], fmt: v => v + '℃', note: '明るいほど暖かい（優劣ではなく大小）。平年値1991〜2020年' },
+  precip: { idx: 1, stops: [1000, 1300, 1600, 2000, 2500, 3200], colors: ['#081f38','#0b2a4a','#14508c','#1f7fc1','#3fa7d6','#8fd0ee','#eaf6ff'], fmt: v => fmt(v) + 'mm', note: '明るいほど降水量が多い（優劣ではなく大小）。平年値1991〜2020年' },
+  sun: { idx: 2, stops: [1400, 1600, 1750, 1900, 2050, 2200], colors: ['#2e2408','#57451a','#8a6d1f','#bd9427','#e3bc3f','#f6dd8a','#fffbe8'], fmt: v => fmt(v) + '時間', note: '明るいほど日照時間が長い（優劣ではなく大小）。平年値1991〜2020年' },
+  snow: { idx: 3, stops: [10, 30, 60, 100, 150, 250], colors: ['#081f38','#0b2a4a','#14508c','#1f7fc1','#3fa7d6','#8fd0ee','#eaf6ff'], fmt: v => v + 'cm', note: '明るいほど最深積雪が深い（優劣ではなく大小）。平年値1991〜2020年。灰色は積雪の平年値が作成されていない区域（0ではない）' }
 };
 function legendHtml(selId, sc, extraNote){
   let lh = `<b style="margin-right:6px">${$(selId).selectedOptions[0].textContent}</b>`;
@@ -1075,9 +1104,10 @@ function choropleth(valueOf, sc){
 function updateClimate(){
   const m = $('climateMetric').value;
   const sc = CLIMATE_SCALES[m];
-  const n = choropleth(code => { const d = (window.CLIMATE || {})[code]; return d ? d[sc.idx] : null; }, sc);
-  $('climateLegend').innerHTML = legendHtml('climateMetric', sc, sc.note);
-  $('msg').textContent = `気候（メッシュ平年値2020を自治体集計）: 値あり ${n} 市町村。自治体をクリックすると月別グラフを表示します`;
+  const n = unitMode === 'pref' ? choroplethPref(pc => climatePrefValue(pc), sc)
+    : choropleth(code => { const d = (window.CLIMATE || {})[code]; return d ? d[sc.idx] : null; }, sc);
+  $('climateLegend').innerHTML = legendHtml('climateMetric', sc, sc.note + (unitMode === 'pref' ? '。都道府県表示は面積×メッシュ被覆率で重み付けした近似値' : ''));
+  $('msg').textContent = unitMode === 'pref' ? `気候（メッシュ平年値2020・都道府県表示は面積×被覆率の重み付け近似）: 値あり ${n} 都道府県。都道府県をクリックすると内訳を表示します` : `気候（メッシュ平年値2020を自治体集計）: 値あり ${n} 市町村。自治体をクリックすると月別グラフを表示します`;
 }
 function climateGraphHtml(d){
   const mt = d[5], mp = d[6];
@@ -1122,7 +1152,7 @@ const GEO_CLASSES = ['第四紀堆積物', '第四紀火山岩・噴出物', '�
 const GEO_COLORS = ['#f6d743', '#d95f4b', '#a6d854', '#b08ac9', '#41b6c4', '#8a8a8a', '#e8e8e8'];
 const SOIL_CLASSES = ['褐色森林土', '黒ボク土', '灰色低地土', '赤黄色土', 'グライ土', '褐色低地土', '未熟土', 'ポドゾル', '岩石地', '泥炭土', '岩屑土', 'その他'];
 const SOIL_COLORS = ['#2e8b57', '#5a3a1a', '#9db4d0', '#d95f4b', '#4292c6', '#c9a86a', '#e8d27a', '#7fcdbb', '#8a8a8a', '#4a2a4a', '#b08ac9', '#e8e8e8'];
-const SHARE_SCALE = { stops: [1, 5, 10, 25, 50, 75], colors: ['#1b2a44', '#2e5a8a', '#2171b5', '#41b6c4', '#a6d854', '#f6d743', '#ffffff'], fmt: v => v + '%' };
+const SHARE_SCALE = { stops: [1, 5, 10, 25, 50, 75], colors: ['#081f38','#0b2a4a','#14508c','#1f7fc1','#3fa7d6','#8fd0ee','#eaf6ff'], fmt: v => v + '%' };
 function geoValue(code){
   const m = $('geoMetric').value;
   const isSoil = m[0] === 's';
@@ -1134,7 +1164,7 @@ function geoValue(code){
 }
 function updateGeo(){
   const m = $('geoMetric').value;
-  const n = choropleth(geoValue, SHARE_SCALE);
+  const n = unitMode === 'pref' ? choroplethPref(pc => geoPrefValue(pc), SHARE_SCALE) : choropleth(geoValue, SHARE_SCALE);
   const isSoil = m[0] === 's';
   $('geoLegend').innerHTML = legendHtml('geoMetric', SHARE_SCALE,
     isSoil ? '明るいほど面積割合が大きい（優劣ではなく大小）。分母は土壌図で分類された面積。被覆率20%未満の自治体（市街地等）はデータなし'
@@ -1170,10 +1200,10 @@ function showGeoPanel(p){
   $('panel').innerHTML = h;
 }
 const QUAKE_SCALES = {
-  prob: { idx: 0, stops: [0.1, 1, 3, 6, 13, 26, 50], colors: ['#1d3a1d', '#2e7d32', '#a6d854', '#f6d743', '#fdae61', '#f46d43', '#d73027', '#ffffff'], fmt: v => v + '%', note: '明るいほど確率が高い（優劣ではなく大小）。自治体内の標本点平均による推定' },
-  probmax: { idx: 1, stops: [0.1, 1, 3, 6, 13, 26, 50], colors: ['#1d3a1d', '#2e7d32', '#a6d854', '#f6d743', '#fdae61', '#f46d43', '#d73027', '#ffffff'], fmt: v => v + '%', note: '明るいほど標本最大確率が高い（優劣ではなく大小）' },
-  share26: { idx: 2, stops: [1, 10, 25, 50, 75, 90], colors: ['#1d3a1d', '#2e7d32', '#a6d854', '#f6d743', '#fdae61', '#d73027', '#ffffff'], fmt: v => v + '%', note: '明るいほど確率26%以上の標本点が多い（優劣ではなく大小）' },
-  faultdist: { idx: 5, stops: [1, 3, 5, 10, 20, 50], colors: ['#5a000f', '#d73027', '#f46d43', '#fdae61', '#a6d854', '#66bb6a', '#eaffea'], fmt: v => v + 'km', note: '明るいほど活断層から遠い（優れている方を明るく）。自治体境界から最寄り断層モデル上端までの距離' }
+  prob: { idx: 0, stops: [0.1, 1, 3, 6, 13, 26, 50], colors: ['#2a0606', '#3d0a0a', '#6e1414', '#a11f1f', '#cf3a2e', '#ef7d54', '#f9b183', '#fff1e0'], fmt: v => v + '%', note: '明るいほど確率が高い（優劣ではなく大小）。自治体内の標本点平均による推定' },
+  probmax: { idx: 1, stops: [0.1, 1, 3, 6, 13, 26, 50], colors: ['#2a0606', '#3d0a0a', '#6e1414', '#a11f1f', '#cf3a2e', '#ef7d54', '#f9b183', '#fff1e0'], fmt: v => v + '%', note: '明るいほど標本最大確率が高い（優劣ではなく大小）' },
+  share26: { idx: 2, stops: [1, 10, 25, 50, 75, 90], colors: ['#3d0a0a','#6e1414','#a11f1f','#cf3a2e','#ef7d54','#f9b183','#fff1e0'], fmt: v => v + '%', note: '明るいほど確率26%以上の標本点が多い（優劣ではなく大小）' },
+  faultdist: { idx: 5, stops: [1, 3, 5, 10, 20, 50], colors: ['#0d2b16','#14532d','#1e7a3c','#35a852','#6fce7e','#b5e7a8','#f2fbe8'], fmt: v => v + 'km', note: '明るいほど活断層から遠い（優れている方を明るく）。自治体境界から最寄り断層モデル上端までの距離' }
 };
 let faultLayerAdded = false;
 function ensureFaultLayer(){
@@ -1190,10 +1220,11 @@ function updateQuake(){
   const sc = QUAKE_SCALES[m];
   ensureFaultLayer();
   setVis('fault-lines', 'visible');
-  const n = choropleth(code => { const d = (window.QUAKE || {})[code]; return d ? d[sc.idx] : null; }, sc);
+  const n = unitMode === 'pref' ? choroplethPref(pc => quakePrefValue(pc), sc)
+    : choropleth(code => { const d = (window.QUAKE || {})[code]; return d ? d[sc.idx] : null; }, sc);
   $('quakeLegend').innerHTML = legendHtml('quakeMetric', sc, sc.note) +
     '<span class="lb">赤線は主要活断層帯・その他の活断層の震源断層モデル上端（地表トレースそのものではない）</span>';
-  $('msg').textContent = `活断層・地震（J-SHIS 2024年版・平均ケース）: 値あり ${n} 市町村。自治体をクリックすると内訳を表示します`;
+  $('msg').textContent = unitMode === 'pref' ? `活断層・地震（J-SHIS 2024年版・平均ケース・都道府県表示）: 値あり ${n} 都道府県。都道府県をクリックすると内訳を表示します` : `活断層・地震（J-SHIS 2024年版・平均ケース）: 値あり ${n} 市町村。自治体をクリックすると内訳を表示します`;
 }
 function showQuakePanel(p){
   panelTouched = true;
@@ -1243,8 +1274,8 @@ const T65_SCALES = {
   volcdist:{stops:[5,10,20,40,80,160],fmt:v=>v+'km',reverse:true,note:'明るいほど活火山から遠い（優れている方を明るく）。自治体境界から気象庁活火山リスト（座標あり117件）の最寄り火山までの距離'},
   volc20:{stops:[1,2,3,4,5,6],fmt:v=>v+'件',note:'明るいほど件数が多い（優劣ではなく大小）。自治体境界から20km以内にある活火山の数（副火口等の重複を含む）'}
 };
-const T65_COLORS=['#1b2a44','#2e5a8a','#2171b5','#41b6c4','#a6d854','#f6d743','#ffffff'];
-const T65_COLORS_REV=['#5a000f','#d73027','#f46d43','#fdae61','#a6d854','#66bb6a','#eaffea'];
+const T65_COLORS=['#081f38','#0b2a4a','#14508c','#1f7fc1','#3fa7d6','#8fd0ee','#eaf6ff']; /* 1色濃淡（2026-12-16 tabfix2） */
+const T65_COLORS_REV=['#0d2b16','#14532d','#1e7a3c','#35a852','#6fce7e','#b5e7a8','#f2fbe8']; /* 1色濃淡（明るいほど遠い） */
 function t65Value(code){
   const m=$('terrain65Metric').value;
   const d=(window.TERRAIN65||{})[code];
@@ -1274,9 +1305,15 @@ function t65Value(code){
 function updateTerrain65(){
   const m=$('terrain65Metric').value;
   const sc=Object.assign({},T65_SCALES[m],{colors:T65_SCALES[m].reverse?T65_COLORS_REV:T65_COLORS});
-  const n=choropleth(t65Value,sc);
-  $('terrain65Legend').innerHTML=legendHtml('terrain65Metric',sc,sc.note);
-  $('msg').textContent=`地震・火山・降雪詳細: 値あり ${n} 市町村。自治体をクリックすると内訳を表示します`;
+  const isPref65 = unitMode === 'pref';
+  const m65 = $('terrain65Metric').value;
+  const excl65 = isPref65 && (m65 === 'snowfall' || m65 === 'longdays' || m65 === 'volc20');
+  let sc65 = sc;
+  if (isPref65 && (m65 === 'tkcount' || m65 === 'tkarea' || m65 === 'qcount5'))
+    sc65 = prefQuantileScale(window.PREF_GJ.features.map(ft => t65PrefValue(ft.properties.code)), sc.colors, sc.fmt);
+  const n=isPref65 ? choroplethPref(pc => t65PrefValue(pc), sc65) : choropleth(t65Value,sc);
+  $('terrain65Legend').innerHTML=legendHtml('terrain65Metric',sc65,sc.note + (excl65 ? '。都道府県表示では対象外（無色・0埋めなし）' : isPref65 ? '。都道府県表示は重み付け・合計・最大・最小で再計算（詳細はパネル注記）' : ''));
+  $('msg').textContent=unitMode==='pref'?`地震・火山・降雪詳細（都道府県表示）: 値あり ${n} 都道府県。都道府県をクリックすると内訳を表示します`:`地震・火山・降雪詳細: 値あり ${n} 市町村。自治体をクリックすると内訳を表示します`;
 }
 function t65Bars(title,labels,values,colors){
   const rows=labels.map((lb,i)=>`<div class="bar-row"><span class="bl" style="width:110px">${esc(lb)}</span><span class="bt"><span class="bf" style="width:${Math.min(values[i]||0,100)}%;background:${colors[i]}"></span></span><span class="bv" style="width:64px">${values[i]}%</span></div>`).join('');
@@ -1359,6 +1396,28 @@ function hazLegendSw(items, note){
 function updateHazard(){
   const hname = $('haz').value;
   const polyMode = $('hazMode').value === 'poly';
+  if (unitMode === 'pref'){
+    setHazPolyVis('none');
+    const isCount = hname === '__hazcount';
+    const cols = ['#ffffff', '#fee2e2', '#fca5a5', '#f87171', '#dc2626', '#991b1b', '#7f1d1d', '#450a0a'];
+    const hcolorP = r => r == null ? '#39424e' : !r ? '#39424e' : r <= 1 ? '#fdae6b' : r <= 5 ? '#fd8d3c' : r <= 15 ? '#f16913' : r <= 30 ? '#d94801' : '#8c2d04';
+    let np = 0;
+    const exprP = ['match', ['get', 'code']];
+    for (const ft of window.PREF_GJ.features){
+      const v = hazardPrefValue(ft.properties.code);
+      if (v != null && v > 0) np++;
+      exprP.push(ft.properties.code, isCount ? (v == null ? '#39424e' : cols[Math.min(v, 7)]) : hcolorP(v));
+    }
+    exprP.push('#39424e');
+    map.setPaintProperty('muni-fill', 'fill-color', exprP);
+    map.setPaintProperty('muni-fill', 'fill-opacity', 0.85);
+    $('hazLegend').innerHTML = hazLegendSw(isCount
+      ? [...cols.map((c, i) => [c, i + '種']), ['#39424e', 'データなし']]
+      : [['#39424e', 'なし・0%'], ['#fdae6b', '0超〜1%'], ['#fd8d3c', '1〜5%'], ['#f16913', '5〜15%'], ['#d94801', '15〜30%'], ['#8c2d04', '30%超']],
+      '都道府県表示：被覆率は面積で重み付けして再計算（表示は100%で頭打ち、洪水は延べ面積）。区域ポリゴンは市区町村表示のみ' + (polyMode ? '（ポリゴン表示中でも都道府県表示では被覆率塗り）' : ''));
+    $('msg').textContent = '災害「' + (isCount ? '災害種別数（被覆あり）' : hname) + '」（都道府県表示）: 被覆あり ' + np + ' 都道府県';
+    return;
+  }
   if (hname === '__hazcount'){
     setHazPolyVis('none');
     const cols = ['#ffffff', '#fee2e2', '#fca5a5', '#f87171', '#dc2626', '#991b1b', '#7f1d1d', '#450a0a'];
@@ -1522,7 +1581,7 @@ function rebuildLuMetricOptions(){
 function setMode(m){
   if (!VIEW_MAJOR[m]) m = 'hazard';
   mode = m;
-  if (unitMode === 'pref' && !(m === 'elev')) restoreUnit();
+  if (unitMode === 'pref' && !['hazard','quake','terrain65'].includes(m)) restoreUnit();
   document.querySelectorAll('#tabs a[data-major]').forEach(a => a.classList.toggle('active', a.dataset.major === VIEW_MAJOR[m]));
   document.querySelectorAll('#subtabs [data-subgroup]').forEach(g => g.style.display = g.dataset.subgroup === VIEW_MAJOR[m] ? '' : 'none');
   document.querySelectorAll('#subtabs a[data-view]').forEach(a => a.classList.toggle('active', a.dataset.view === m));
@@ -1688,7 +1747,8 @@ async function setUnit(u){
     try { await Promise.all([loadFileB28('pref_geo.js'), loadFileB28('pref_stats.js')]); buildPrefData(); prefReady = true; }
     catch (e) { $('msg').textContent = e.message; $('unitSel').value = 'muni'; return; }
   }
-  unitMode = u;
+  unitMode = u; lastProps = null;
+  $('panel').innerHTML = '<div class="empty">' + (u === 'pref' ? '都道府県をクリックすると、ここに都道府県集計の内訳が表示されます。' : (PANEL_PLACEHOLDER[mode] || '自治体をクリックすると内訳が表示されます。')) + '</div>';
   if (map.getSource('muni')) map.getSource('muni').setData(u === 'pref' ? window.PREF_GJ : GJ);
   refreshAfterUnit();
 }
@@ -1697,8 +1757,212 @@ function buildPrefData(){
   PREF_ELEV = {};
   for (const [pc, e] of Object.entries(PREF_STATS.elev)) PREF_ELEV[pc] = [e.mean, e.max, e.min, e.slope, ...e.classes, e.hab, e.hab_share, e.bld, e.did_area, e.did_pop];
 }
-function refreshAfterUnit(){ if (mode === 'elev') updateElev(); }
+function refreshAfterUnit(){
+  if (mode === 'hazard') updateHazard();
+  else if (mode === 'quake') updateQuake();
+  else if (mode === 'terrain65') updateTerrain65();
+  else if (mode === 'elev') updateElev();
+}
+
+/* ===== tabfix2: 都道府県集計ヘルパー（比率は分子・分母合計から再計算、再計算不可は対象外） ===== */
+function prefMuni(pc){ return GJ.features.filter(f => f.properties.code.slice(0, 2) === pc); }
+function prefAreaKm2(pc){
+  const pf = (window.PREF_GJ ? window.PREF_GJ.features : []).find(f => f.properties.code === pc);
+  if (pf && pf.properties.area_km2) return pf.properties.area_km2;
+  return prefMuni(pc).reduce((a, f) => a + (f.properties.area || 0), 0);
+}
+function choroplethPref(valueOf, sc, opacity){
+  const expr = ['match', ['get', 'code']]; let n = 0;
+  for (const feat of (window.PREF_GJ ? window.PREF_GJ.features : [])){
+    const v = valueOf(feat.properties.code);
+    if (v != null && !isNaN(v)) n++;
+    expr.push(feat.properties.code, stepped(v, sc.stops, sc.colors));
+  }
+  expr.push(NODATA);
+  map.setPaintProperty('muni-fill', 'fill-color', expr);
+  map.setPaintProperty('muni-fill', 'fill-opacity', opacity == null ? 0.72 : opacity);
+  return n;
+}
+function prefQuantileScale(values, colors, fmtFn){
+  const a = values.filter(v => v != null && !isNaN(v)).sort((x, y) => x - y);
+  const stops = [];
+  for (let i = 1; i < colors.length; i++) stops.push(a.length ? a[Math.min(a.length - 1, Math.floor(i / colors.length * a.length))] : i);
+  return { stops: stops, colors: colors, fmt: fmtFn };
+}
+function selText(id){ const el = $(id); return el && el.selectedOptions && el.selectedOptions[0] ? el.selectedOptions[0].textContent : ''; }
+function fmtPrefVal(v, dec){
+  if (v == null || isNaN(v)) return '—';
+  return Number(v).toLocaleString('ja-JP', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 });
+}
+function showGenericPrefPanel(p, info){
+  panelTouched = true;
+  let h = '<h2>' + esc(p.name) + '</h2><div class="sub">都道府県（都道府県表示）</div>';
+  h += '<h3>基本情報</h3><table><tr><td class="k">面積</td><td>' + fmtPrefVal(p.area_km2, 2) + ' km²</td></tr></table>';
+  h += '<h3>' + esc(info.label) + '</h3>';
+  if (info.excluded) h += '<p class="empty">対象外：' + esc(info.note) + '（0では埋めていません）</p>';
+  else h += '<table><tr><td class="k">値</td><td>' + esc(info.text) + '</td></tr></table>'
+    + '<p class="empty note" style="margin-top:10px">' + esc(info.note) + '</p>';
+  $('panel').innerHTML = h;
+}
+
+function waterPrefValue(pc){
+  const m = $('waterMetric').value; if (m === 'none' || typeof window.WS === 'undefined') return null;
+  const systems = new Set(), rivers = new Set(); let rows = 0;
+  for (const f of prefMuni(pc)){
+    const w = window.WS[f.properties.code]; if (!w) continue; rows++;
+    for (const sys of Object.keys(w)){ systems.add(sys); (w[sys] || []).forEach(r => rivers.add(sys + '/' + r)); }
+  }
+  if (!rows) return null;
+  return m === 'wsys' ? systems.size : rivers.size;
+}
+function consPrefValue(pc){
+  const ds = $('cons').value, metric = $('consMetric').value;
+  if ((metric === 'totalrate' || ds === 'bird') && (pc === '31' || pc === '45')) return null;
+  const keys = metric === 'totalrate' ? ['park', 'nature', 'bird'] : [ds];
+  let area = 0, rows = 0;
+  for (const f of prefMuni(pc)){
+    const d = (window.CONSERVATION || {})[f.properties.code]; if (!d) continue;
+    let has = false;
+    for (const k of keys) if (d[k]){ area += d[k][0] || 0; has = true; }
+    if (has) rows++;
+  }
+  if (!rows && metric !== 'area') return metric === 'rate' || metric === 'totalrate' ? 0 : null;
+  if (metric === 'area') return area;
+  const pa = prefAreaKm2(pc); return pa ? area / pa * 100 : null;
+}
+function climatePrefValue(pc){
+  const sc = CLIMATE_SCALES[$('climateMetric').value];
+  let num = 0, den = 0;
+  for (const f of prefMuni(pc)){
+    const d = (window.CLIMATE || {})[f.properties.code]; if (!d || d[sc.idx] == null) continue;
+    const w = (f.properties.area || 0) * (d[4] == null ? 100 : d[4]) / 100;
+    num += d[sc.idx] * w; den += w;
+  }
+  return den ? num / den : null;
+}
+function geoPrefValue(pc){
+  const m = $('geoMetric').value, isSoil = m[0] === 's', idx = parseInt(m.slice(1), 10);
+  let num = 0, den = 0;
+  for (const f of prefMuni(pc)){
+    const d = ((isSoil ? window.SOIL : window.GEOLOGY) || {})[f.properties.code]; if (!d) continue;
+    const cov = isSoil ? d[12] : d[7];
+    if (isSoil && cov < 20) continue;
+    const w = (f.properties.area || 0) * (cov == null ? 100 : cov) / 100;
+    num += (d[idx] || 0) * w; den += w;
+  }
+  return den ? num / den : null;
+}
+function quakePrefValue(pc){
+  const m = $('quakeMetric').value, sc = QUAKE_SCALES[m];
+  let num = 0, den = 0, ext = null;
+  for (const f of prefMuni(pc)){
+    const d = (window.QUAKE || {})[f.properties.code]; if (!d || d[sc.idx] == null) continue;
+    if (m === 'probmax') ext = ext == null ? d[sc.idx] : Math.max(ext, d[sc.idx]);
+    else if (m === 'faultdist') ext = ext == null ? d[sc.idx] : Math.min(ext, d[sc.idx]);
+    else { const w = d[3] > 0 ? d[3] : (f.properties.area || 0); num += d[sc.idx] * w; den += w; }
+  }
+  if (m === 'probmax' || m === 'faultdist') return ext;
+  return den ? num / den : null;
+}
+function t65PrefValue(pc){
+  const m = $('terrain65Metric').value;
+  if (m === 'snowfall' || m === 'longdays' || m === 'volc20') return null;
+  let num = 0, den = 0, sum = 0, ext = null, has = false;
+  for (const f of prefMuni(pc)){
+    const d = (window.TERRAIN65 || {})[f.properties.code]; if (!d) continue;
+    const ep = d[0], lf = d[1], tk = d[2], sn = d[3], qh = d[4], vo = d[5], area = f.properties.area || 0;
+    if (['p100','p500','p1000','s8','s15'].includes(m)){
+      if (!ep || ep[m] == null || !ep.pop_mesh) continue;
+      num += ep[m] * ep.pop_mesh; den += ep.pop_mesh;
+    } else if (m[0] === 'l' && m[1] === 'f'){
+      if (!lf || lf.cov < 20) continue;
+      const w = area * lf.cov / 100; num += lf.shares[Number(m[2])] * w; den += w;
+    } else if (m === 'tkcount'){ if (tk){ sum += tk.count || 0; has = true; } }
+    else if (m === 'tkarea'){ if (tk){ sum += tk.area_ha || 0; has = true; } }
+    else if (m === 'snow1' || m === 'snow2'){
+      if (!sn || sn[m] == null) continue;
+      const cov = sn[m + '_cov']; const w = area * (cov == null ? 100 : cov) / 100;
+      num += sn[m] * w; den += w;
+    } else if (m === 'qmax'){ if (qh && qh.max_rank != null) ext = ext == null ? qh.max_rank : Math.max(ext, qh.max_rank); }
+    else if (m === 'qcount5'){ if (qh){ sum += qh.count5 || 0; has = true; } }
+    else if (m === 'volcdist'){ if (vo && vo.dist_km != null) ext = ext == null ? vo.dist_km : Math.min(ext, vo.dist_km); }
+  }
+  if (m === 'tkcount' || m === 'tkarea' || m === 'qcount5') return has ? sum : null;
+  if (m === 'qmax' || m === 'volcdist') return ext;
+  return den ? num / den : null;
+}
+function hazardPrefValue(pc){
+  const hname = $('haz').value;
+  if (hname === '__hazcount'){
+    let any = false, cnt = 0;
+    for (let hi = 0; hi < HAZ_NAMES.length; hi++){
+      let num = 0, den = 0;
+      for (const f of prefMuni(pc)){
+        const e = ((window.HAZ || {})[f.properties.code] || {})[hi];
+        den += f.properties.area || 0; if (e) num += e[0] * (f.properties.area || 0);
+      }
+      if (den && num / den > 0) cnt++;
+    }
+    for (const f of prefMuni(pc)) if ((window.HAZ || {})[f.properties.code]) any = true;
+    return any ? cnt : null;
+  }
+  const hi = HAZ_NAMES.indexOf(hname); let num = 0, den = 0, any = false;
+  for (const f of prefMuni(pc)){
+    const e = ((window.HAZ || {})[f.properties.code] || {})[hi];
+    den += f.properties.area || 0; if (e){ any = true; num += e[0] * (f.properties.area || 0); }
+  }
+  return any && den ? Math.min(100, num / den) : null;
+}
+function prefCurrentInfo(pc){
+  if (mode === 'water'){
+    const v = waterPrefValue(pc);
+    return { label: selText('waterMetric') || '水系', text: fmtPrefVal(v) + ($('waterMetric').value === 'wsys' ? ' 水系' : ' 名'),
+      note: '県内の自治体行に現れる水系・河川名の和集合で数えた値です（単純合計ではありません）。河川線・湖沼・流域メッシュは参考表示のままです。' };
+  }
+  if (mode === 'cons'){
+    const metric = $('consMetric').value, v = consPrefValue(pc);
+    if (v == null) return { label: selText('cons') + ' ' + selText('consMetric'), excluded: true,
+      note: '鳥取県・宮崎県は鳥獣保護区が原典欠落のため、鳥獣保護区と延べ被覆率（3種合計）は都道府県表示では出しません。' };
+    return { label: selText('cons') + ' ' + selText('consMetric'),
+      text: metric === 'area' ? fmtPrefVal(v, 2) + ' km²' : fmtPrefVal(v, 2) + '%',
+      note: '面積は県内自治体の被覆面積合計、被覆率はその合計を県面積で割って再計算した値です。延べ被覆率は3種の重なりを二重計上し100%を超える場合があります。行のない自治体は被覆なしとして扱っています。' };
+  }
+  if (mode === 'climate'){
+    const sc = CLIMATE_SCALES[$('climateMetric').value], v = climatePrefValue(pc);
+    return { label: selText('climateMetric'), text: v == null ? '—' : sc.fmt(Math.round(v * 10) / 10),
+      note: '自治体の面積×メッシュ被覆率で重み付けした近似値です（原典メッシュからの直接集計ではありません）。平年値1991〜2020年。積雪の平年値が作成されていない区域は0ではなく欠測として除いています。' };
+  }
+  if (mode === 'geo'){
+    const v = geoPrefValue(pc);
+    return { label: selText('geoMetric'), text: fmtPrefVal(v, 1) + '%',
+      note: '自治体の面積×図幅被覆率で重み付けした近似値です。土壌は被覆率20%未満の自治体を分子・分母とも除いています。' };
+  }
+  if (mode === 'quake'){
+    const sc = QUAKE_SCALES[$('quakeMetric').value], v = quakePrefValue(pc);
+    return { label: selText('quakeMetric'), text: v == null ? '—' : sc.fmt(Math.round(v * 100) / 100),
+      note: '平均・標本割合は自治体の標本点数で重み付け、標本最大は県内最大、最寄り活断層までの距離は県内最小です。' };
+  }
+  if (mode === 'terrain65'){
+    const m = $('terrain65Metric').value, v = t65PrefValue(pc);
+    if (m === 'snowfall' || m === 'longdays') return { label: selText('terrain65Metric'), excluded: true,
+      note: '最寄り気象官署の値は地点の値で、都道府県全体の値として再計算できないため都道府県表示では出しません。' };
+    if (m === 'volc20') return { label: selText('terrain65Metric'), excluded: true,
+      note: '自治体ごとの活火山数からは重複を除いた県内の活火山数を導けないため、都道府県表示では出しません。' };
+    const unit = m === 'tkcount' ? ' 件' : m === 'tkarea' ? ' ha' : m === 'volcdist' ? ' km' : m === 'qcount5' ? ' 回（自治体別回数の合計）' : m === 'qmax' ? '' : '%';
+    return { label: selText('terrain65Metric'), text: fmtPrefVal(v, m === 'tkarea' || m === 'volcdist' ? 1 : 2) + unit,
+      note: '標高帯・傾斜地居住率はメッシュ人口で重み付け、地形割合・積雪メッシュは面積×被覆率で重み付けした近似値です。特定植物群落は合計、最大震度は県内最大、最寄り活火山までの距離は県内最小です。震度5弱以上の回数は自治体別回数の合計で、同一地震が複数自治体で観測されると重複計上されます。' };
+  }
+  if (mode === 'hazard'){
+    const v = hazardPrefValue(pc), isCount = $('haz').value === '__hazcount';
+    return { label: isCount ? '災害種別数（被覆あり）' : $('haz').value + ' 被覆率',
+      text: isCount ? fmtPrefVal(v) + ' 種' : fmtPrefVal(v, 2) + '%',
+      note: '被覆率は自治体被覆率を面積で重み付けして再計算し、表示は100%で頭打ちです（洪水は複数河川の延べ面積のため原典では100%を超える場合があります）。区域ポリゴンは市区町村表示のみで、都道府県表示では行政区域塗り（被覆率）で示します。' };
+  }
+  return { label: '都道府県表示', excluded: true, note: 'この表示は都道府県集計の対象外です。' };
+}
+
 function showPrefPanel(p){
+  if (mode !== 'elev'){ showGenericPrefPanel(p, prefCurrentInfo(p.code)); return; }
   panelTouched = true;
   const e = PREF_ELEV && PREF_ELEV[p.code];
   let h = `<h2>${esc(p.name)}</h2><div class="sub">都道府県（都道府県表示）</div>`;
@@ -2199,7 +2463,7 @@ document.getElementById('docsOverlay').addEventListener('click', closeDocs);
     }
     gv.innerHTML =
       '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px">' +
-      '<b style="font-size:16px;color:#fff">' + esc(title) + '</b>' +
+      '<b style="font-size:15px;color:#fff">' + esc(title) + '</b>' +
       '<label style="font-size:13px">対象 <select id="gPrefSel" style="' + SEL_STYLE + '">' + s1 + '</select></label>' +
       '<select id="gCitySel" style="' + SEL_STYLE + '"' + (cs.s1 === 'nat' ? ' disabled' : '') + '>' + s2 + '</select>' +
       '<select id="gWardSel" style="' + SEL_STYLE + '"' + (showWard ? '' : ' disabled') + '>' + s3 + '</select>' +
@@ -2656,10 +2920,10 @@ document.getElementById('docsOverlay').addEventListener('click', closeDocs);
 <style>
 
 
-#dtagBar{padding:5px 8px;background:#101c30;color:#cfe0f4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;border-top:1px solid #22385c}
+#dtagBar{padding:5px 8px;background:#101c30;color:#cfe0f4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;border-top:1px solid #22385c}
 
 
-#docsDrawer .dtag{font-size:10px}
+#docsDrawer .dtag{font-size:11px}
 </style>
 <script>
 window.DTAG_REG = {"降雪量平年値（最寄り気象官署）": {"t": 2, "def": "気象庁2020年平年値（1991〜2020年）の降雪量年合計。最寄り気象官署157地点の値で自治体内の値ではない"}, "長期積雪（根雪）期間（最寄り気象官署）": {"t": 2, "def": "最寄り気象官署の長期積雪初日から終日までの日数（平年値1991〜2020年）。平年値がある官署は36地点のみ"}, "2月最深積雪（メッシュ平年値）": {"t": 2, "def": "G02平年値メッシュ2022年版の2月最深積雪を面積加重。少雪地域は平年値未作成でデータなし"}, "1月最深積雪（メッシュ平年値）": {"t": 2, "def": "G02平年値メッシュ2022年版の1月最深積雪を面積加重。少雪地域は平年値未作成でデータなし"}, "過去の最大震度": {"t": 2, "def": "1961〜2024年に自治体内の震度観測点で観測された最大震度（気象庁震度データ）。1996年9月以前の震度5・6は5弱・6弱に寄せる"}, "震度5弱以上の回数": {"t": 2, "def": "1961〜2024年に自治体内観測点で震度5弱以上を観測した地震の回数。観測点なし自治体はデータなし"}, "最寄り活火山までの距離": {"t": 2, "def": "自治体境界から気象庁活火山リスト（座標あり117件）の最寄り火山までの最短距離"}, "20km以内の活火山数": {"t": 2, "def": "自治体境界から20km以内にある活火山の数（副火口等の重複を含む）"}, "30年震度6弱以上確率（自治体平均・推定）": {"t": 2, "def": "J-SHIS確率論的地震動予測地図2024年版（平均ケース・全地震）の250mメッシュ値を自治体内標本点で照会し平均した推定値"}, "30年震度6弱以上確率（標本最大）": {"t": 2, "def": "J-SHIS 2024年版の自治体内標本点における30年震度6弱以上確率の最大値"}, "確率26%以上の標本割合": {"t": 2, "def": "J-SHIS 2024年版の自治体内標本点のうち30年震度6弱以上確率が26%以上の割合"}, "最寄り活断層までの距離": {"t": 2, "def": "自治体境界からJ-SHIS主要活断層帯・その他の活断層の震源断層モデル上端までの最短距離（地表トレースまでの距離ではない）"}, "災害種別数（被覆あり）": {"t": 2, "def": "災害10種のうち被覆率>0の種別数。区域の指定時点はデータセットごとに異なる"}, "被覆率": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）"}, "面積": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積（按分集計）"}, "行政区域塗り（被覆率）": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）"}, "地域ポリゴン": {"t": 1, "def": "原典ポリゴンをそのまま表示"}, "洪水浸水想定区域": {"t": 2, "def": "区域ポリゴンと自治体境界の交差面積÷自治体面積×100（被覆率。区域の指定時点はデータセットごとに異なる）"}, "土砂災害警戒区域": {"t": 2, "def": "区域ポリゴンと自治体境界の交差面積÷自治体面積×100（被覆率。区域の指定時点はデータセットごとに異なる）"}, "土砂災害特別警戒区域": {"t": 2, "def": "区域ポリゴンと自治体境界の交差面積÷自治体面積×100（被覆率。区域の指定時点はデータセットごとに異なる）"}, "津波浸水想定区域": {"t": 2, "def": "区域ポリゴンと自治体境界の交差面積÷自治体面積×100（被覆率。区域の指定時点はデータセットごとに異なる）"}, "高潮浸水想定区域": {"t": 2, "def": "区域ポリゴンと自治体境界の交差面積÷自治体面積×100（被覆率。区域の指定時点はデータセットごとに異なる）"}, "地すべり防止区域": {"t": 2, "def": "区域ポリゴンと自治体境界の交差面積÷自治体面積×100（被覆率。区域の指定時点はデータセットごとに異なる）"}, "急傾斜地崩壊危険区域": {"t": 2, "def": "区域ポリゴンと自治体境界の交差面積÷自治体面積×100（被覆率。区域の指定時点はデータセットごとに異なる）"}, "災害危険区域": {"t": 2, "def": "区域ポリゴンと自治体境界の交差面積÷自治体面積×100（被覆率。区域の指定時点はデータセットごとに異なる）"}, "砂防指定地": {"t": 2, "def": "区域ポリゴンと自治体境界の交差面積÷自治体面積×100（被覆率。区域の指定時点はデータセットごとに異なる）"}, "雨水出水浸水想定区域": {"t": 2, "def": "区域ポリゴンと自治体境界の交差面積÷自治体面積×100（被覆率。区域の指定時点はデータセットごとに異なる）"}};
@@ -2993,14 +3257,14 @@ html,body{height:100dvh;overflow:hidden}
 body.ctl-closed #graphView{padding-left:14px}
 #panel{height:auto!important;min-height:0;overflow-y:auto}
 #ctlPanel{position:absolute;left:10px;top:10px;width:300px;max-width:calc(100% - 20px);max-height:calc(100% - 20px);overflow-y:auto;background:rgba(10,18,32,.94);border:1px solid #35507a;border-radius:10px;z-index:1100;box-shadow:0 4px 18px rgba(0,0,0,.55);font-size:13px;color:#e8eef7}
-#ctlPanelHead{display:block;width:100%;text-align:left;background:#16233a;color:#fff;border:none;border-bottom:1px solid #35507a;border-radius:10px 10px 0 0;padding:8px 12px;font-size:14px;font-weight:bold;cursor:pointer}
+#ctlPanelHead{display:block;width:100%;text-align:left;background:#16233a;color:#fff;border:none;border-bottom:1px solid #35507a;border-radius:10px 10px 0 0;padding:8px 12px;font-size:15px;font-weight:bold;cursor:pointer}
 #ctlPanel.closed #ctlPanelHead{border-bottom:none;border-radius:10px}
 #ctlPanel.closed #ctlPanelBody{display:none}
 #ctlPanelBody{padding:8px 10px;display:flex;flex-direction:column;gap:8px;align-items:stretch}
 #ctlPanelBody>*{background:#101c30;border:1px solid #22385c;border-radius:6px;padding:6px 8px}
 #ctlPanelBody .ctl,#ctlPanelBody>span{display:flex;flex-direction:column;gap:6px;align-items:flex-start;flex-wrap:wrap}
 #ctlPanelBody select{max-width:100%;padding:4px 6px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px}
-#ctlPanelBody .legend,#ctlPanelBody #legend{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12.5px}
+#ctlPanelBody .legend,#ctlPanelBody #legend{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px}
 #ctlPanelBody #msg{flex:none;line-height:1.5}
 #ctlPanelBody #docsBtn{margin-left:0;align-self:flex-start}
 #ctlPanelBody .selSearch{width:150px;max-width:100%;padding:3px 6px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px;font-size:12px}
@@ -3088,7 +3352,7 @@ body:not(.ctl-closed) .maplibregl-ctrl-top-left{left:312px}
 
 
 
-#midtabs a{padding:4px 6px;font-size:14px}
+#midtabs a{padding:4px 6px;font-size:15px}
 
 
 
@@ -3129,5 +3393,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<script src="ui_common.js"></script>
+<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </body>
 </html>

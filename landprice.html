@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<script>/*2026-12-16 FOUC対策:描画前にテーマ確定*/try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<style>/*critical:タブ左詰め・背景ちらつき防止*/html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}#tabs,#midtabs,#subtabs{display:grid;gap:4px}#tabs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}#midtabs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#subtabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}</style>
 <title>地価 | 地理データベース</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
@@ -24,9 +26,9 @@
   #main{display:flex}
   #map{flex:1;height:calc(100vh - 133px);background:#0b1220}
   #panel{width:350px;max-width:42vw;height:calc(100vh - 133px);overflow-y:auto;background:#0d1626;border-left:1px solid #35507a;padding:14px;box-sizing:border-box}
-  #panel h2{margin:0 0 2px;font-size:21px}
+  #panel h2{margin:0 0 2px;font-size:18px}
   #panel .sub{color:#9db4d0;font-size:13px;margin-bottom:10px}
-  #panel h3{margin:16px 0 6px;font-size:14px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
+  #panel h3{margin:16px 0 6px;font-size:15px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
   #panel table{border-collapse:collapse;width:100%;font-size:13px}
   #panel td{padding:3px 6px 3px 0;vertical-align:top;border-bottom:1px solid #1b2a44}
   #panel td.k{color:#9db4d0;white-space:nowrap;width:42%}
@@ -63,9 +65,9 @@
   #bar{gap:6px 10px}
   #bar>span{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;background:#101c30;border:1px solid #22385c;border-radius:6px;padding:3px 8px}
   #bar select{max-width:min(440px,54vw)}
-  #msg{flex:1 1 260px;min-width:0;line-height:1.5;font-size:12.5px;background:none;border:none;padding:0}
-  #legend{gap:4px 10px;align-items:center;font-size:12.5px;border-top:1px solid #1b2a44}
-  #dtagBar{padding:4px 8px;font-size:12.5px}
+  #msg{flex:1 1 260px;min-width:0;line-height:1.5;font-size:13px;background:none;border:none;padding:0}
+  #legend{gap:4px 10px;align-items:center;font-size:13px;border-top:1px solid #1b2a44}
+  #dtagBar{padding:4px 8px;font-size:13px}
   #panel h3,#graphPanel h3{margin-top:14px}
   #panel td.v,#graphPanel td.v{text-align:right;white-space:nowrap}
 </style>
@@ -76,7 +78,7 @@
 #graphView .gh:first-child{margin-top:0}
 #graphView .gnote{font-size:12px;color:#9db4d0;line-height:1.7;margin:6px 0}
 #graphView .grank{display:inline-block;font-size:12px;color:#cfe0f4;background:#16233a;border:1px solid #2a3d5f;border-radius:6px;padding:4px 10px;margin:8px 0 2px}
-#graphView table.gt{border-collapse:collapse;font-size:12.5px;margin:6px 0}
+#graphView table.gt{border-collapse:collapse;font-size:13px;margin:6px 0}
 #graphView table.gt th,#graphView table.gt td{border:1px solid #1b2a44;padding:3px 8px;text-align:right;white-space:nowrap}
 #graphView table.gt th{background:#16233a;color:#cfe0f4;text-align:center}
 #graphView table.gt td:first-child{color:#9db4d0;text-align:left}
@@ -93,7 +95,7 @@
 #ctlGraph button.gact{background:#f39c12;color:#0b1220;font-weight:bold}
 /* GRAPHUI:END */
 </style>
-<style id="unified-layout">
+<style>
 /* 統一レイアウト(2026-12-14): 全ページ共通のタブ・スクロール・高さ計算。
    bodyをflex縦並びにし、タブ類は自然高さ、#main/#graphMainが残り全部を使う。
    calc(100vh - Npx) 方式のページ間差(178/133px等)と中タブ追加時のずれを解消。 */
@@ -112,12 +114,13 @@ html,body{height:100dvh;overflow:hidden}
 
 
 </style>
+<script src="geo_pref_scale.js"></script>
 </head>
 <body>
 <nav id="tabs"><a href="region_map.html" class="active">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a></nav>
 <nav id="midtabs"><a href="region_map.html">地域区分</a><a href="terrain.html">自然・地形</a><a href="landuse.html">土地利用</a><a href="landprice.html" class="active">地価</a></nav>
 <nav id="subtabs"><span data-subgroup="landprice"><a href="#landprice-koji" data-view="koji">公示地価</a><a href="#landprice-chosa" data-view="chosa">都道府県地価調査</a><a href="#landprice-long" data-view="long">長期変動率（継続地点）</a><a href="#landprice-rosenka" data-view="rosenka">路線価（最高）</a></span></nav>
-<div id="bar">
+<div id="bar"><span class="ctl" id="unitWrap">表示単位 <select id="unitSel"><option value="muni">市区町村</option><option value="pref">都道府県</option></select></span>
   <span class="ctl" id="ctlWater">
     <label><input type="checkbox" id="showRivers" checked> 河川（水系で色分け）</label>
     <label><input type="checkbox" id="showLakes" checked> 湖沼</label>
@@ -514,6 +517,19 @@ function legendHtmlFromScale(sc, fmtStop){
 }
 function updateLpLong(){
   if (!window.LPLONG){ ensureLpLong(); return; }
+  if (unitMode === 'pref'){
+    const m = $('lpLongMetric').value, sc0 = LP_LONG_SCALES[m];
+    const vals = {}; let np = 0;
+    for (const ft of window.PREF_GJ.features){ const v = lpLongPrefValue(ft.properties.code); vals[ft.properties.code] = v; if (v != null) np++; }
+    const scP = m === 'n' ? prefQuantileScale(Object.values(vals), sc0.colors, v => fmtPrefVal(v) + '地点') : sc0;
+    const n = choroplethPref(pc => vals[pc], scP, 0.8);
+    map.setPaintProperty('muni-line', 'line-opacity', 0.55);
+    $('lpLongLegend').innerHTML = legendHtmlFromScale(scP, v => v + sc0.unit)
+      + '<span class="lb">都道府県表示：継続地点数で重み付けして再計算。中央値変動率は対象外で無色（0埋めなし）</span>';
+    $('msg').textContent = '長期変動（都道府県表示・再計算）: 値あり ' + np + ' 都道府県'
+      + (np === 0 ? ' ※この指標は都道府県表示では対象外です' : '');
+    return;
+  }
   const sc = LP_LONG_SCALES[$('lpLongMetric').value];
   const expr = ['match', ['get', 'code']];
   for (const code of Object.keys(LPLONG.periods[$('lpLongPeriod').value] || {}))
@@ -540,6 +556,18 @@ const ROSENKA_SCALES = {
 };
 function updateRosenka(){
   if (!window.ROSENKA){ ensureRosenka(); return; }
+  if (unitMode === 'pref'){
+    const m = $('rosenkaMetric').value, sc0 = ROSENKA_SCALES[m];
+    const vals = {}; let np = 0;
+    for (const ft of window.PREF_GJ.features){ const v = rosenkaPrefValue(ft.properties.code); vals[ft.properties.code] = v; if (v != null) np++; }
+    const scP = m === 'n' ? prefQuantileScale(Object.values(vals), ['#08306b','#2171b5','#41b6c4','#ffffcc'], v => fmtPrefVal(v) + '署') : sc0;
+    choroplethPref(pc => vals[pc], scP, 0.8);
+    map.setPaintProperty('muni-line', 'line-opacity', 0.55);
+    $('rosenkaLegend').innerHTML = legendHtmlFromScale(scP, v => (m === 'price' ? fmt(v) : v) + sc0.unit)
+      + '<span class="lb">都道府県表示：県内最大の署の値（署数は合計）。浜松西・浜松東は除外</span>';
+    $('msg').textContent = '路線価（都道府県表示）: 値あり ' + np + ' 都道府県';
+    return;
+  }
   const sc = ROSENKA_SCALES[$('rosenkaMetric').value];
   const expr = ['match', ['get', 'code']];
   for (const code of Object.keys(ROSENKA.byCode))
@@ -633,8 +661,8 @@ const LP_SEC_SCALES = {
     note: '明るいほど上昇地点が多い（2025年のみ。過去年版は原典に変動率がないため全て欠測）。境界値は固定' },
   down_share: { stops: [10, 30, 50, 70, 90], colors: PRICE_COLORS, unit: '%',
     note: '明るいほど下落地点が多い（優劣ではなく大小。2025年のみ）。境界値は固定' },
-  mean_median_ratio: { stops: [0.9, 1, 1.1, 1.25, 1.5], colors: PRICE_COLORS, unit: '倍',
-    note: '明るいほど平均が中央値より高く、高価格地点が平均を引っ張っている。地点数5未満は欠測（無色）。境界値は固定' },
+  mean_median_ratio: { stops: [0.9, 1, 1.1, 1.25, 1.5], colors: CHG_COLORS, unit: '倍',
+    note: '赤=平均が中央値より高い（高価格地点が平均を引っ張っている）・青=平均が中央値以下（中心1倍）。地点数5未満は欠測（無色）。境界値は固定' },
   long_change: { stops: [0.7, 0.85, 1, 1.15, 1.4], colors: CHG_COLORS, unit: '倍',
     note: '赤=2010年より上昇・青=下落（中心1倍、2010年以降のみ）。地点の入替・構成変化を含む。境界値は固定' },
   akiya_rate: { stops: [8, 12, 16, 22, 30], colors: PRICE_COLORS.slice(1), unit: '%',
@@ -672,7 +700,253 @@ function lpLegendHtml(){
     : `<span class="lb">明るいほど大きい（優劣ではなく大小）。境界値は分位数を参考にした対数的に広がる固定値</span>`;
   return h;
 }
+
+/* ===== tabfix2: 都道府県集計ヘルパー（比率は分子・分母合計から再計算、再計算不可は対象外） ===== */
+function prefMuni(pc){ return GJ.features.filter(f => f.properties.code.slice(0, 2) === pc); }
+function prefAreaKm2(pc){
+  const pf = (window.PREF_GJ ? window.PREF_GJ.features : []).find(f => f.properties.code === pc);
+  if (pf && pf.properties.area_km2) return pf.properties.area_km2;
+  return prefMuni(pc).reduce((a, f) => a + (f.properties.area || 0), 0);
+}
+function choroplethPref(valueOf, sc, opacity){
+  const expr = ['match', ['get', 'code']]; let n = 0;
+  for (const feat of (window.PREF_GJ ? window.PREF_GJ.features : [])){
+    const v = valueOf(feat.properties.code);
+    if (v != null && !isNaN(v)) n++;
+    expr.push(feat.properties.code, stepped(v, sc.stops, sc.colors));
+  }
+  expr.push(NODATA);
+  map.setPaintProperty('muni-fill', 'fill-color', expr);
+  map.setPaintProperty('muni-fill', 'fill-opacity', opacity == null ? 0.72 : opacity);
+  return n;
+}
+function prefQuantileScale(values, colors, fmtFn){
+  const a = values.filter(v => v != null && !isNaN(v)).sort((x, y) => x - y);
+  const stops = [];
+  for (let i = 1; i < colors.length; i++) stops.push(a.length ? a[Math.min(a.length - 1, Math.floor(i / colors.length * a.length))] : i);
+  return { stops: stops, colors: colors, fmt: fmtFn };
+}
+function selText(id){ const el = $(id); return el && el.selectedOptions && el.selectedOptions[0] ? el.selectedOptions[0].textContent : ''; }
+function fmtPrefVal(v, dec){
+  if (v == null || isNaN(v)) return '—';
+  return Number(v).toLocaleString('ja-JP', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 });
+}
+function showGenericPrefPanel(p, info){
+  panelTouched = true;
+  let h = '<h2>' + esc(p.name) + '</h2><div class="sub">都道府県（都道府県表示）</div>';
+  h += '<h3>基本情報</h3><table><tr><td class="k">面積</td><td>' + fmtPrefVal(p.area_km2, 2) + ' km²</td></tr></table>';
+  h += '<h3>' + esc(info.label) + '</h3>';
+  if (info.excluded) h += '<p class="empty">対象外：' + esc(info.note) + '（0では埋めていません）</p>';
+  else h += '<table><tr><td class="k">値</td><td>' + esc(info.text) + '</td></tr></table>'
+    + '<p class="empty note" style="margin-top:10px">' + esc(info.note) + '</p>';
+  $('panel').innerHTML = h;
+}
+
+let unitMode = 'muni', prefReadyLp = false;
+function loadPrefGeoLp(){
+  if (window.PREF_GJ) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'pref_geo.js';
+    s.onload = res; s.onerror = () => rej(new Error('データファイル pref_geo.js が見つかりません。HTMLと同じフォルダに置いてください。'));
+    document.head.appendChild(s);
+  });
+}
+async function setUnit(u){
+  if (u === unitMode) return;
+  if (u === 'pref' && !prefReadyLp){
+    $('msg').textContent = '都道府県データを読み込んでいます…';
+    try { await loadPrefGeoLp(); prefReadyLp = true; }
+    catch (e) { $('msg').textContent = e.message; $('unitSel').value = 'muni'; return; }
+  }
+  unitMode = u; lastProps = null;
+  $('panel').innerHTML = '<div class="empty">' + (u === 'pref'
+    ? '都道府県をクリックすると、ここに都道府県集計の内訳が表示されます。'
+    : (PANEL_PLACEHOLDER[mode] || '自治体をクリックすると内訳が表示されます。')) + '</div>';
+  if (map.getSource('muni')) map.getSource('muni').setData(u === 'pref' ? window.PREF_GJ : GJ);
+  refreshAfterUnit();
+}
+function restoreUnit(){
+  unitMode = 'muni'; const us = $('unitSel'); if (us) us.value = 'muni'; lastProps = null;
+  if (map.getSource('muni')) map.getSource('muni').setData(GJ);
+}
+function refreshAfterUnit(){
+  if (mode === 'koji' || mode === 'chosa') updateLandprice();
+  else if (mode === 'long') updateLpLong();
+  else if (mode === 'rosenka') updateRosenka();
+}
+/* 県内自治体（現行1896自治体のみ。XX900林地集計行と浜松市旧区行は含めない） */
+function lpPrefCodes(pc){ return prefMuni(pc).map(f => f.properties.code); }
+function lpUseCount(code, use, src){
+  const n = lpSecUseN(code, src, lpYear); if (!n) return null;
+  if (use === '住宅') return n.res;
+  if (use === '商業') return n.com;
+  const a = (LPAGG[code] || {})[src]; if (!a) return null;
+  return Math.max(0, (a.n || 0) - n.res - n.com);
+}
+function lpPrefMean(pc, src, use){
+  let num = 0, den = 0;
+  for (const code of lpPrefCodes(pc)){
+    const a = (LPAGG[code] || {})[src]; if (!a) continue;
+    if (use){
+      const v = (a.by_use || {})[use], c = lpUseCount(code, use, src);
+      if (v == null || !c) continue;
+      num += v * c; den += c;
+    } else {
+      if (a.mean == null || !a.n) continue;
+      num += a.mean * a.n; den += a.n;
+    }
+  }
+  return den ? { value: num / den, n: den } : null;
+}
+function lpPrefValue(pc){
+  const src = $('lpSrc').value, m = $('lpMetric').value;
+  if (m === 'median' || m === 'mean_median_ratio' || m === 'long_change') return null;
+  if (m === 'mean'){ const r = lpPrefMean(pc, src, null); return r ? r.value : null; }
+  if (m.startsWith('use_')){ const r = lpPrefMean(pc, src, m.slice(4)); return r ? r.value : null; }
+  if (m === 'com_res_ratio'){
+    const com = lpPrefMean(pc, src, '商業'), res = lpPrefMean(pc, src, '住宅');
+    return com && res && com.n >= 3 && res.n >= 3 ? com.value / res.value : null;
+  }
+  if (m === 'max'){
+    let mx = null;
+    for (const code of lpPrefCodes(pc)){
+      const a = (LPAGG[code] || {})[src];
+      if (a && a.max && (mx == null || a.max.price > mx)) mx = a.max.price;
+    }
+    return mx;
+  }
+  if (m === 'n'){
+    let sum = 0, has = false;
+    for (const code of lpPrefCodes(pc)){ const a = (LPAGG[code] || {})[src]; if (a){ sum += a.n || 0; has = true; } }
+    return has ? sum : null;
+  }
+  if (m === 'chg'){
+    let num = 0, den = 0;
+    for (const code of lpPrefCodes(pc)){
+      const a = (LPAGG[code] || {})[src];
+      if (!a || a.chg == null || !a.n) continue;
+      num += a.chg * a.n; den += a.n;
+    }
+    return den ? num / den : null;
+  }
+  if (m === 'up_share' || m === 'down_share'){
+    if (lpYear !== 2025 || !window.LPSEC) return null;
+    const i = src === '公示' ? 0 : src === '調査' ? 3 : 6;
+    let den = 0, num = 0;
+    for (const code of lpPrefCodes(pc)){
+      const row = LPSEC.chg2025[code]; if (!row) continue;
+      den += row[i] || 0; num += row[i + (m === 'up_share' ? 1 : 2)] || 0;
+    }
+    return den ? num / den * 100 : null;
+  }
+  if (m === 'akiya_rate' || m === 'akiya_lp'){
+    if (lpYear !== 2025 || !window.AKIYA) return null;
+    let vac = 0, tot = 0;
+    for (const code of lpPrefCodes(pc)){
+      const ak = AKIYA[code]; if (!ak) continue;
+      vac += ak[1] || 0; tot += ak[2] || 0;
+    }
+    if (!tot) return null;
+    const rate = vac / tot * 100;
+    if (m === 'akiya_rate') return rate;
+    const res = lpPrefMean(pc, src, '住宅');
+    return res && res.n >= 3 ? rate * res.value / 10000 : null;
+  }
+  return null;
+}
+function lpLongPrefValue(pc){
+  const m = $('lpLongMetric').value, period = $('lpLongPeriod').value;
+  if (m === 'median' || !window.LPLONG) return null;
+  const idx = LP_LONG_IDX[m], nIdx = m === 'res' ? 5 : m === 'com' ? 7 : 2;
+  let num = 0, den = 0, sum = 0, has = false;
+  for (const code of lpPrefCodes(pc)){
+    const row = lpLongRow(code, period); if (!row) continue;
+    if (m === 'n'){ sum += row[idx] || 0; has = true; continue; }
+    if (row[idx] == null || !row[nIdx]) continue;
+    num += row[idx] * row[nIdx]; den += row[nIdx];
+  }
+  if (m === 'n') return has ? sum : null;
+  return den ? num / den : null;
+}
+function rosenkaPrefValue(pc){
+  if (!window.ROSENKA) return null;
+  const m = $('rosenkaMetric').value;
+  let best = null, cnt = 0;
+  for (const code of lpPrefCodes(pc)){
+    const rows = ROSENKA.byCode[code]; if (!rows) continue;
+    cnt += rows.length;
+    for (const r of rows) if (!best || r[2] > best[2]) best = r;
+  }
+  if (!best) return null;
+  if (m === 'price') return best[2];
+  if (m === 'chg') return best[4];
+  return cnt;
+}
+function lpPrefInfo(pc){
+  const baseNote = '県内の現行自治体の地点集計から再計算した値です（公表の都道府県集計ではありません）。林地集計行（XX900）と浜松市旧区行は含めず、浜松市新区など地点集計のない自治体は欠けた部分合計です。地点は表示しません。';
+  if (mode === 'long'){
+    const m = $('lpLongMetric').value;
+    if (m === 'median') return { label: selText('lpLongMetric'), excluded: true,
+      note: '中央値変動率は自治体の中央値からは再計算できないため、都道府県表示では出しません。' };
+    const v = lpLongPrefValue(pc);
+    return { label: selText('lpLongMetric') + '（' + selText('lpLongPeriod') + '）',
+      text: m === 'n' ? fmtPrefVal(v) + ' 地点' : fmtPrefVal(v, 2) + '%',
+      note: baseNote + '平均・上昇地点割合は継続地点数で重み付けした近似値です（上昇割合は自治体割合の丸めを含みます）。継続地点のみのため生存者バイアスがあります。' };
+  }
+  if (mode === 'rosenka'){
+    const m = $('rosenkaMetric').value, v = rosenkaPrefValue(pc);
+    return { label: selText('rosenkaMetric'),
+      text: m === 'price' ? fmtPrefVal(v) + ' 円/m²' : m === 'chg' ? fmtPrefVal(v, 2) + '%' : fmtPrefVal(v) + ' 署',
+      note: '県内で最高路線価の所在地がある税務署のうち最大の値（変動率はその署の値）、署数は合計です。浜松西・浜松東は2024年区再編で2020年境界に対応付けできないため原典どおり除外しており、静岡県はその分欠けます。' };
+  }
+  const m = $('lpMetric').value;
+  if (m === 'median' || m === 'mean_median_ratio' || m === 'long_change')
+    return { label: selText('lpMetric'), excluded: true,
+      note: '中央値を含む指標は自治体の中央値からは再計算できないため、都道府県表示では出しません。' };
+  const v = lpPrefValue(pc);
+  const unit = m === 'chg' || m === 'up_share' || m === 'down_share' || m === 'akiya_rate' ? '%'
+    : m === 'n' ? ' 地点' : m === 'com_res_ratio' ? ' 倍' : m === 'akiya_lp' ? '' : ' 円/m²';
+  let note = baseNote;
+  if (m === 'mean' || m.startsWith('use_') || m === 'com_res_ratio')
+    note += '平均は地点数で重み付けしました（用途別は用途別地点数、工業は総地点数から住宅・商業を引いた数）。';
+  if (m === 'chg') note += '平均変動率は地点数で重み付けした近似値です（変動率の分母地点は継続地点で、地点数と一致しない場合があります）。';
+  if (m === 'akiya_rate' || m === 'akiya_lp')
+    note += '空き家率は住宅・土地統計調査2023年の市区町村表収録自治体（全国1,214自治体）の空き家数・総住宅数合計から再計算した部分カバー値で、公表県計ではありません。複合値は2023年空き家率×2025年住宅平均価格で時点が2年ずれます。';
+  return { label: selText('lpMetric') + '（' + selText('lpSrc').value + '・' + lpYear + '年）',
+    text: fmtPrefVal(v, unit === '%' || unit === ' 倍' ? 2 : 0) + unit, note: note };
+}
+function showPrefPanel(p){ showGenericPrefPanel(p, lpPrefInfo(p.code)); }
+
 function updateLandprice(){
+  if (unitMode === 'pref'){
+    setVis('points', 'none');
+    const m = $('lpMetric').value;
+    const vals = {}; let np = 0;
+    for (const ft of window.PREF_GJ.features){ const v = lpPrefValue(ft.properties.code); vals[ft.properties.code] = v; if (v != null) np++; }
+    let scP = null;
+    if (m === 'n') scP = prefQuantileScale(Object.values(vals), N_COLORS, v => fmtPrefVal(v) + '地点');
+    const exprP = ['match', ['get', 'code']];
+    for (const ft of window.PREF_GJ.features){
+      const v = vals[ft.properties.code];
+      let c;
+      if (v == null) c = NODATA;
+      else if (m === 'chg') c = stepped(v, CHG_STOPS, CHG_COLORS);
+      else if (m === 'n') c = stepped(v, scP.stops, scP.colors);
+      else if (LP_SEC_SCALES[m]) c = stepped(v, LP_SEC_SCALES[m].stops, LP_SEC_SCALES[m].colors);
+      else c = stepped(v, PRICE_STOPS, PRICE_COLORS);
+      exprP.push(ft.properties.code, c);
+    }
+    exprP.push(NODATA);
+    map.setPaintProperty('muni-fill', 'fill-color', exprP);
+    map.setPaintProperty('muni-fill', 'fill-opacity', 0.85);
+    map.setPaintProperty('muni-line', 'line-opacity', 0.55);
+    $('lpLegend').innerHTML = lpLegendHtml()
+      + '<span class="lb">都道府県表示：県内自治体の地点集計から再計算（公表県計ではありません）。中央値を含む指標は対象外で無色（0埋めなし）。地点数は分位数境界値</span>';
+    $('msg').textContent = '地価（都道府県表示・再計算）: 値あり ' + np + ' 都道府県'
+      + (np === 0 ? ' ※この指標は都道府県表示では対象外です' : '');
+    return;
+  }
+  setVis('points', 'visible');
   const expr = ['match', ['get', 'code']];
   const lpCodes = new Set(Object.keys(LPAGG));
   if (($('lpMetric').value === 'akiya_rate' || $('lpMetric').value === 'akiya_lp') && window.AKIYA)
@@ -1108,6 +1382,7 @@ const PANEL_PLACEHOLDER = {
   rosenka: '地図上の自治体をクリックすると、ここに税務署管内最高路線価（令和7年分、所在地が当自治体にある税務署分）が表示されます。所在地が無い自治体は対象外です。'
 };
 function showPanelFor(p){
+  if (unitMode === 'pref'){ showPrefPanel(p); return; }
   if (mode === 'water') showTerrainPanel(p);
   else if (mode === 'elev') showElevPanel(p);
   else if (mode === 'use') showLandusePanel(p, 'use');
@@ -1138,6 +1413,7 @@ function rebuildLuMetricOptions(){
 function setMode(m){
   if (!VIEW_MAJOR[m]) m = 'water';
   mode = m;
+  if (unitMode === 'pref' && !['koji','chosa','long','rosenka'].includes(m)) restoreUnit();
   document.querySelectorAll('#tabs a[data-major]').forEach(a => a.classList.toggle('active', a.dataset.major === VIEW_MAJOR[m]));
   document.querySelectorAll('#subtabs [data-subgroup]').forEach(g => g.style.display = g.dataset.subgroup === VIEW_MAJOR[m] ? '' : 'none');
   document.querySelectorAll('#subtabs a[data-view]').forEach(a => a.classList.toggle('active', a.dataset.view === m));
@@ -1250,6 +1526,7 @@ map.on('zoom', () => {
 });
 map.on('click', 'muni-fill', e => {
   const p = e.features[0].properties;
+  if (unitMode === 'pref'){ lastProps = p; map.setFilter('sel-line', ['==', ['get','code'], p.code]); showPrefPanel(p); return; }
   lastProps = p;
   map.setFilter('sel-line', ['==', ['get','code'], p.code]);
   if (map.getLayer('river-hl')) map.setFilter('river-hl', ['==',['get','sys'],'__none__']);
@@ -1266,6 +1543,7 @@ map.on('mouseleave', 'muni-fill', () => map.getCanvas().style.cursor = '');
 
 
 // ---------- データについてドロワー ----------
+$('unitSel').addEventListener('change', e => setUnit(e.target.value));
 document.getElementById('docsBtn').addEventListener('click', () => {
   document.getElementById('docsDrawer').classList.add('open');
   document.getElementById('docsOverlay').classList.add('open');
@@ -1668,7 +1946,7 @@ document.getElementById('docsOverlay').addEventListener('click', closeDocs);
     }
     gv.innerHTML =
       '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px">' +
-      '<b style="font-size:16px;color:#fff">' + esc(title) + '</b>' +
+      '<b style="font-size:15px;color:#fff">' + esc(title) + '</b>' +
       '<label style="font-size:13px">対象 <select id="gPrefSel" style="' + SEL_STYLE + '">' + s1 + '</select></label>' +
       '<select id="gCitySel" style="' + SEL_STYLE + '"' + (cs.s1 === 'nat' ? ' disabled' : '') + '>' + s2 + '</select>' +
       '<select id="gWardSel" style="' + SEL_STYLE + '"' + (showWard ? '' : ' disabled') + '>' + s3 + '</select>' +
@@ -2247,10 +2525,10 @@ document.getElementById('docsOverlay').addEventListener('click', closeDocs);
 <style>
 
 
-#dtagBar{padding:5px 8px;background:#101c30;color:#cfe0f4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;border-top:1px solid #22385c}
+#dtagBar{padding:5px 8px;background:#101c30;color:#cfe0f4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;border-top:1px solid #22385c}
 
 
-#docsDrawer .dtag{font-size:10px}
+#docsDrawer .dtag{font-size:11px}
 </style>
 <script>
 window.DTAG_REG = {"平均標高": {"t": 2, "def": "国土数値情報G04-a（標高・傾斜度3次メッシュ）を等積投影の重なり面積で自治体へ按分集計"}, "最高標高": {"t": 2, "def": "国土数値情報G04-a（標高・傾斜度3次メッシュ）を等積投影の重なり面積で自治体へ按分集計"}, "平均傾斜角度": {"t": 2, "def": "国土数値情報G04-a（標高・傾斜度3次メッシュ）を等積投影の重なり面積で自治体へ按分集計"}, "傾斜30°以上の割合": {"t": 2, "def": "国土数値情報G04-a（標高・傾斜度3次メッシュ）を等積投影の重なり面積で自治体へ按分集計"}, "可住地率": {"t": 2, "def": "国土数値情報G04-a（標高・傾斜度3次メッシュ）を等積投影の重なり面積で自治体へ按分集計"}, "低傾斜(≤3°)の最大パッチ率": {"t": 2, "def": "国土数値情報G04-a（標高・傾斜度3次メッシュ）を等積投影の重なり面積で自治体へ按分集計"}, "低傾斜(≤3°)の形状指標": {"t": 2, "def": "国土数値情報G04-a（標高・傾斜度3次メッシュ）を等積投影の重なり面積で自治体へ按分集計"}, "低傾斜(≤3°)のパッチ数": {"t": 2, "def": "国土数値情報G04-a（標高・傾斜度3次メッシュ）を等積投影の重なり面積で自治体へ按分集計"}, "用途別シェア：田": {"t": 2, "def": "土地利用細分メッシュの面積按分集計によるシェア（分母は海水域を除いた面積）"}, "用途別シェア：農用地": {"t": 2, "def": "土地利用細分メッシュの面積按分集計によるシェア（分母は海水域を除いた面積）"}, "用途別シェア：森林": {"t": 2, "def": "土地利用細分メッシュの面積按分集計によるシェア（分母は海水域を除いた面積）"}, "用途別シェア：荒地": {"t": 2, "def": "土地利用細分メッシュの面積按分集計によるシェア（分母は海水域を除いた面積）"}, "用途別シェア：建物用地": {"t": 2, "def": "土地利用細分メッシュの面積按分集計によるシェア（分母は海水域を除いた面積）"}, "用途別シェア：交通用地": {"t": 2, "def": "土地利用細分メッシュの面積按分集計によるシェア（分母は海水域を除いた面積）"}, "用途別シェア：その他用地": {"t": 2, "def": "土地利用細分メッシュの面積按分集計によるシェア（分母は海水域を除いた面積）"}, "用途別シェア：水域": {"t": 2, "def": "土地利用細分メッシュの面積按分集計によるシェア（分母は海水域を除いた面積）"}, "建物用地の集塊度": {"t": 2, "def": "土地利用メッシュから算出した景観指標"}, "建物用地の最大パッチ率": {"t": 2, "def": "土地利用メッシュから算出した景観指標"}, "建物用地の拡大率（対1976年・倍率）": {"t": 2, "def": "対象年の建物用地面積÷1976年の建物用地面積"}, "用途多様性": {"t": 2, "def": "土地利用メッシュの用途構成から算出した多様性指標"}, "DID人口": {"t": 1}, "DID面積": {"t": 1}, "DID人口密度": {"t": 1}, "DID地区数": {"t": 1}, "DID人口（人）": {"t": 1}, "DID面積（km²）": {"t": 1}, "DID人口密度（人/km²）": {"t": 1}, "DID人口拡大率（対1960年・倍率）": {"t": 2, "def": "対象年のDID人口÷1960年のDID人口"}, "最大DID率": {"t": 2, "def": "最大のDID地区人口÷総人口等から算出した指標"}, "人口集中率（参考値）": {"t": 2, "def": "DID人口÷総人口×100（参考値）"}, "人口集中率（%）": {"t": 2, "def": "DID人口÷総人口×100（参考値）"}, "DID面積率（%）": {"t": 2, "def": "DID面積÷自治体面積×100"}, "形状指標PP（最大地区）": {"t": 2, "def": "DIDポリゴンの形状から算出"}, "形状指標PP（面積加重平均）": {"t": 2, "def": "DIDポリゴンの形状から算出"}, "最大パッチ率LPI（%）": {"t": 2, "def": "DIDポリゴンの形状から算出"}, "平均価格": {"t": 2, "def": "地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計"}, "中央値": {"t": 2, "def": "地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計"}, "最高価格": {"t": 2, "def": "地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計"}, "平均変動率": {"t": 2, "def": "地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計"}, "地点数": {"t": 2, "def": "地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計"}, "平均価格（全体）": {"t": 2, "def": "地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計"}, "中央値（全体）": {"t": 2, "def": "地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計"}, "用途別平均（住宅）": {"t": 2, "def": "地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計"}, "用途別平均（商業）": {"t": 2, "def": "地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計"}, "用途別平均（工業）": {"t": 2, "def": "地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計"}, "用途別平均：住宅": {"t": 2, "def": "地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計"}, "用途別平均：商業": {"t": 2, "def": "地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計"}, "用途別平均：工業": {"t": 2, "def": "地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計"}, "人工地率（%）": {"t": 2, "def": "人工地（建物用地＋交通用地＋その他用地）のシェア。分母は海水域を除いた面積（L03-b土地利用細分メッシュ集計）"}, "自然地率（%）": {"t": 2, "def": "自然地（森林＋荒地＋水域＋海浜）のシェア。分母は海水域を除いた面積（L03-b土地利用細分メッシュ集計）"}, "農地率（%）": {"t": 2, "def": "農地（田＋農用地）のシェア。分母は海水域を除いた面積（L03-b土地利用細分メッシュ集計）"}, "森林面積の増減率（対1976年・倍率）": {"t": 2, "def": "対象年の森林面積÷1976年の森林面積（L03-b集計。1976年面積0は欠測）"}, "田面積の増減率（対1976年・倍率）": {"t": 2, "def": "対象年の田面積÷1976年の田面積（L03-b集計。1976年面積0は欠測）"}, "農用地面積の増減率（対1976年・倍率）": {"t": 2, "def": "対象年の農用地面積÷1976年の農用地面積（L03-b集計。1976年面積0は欠測）"}, "農地面積の増減率（対1976年・倍率）": {"t": 2, "def": "対象年の農地面積（田＋農用地）÷1976年の農地面積（L03-b集計。1976年面積0は欠測）"}, "建物用地の絶対増減（対1976年・km²）": {"t": 2, "def": "対象年の建物用地面積−1976年の建物用地面積（L03-b集計）"}, "住居系割合（用途地域A29・%）": {"t": 2, "def": "住居系用途地域（低層/中高層住居専用・住居・準住居・田園住居の8区分）の面積÷用途地域総面積（A29、対象市区町村のみ）"}, "商業系割合（用途地域A29・%）": {"t": 2, "def": "商業系用途地域（近隣商業＋商業）の面積÷用途地域総面積（A29、対象市区町村のみ）"}, "工業系割合（用途地域A29・%）": {"t": 2, "def": "工業系用途地域（準工業＋工業＋工業専用）の面積÷用途地域総面積（A29、対象市区町村のみ）"}, "用途地域被覆率（A29・%）": {"t": 2, "def": "用途地域総面積÷自治体面積（A29、対象市区町村のみ。面積は緯度補正した近似値）"}, "DIDスプロール指数（対1960年）": {"t": 2, "def": "DID面積拡大率÷DID人口拡大率（いずれも対1960年）。1超は人口より面積が速く拡大。1960年にDIDがない自治体は欠測"}, "DIDスプロール指数（直近10年）": {"t": 2, "def": "DID面積拡大率÷DID人口拡大率（いずれも対象年÷10年前）。1超は人口より面積が速く拡大。10年前にDIDがない自治体は欠測"}, "DID外人口密度（2020年・人/km²）": {"t": 2, "def": "（2020年総人口−2020年DID人口）÷（自治体面積−2020年DID面積）。総人口は2020年国勢調査（pop2020.js）"}, "DID内外密度比（2020年・倍率）": {"t": 2, "def": "DID人口密度÷DID外人口密度（2020年）。総人口は2020年国勢調査（pop2020.js）"}, "商業地／住宅地価格比（倍率）": {"t": 2, "def": "用途別平均価格（商業）÷用途別平均価格（住宅）。商業・住宅とも地点数3未満の自治体は欠測"}, "上昇地点割合（2025年・%）": {"t": 2, "def": "対前年変動率がプラスの地点数÷変動率のある地点数（2025年のみ）"}, "下落地点割合（2025年・%）": {"t": 2, "def": "対前年変動率がマイナスの地点数÷変動率のある地点数（2025年のみ）"}, "平均／中央値比（倍率）": {"t": 2, "def": "平均価格÷中央値。地点数5未満の自治体は欠測"}, "長期価格変化率（中央値・対2010年・倍率）": {"t": 2, "def": "対象年の中央値÷2010年の中央値（同一データ種別）。地点の入替・構成変化を含む"}, "平均変動率（継続地点・全用途・%）": {"t": 2, "def": "2025年と基準年の両方で選定された公示継続地点のみの変動率の単純平均（L01-25価格履歴・選定年次フラグ）"}, "中央値変動率（継続地点・%）": {"t": 2, "def": "公示継続地点のみの変動率の中央値"}, "上昇地点割合（継続地点・%）": {"t": 2, "def": "変動率がプラスの継続地点数÷継続地点数"}, "平均変動率（継続地点・住宅地・%）": {"t": 2, "def": "住宅地の公示継続地点のみの変動率の単純平均（用途は2025年時点）"}, "平均変動率（継続地点・商業地・%）": {"t": 2, "def": "商業地の公示継続地点のみの変動率の単純平均（用途は2025年時点）"}, "継続地点数（地点）": {"t": 2, "def": "2025年と基準年の両方で選定された公示地点数"}, "税務署管内最高路線価（所在地自治体・円/m²）": {"t": 2, "def": "国税庁公表の税務署管内最高路線価（1次）のうち所在地が当自治体にあるものの最大値。市区町村単位の最高路線価の公表はない"}, "対前年変動率（最高路線価・%）": {"t": 2, "def": "代表値（最大の税務署）の公表対前年変動率"}, "該当税務署数（署）": {"t": 2, "def": "最高路線価の所在地が当自治体にある税務署の数"}};
@@ -2585,14 +2863,14 @@ html,body{height:100dvh;overflow:hidden}
 body.ctl-closed #graphView{padding-left:14px}
 #panel{height:auto!important;min-height:0;overflow-y:auto}
 #ctlPanel{position:absolute;left:10px;top:10px;width:300px;max-width:calc(100% - 20px);max-height:calc(100% - 20px);overflow-y:auto;background:rgba(10,18,32,.94);border:1px solid #35507a;border-radius:10px;z-index:1100;box-shadow:0 4px 18px rgba(0,0,0,.55);font-size:13px;color:#e8eef7}
-#ctlPanelHead{display:block;width:100%;text-align:left;background:#16233a;color:#fff;border:none;border-bottom:1px solid #35507a;border-radius:10px 10px 0 0;padding:8px 12px;font-size:14px;font-weight:bold;cursor:pointer}
+#ctlPanelHead{display:block;width:100%;text-align:left;background:#16233a;color:#fff;border:none;border-bottom:1px solid #35507a;border-radius:10px 10px 0 0;padding:8px 12px;font-size:15px;font-weight:bold;cursor:pointer}
 #ctlPanel.closed #ctlPanelHead{border-bottom:none;border-radius:10px}
 #ctlPanel.closed #ctlPanelBody{display:none}
 #ctlPanelBody{padding:8px 10px;display:flex;flex-direction:column;gap:8px;align-items:stretch}
 #ctlPanelBody>*{background:#101c30;border:1px solid #22385c;border-radius:6px;padding:6px 8px}
 #ctlPanelBody .ctl,#ctlPanelBody>span{display:flex;flex-direction:column;gap:6px;align-items:flex-start;flex-wrap:wrap}
 #ctlPanelBody select{max-width:100%;padding:4px 6px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px}
-#ctlPanelBody .legend,#ctlPanelBody #legend{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12.5px}
+#ctlPanelBody .legend,#ctlPanelBody #legend{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px}
 #ctlPanelBody #msg{flex:none;line-height:1.5}
 #ctlPanelBody #docsBtn{margin-left:0;align-self:flex-start}
 #ctlPanelBody .selSearch{width:150px;max-width:100%;padding:3px 6px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px;font-size:12px}
@@ -2692,7 +2970,7 @@ window.BVIEWER.init({"mapType": "maplibre", "indexVar": "BIDX_landprice", "index
 
 
 
-#midtabs a{padding:4px 6px;font-size:14px}
+#midtabs a{padding:4px 6px;font-size:15px}
 
 
 
@@ -2733,5 +3011,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<script src="ui_common.js"></script>
+<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </body>
 </html>

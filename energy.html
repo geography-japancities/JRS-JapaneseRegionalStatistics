@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<script>/*2026-12-16 FOUC対策:描画前にテーマ確定*/try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<style>/*critical:タブ左詰め・背景ちらつき防止*/html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}#tabs,#midtabs,#subtabs{display:grid;gap:4px}#tabs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}#midtabs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#subtabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}</style>
 <title>エネルギー・発電 | 地理データベース</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
@@ -24,9 +26,9 @@
   #main{display:flex}
   #map{flex:1;height:calc(100vh - 133px);background:#0b1220}
   #panel{width:350px;max-width:42vw;height:calc(100vh - 133px);overflow-y:auto;background:#0d1626;border-left:1px solid #35507a;padding:14px;box-sizing:border-box}
-  #panel h2{margin:0 0 2px;font-size:21px}
+  #panel h2{margin:0 0 2px;font-size:18px}
   #panel .sub{color:#9db4d0;font-size:13px;margin-bottom:10px}
-  #panel h3{margin:16px 0 6px;font-size:14px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
+  #panel h3{margin:16px 0 6px;font-size:15px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
   #panel table{border-collapse:collapse;width:100%;font-size:13px}
   #panel td{padding:3px 6px 3px 0;vertical-align:top;border-bottom:1px solid #1b2a44}
   #panel td.k{color:#9db4d0;white-space:nowrap;width:42%}
@@ -63,9 +65,9 @@
   #bar{gap:6px 10px}
   #bar>span{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;background:#101c30;border:1px solid #22385c;border-radius:6px;padding:3px 8px}
   #bar select{max-width:min(440px,54vw)}
-  #msg{flex:1 1 260px;min-width:0;line-height:1.5;font-size:12.5px;background:none;border:none;padding:0}
-  #legend{gap:4px 10px;align-items:center;font-size:12.5px;border-top:1px solid #1b2a44}
-  #dtagBar{padding:4px 8px;font-size:12.5px}
+  #msg{flex:1 1 260px;min-width:0;line-height:1.5;font-size:13px;background:none;border:none;padding:0}
+  #legend{gap:4px 10px;align-items:center;font-size:13px;border-top:1px solid #1b2a44}
+  #dtagBar{padding:4px 8px;font-size:13px}
   #panel h3,#graphPanel h3{margin-top:14px}
   #panel td.v,#graphPanel td.v{text-align:right;white-space:nowrap}
 </style>
@@ -76,7 +78,7 @@
 #graphView .gh:first-child{margin-top:0}
 #graphView .gnote{font-size:12px;color:#9db4d0;line-height:1.7;margin:6px 0}
 #graphView .grank{display:inline-block;font-size:12px;color:#cfe0f4;background:#16233a;border:1px solid #2a3d5f;border-radius:6px;padding:4px 10px;margin:8px 0 2px}
-#graphView table.gt{border-collapse:collapse;font-size:12.5px;margin:6px 0}
+#graphView table.gt{border-collapse:collapse;font-size:13px;margin:6px 0}
 #graphView table.gt th,#graphView table.gt td{border:1px solid #1b2a44;padding:3px 8px;text-align:right;white-space:nowrap}
 #graphView table.gt th{background:#16233a;color:#cfe0f4;text-align:center}
 #graphView table.gt td:first-child{color:#9db4d0;text-align:left}
@@ -93,7 +95,7 @@
 #ctlGraph button.gact{background:#f39c12;color:#0b1220;font-weight:bold}
 /* GRAPHUI:END */
 </style>
-<style id="unified-layout">
+<style>
 /* 統一レイアウト(2026-12-14): 全ページ共通のタブ・スクロール・高さ計算。
    bodyをflex縦並びにし、タブ類は自然高さ、#main/#graphMainが残り全部を使う。
    calc(100vh - Npx) 方式のページ間差(178/133px等)と中タブ追加時のずれを解消。 */
@@ -112,11 +114,12 @@ html,body{height:100dvh;overflow:hidden}
 
 
 </style>
+<script src="geo_pref_scale.js"></script>
 </head>
 <body>
 <nav id="tabs"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html" class="active">エネルギー・発電</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a></nav>
 <nav id="subtabs"><span data-subgroup="energy"><a href="#energy-sol" data-view="sol" class="active">太陽光発電</a><a href="#energy-power" data-view="power">発電施設</a></span></nav>
-<div id="bar">
+<div id="bar"><span class="ctl" id="unitWrap">表示単位 <select id="unitSel"><option value="muni">市区町村</option><option value="pref">都道府県</option></select></span>
   <span class="ctl" id="ctlWater" style="display:none">
     <label><input type="checkbox" id="showRivers" checked> 河川（水系で色分け）</label>
     <label><input type="checkbox" id="showLakes" checked> 湖沼</label>
@@ -137,7 +140,7 @@ html,body{height:100dvh;overflow:hidden}
     <span class="legend" id="elevLegend"></span>
   </span>
   <span class="ctl" id="ctlLanduse" style="display:none">
-    <span>表示単位 <select id="unitSel"><option value="muni">市区町村</option><option value="pref">都道府県</option></select></span>
+    
     <span>年度 <select id="luYear"></select></span>
     <span>指標 <select id="luMetric"></select></span>
     <span id="a29CatWrap" style="display:none">用途種別 <select id="a29Cat"></select></span>
@@ -1098,7 +1101,7 @@ const SCALE_GRP_ART = {stops:[2,5,15,35,65], colors:['#4a1a08','#8c2d04','#d9480
 const SCALE_GRP_NAT = {stops:[15,35,60,80,92], colors:['#4a1a08','#8c2d04','#d94801','#f16913','#fd8d3c','#ffffcc']}; // 自然地率（中央値約64%）
 const SCALE_GRP_AGRI = {stops:[2,6,15,30,50], colors:['#4a1a08','#8c2d04','#d94801','#f16913','#fd8d3c','#ffffcc']}; // 農地率（中央値約14%）
 const SCALE_BLD_DIFF = {stops:[-1,0,3,8,16], colors:['#2166ac','#92c5de','#f7f7f7','#f4a582','#d6604d','#b2182b']}; // 建物用地絶対増減km2（赤=増加・青=減少）
-const SCALE_A29P_N = {stops:[1,3,6,12,25,50], colors:['#ffffff','#c6dbef','#6baed6','#2171b5','#08519c','#08306b','#041f45']}; // パッチ数は小さい方が明るい
+const SCALE_A29P_N = {stops:[1,3,6,12,25,50], colors:['#081f38','#0b2a4a','#14508c','#1f7fc1','#3fa7d6','#8fd0ee','#eaf6ff']}; // パッチ数は小さい方が明るい
 const SCALE_A29P_CONC = {stops:[0.02,0.05,0.1,0.25,0.5], colors:['#4a1a08','#8c2d04','#d94801','#f16913','#fd8d3c','#ffffcc']}; // 面積集中度（中央値約0.05）
 const SCALE_A29_COVER = {stops:[1,3,10,25,50], colors:['#4a1a08','#8c2d04','#d94801','#f16913','#fd8d3c','#ffffcc']}; // 被覆率（中央値約7%）
 const SCALE_SPRAWL = {stops:[0.8,1,1.5,2,2.5], colors:['#2166ac','#92c5de','#f7f7f7','#f4a582','#d6604d','#b2182b']}; // 1超=面積拡大が人口拡大より速い
@@ -1290,6 +1293,7 @@ const map = new maplibregl.Map({
     ] }
 });
 map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-left');
+window.map=map;/*2026-12-16 カメラ記憶用*/
 // ---------- データの遅延読み込み（タブごとに別ファイル） ----------
 function setVis(id, v){ if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', v); }
 const dataPromises = {};
@@ -1864,6 +1868,37 @@ function updatePower(){
     return;
   }
   setVis('power-points', 'none');
+  if (unitMode === 'pref'){
+    const vals = {}; let nCov = 0;
+    for (const ft of window.PREF_GJ.features){ const v = powerPrefValue(ft.properties.code); vals[ft.properties.code] = v; if (v != null && v > 0) nCov++; }
+    if (m === 'count'){
+      const qsc = prefQuantileScale(Object.values(vals), ['#39424e','#023858','#034e7b','#0570b0','#3690c0','#74a9cf','#a6bddb','#e8f0fa'], v => fmtPrefVal(v) + '件');
+      const n = choroplethPref(pc => vals[pc], qsc, 0.85);
+      $('powerLegend').innerHTML = powerLegendSw(qsc.colors.map((c, i) => [c, i === 0 ? 'なし・0件' : fmtPrefVal(qsc.stops[i - 1]) + '件〜']),
+        '明るいほど件数が多い（優劣ではなく大小）。都道府県表示は県内合計で、境界値は都道府県の分位数');
+      $('msg').textContent = '施設「発電施設（P03・2013年、バイオマス発電所のみ）」の件数（都道府県表示・県内合計）: 対象 ' + nCov + ' 都道府県（全国400件）';
+      return;
+    }
+    const metaP = m === 'per10k' ? { label: '人口1万人当たり施設数（人口2020年）', unit: '件/万人', dec: 2 }
+      : { label: '施設密度', unit: '件/km²', dec: 3 };
+    const arrP = Object.values(vals).filter(v => v != null && v > 0).sort((a, b) => a - b);
+    const capP = arrP.length ? arrP[Math.min(arrP.length - 1, Math.floor(arrP.length * 0.98))] : 0;
+    const PALP = ['#023858', '#034e7b', '#0570b0', '#3690c0', '#74a9cf', '#a6bddb', '#e8f0fa'];
+    const exprP = ['match', ['get', 'code']];
+    for (const ft of window.PREF_GJ.features){
+      const v = vals[ft.properties.code];
+      exprP.push(ft.properties.code, v == null ? '#39424e' : v === 0 ? '#023858'
+        : PALP[Math.min(PALP.length - 1, Math.floor(Math.sqrt(v / (capP || 1)) * PALP.length))]);
+    }
+    exprP.push('#39424e');
+    map.setPaintProperty('muni-fill', 'fill-color', exprP);
+    map.setPaintProperty('muni-fill', 'fill-opacity', 0.85);
+    $('powerLegend').innerHTML = powerLegendSw([['#39424e', '欠測']],
+      '明るいほど大きい／平方根スケール・98%ileキャップ。都道府県表示は合計件数から再計算');
+    $('msg').textContent = '施設「発電施設」の' + metaP.label + ' ［2次］（都道府県表示・再計算）: 算出可能 '
+      + Object.values(vals).filter(v => v != null).length + ' 都道府県（全国400件）';
+    return;
+  }
   if (m === 'count'){
     const ccolor = n => !n ? '#39424e' : n === 1 ? '#023858' : n <= 3 ? '#034e7b' : n <= 5 ? '#0570b0' : n <= 10 ? '#3690c0' : n <= 20 ? '#74a9cf' : n <= 50 ? '#a6bddb' : '#e8f0fa';
     let nCov = 0;
@@ -2019,7 +2054,7 @@ function rebuildLuMetricOptions(){
 function setMode(m){
   if (!VIEW_MAJOR[m]) m = 'sol';
   mode = m;
-  if (unitMode === 'pref' && !(m === 'use' || m === 'did' || EXTRA_MODES.includes(m))) restoreUnit();
+  if (unitMode === 'pref' && !(m === 'power' || m === 'use' || m === 'did' || EXTRA_MODES.includes(m))) restoreUnit();
   $('ctlPower').style.display = m === 'power' ? '' : 'none';
   document.querySelectorAll('#tabs a[data-major]').forEach(a => a.classList.toggle('active', a.dataset.major === VIEW_MAJOR[m]));
   document.querySelectorAll('#subtabs [data-subgroup]').forEach(g => g.style.display = g.dataset.subgroup === VIEW_MAJOR[m] ? '' : 'none');
@@ -2187,14 +2222,81 @@ async function setUnit(u){
     try { await Promise.all([loadFileB28('pref_geo.js'), loadFileB28('pref_stats.js')]); buildPrefData(); prefReady = true; }
     catch (e) { $('msg').textContent = e.message; $('unitSel').value = 'muni'; return; }
   }
-  unitMode = u;
+  unitMode = u; lastProps = null;
+  $('panel').innerHTML = '<div class="empty">' + (u === 'pref' ? '都道府県をクリックすると、ここに都道府県集計の内訳が表示されます。' : (PANEL_PLACEHOLDER[mode] || '自治体をクリックすると内訳が表示されます。')) + '</div>';
   if (map.getSource('muni')) map.getSource('muni').setData(u === 'pref' ? window.PREF_GJ : GJ);
   refreshAfterUnit();
 }
 
 function buildPrefData(){ /* landuse/DID は PREF_STATS を直接参照する */ }
-function refreshAfterUnit(){ updateLanduse(); updateDidLayer(); }
+function refreshAfterUnit(){
+  if (mode === 'power'){ updatePower(); return; }
+  updateLanduse(); updateDidLayer();
+}
+
+/* ===== tabfix2: 都道府県集計ヘルパー（比率は分子・分母合計から再計算、再計算不可は対象外） ===== */
+function prefMuni(pc){ return GJ.features.filter(f => f.properties.code.slice(0, 2) === pc); }
+function prefAreaKm2(pc){
+  const pf = (window.PREF_GJ ? window.PREF_GJ.features : []).find(f => f.properties.code === pc);
+  if (pf && pf.properties.area_km2) return pf.properties.area_km2;
+  return prefMuni(pc).reduce((a, f) => a + (f.properties.area || 0), 0);
+}
+function choroplethPref(valueOf, sc, opacity){
+  const expr = ['match', ['get', 'code']]; let n = 0;
+  for (const feat of (window.PREF_GJ ? window.PREF_GJ.features : [])){
+    const v = valueOf(feat.properties.code);
+    if (v != null && !isNaN(v)) n++;
+    expr.push(feat.properties.code, stepped(v, sc.stops, sc.colors));
+  }
+  expr.push(NODATA);
+  map.setPaintProperty('muni-fill', 'fill-color', expr);
+  map.setPaintProperty('muni-fill', 'fill-opacity', opacity == null ? 0.72 : opacity);
+  return n;
+}
+function prefQuantileScale(values, colors, fmtFn){
+  const a = values.filter(v => v != null && !isNaN(v)).sort((x, y) => x - y);
+  const stops = [];
+  for (let i = 1; i < colors.length; i++) stops.push(a.length ? a[Math.min(a.length - 1, Math.floor(i / colors.length * a.length))] : i);
+  return { stops: stops, colors: colors, fmt: fmtFn };
+}
+function selText(id){ const el = $(id); return el && el.selectedOptions && el.selectedOptions[0] ? el.selectedOptions[0].textContent : ''; }
+function fmtPrefVal(v, dec){
+  if (v == null || isNaN(v)) return '—';
+  return Number(v).toLocaleString('ja-JP', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 });
+}
+function showGenericPrefPanel(p, info){
+  panelTouched = true;
+  let h = '<h2>' + esc(p.name) + '</h2><div class="sub">都道府県（都道府県表示）</div>';
+  h += '<h3>基本情報</h3><table><tr><td class="k">面積</td><td>' + fmtPrefVal(p.area_km2, 2) + ' km²</td></tr></table>';
+  h += '<h3>' + esc(info.label) + '</h3>';
+  if (info.excluded) h += '<p class="empty">対象外：' + esc(info.note) + '（0では埋めていません）</p>';
+  else h += '<table><tr><td class="k">値</td><td>' + esc(info.text) + '</td></tr></table>'
+    + '<p class="empty note" style="margin-top:10px">' + esc(info.note) + '</p>';
+  $('panel').innerHTML = h;
+}
+
+function powerPrefValue(pc){
+  const m = $('powerMetric').value;
+  let cnt = 0, pop = 0;
+  for (const f of prefMuni(pc)){
+    cnt += powerCount(f.properties.code);
+    pop += (window.POP2020 || {})[f.properties.code] || 0;
+  }
+  if (m === 'count') return cnt;
+  if (m === 'per10k') return pop ? cnt / pop * 10000 : null;
+  const pa = prefAreaKm2(pc); return pa ? cnt / pa : null;
+}
+function powerPrefInfo(pc){
+  const m = $('powerMetric').value, v = powerPrefValue(pc);
+  const label = selText('powerMetric');
+  const text = m === 'count' ? fmtPrefVal(v) + ' 件'
+    : m === 'per10k' ? fmtPrefVal(v, 2) + ' 件/万人' : fmtPrefVal(v, 3) + ' 件/km²';
+  return { label: label, text: text,
+    note: '件数は県内自治体の合計、人口1万人当たりは合計件数÷県人口（2020年国勢調査の市区町村合計。双葉町は人口欠測のため福島県の分母はその分だけ小さくなります）、密度は合計件数÷県面積で再計算した値です。施設は国土数値情報P03・2013年のバイオマス発電所のみ（全国400件）で、人口とは時点が7年ずれます。地点表示は施設の位置そのもので集計ではありません。' };
+}
+
 function showPrefPanel(p){
+  if (mode === 'power'){ showGenericPrefPanel(p, powerPrefInfo(p.code)); return; }
   if (EXTRA_MODES.includes(mode)){ showExtraPrefPanel(p); return; }
   panelTouched = true;
   let h = `<h2>${esc(p.name)}</h2><div class="sub">都道府県（都道府県表示）</div>`;
@@ -2629,7 +2731,7 @@ document.getElementById('docsOverlay').addEventListener('click', closeDocs);
     }
     gv.innerHTML =
       '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px">' +
-      '<b style="font-size:16px;color:#fff">' + esc(title) + '</b>' +
+      '<b style="font-size:15px;color:#fff">' + esc(title) + '</b>' +
       '<label style="font-size:13px">対象 <select id="gPrefSel" style="' + SEL_STYLE + '">' + s1 + '</select></label>' +
       '<select id="gCitySel" style="' + SEL_STYLE + '"' + (cs.s1 === 'nat' ? ' disabled' : '') + '>' + s2 + '</select>' +
       '<select id="gWardSel" style="' + SEL_STYLE + '"' + (showWard ? '' : ' disabled') + '>' + s3 + '</select>' +
@@ -3313,10 +3415,10 @@ document.getElementById('docsOverlay').addEventListener('click', closeDocs);
 <style>
 
 
-#dtagBar{padding:5px 8px;background:#101c30;color:#cfe0f4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;border-top:1px solid #22385c}
+#dtagBar{padding:5px 8px;background:#101c30;color:#cfe0f4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;border-top:1px solid #22385c}
 
 
-#docsDrawer .dtag{font-size:10px}
+#docsDrawer .dtag{font-size:11px}
 </style>
 <script>
 window.DTAG_REG = {"太陽光導入容量密度（kW/km²）": {"t": 2, "def": "太陽光導入容量（新規＋移行）÷自治体面積（FIT/FIP情報公表B表）。設備面積の代替ではない"}, "太陽光導入容量（新規＋移行・kW）": {"t": 2, "def": "新規認定分＋移行認定分の導入容量合算（FIT/FIP情報公表B表）"}, "太陽光導入件数（新規＋移行・件）": {"t": 2, "def": "新規認定分＋移行認定分の導入件数合算（FIT/FIP情報公表B表）"}, "非住宅太陽光導入容量（10kW以上・kW）": {"t": 2, "def": "10kW以上の新規＋移行導入容量合算（FIT/FIP情報公表B表）"}, "住宅太陽光導入容量（10kW未満・kW）": {"t": 2, "def": "10kW未満の新規＋移行導入容量合算（FIT/FIP情報公表B表）"}, "1,000kW以上太陽光導入件数（件）": {"t": 2, "def": "1,000kW以上の新規＋移行導入件数合算（FIT/FIP情報公表B表）"}, "太陽光認定容量（新規認定分・kW）": {"t": 2, "def": "10kW未満＋10kW以上の認定容量合算（新規認定分のみ、FIT/FIP情報公表B表）"}, "太陽光1件当たり導入容量（kW/件）": {"t": 2, "def": "導入容量÷導入件数（新規＋移行、FIT/FIP情報公表B表）"}, "人口1万人当たり施設数（人口2020年）": {"t": 2, "def": "施設件数（種別ごとに2006〜2023年）÷2020年国勢調査人口×10,000。政令市は行政区単位、双葉町は人口欠測"}, "施設密度": {"t": 2, "def": "施設件数÷自治体面積（件/km²）。山地・森林の広い自治体では小さく出る"}, "塗りつぶし": {"t": 2, "def": "カバー率・被覆率による塗り分け（2次データ）"}, "地点": {"t": 1, "def": "原典の地点をそのまま表示"}, "件数": {"t": 2, "def": "国土数値情報P03発電施設（2013年、バイオマス発電所のみ）の自治体別集計件数"}};
@@ -3650,14 +3752,14 @@ html,body{height:100dvh;overflow:hidden}
 body.ctl-closed #graphView{padding-left:14px}
 #panel{height:auto!important;min-height:0;overflow-y:auto}
 #ctlPanel{position:absolute;left:10px;top:10px;width:300px;max-width:calc(100% - 20px);max-height:calc(100% - 20px);overflow-y:auto;background:rgba(10,18,32,.94);border:1px solid #35507a;border-radius:10px;z-index:1100;box-shadow:0 4px 18px rgba(0,0,0,.55);font-size:13px;color:#e8eef7}
-#ctlPanelHead{display:block;width:100%;text-align:left;background:#16233a;color:#fff;border:none;border-bottom:1px solid #35507a;border-radius:10px 10px 0 0;padding:8px 12px;font-size:14px;font-weight:bold;cursor:pointer}
+#ctlPanelHead{display:block;width:100%;text-align:left;background:#16233a;color:#fff;border:none;border-bottom:1px solid #35507a;border-radius:10px 10px 0 0;padding:8px 12px;font-size:15px;font-weight:bold;cursor:pointer}
 #ctlPanel.closed #ctlPanelHead{border-bottom:none;border-radius:10px}
 #ctlPanel.closed #ctlPanelBody{display:none}
 #ctlPanelBody{padding:8px 10px;display:flex;flex-direction:column;gap:8px;align-items:stretch}
 #ctlPanelBody>*{background:#101c30;border:1px solid #22385c;border-radius:6px;padding:6px 8px}
 #ctlPanelBody .ctl,#ctlPanelBody>span{display:flex;flex-direction:column;gap:6px;align-items:flex-start;flex-wrap:wrap}
 #ctlPanelBody select{max-width:100%;padding:4px 6px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px}
-#ctlPanelBody .legend,#ctlPanelBody #legend{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12.5px}
+#ctlPanelBody .legend,#ctlPanelBody #legend{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px}
 #ctlPanelBody #msg{flex:none;line-height:1.5}
 #ctlPanelBody #docsBtn{margin-left:0;align-self:flex-start}
 #ctlPanelBody .selSearch{width:150px;max-width:100%;padding:3px 6px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px;font-size:12px}
@@ -3749,7 +3851,7 @@ body:not(.ctl-closed) .maplibregl-ctrl-top-left{left:312px}
 
 
 
-#midtabs a{padding:4px 6px;font-size:14px}
+#midtabs a{padding:4px 6px;font-size:15px}
 
 
 
@@ -3790,5 +3892,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<script src="ui_common.js"></script>
+<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </body>
 </html>

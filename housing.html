@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<script>/*2026-12-16 FOUC対策:描画前にテーマ確定*/try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<style>/*critical:タブ左詰め・背景ちらつき防止*/html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}#tabs,#midtabs,#subtabs{display:grid;gap:4px}#tabs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}#midtabs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#subtabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>住宅・土地（住宅・土地統計調査） | 地理データベース</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -26,9 +28,9 @@
   #map{flex:1;height:calc(100vh - 178px);background:#0b1220}
   .leaflet-tile-pane{filter:invert(0.92) hue-rotate(185deg) saturate(0.32) brightness(0.92) contrast(0.95)}
   #panel{width:350px;max-width:42vw;height:calc(100vh - 178px);overflow-y:auto;background:#0d1626;border-left:1px solid #35507a;padding:14px;box-sizing:border-box}
-  #panel h2{margin:0 0 2px;font-size:21px}
+  #panel h2{margin:0 0 2px;font-size:18px}
   #panel .sub{color:#9db4d0;font-size:13px;margin-bottom:10px}
-  #panel h3{margin:16px 0 6px;font-size:14px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
+  #panel h3{margin:16px 0 6px;font-size:15px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
   #panel table{border-collapse:collapse;width:100%;font-size:13px}
   #panel td{padding:3px 6px 3px 0;vertical-align:top;border-bottom:1px solid #1b2a44}
   #panel td.k{color:#9db4d0;white-space:nowrap;width:42%}
@@ -57,9 +59,9 @@
   #bar{gap:6px 10px}
   #bar>span{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;background:#101c30;border:1px solid #22385c;border-radius:6px;padding:3px 8px}
   #bar select{max-width:min(440px,54vw)}
-  #msg{flex:1 1 260px;min-width:0;line-height:1.5;font-size:12.5px;background:none;border:none;padding:0}
-  #legend{gap:4px 10px;align-items:center;font-size:12.5px;border-top:1px solid #1b2a44}
-  #dtagBar{padding:4px 8px;font-size:12.5px}
+  #msg{flex:1 1 260px;min-width:0;line-height:1.5;font-size:13px;background:none;border:none;padding:0}
+  #legend{gap:4px 10px;align-items:center;font-size:13px;border-top:1px solid #1b2a44}
+  #dtagBar{padding:4px 8px;font-size:13px}
   #panel h3,#graphPanel h3{margin-top:14px}
   #panel td.v,#graphPanel td.v{text-align:right;white-space:nowrap}
 </style>
@@ -69,15 +71,15 @@
 #graphMain{display:none}
 #graphArea{flex:1;height:calc(100vh - 178px);overflow-y:auto;padding:14px;box-sizing:border-box}
 #graphPanel{width:350px;max-width:42vw;height:calc(100vh - 178px);overflow-y:auto;background:#0d1626;border-left:1px solid #35507a;padding:14px;box-sizing:border-box}
-#graphPanel h2{margin:0 0 2px;font-size:21px}
+#graphPanel h2{margin:0 0 2px;font-size:18px}
 #graphPanel .sub{color:#9db4d0;font-size:13px;margin-bottom:10px}
-#graphPanel h3{margin:16px 0 6px;font-size:14px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
+#graphPanel h3{margin:16px 0 6px;font-size:15px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
 #graphPanel table{border-collapse:collapse;width:100%;font-size:13px}
 #graphPanel td{padding:3px 6px 3px 0;border-bottom:1px solid #1b2a44}
 #graphPanel td.k{color:#9db4d0;white-space:nowrap}
-#graphPanel .note{color:#a9c0d4;font-size:12.5px;line-height:1.6}
-#graphArea .note{color:#a9c0d4;font-size:12.5px;line-height:1.6}
-#graphArea h3{color:#f39c12;font-size:14px;margin:14px 0 6px}
+#graphPanel .note{color:#a9c0d4;font-size:13px;line-height:1.6}
+#graphArea .note{color:#a9c0d4;font-size:13px;line-height:1.6}
+#graphArea h3{color:#f39c12;font-size:15px;margin:14px 0 6px}
 #muniSel{width:100%;padding:5px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px;margin:4px 0 8px}
 #graphChart svg{width:100%;height:auto;background:#0d1626;border:1px solid #1b2a44;border-radius:6px}
 .gLegend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:6px 0;align-items:center}
@@ -114,10 +116,10 @@ body{display:flex;flex-direction:column;overflow:hidden}
  padding:7px 10px;font-size:13px;font-weight:bold;text-align:left;cursor:pointer}
 #ctlPanelBody{max-height:calc(100vh - 190px);overflow-y:auto;padding:8px 10px 10px}
 #ctlPanelBody>span,#ctlPanelBody>.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;
- background:#101c30;border:1px solid #22385c;border-radius:6px;padding:5px 8px;margin:0 0 6px;font-size:12.5px}
+ background:#101c30;border:1px solid #22385c;border-radius:6px;padding:5px 8px;margin:0 0 6px;font-size:13px}
 #ctlPanel select{flex:1 1 150px;min-width:0;max-width:100%;padding:4px 6px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px}
 #metricSearch{flex:1 1 100%;min-width:0;padding:4px 6px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px}
-#metricSearchNote{flex:1 1 100%;color:#9db4d0;font-size:11.5px}
+#metricSearchNote{flex:1 1 100%;color:#9db4d0;font-size:12px}
 #ctlPanel #legend{display:flex!important;flex-wrap:wrap;gap:4px 8px;background:none;border:none;
  border-top:1px solid #22385c;border-radius:0;padding:6px 2px 0;font-size:12px;line-height:1.5}
 #ctlPanel #dtagBar{display:flex;flex-wrap:wrap;gap:4px 8px;background:none;border:none;
@@ -129,7 +131,7 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .cmpAggBox{border:1px dashed #7a5a2a;background:rgba(60,44,14,.35);border-radius:6px;padding:4px 8px 8px;margin-top:6px}
 .cmpAggBox .cmpSepHead{color:#f2c14e}
 </style>
-<style id="unified-layout">
+<style>
 /* 統一レイアウト(2026-12-14): 全ページ共通のタブ・スクロール・高さ計算。
    bodyをflex縦並びにし、タブ類は自然高さ、#main/#graphMainが残り全部を使う。
    calc(100vh - Npx) 方式のページ間差(178/133px等)と中タブ追加時のずれを解消。 */
@@ -148,11 +150,12 @@ html,body{height:100dvh;overflow:hidden}
 
 
 </style>
+<script src="geo_pref_scale.js"></script>
 </head>
 <body>
 <nav id="tabs"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html" class="active">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a></nav>
 <nav id="subtabs"><span data-subgroup="housing"><a href="#housing-dwell" data-view="dwell" class="active">住宅・空き家</a><a href="#housing-type" data-view="type">建て方・構造・建築時期</a><a href="#housing-scale" data-view="scale">規模・設備</a><a href="#housing-household" data-view="household">世帯・家賃</a></span></nav>
-<div id="bar"><span><span>年次 <select id="yearSel"><option value="2023">2023年</option><option value="2018">2018年</option><option value="2013">2013年</option><option value="2008">2008年</option><option value="2003">2003年</option></select></span></span><span><span>指標 <select id="metric"></select></span></span><span>表示 <button class="viewBtn active" data-view="map" type="button">地図</button><button class="viewBtn" data-view="graph" type="button">グラフ</button><button class="viewBtn" data-view="table" type="button">表</button></span><button id="docsBtn" type="button">データについて</button><span id="msg">読み込み中…</span></div><div id="legend"></div>
+<div id="bar"><span><span>年次 <select id="yearSel"><option value="2023">2023年</option><option value="2018">2018年</option><option value="2013">2013年</option><option value="2008">2008年</option><option value="2003">2003年</option></select></span></span><span><span>指標 <select id="metric"></select></span></span><span><span>表示単位 <select id="unitSel" title="都道府県表示では完全カバー自治体の合計から再計算します。平均・割合のみ公表の指標は再計算できないため出しません"><option value="muni">市区町村</option><option value="pref">都道府県</option></select></span></span><span>表示 <button class="viewBtn active" data-view="map" type="button">地図</button><button class="viewBtn" data-view="graph" type="button">グラフ</button><button class="viewBtn" data-view="table" type="button">表</button></span><button id="docsBtn" type="button">データについて</button><span id="msg">読み込み中…</span></div><div id="legend"></div>
 <div id="docsOverlay"></div>
 <aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><p class="note">出典・定義・注意点をまとめています。</p>
 <h3>出典</h3><dl><dt>住宅・土地統計調査</dt><dd>総務省統計局。5年ごとに実施される標本調査で、市区町村表は e-Stat のファイル型データ（主要統計表 第1表「居住世帯の有無（8区分）別住宅数」・第2表「建て方・構造・所有の関係・建築の時期別住宅数」）から抽出した。2023年：第1表 statInfId=000040353925／第2表 000040353926。2018年：第1表 000031866048／第2表 000031866049。2013年・2008年は確報集計「都道府県編」の市区町村表（県別ファイル。第2表相当の項目は都道府県編の複数表を組み合わせて構成）。2003年は都道府県編の市区町村表（県別ファイル）。</dd>
@@ -225,13 +228,38 @@ let curTab='dwell',curMetric=0,lastFeature=null,drawSeq=0;
 let curYear='2023';
 let muniLayer=null;
 const dataPromises={};
-const RAMP=['#16324f','#1f6fb2','#2ea6c8','#7fd069','#f2e394','#e4572e'];
+const RAMP=['#0b2a4a','#14508c','#1f7fc1','#3fa7d6','#8fd0ee','#eaf6ff']; /* 1色濃淡（2026-12-16 tabfix2）明るいほど大きい */
 function ramp(t){const x=Math.max(0,Math.min(1,t))*(RAMP.length-1);const i=Math.floor(x),fr=x-i;const c1=RAMP[Math.min(i,RAMP.length-1)],c2=RAMP[Math.min(i+1,RAMP.length-1)];const p=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];const a=p(c1),b=p(c2);return 'rgb('+a.map((v,k)=>Math.round(v+(b[k]-v)*fr)).join(',')+')';}
 const map=L.map('map').setView([37.6,137.8],6);
 L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{attribution:'地図: 地理院タイル（淡色地図）'}).addTo(map);
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src+' の読み込みに失敗しました'));document.head.appendChild(s);});}
 function ensureMap(){if(window.HOUSING_MAP)return Promise.resolve();if(!dataPromises.map)dataPromises.map=loadScript('housing_map_data.js');return dataPromises.map;}
-function tabMetrics(){return METRICS.filter(m=>m.tab===curTab);}
+function tabMetrics(){const ms=METRICS.filter(m=>m.tab===curTab);return unitMode==='pref'?ms.filter(m=>!housingNonRecalc(m)):ms;}
+let unitMode='muni'; /* 2026-12-16 tabfix2: 都道府県切替 */
+function housingNonRecalc(m){ /* 平均・割合のみ公表で分子分母が取れない指標は県表示で出さない */
+ return !!m.calc||m.key==='owned_rented_area_ratio'||(!m.den&&['bs','be','bh'].includes(m.src));}
+function housingPrefVals(m){ /* 完全カバー自治体の分子・分母合計から再計算。対象外町村分は含まない */
+ const acc={};
+ for(const f of GJ.features){const pc=f.properties.code.slice(0,2);
+  const a=acc[pc]||(acc[pc]={num:0,den:0,n:0,total:0});a.total++;
+  const row=rowOf(f.properties.code);if(row.st!==0)continue;
+  const s=row[m.src];if(!s)continue;
+  let n;if(m.nums){n=0;let ok=true;for(const k of m.nums){if(s[k]==null){ok=false;break;}n+=s[k];}if(!ok)continue;}
+  else{n=s[m.num];if(n==null)continue;}
+  if(m.den){const d=s[m.den];if(!d)continue;a.den+=d;}
+  a.num+=n;a.n++;}
+ const out={};for(const pc in acc){const a=acc[pc];
+  out[pc]={v:a.n?(m.den?(a.den?a.num/a.den*100:null):a.num):null,n:a.n,total:a.total};}
+ return out;}
+function showPrefInfo(f){
+ const p=f.properties;const ms=tabMetrics().filter(m=>!housingNonRecalc(m));
+ const rows=ms.map(m=>{const pv=housingPrefVals(m)[p.code];
+  return '<tr><td class="k">'+escS(m.label)+'</td><td class="v">'+(pv&&pv.v!==null?fmtV(pv.v,m):'対象外・データなし')+'</td></tr>';}).join('');
+ const cov=housingPrefVals(ms[0]||METRICS[0])[p.code];
+ $('panel').innerHTML='<h2>'+escS(p.name)+'</h2><div class="sub">都道府県（都道府県表示）／面積 '+fmt(p.area_km2,2)+' km²</div>'
+  +'<h3>'+TABS[curTab].label+'（'+curYear+'年調査・都道府県表示）</h3><table>'+rows+'</table>'
+  +'<p class="note">県内完全カバー自治体（'+(cov?cov.n+'／'+cov.total:'-')+'自治体）の合計から再計算した値です。表章対象外の町村分を含まないため、公表の都道府県計とは一致しません。平均・割合のみ公表の指標（1住宅当たり面積・平均家賃・設備割合等）は分子・分母が取れず再計算できないため都道府県表示では出しません（0埋めしません）。</p>';}
+
 function rowOf(code){
   const yd=window.HOUSING_MAP.d[curYear];const r=yd?yd[code]:undefined;
   if(!r)return{st:3};
@@ -269,7 +297,7 @@ function mval(row,m){
 function buildMetricSelect(){const ms=tabMetrics();if(curMetric>=ms.length)curMetric=0;$('metric').innerHTML=ms.map((m,i)=>'<option value="'+i+'">'+escS(m.label)+'</option>').join('');$('metric').value=curMetric;}
 async function draw(){
   const seq=++drawSeq;
-  try{await ensureMap();}catch(e){$('msg').textContent=e.message;return;}
+  try{await ensureMap();if(unitMode==='pref'&&!window.PREF_GJ)await loadScript('pref_geo.js');}catch(e){$('msg').textContent=e.message;return;}
   if(seq!==drawSeq)return;
   buildMetricSelect();
   const ms=tabMetrics();const m=ms[curMetric];
@@ -281,18 +309,21 @@ async function draw(){
     if(lastFeature)showInfo(lastFeature);
     return;
   }
-  const vals={};const arr=[];
-  for(const f of GJ.features){const row=rowOf(f.properties.code);const v=(row.st===0)?mval(row,m):null;vals[f.properties.code]=v;if(v!==null&&v!==undefined)arr.push(v);}
+  const vals={};const arr=[];const isPref=unitMode==='pref';
+  if(isPref){const pv=housingPrefVals(m);for(const pc in pv){vals[pc]=pv[pc].v;if(pv[pc].v!==null)arr.push(pv[pc].v);}}
+  else for(const f of GJ.features){const row=rowOf(f.properties.code);const v=(row.st===0)?mval(row,m):null;vals[f.properties.code]=v;if(v!==null&&v!==undefined)arr.push(v);}
   arr.sort((a,b)=>a-b);
   const cap=arr.length?arr[Math.min(arr.length-1,Math.floor(arr.length*0.98))]:0;const gbSc=window.GB.scale(arr),gbInv=window.GB.invert(m.label);
-  muniLayer=L.geoJSON(GJ,{
-    style:f=>{const v=vals[f.properties.code];if(v===null||v===undefined)return{color:'#0d1626',weight:0.4,fillColor:'#252f42',fillOpacity:0.55};const t=gbSc.t(v,gbInv);return{color:'#0d1626',weight:0.4,fillColor:ramp(t),fillOpacity:0.85};},
-    onEachFeature:(f,layer)=>layer.on('click',()=>{lastFeature=f;showInfo(f);})
+  const cls=window.GeoPrefScale?GeoPrefScale.classify(arr,m.label):null;
+  const diverging=cls&&cls.type==='div';
+  muniLayer=L.geoJSON(isPref?window.PREF_GJ:GJ,{
+    style:f=>{const v=vals[f.properties.code];if(v===null||v===undefined)return{color:'#0d1626',weight:0.4,fillColor:'#252f42',fillOpacity:0.55};if(diverging)return{color:'#0d1626',weight:0.4,fillColor:GeoPrefScale.divColor((v-cls.center)/(cls.extent||1)),fillOpacity:0.85};const t=gbSc.t(v,gbInv);return{color:'#0d1626',weight:0.4,fillColor:ramp(t),fillOpacity:0.85};},
+    onEachFeature:(f,layer)=>layer.on('click',()=>{lastFeature=f;if(isPref)showPrefInfo(f);else showInfo(f);})
   }).addTo(map);
-  let lg=window.GB.legend(RAMP,gbSc,m,fmt);
+  let lg=diverging?'<span>'+GeoPrefScale.legendNote(cls,v=>fmt(v,m.dec),m.unit)+'</span>':window.GB.legend(RAMP,gbSc,m,fmt);
   $('legend').innerHTML=lg+'<span style="margin-left:8px">'+escS(m.label)+'（'+escS(m.unit)+'）／灰色はデータなし・対象外・部分カバー</span>';
-  $('msg').textContent=curYear+'年 住宅・土地統計調査 '+TABS[curTab].label+'：完全カバーの'+arr.length+'自治体を表示（対象外・部分カバーは灰色）';
-  if(lastFeature)showInfo(lastFeature);
+  $('msg').textContent=curYear+'年 住宅・土地統計調査 '+TABS[curTab].label+'：'+(isPref?'都道府県表示（県内完全カバー自治体の合計から再計算。表章対象外町村分を含まず公表県計とは一致しません。平均・割合のみの指標は出しません）値のある'+arr.length+'都道府県を表示':'完全カバーの'+arr.length+'自治体を表示（対象外・部分カバーは灰色）');
+  if(lastFeature){if(isPref&&String(lastFeature.properties.code).length<=2)showPrefInfo(lastFeature);else if(!isPref&&String(lastFeature.properties.code).length>2)showInfo(lastFeature);}
 }
 function fmtV(v,m){return (v===null||v===undefined)?'-':fmt(v,m.dec)+' '+m.unit;}
 function housingGroup(m){const k=m.key;if(/vacant/.test(k))return '空き家';if(/rate|share|ratio|gap/.test(k))return '割合・比（2次）';if(/avg|per|persons/.test(k))return '規模・平均';return '実数・規模';}
@@ -323,6 +354,7 @@ function showInfo(f){
 function setTab(view){curTab=view;curMetric=0;document.querySelectorAll('#subtabs a').forEach(a=>a.classList.toggle('active',a.dataset.view===view));onTabOrMetric();}
 document.querySelectorAll('#subtabs a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();setTab(a.dataset.view);}));
 $('metric').addEventListener('change',()=>{curMetric=Number($('metric').value);onTabOrMetric();});
+$('unitSel').addEventListener('change',()=>{unitMode=$('unitSel').value;curMetric=0;lastFeature=null;draw();});
 $('yearSel').addEventListener('change',()=>{curYear=$('yearSel').value;curMetric=0;draw();});
 $('docsBtn').addEventListener('click',()=>{$('docsDrawer').classList.add('open');$('docsOverlay').classList.add('open');});
 const closeDocs=()=>{$('docsDrawer').classList.remove('open');$('docsOverlay').classList.remove('open');};
@@ -901,10 +933,10 @@ function buildGraphTable(data){
 <style>
 
 
-#dtagBar{padding:5px 8px;background:#101c30;color:#cfe0f4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;border-top:1px solid #22385c}
+#dtagBar{padding:5px 8px;background:#101c30;color:#cfe0f4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;border-top:1px solid #22385c}
 
 
-#docsDrawer .dtag{font-size:10px}
+#docsDrawer .dtag{font-size:11px}
 </style>
 <script>
 window.DTAG_REG = {"住宅総数": {"t": 1}, "空き家率": {"t": 2, "def": "空き家数÷住宅総数×100"}, "空き家数": {"t": 1}, "その他の空き家数（賃貸・売却用・二次的を除く）": {"t": 1}, "その他の空き家率（賃貸・売却用・二次的を除く）": {"t": 2, "def": "その他の空き家数（賃貸・売却用・二次的を除く）÷住宅総数×100"}, "賃貸用の空き家数": {"t": 1}, "売却用の空き家数": {"t": 1}, "二次的住宅数（別荘等）": {"t": 1}, "居住世帯のある住宅数": {"t": 1}, "居住世帯のある住宅の割合": {"t": 2, "def": "居住世帯のある住宅数÷住宅総数×100"}, "一時現在者のみの住宅数": {"t": 1}, "建築中の住宅数": {"t": 1}, "住宅以外で人が居住する建物数": {"t": 1}, "一戸建割合": {"t": 2, "def": "一戸建数÷居住世帯のある住宅数（建て方等の分母）×100"}, "共同住宅割合": {"t": 2, "def": "共同住宅数÷居住世帯のある住宅数（建て方等の分母）×100"}, "一戸建数": {"t": 1}, "長屋建数": {"t": 1}, "共同住宅数": {"t": 1}, "共同住宅に占める6階建以上の割合": {"t": 2, "def": "共同住宅（6階建以上）数÷共同住宅数×100"}, "共同住宅（1階建）数": {"t": 1}, "共同住宅（2階建）数": {"t": 1}, "共同住宅（3〜5階建）数": {"t": 1}, "共同住宅（6階建以上）数": {"t": 1}, "木造割合": {"t": 2, "def": "木造住宅数÷居住世帯のある住宅数（建て方等の分母）×100"}, "木造住宅数": {"t": 1}, "非木造住宅数": {"t": 1}, "昭和55年（1980年）以前建築の割合": {"t": 2, "def": "昭和55年以前建築の住宅数÷居住世帯のある住宅数（建て方等の分母）×100"}, "昭和55年以前建築の住宅数": {"t": 1}, "昭和56年以降建築の住宅数": {"t": 1}, "居住世帯のある住宅数（建て方等の分母）": {"t": 1}, "持ち家割合": {"t": 2, "def": "持ち家数÷居住世帯のある住宅数（建て方等の分母）×100"}, "持ち家数": {"t": 1}, "借家数": {"t": 1}, "借家割合": {"t": 2, "def": "借家数÷居住世帯のある住宅数（建て方等の分母）×100"}, "主世帯数": {"t": 1}, "同居世帯・住宅以外の建物に居住する世帯数": {"t": 1}, "1住宅当たり延べ面積": {"t": 1}, "1住宅当たり居住室数": {"t": 1}, "1住宅当たり畳数": {"t": 1}, "1人当たり畳数": {"t": 1}, "1室当たり人員": {"t": 1}, "持ち家の1住宅当たり延べ面積": {"t": 1}, "借家の1住宅当たり延べ面積": {"t": 1}, "高齢者等のための設備がある住宅の割合": {"t": 1}, "手すりがある住宅の割合": {"t": 2, "def": "handrail÷equip_total×100"}, "段差のない屋内がある住宅の割合": {"t": 2, "def": "step_free÷equip_total×100"}, "太陽光発電設備がある住宅の割合": {"t": 1}, "複層ガラスの窓がある住宅の割合": {"t": 1}, "腐朽・破損がある住宅の割合": {"t": 1}, "空き家で腐朽・破損がある割合": {"t": 1}, "借家の平均家賃（家賃0円を除く）": {"t": 1}, "借家の平均家賃": {"t": 1}, "借家の平均共益費・管理費（0円を除く）": {"t": 1}, "最低居住面積水準未満の世帯の割合": {"t": 1}, "誘導居住面積水準未満の世帯の割合": {"t": 1}, "空き家に占める賃貸用の割合": {"t": 2, "def": "賃貸用の空き家数÷空き家数×100"}, "空き家に占めるその他の空き家の割合": {"t": 2, "def": "その他の空き家数（賃貸・売却用・二次的を除く）÷空き家数×100"}, "空き家に占める二次的住宅の割合": {"t": 2, "def": "二次的住宅数（別荘等）÷空き家数×100"}, "空き家に占める売却用の割合": {"t": 2, "def": "売却用の空き家数÷空き家数×100"}, "長屋建割合": {"t": 2, "def": "長屋建数÷居住世帯のある住宅数×100"}, "非木造割合": {"t": 2, "def": "非木造住宅数÷居住世帯のある住宅数×100"}, "昭和56年（1981年）以降建築の割合": {"t": 2, "def": "昭和56年以降建築の住宅数÷居住世帯のある住宅数×100"}, "同居世帯・住宅以外の建物に居住する世帯の主世帯比": {"t": 2, "def": "同居世帯・住宅以外の建物に居住する世帯数÷主世帯数×100"}, "持ち家延べ面積の借家対比": {"t": 2, "def": "持ち家の1住宅当たり延べ面積÷借家の1住宅当たり延べ面積×100（2023・2018年のみ）"}, "市場性空き家率（賃貸用＋売却用）": {"t": 2, "def": "（賃貸用＋売却用の空き家数）÷住宅総数×100"}, "空き家／居住住宅比（居住世帯のある住宅100戸当たり）": {"t": 2, "def": "空き家数÷居住世帯のある住宅数×100（戸/100戸）"}, "6階建以上共同住宅の割合（居住世帯のある住宅全体比）": {"t": 2, "def": "共同住宅（6階建以上）数÷居住世帯のある住宅数×100（空き家を含まない）"}, "低層共同住宅割合（1〜2階建・共同住宅内）": {"t": 2, "def": "（共同住宅1階建＋2階建）数÷共同住宅数×100"}, "誘導居住面積水準未満と最低居住面積水準未満の差": {"t": 2, "def": "誘導居住面積水準未満割合−最低居住面積水準未満割合（ポイント、2023・2018年のみ）"}, "家賃0円世帯割合（推定・家賃不詳を除く借家世帯比）": {"t": 2, "def": "（1−平均家賃（0円含む）÷平均家賃（0円除く））×100の推定値（2023・2018年のみ）"}};
@@ -1331,7 +1363,7 @@ window.BVIEWER.init({"mapType": "leaflet", "indexVar": "BIDX_housing", "indexFil
 
 
 
-#midtabs a{padding:4px 6px;font-size:14px}
+#midtabs a{padding:4px 6px;font-size:15px}
 
 
 
@@ -1372,5 +1404,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<script src="ui_common.js"></script>
+<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </body>
 </html>

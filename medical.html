@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<script>/*2026-12-16 FOUC対策:描画前にテーマ確定*/try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<style>/*critical:タブ左詰め・背景ちらつき防止*/html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}#tabs,#midtabs,#subtabs{display:grid;gap:4px}#tabs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}#midtabs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#subtabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}</style>
 <title>医療・介護 | 地理データベース</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
@@ -26,9 +28,9 @@
   #map{flex:1;height:calc(100vh - 178px);background:#0b1220}
   .leaflet-tile-pane{filter:invert(0.92) hue-rotate(185deg) saturate(0.32) brightness(0.92) contrast(0.95)}
   #panel{width:350px;max-width:42vw;height:calc(100vh - 178px);overflow-y:auto;background:#0d1626;border-left:1px solid #35507a;padding:14px;box-sizing:border-box}
-  #panel h2{margin:0 0 2px;font-size:21px}
+  #panel h2{margin:0 0 2px;font-size:18px}
   #panel .sub{color:#9db4d0;font-size:13px;margin-bottom:10px}
-  #panel h3{margin:16px 0 6px;font-size:14px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
+  #panel h3{margin:16px 0 6px;font-size:15px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
   #panel table{border-collapse:collapse;width:100%;font-size:13px}
   #panel td{padding:3px 6px 3px 0;vertical-align:top;border-bottom:1px solid #1b2a44}
   #panel td.k{color:#9db4d0;white-space:nowrap;width:42%}
@@ -49,7 +51,7 @@
 
 </style>
 
-<style id="ctlPanelStyle">
+<style>
 /* グループC共通 2026-12-11: 操作・凡例パネル＋微スクロール解消 */
 html,body{height:100%}
 body{display:flex;flex-direction:column;overflow:hidden}
@@ -61,7 +63,7 @@ body{display:flex;flex-direction:column;overflow:hidden}
 #graphPane{height:auto;min-height:0;flex:1}
 @media(min-width:900px){body:not(.ctl-closed) #graphPane{padding-left:340px}}
 #ctlPanel{position:absolute;top:10px;left:10px;width:300px;max-width:calc(100% - 20px);max-height:calc(100% - 20px);overflow-y:auto;overflow-x:hidden;background:rgba(10,18,32,.9);color:#e8eef7;border:1px solid #35507a;border-radius:10px;z-index:1000;box-shadow:0 4px 18px rgba(0,0,0,.5);box-sizing:border-box;font-size:13px}
-#ctlPanelBtn{display:block;width:100%;text-align:left;background:rgba(22,35,58,.95);color:#fff;border:0;padding:9px 12px;font-size:14px;font-weight:bold;cursor:pointer;border-radius:10px 10px 0 0}
+#ctlPanelBtn{display:block;width:100%;text-align:left;background:rgba(22,35,58,.95);color:#fff;border:0;padding:9px 12px;font-size:15px;font-weight:bold;cursor:pointer;border-radius:10px 10px 0 0}
 body.ctl-closed #ctlPanelBtn{border-radius:10px}
 #ctlPanelBody{padding:10px 12px;display:flex;flex-direction:column;gap:9px}
 body.ctl-closed #ctlPanelBody{display:none}
@@ -70,13 +72,13 @@ body.ctl-closed #ctlPanelBody{display:none}
 #ctlPanel input[type=range]{max-width:100%;width:100%}
 #ctlPanel #docsBtn{margin-left:0;align-self:flex-start}
 #ctlPanel #msg{display:block;line-height:1.5}
-#ctlPanel #legend{padding:8px 0 0;background:transparent;border-top:1px solid #2a3d5f;display:flex;gap:6px 10px;flex-wrap:wrap;font-size:12.5px;color:#cfe0f4}
+#ctlPanel #legend{padding:8px 0 0;background:transparent;border-top:1px solid #2a3d5f;display:flex;gap:6px 10px;flex-wrap:wrap;font-size:13px;color:#cfe0f4}
 #ctlPanel #legend i{display:inline-block;width:12px;height:12px;margin-right:4px;border:1px solid #666;vertical-align:-1px}
 #ctlPanel #dtagBar{flex-direction:column;align-items:flex-start;gap:4px;background:transparent;border-top:1px solid #22385c;padding:8px 0 0}
 .cmpSec{margin:14px 0 4px;font-size:13px;color:#ffd94d}
 @media(min-width:700px){body:not(.ctl-closed) .leaflet-top.leaflet-left{left:320px}}
 </style>
-<style id="unified-layout">
+<style>
 /* 統一レイアウト(2026-12-14): 全ページ共通のタブ・スクロール・高さ計算。
    bodyをflex縦並びにし、タブ類は自然高さ、#main/#graphMainが残り全部を使う。
    calc(100vh - Npx) 方式のページ間差(178/133px等)と中タブ追加時のずれを解消。 */
@@ -95,6 +97,7 @@ html,body{height:100dvh;overflow:hidden}
 
 
 </style>
+<script src="geo_pref_scale.js"></script>
 </head>
 <body>
 <nav id="tabs"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html" class="active">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a></nav>
@@ -219,6 +222,7 @@ SCHEMES['大都市圏・都市圏（2010年国勢調査）'] = {};
 const PALETTE = ['#e74c3c','#2471a3','#27ae60','#f39c12','#8e44ad','#16a085','#d35400','#2e86c1',
   '#c0392b','#a9cce3','#1f618d','#ba4a00','#6c3483','#117a65','#935116','#808b96'];
 const map = L.map('map').setView([37.5, 138.0], 6);
+window.map=map;/*2026-12-16 カメラ記憶用*/
 L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',
   {attribution:'地図: 地理院タイル（国土地理院）', maxZoom:18}).addTo(map);
 let layer = null, selected = null;
@@ -622,10 +626,10 @@ document.getElementById('docsOverlay').addEventListener('click', closeDocs);
 <style>
 
 
-#dtagBar{padding:5px 8px;background:#101c30;color:#cfe0f4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;border-top:1px solid #22385c}
+#dtagBar{padding:5px 8px;background:#101c30;color:#cfe0f4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;border-top:1px solid #22385c}
 
 
-#docsDrawer .dtag{font-size:10px}
+#docsDrawer .dtag{font-size:11px}
 </style>
 <script>
 window.DTAG_REG = {"被覆率": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）"}, "面積": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積（按分集計）"}, "行政区域塗り（被覆率）": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）"}, "（カバー率で塗り分け）": {"t": 2, "def": "人口カバー率＝半径圏内メッシュ人口÷自治体総人口×100"}, "塗りつぶし": {"t": 2, "def": "カバー率・被覆率による塗り分け（2次データ）"}, "地域ポリゴン": {"t": 1, "def": "原典ポリゴンをそのまま表示"}, "地点": {"t": 1, "def": "原典の地点をそのまま表示"}};
@@ -1222,7 +1226,7 @@ function syncRegionFromMuni(v){
 }
 
 /* ---------- 地図 ---------- */
-var PALETTE = ['#12365e','#1d5c8f','#2c7fb8','#41b6c4','#7fcdbb','#d9f0c0'];
+var PALETTE = ['#0b2a4a','#14508c','#1f7fc1','#3fa7d6','#8fd0ee','#eaf6ff']; /* 1色濃淡（2026-12-16 tabfix2）明るいほど大きい */
 function quantileBreaks(vals, n){
   var a = vals.filter(function(x){ return x != null && x > 0; }).sort(function(x, y){ return x - y; });
   if (!a.length) return [];
@@ -1465,7 +1469,7 @@ function lineChart(v, seriesList, metric){
       LINE_COLORS[si % LINE_COLORS.length] + ';margin-right:4px"></i>' + esc(sr.name) + '</span>';
   }).join('');
   return '<div style="margin:6px 0">' + legend + '</div>' + svg +
-    (bn ? '<p style="color:#ffd97a;font-size:12.5px">※' + esc(bn.text) + '</p>' : '');
+    (bn ? '<p style="color:#ffd97a;font-size:13px">※' + esc(bn.text) + '</p>' : '');
 }
 function seriesOf(v, region, metric){
   var data = st(v).data;
@@ -1479,13 +1483,13 @@ function medRenderMode(v){
   });
   if (s.mode === 'map'){ chartBox.style.display = 'none'; return; }
   chartBox.style.display = 'block';
-  var head = '<h2 style="margin:0 0 4px;font-size:17px">' + esc(MED_VIEWS[v].title) + '「' + esc(m.label) + '」' +
+  var head = '<h2 style="margin:0 0 4px;font-size:18px">' + esc(MED_VIEWS[v].title) + '「' + esc(m.label) + '」' +
     ' <span class="dtag t' + m.tag + '">' + m.tag + '次データ</span></h2>' +
-    '<div style="color:#9db4d0;font-size:12.5px;margin-bottom:10px">' + esc(MED_VIEWS[v].source) +
+    '<div style="color:#9db4d0;font-size:13px;margin-bottom:10px">' + esc(MED_VIEWS[v].source) +
     (m.tag === 2 ? ' 定義：' + esc(defOf(s.metric, m)) + '。' : '') + '</div>';
   if (s.mode === 'graph'){
     chartBox.innerHTML = head + lineChart(v, [seriesOf(v, s.region, s.metric)], s.metric) +
-      '<p style="color:#9db4d0;font-size:12.5px">対象地域は左上パネルの「都道府県／市区町村・集計」で切り替え（初期表示は東京都集計）。欠測年は線を切る。</p>';
+      '<p style="color:#9db4d0;font-size:13px">対象地域は左上パネルの「都道府県／市区町村・集計」で切り替え（初期表示は東京都集計）。欠測年は線を切る。</p>';
   } else if (s.mode === 'table'){
     var groups = {}, order = [];
     Object.keys(data.metrics).forEach(function(k){
@@ -1498,7 +1502,7 @@ function medRenderMode(v){
       (data.vals ? '選択中の表の全指標×年次（他の表は指標選択で切替）' : '全指標×年次') + '</h3>';
     order.forEach(function(g){
       html += '<h4 style="margin:14px 0 4px;color:#8fb4d6">' + esc(g) + '</h4>' +
-        '<table style="border-collapse:collapse;font-size:12.5px"><tr><th style="text-align:left;padding:3px 8px;border-bottom:1px solid #35507a">指標</th>' +
+        '<table style="border-collapse:collapse;font-size:13px"><tr><th style="text-align:left;padding:3px 8px;border-bottom:1px solid #35507a">指標</th>' +
         data.years.map(function(yr){ return '<th style="padding:3px 8px;border-bottom:1px solid #35507a">' + yr + MED_VIEWS[v].yearSuffix + '</th>'; }).join('') + '</tr>';
       groups[g].forEach(function(k){
         var mm = data.metrics[k];
@@ -1510,7 +1514,7 @@ function medRenderMode(v){
       });
       html += '</table>';
     });
-    if (s.region.level === 'muni') html += '<p style="color:#9db4d0;font-size:12.5px">「都道府県のみ」の指標は県値、「二次医療圏のみ」の指標は所属圏の値（市区町村値ではない）。' +
+    if (s.region.level === 'muni') html += '<p style="color:#9db4d0;font-size:13px">「都道府県のみ」の指標は県値、「二次医療圏のみ」の指標は所属圏の値（市区町村値ではない）。' +
       esc(ocNote(v, s.region, s.yearIdx).replace(/<[^>]+>/g, '')) + '</p>';
     chartBox.innerHTML = html;
   } else if (s.mode === 'compare'){
@@ -1526,7 +1530,7 @@ function medRenderMode(v){
       esc(regionName(data, s.region)) + '）を追加</button>';
     if (list.length){
       html2 += lineChart(v, list.map(function(r){ return seriesOf(v, r, s.metric); }), s.metric);
-      html2 += '<table style="border-collapse:collapse;font-size:12.5px;margin-top:10px"><tr><th style="text-align:left;padding:3px 8px;border-bottom:1px solid #35507a">地域</th>' +
+      html2 += '<table style="border-collapse:collapse;font-size:13px;margin-top:10px"><tr><th style="text-align:left;padding:3px 8px;border-bottom:1px solid #35507a">地域</th>' +
         data.years.map(function(yr){ return '<th style="padding:3px 8px;border-bottom:1px solid #35507a">' + yr + MED_VIEWS[v].yearSuffix + '</th>'; }).join('') + '</tr>' +
         list.map(function(r){
           return '<tr><td style="padding:3px 8px">' + esc(regionName(data, r)) + '</td>' +
@@ -1542,7 +1546,7 @@ function medRenderMode(v){
     if (!list.length) html2 += '<div style="color:#9db4d0">比較対象を追加すると合算を表示します。</div>';
     else if (!additive) html2 += '<div style="color:#9db4d0">「' + esc(m.label) + '」は率・人口当たり等の2次指標のため単純合計しません。合算は実数・金額（1次）の指標でのみ表示します。</div>';
     else {
-      html2 += '<table style="border-collapse:collapse;font-size:12.5px;margin-top:6px"><tr><th style="text-align:left;padding:3px 8px;border-bottom:1px solid #35507a">合算対象 ' + list.length + '地域</th>' +
+      html2 += '<table style="border-collapse:collapse;font-size:13px;margin-top:6px"><tr><th style="text-align:left;padding:3px 8px;border-bottom:1px solid #35507a">合算対象 ' + list.length + '地域</th>' +
         data.years.map(function(yr){ return '<th style="padding:3px 8px;border-bottom:1px solid #35507a">' + yr + MED_VIEWS[v].yearSuffix + '</th>'; }).join('') + '</tr><tr><td style="padding:3px 8px">' +
         esc(m.label) + ' 合計（' + esc(m.unit) + '）</td>' +
         data.years.map(function(_, yi){
@@ -1814,7 +1818,7 @@ else if (view === 'medical-2nd' || WELFARE_VIEWS[view]) setView(view);
 
 <style>
 #midtabs{display:flex;gap:4px;background:#0d1626;padding:2px 10px 4px;flex-wrap:wrap;flex:none}
-#midtabs a{color:#9db4d0;text-decoration:none;padding:4px 14px;border-radius:6px;font-size:14px;border:1px solid #2a3d5c}
+#midtabs a{color:#9db4d0;text-decoration:none;padding:4px 14px;border-radius:6px;font-size:15px;border:1px solid #2a3d5c}
 
 </style>
 <script>
@@ -1892,7 +1896,7 @@ else if (view === 'medical-2nd' || WELFARE_VIEWS[view]) setView(view);
 
 
 
-#midtabs a{padding:4px 6px;font-size:14px}
+#midtabs a{padding:4px 6px;font-size:15px}
 
 
 
@@ -1933,5 +1937,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<script src="ui_common.js"></script>
+<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </body>
 </html>

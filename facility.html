@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<script>/*2026-12-16 FOUC対策:描画前にテーマ確定*/try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<style>/*critical:タブ左詰め・背景ちらつき防止*/html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}#tabs,#midtabs,#subtabs{display:grid;gap:4px}#tabs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}#midtabs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#subtabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}</style>
 <title>施設 | 地理データベース</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
@@ -26,9 +28,9 @@
   #map{flex:1;height:calc(100vh - 178px);background:#0b1220}
   .leaflet-tile-pane{filter:invert(0.92) hue-rotate(185deg) saturate(0.32) brightness(0.92) contrast(0.95)}
   #panel{width:350px;max-width:42vw;height:calc(100vh - 178px);overflow-y:auto;background:#0d1626;border-left:1px solid #35507a;padding:14px;box-sizing:border-box}
-  #panel h2{margin:0 0 2px;font-size:21px}
+  #panel h2{margin:0 0 2px;font-size:18px}
   #panel .sub{color:#9db4d0;font-size:13px;margin-bottom:10px}
-  #panel h3{margin:16px 0 6px;font-size:14px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
+  #panel h3{margin:16px 0 6px;font-size:15px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
   #panel table{border-collapse:collapse;width:100%;font-size:13px}
   #panel td{padding:3px 6px 3px 0;vertical-align:top;border-bottom:1px solid #1b2a44}
   #panel td.k{color:#9db4d0;white-space:nowrap;width:42%}
@@ -55,9 +57,9 @@
 
 /* ---------- グラフ表示（選択自治体の分析） ---------- */
 #graphPane{flex:1;height:calc(100vh - 178px);overflow-y:auto;background:#0b1220;padding:16px 22px;box-sizing:border-box}
-#graphPane h2{margin:0 0 2px;font-size:20px}
+#graphPane h2{margin:0 0 2px;font-size:18px}
 #graphPane .sub{color:#9db4d0;font-size:13px;margin-bottom:10px}
-#graphPane h3{margin:18px 0 6px;font-size:14px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
+#graphPane h3{margin:18px 0 6px;font-size:15px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
 #graphPane table{border-collapse:collapse;font-size:13px;min-width:420px}
 #graphPane td,#graphPane th{padding:3px 10px 3px 0;vertical-align:top;border-bottom:1px solid #1b2a44;text-align:left;font-weight:normal}
 #graphPane td.k{color:#9db4d0;white-space:nowrap}
@@ -66,7 +68,7 @@
 #graphPane .gxmetric{margin-top:10px;font-size:13px;color:#cfe0f4}
 #graphPane select{padding:4px 8px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px;max-width:340px}
 #graphPane svg text{fill:#cfe0f4;font-size:11px}
-#graphPane svg .axl{fill:#7d94b2;font-size:10px}
+#graphPane svg .axl{fill:#7d94b2;font-size:11px}
 #graphPane .gxlegend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#cfe0f4;padding:4px 0}
 .seg{display:inline-flex;border:1px solid #35507a;border-radius:6px;overflow:hidden;vertical-align:middle}
 .seg button{background:#0d1626;color:#9db4d0;border:0;padding:4px 12px;cursor:pointer;font-size:13px}
@@ -76,14 +78,14 @@
   #bar{gap:6px 10px}
   #bar>span{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;background:#101c30;border:1px solid #22385c;border-radius:6px;padding:3px 8px}
   #bar select{max-width:min(440px,54vw)}
-  #msg{flex:1 1 260px;min-width:0;line-height:1.5;font-size:12.5px;background:none;border:none;padding:0}
-  #legend{gap:4px 10px;align-items:center;font-size:12.5px;border-top:1px solid #1b2a44}
-  #dtagBar{padding:4px 8px;font-size:12.5px}
+  #msg{flex:1 1 260px;min-width:0;line-height:1.5;font-size:13px;background:none;border:none;padding:0}
+  #legend{gap:4px 10px;align-items:center;font-size:13px;border-top:1px solid #1b2a44}
+  #dtagBar{padding:4px 8px;font-size:13px}
   #panel h3,#graphPanel h3{margin-top:14px}
   #panel td.v,#graphPanel td.v{text-align:right;white-space:nowrap}
 </style>
 
-<style id="ctlPanelStyle">
+<style>
 /* グループC共通 2026-12-11: 操作・凡例パネル＋微スクロール解消 */
 html,body{height:100%}
 body{display:flex;flex-direction:column;overflow:hidden}
@@ -95,7 +97,7 @@ body{display:flex;flex-direction:column;overflow:hidden}
 #graphPane{height:auto;min-height:0;flex:1}
 @media(min-width:900px){body:not(.ctl-closed) #graphPane{padding-left:340px}}
 #ctlPanel{position:absolute;top:10px;left:10px;width:300px;max-width:calc(100% - 20px);max-height:calc(100% - 20px);overflow-y:auto;overflow-x:hidden;background:rgba(10,18,32,.9);color:#e8eef7;border:1px solid #35507a;border-radius:10px;z-index:1000;box-shadow:0 4px 18px rgba(0,0,0,.5);box-sizing:border-box;font-size:13px}
-#ctlPanelBtn{display:block;width:100%;text-align:left;background:rgba(22,35,58,.95);color:#fff;border:0;padding:9px 12px;font-size:14px;font-weight:bold;cursor:pointer;border-radius:10px 10px 0 0}
+#ctlPanelBtn{display:block;width:100%;text-align:left;background:rgba(22,35,58,.95);color:#fff;border:0;padding:9px 12px;font-size:15px;font-weight:bold;cursor:pointer;border-radius:10px 10px 0 0}
 body.ctl-closed #ctlPanelBtn{border-radius:10px}
 #ctlPanelBody{padding:10px 12px;display:flex;flex-direction:column;gap:9px}
 body.ctl-closed #ctlPanelBody{display:none}
@@ -104,13 +106,13 @@ body.ctl-closed #ctlPanelBody{display:none}
 #ctlPanel input[type=range]{max-width:100%;width:100%}
 #ctlPanel #docsBtn{margin-left:0;align-self:flex-start}
 #ctlPanel #msg{display:block;line-height:1.5}
-#ctlPanel #legend{padding:8px 0 0;background:transparent;border-top:1px solid #2a3d5f;display:flex;gap:6px 10px;flex-wrap:wrap;font-size:12.5px;color:#cfe0f4}
+#ctlPanel #legend{padding:8px 0 0;background:transparent;border-top:1px solid #2a3d5f;display:flex;gap:6px 10px;flex-wrap:wrap;font-size:13px;color:#cfe0f4}
 #ctlPanel #legend i{display:inline-block;width:12px;height:12px;margin-right:4px;border:1px solid #666;vertical-align:-1px}
 #ctlPanel #dtagBar{flex-direction:column;align-items:flex-start;gap:4px;background:transparent;border-top:1px solid #22385c;padding:8px 0 0}
 .cmpSec{margin:14px 0 4px;font-size:13px;color:#ffd94d}
 @media(min-width:700px){body:not(.ctl-closed) .leaflet-top.leaflet-left{left:320px}}
 </style>
-<style id="unified-layout">
+<style>
 /* 統一レイアウト(2026-12-14): 全ページ共通のタブ・スクロール・高さ計算。
    bodyをflex縦並びにし、タブ類は自然高さ、#main/#graphMainが残り全部を使う。
    calc(100vh - Npx) 方式のページ間差(178/133px等)と中タブ追加時のずれを解消。 */
@@ -129,6 +131,7 @@ html,body{height:100dvh;overflow:hidden}
 
 
 </style>
+<script src="geo_pref_scale.js"></script>
 </head>
 <body>
 <nav id="tabs"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="facility.html" class="active">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a></nav>
@@ -265,6 +268,7 @@ SCHEMES['大都市圏・都市圏（2010年国勢調査）'] = {};
 const PALETTE = ['#e74c3c','#2471a3','#27ae60','#f39c12','#8e44ad','#16a085','#d35400','#2e86c1',
   '#c0392b','#a9cce3','#1f618d','#ba4a00','#6c3483','#117a65','#935116','#808b96'];
 const map = L.map('map').setView([37.5, 138.0], 6);
+window.map=map;/*2026-12-16 カメラ記憶用*/
 L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',
   {attribution:'地図: 地理院タイル（国土地理院）', maxZoom:18}).addTo(map);
 let layer = null, selected = null;
@@ -1250,10 +1254,10 @@ document.getElementById('docsDrawer').insertAdjacentHTML('beforeend',
 <style>
 
 
-#dtagBar{padding:5px 8px;background:#101c30;color:#cfe0f4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;border-top:1px solid #22385c}
+#dtagBar{padding:5px 8px;background:#101c30;color:#cfe0f4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;border-top:1px solid #22385c}
 
 
-#docsDrawer .dtag{font-size:10px}
+#docsDrawer .dtag{font-size:11px}
 </style>
 <script>
 window.DTAG_REG = {"人口1万人当たり施設数（人口2020年）": {"t": 2, "def": "施設件数（種別ごとに2006〜2023年）÷2020年国勢調査人口×10,000。政令市は行政区単位、双葉町は人口欠測"}, "施設密度": {"t": 2, "def": "施設件数÷自治体面積（件/km²）。山地・森林の広い自治体では小さく出る"}, "カバー率の近接比（500m÷2km）": {"t": 2, "def": "500m人口カバー率÷2km人口カバー率（公共5種）。2kmでも0%は欠測"}, "人口カバー率（半径切替）": {"t": 2, "def": "半径圏内メッシュ人口（2020年）÷自治体総人口×100"}, "件数（工業用地は面積割合）": {"t": 2, "def": "原典施設の自治体集計件数（工業用地は面積割合）"}, "被覆率": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）"}, "面積": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積（按分集計）"}, "行政区域塗り（被覆率）": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）"}, "（カバー率で塗り分け）": {"t": 2, "def": "人口カバー率＝半径圏内メッシュ人口÷自治体総人口×100"}, "塗りつぶし": {"t": 2, "def": "カバー率・被覆率による塗り分け（2次データ）"}, "地域ポリゴン": {"t": 1, "def": "原典ポリゴンをそのまま表示"}, "地点": {"t": 1, "def": "原典の地点をそのまま表示"}};
@@ -1614,7 +1618,7 @@ if(window.map&&map.invalidateSize)setTimeout(function(){map.invalidateSize();},5
 
 
 
-#midtabs a{padding:4px 6px;font-size:14px}
+#midtabs a{padding:4px 6px;font-size:15px}
 
 
 
@@ -1966,7 +1970,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
 <!-- ORGCHART-20261216: 行政機関組織図（茨城県試作） v4 家系図レイアウト（縦書きカード）＋選択時の接続線はマップ上で親をたどる -->
 <style id="orgchart-style">
 #midtabs{display:flex;gap:4px;background:#0d1626;padding:2px 10px 0;flex:none;order:2}
-#midtabs a{color:#9db4d0;text-decoration:none;padding:4px 14px;border-radius:6px 6px 0 0;font-size:14px;border:1px solid #2a3d5c;background:#101c30;text-align:center}
+#midtabs a{color:#9db4d0;text-decoration:none;padding:4px 14px;border-radius:6px 6px 0 0;font-size:15px;border:1px solid #2a3d5c;background:#101c30;text-align:center}
 #midtabs a.active{color:#fff;background:#35507a;font-weight:bold}
 body.org-mode #panel{width:520px;max-width:54vw}
 @media(max-width:700px){
@@ -1977,15 +1981,15 @@ body.org-mode #panel{width:520px;max-width:54vw}
  body.org-mode #ctlPanel{width:210px;max-width:calc(100% - 16px);max-height:32%}
  body.org-mode #ctlPanelBody{gap:5px;padding:8px 10px}
 }
-.orgHead h2{margin:0 0 2px;font-size:20px}
-.orgHead .sub{color:#9db4d0;font-size:12.5px;line-height:1.55;margin-bottom:8px}
+.orgHead h2{margin:0 0 2px;font-size:18px}
+.orgHead .sub{color:#9db4d0;font-size:13px;line-height:1.55;margin-bottom:8px}
 .orgTools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .orgTools input{flex:1 1 150px;background:#101c30;color:#e8eef7;border:1px solid #35507a;border-radius:6px;padding:6px 9px;font-size:13px;min-width:0}
-.orgTools button{background:#16283c;color:#cfe0f4;border:1px solid #35507a;border-radius:6px;padding:5px 10px;font-size:12.5px;cursor:pointer}
+.orgTools button{background:#16283c;color:#cfe0f4;border:1px solid #35507a;border-radius:6px;padding:5px 10px;font-size:13px;cursor:pointer}
 .orgTools button:hover{background:#1e3a5c}
 #orgDetail{position:sticky;top:-14px;z-index:6;box-shadow:0 4px 14px rgba(0,0,0,.45);border:1px solid #35507a;border-radius:8px;background:#101c30;padding:10px 12px;margin:8px 0;font-size:13px;line-height:1.6}
-#orgDetail .orgPath{color:#9db4d0;font-size:11.5px}
-#orgDetail .orgName{font-size:16px;font-weight:bold;color:#ffd94d}
+#orgDetail .orgPath{color:#9db4d0;font-size:12px}
+#orgDetail .orgName{font-size:15px;font-weight:bold;color:#ffd94d}
 .orgDetailRow{display:flex;gap:6px;padding:2px 0;border-bottom:1px solid #1b2a44}
 .orgDetailRow .k{flex:0 0 5.2em;color:#9db4d0;white-space:nowrap}
 .orgDetailRow .v{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
@@ -1996,10 +2000,10 @@ body.org-mode #panel{width:520px;max-width:54vw}
 #orgWrap{position:absolute;left:0;top:0;transform-origin:0 0;box-sizing:border-box}
 #orgLines{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overflow:visible}
 .orgZoomBar{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap;position:sticky;top:-14px;z-index:7;background:#0d1626;padding:6px 4px;border-radius:8px}
-.orgZoomBar button{background:#16283c;color:#cfe0f4;border:1px solid #35507a;border-radius:6px;padding:6px 14px;font-size:14px;cursor:pointer;min-height:36px}
+.orgZoomBar button{background:#16283c;color:#cfe0f4;border:1px solid #35507a;border-radius:6px;padding:6px 14px;font-size:15px;cursor:pointer;min-height:36px}
 .orgZoomBar button:hover{background:#1e3a5c}
 .orgZoomBar .orgZoomVal{color:#9db4d0;font-size:12px;min-width:3.6em;text-align:center}
-.orgZoomBar .orgZoomHint{color:#9db4d0;font-size:11.5px}
+.orgZoomBar .orgZoomHint{color:#9db4d0;font-size:12px}
 @media(max-width:700px){#orgView{height:52vh;min-height:280px}}
 .orgCard{position:absolute;z-index:2;box-sizing:border-box;display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:3px;
   border:1.5px solid #35507a;border-radius:8px;background:#16283c;padding:8px 4px 16px;text-align:center;overflow:hidden}
@@ -2015,17 +2019,17 @@ body.org-mode #panel{width:520px;max-width:54vw}
 .orgCard.d4{background:#101c30}
 .orgCard .orgLabel{cursor:pointer;color:#e8eef7;line-height:1.45;letter-spacing:.04em;
   writing-mode:vertical-rl;text-orientation:upright;max-height:100%}
-.orgCard.d0 .orgLabel{font-size:17px;font-weight:bold}
+.orgCard.d0 .orgLabel{font-size:18px;font-weight:bold}
 .orgCard.d1 .orgLabel{font-size:15px;font-weight:bold}
-.orgCard.d2 .orgLabel{font-size:14px;font-weight:bold}
-.orgCard.d3 .orgLabel{font-size:12.5px}
+.orgCard.d2 .orgLabel{font-size:15px;font-weight:bold}
+.orgCard.d3 .orgLabel{font-size:13px}
 .orgCard.d4 .orgLabel{font-size:12px}
 .orgToggle{position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);width:20px;height:14px;line-height:12px;
-  text-align:center;color:#ffd97a;cursor:pointer;user-select:none;font-size:10px;background:#0d1626;border:1px solid #35507a;border-radius:6px 6px 0 0;z-index:3}
-.orgKind{font-size:10.5px;color:#0b1220;background:#7fb3d5;border-radius:4px;padding:5px 1px;line-height:1.4;
+  text-align:center;color:#ffd97a;cursor:pointer;user-select:none;font-size:11px;background:#0d1626;border:1px solid #35507a;border-radius:6px 6px 0 0;z-index:3}
+.orgKind{font-size:11px;color:#0b1220;background:#7fb3d5;border-radius:4px;padding:5px 1px;line-height:1.4;
   writing-mode:vertical-rl;text-orientation:upright;max-height:100%}
 .orgKind.k-branch{background:#82e0aa}.orgKind.k-comm{background:#f5cba7}.orgKind.k-hq{background:#aed6f1}
-.orgLoc{font-size:10.5px;color:#9db4d0;line-height:1.4;
+.orgLoc{font-size:11px;color:#9db4d0;line-height:1.4;
   writing-mode:vertical-rl;text-orientation:upright;max-height:100%}
 .orgLineNote{color:#9db4d0;font-size:12px;line-height:1.6;margin:6px 0}
 /* カード外側の色分け: 枠色=大区分（知事部局/行政委員会/出先機関）、背景=機関区分 */
@@ -2044,7 +2048,7 @@ body.org-mode #panel{width:520px;max-width:54vw}
 .orgCard.inblock{box-shadow:0 0 0 2px rgba(143,208,255,.7)}
 .orgCard.sel{background:#7a5a12;border-color:#ffd94d}
 .orgCard.anc{background:#35507a;border-color:#ffd94d}
-.orgLegend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:#cfe0f4;line-height:1.5;margin:6px 0}
+.orgLegend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:#cfe0f4;line-height:1.5;margin:6px 0}
 .orgLegend .sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:3px solid #888;vertical-align:-3px;margin-right:4px;background:#16283c}
 .orgLegend .sw.bg{border-width:1px;border-color:#35507a}
 </style>
@@ -2328,7 +2332,7 @@ body.org-mode #panel{width:520px;max-width:54vw}
     const kindCls = node.kind === '出先機関' || node.kind === '出先機関種別' ? ' k-branch'
       : node.kind === '行政委員会' ? ' k-comm' : depth <= 2 ? ' k-hq' : '';
     const loc = node.loc && node.pin !== false
-      ? '<span class="orgLoc">📍' + esc(muniName[node.loc] || node.locName || '') + '</span>' : '';
+      ? '<span class="orgLoc">所在地: ' + esc(muniName[node.loc] || node.locName || '') + '</span>' : '';
     const name = depth === 0 ? node.name + '（知事）' : node.name;
     const toggle = kids.length
       ? '<span class="orgToggle" data-toggle="' + node.id + '" title="展開／折りたたみ">' +
@@ -2731,5 +2735,7 @@ body.org-mode #panel{width:520px;max-width:54vw}
     addrPins: Object.values(nodeById).filter(n => n.lat != null).length});
 })();
 </script>
+<script src="ui_common.js"></script>
+<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </body>
 </html>

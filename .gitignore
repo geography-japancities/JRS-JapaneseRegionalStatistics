@@ -1,0 +1,14 @@
+# Muse delivery / local check tools (not part of the published site)
+*.zip
+*.bak
+*.bak-*
+check_files.bat
+check_files.ps1
+check_result.txt
+file_manifest_*.txt
+MANIFEST_since_push_*.txt
+README_bdata_*.txt
+push_jrs.bat
+push_jrs.ps1
+jrs_push_log.txt
+README_push_guard.txt

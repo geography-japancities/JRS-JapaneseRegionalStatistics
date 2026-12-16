@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<script>/*2026-12-16 FOUC対策:描画前にテーマ確定*/try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<style>/*critical:タブ左詰め・背景ちらつき防止*/html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}#tabs,#midtabs,#subtabs{display:grid;gap:4px}#tabs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}#midtabs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#subtabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>人口・世帯 | 地理データベース</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -26,9 +28,9 @@
   #map{flex:1;height:calc(100vh - 178px);background:#0b1220}
   .leaflet-tile-pane{filter:invert(0.92) hue-rotate(185deg) saturate(0.32) brightness(0.92) contrast(0.95)}
   #panel{width:350px;max-width:42vw;height:calc(100vh - 178px);overflow-y:auto;background:#0d1626;border-left:1px solid #35507a;padding:14px;box-sizing:border-box}
-  #panel h2{margin:0 0 2px;font-size:21px}
+  #panel h2{margin:0 0 2px;font-size:18px}
   #panel .sub{color:#9db4d0;font-size:13px;margin-bottom:10px}
-  #panel h3{margin:16px 0 6px;font-size:14px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
+  #panel h3{margin:16px 0 6px;font-size:15px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
   #panel table{border-collapse:collapse;width:100%;font-size:13px}
   #panel td{padding:3px 6px 3px 0;vertical-align:top;border-bottom:1px solid #1b2a44}
   #panel td.k{color:#9db4d0;white-space:nowrap;width:42%}
@@ -57,9 +59,9 @@
   #bar{gap:6px 10px}
   #bar>span{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;background:#101c30;border:1px solid #22385c;border-radius:6px;padding:3px 8px}
   #bar select{max-width:min(440px,54vw)}
-  #msg{flex:1 1 260px;min-width:0;line-height:1.5;font-size:12.5px;background:none;border:none;padding:0}
-  #legend{gap:4px 10px;align-items:center;font-size:12.5px;border-top:1px solid #1b2a44}
-  #dtagBar{padding:4px 8px;font-size:12.5px}
+  #msg{flex:1 1 260px;min-width:0;line-height:1.5;font-size:13px;background:none;border:none;padding:0}
+  #legend{gap:4px 10px;align-items:center;font-size:13px;border-top:1px solid #1b2a44}
+  #dtagBar{padding:4px 8px;font-size:13px}
   #panel h3,#graphPanel h3{margin-top:14px}
   #panel td.v,#graphPanel td.v{text-align:right;white-space:nowrap}
 </style>
@@ -69,15 +71,15 @@
 #graphMain{display:none}
 #graphArea{flex:1;height:calc(100vh - 178px);overflow-y:auto;padding:14px;box-sizing:border-box}
 #graphPanel{width:350px;max-width:42vw;height:calc(100vh - 178px);overflow-y:auto;background:#0d1626;border-left:1px solid #35507a;padding:14px;box-sizing:border-box}
-#graphPanel h2{margin:0 0 2px;font-size:21px}
+#graphPanel h2{margin:0 0 2px;font-size:18px}
 #graphPanel .sub{color:#9db4d0;font-size:13px;margin-bottom:10px}
-#graphPanel h3{margin:16px 0 6px;font-size:14px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
+#graphPanel h3{margin:16px 0 6px;font-size:15px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
 #graphPanel table{border-collapse:collapse;width:100%;font-size:13px}
 #graphPanel td{padding:3px 6px 3px 0;border-bottom:1px solid #1b2a44}
 #graphPanel td.k{color:#9db4d0;white-space:nowrap}
-#graphPanel .note{color:#a9c0d4;font-size:12.5px;line-height:1.6}
-#graphArea .note{color:#a9c0d4;font-size:12.5px;line-height:1.6}
-#graphArea h3{color:#f39c12;font-size:14px;margin:14px 0 6px}
+#graphPanel .note{color:#a9c0d4;font-size:13px;line-height:1.6}
+#graphArea .note{color:#a9c0d4;font-size:13px;line-height:1.6}
+#graphArea h3{color:#f39c12;font-size:15px;margin:14px 0 6px}
 #muniSel{width:100%;padding:5px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px;margin:4px 0 8px}
 #graphChart svg{width:100%;height:auto;background:#0d1626;border:1px solid #1b2a44;border-radius:6px}
 .gLegend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:6px 0;align-items:center}
@@ -115,10 +117,10 @@ body{display:flex;flex-direction:column;overflow:hidden}
  padding:7px 10px;font-size:13px;font-weight:bold;text-align:left;cursor:pointer}
 #ctlPanelBody{max-height:calc(100vh - 190px);overflow-y:auto;padding:8px 10px 10px}
 #ctlPanelBody>span,#ctlPanelBody>.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;
- background:#101c30;border:1px solid #22385c;border-radius:6px;padding:5px 8px;margin:0 0 6px;font-size:12.5px}
+ background:#101c30;border:1px solid #22385c;border-radius:6px;padding:5px 8px;margin:0 0 6px;font-size:13px}
 #ctlPanel select{flex:1 1 150px;min-width:0;max-width:100%;padding:4px 6px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px}
 #metricSearch{flex:1 1 100%;min-width:0;padding:4px 6px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px}
-#metricSearchNote{flex:1 1 100%;color:#9db4d0;font-size:11.5px}
+#metricSearchNote{flex:1 1 100%;color:#9db4d0;font-size:12px}
 #ctlPanel #legend{display:flex!important;flex-wrap:wrap;gap:4px 8px;background:none;border:none;
  border-top:1px solid #22385c;border-radius:0;padding:6px 2px 0;font-size:12px;line-height:1.5}
 #ctlPanel #dtagBar{display:flex;flex-wrap:wrap;gap:4px 8px;background:none;border:none;
@@ -130,7 +132,7 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .cmpAggBox{border:1px dashed #7a5a2a;background:rgba(60,44,14,.35);border-radius:6px;padding:4px 8px 8px;margin-top:6px}
 .cmpAggBox .cmpSepHead{color:#f2c14e}
 </style>
-<style id="unified-layout">
+<style>
 /* 統一レイアウト(2026-12-14): 全ページ共通のタブ・スクロール・高さ計算。
    bodyをflex縦並びにし、タブ類は自然高さ、#main/#graphMainが残り全部を使う。
    calc(100vh - Npx) 方式のページ間差(178/133px等)と中タブ追加時のずれを解消。 */
@@ -149,6 +151,7 @@ html,body{height:100dvh;overflow:hidden}
 
 
 </style>
+<script src="geo_pref_scale.js"></script>
 </head>
 <body>
 <nav id="tabs"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html" class="active">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a></nav>
@@ -364,12 +367,12 @@ const CENSUS_TABS=new Set(['census-pop','census-age','census-household','census-
 const TAB_YEARS={'census-projection':['2050','2045','2040','2035','2030','2025','2020'],'census-migration':['2025','2024','2023','2022','2021','2020'],'census-vital':['2025','2024','2023','2022','2021','2020','2019','2018','2017','2016','2015','2014','2013','2012','2011','2010','2009','2008','2007','2006','2005','2004','2003','2002','2001','2000','1999','1998','1997','1996','1995']};
 let muniLayer=null;
 const dataPromises={};
-const RAMP=['#16324f','#1f6fb2','#2ea6c8','#7fd069','#f2e394','#e4572e'];
+const RAMP=['#0b2a4a','#14508c','#1f7fc1','#3fa7d6','#8fd0ee','#eaf6ff']; /* 1色濃淡（2026-12-16 tabfix2）明るいほど大きい */
 function ramp(t){const x=Math.max(0,Math.min(1,t))*(RAMP.length-1);const i=Math.floor(x),fr=x-i;const p=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];const a=p(RAMP[i]),b=p(RAMP[Math.min(i+1,RAMP.length-1)]);return 'rgb('+a.map((v,k)=>Math.round(v+(b[k]-v)*fr)).join(',')+')';}
-function rampDiv(t){ // -1..1 diverging: blue(-) -> dark -> red(+)
-  if(t<0){const u=Math.min(1,-t);return 'rgb('+Math.round(22+ (31-22)*u)+','+Math.round(50+(111-50)*u)+','+Math.round(79+(178-79)*u)+')';}
-  const u=Math.min(1,t);return 'rgb('+Math.round(22+(228-22)*u)+','+Math.round(50+(87-50)*u)+','+Math.round(79+(46-79)*u)+')';}
+function rampDiv(t){ // -1..1 diverging: blue(-) -> center -> red(+)（2026-12-16 tabfix2 共通ヘルパー）
+  return window.GeoPrefScale?GeoPrefScale.divColor(t):(t<0?'#2166ac':'#b2182b');}
 const map=L.map('map').setView([37.6,137.8],6);
+window.map=map;/*2026-12-16 カメラ記憶用*/
 L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{attribution:'地図: 地理院タイル（国土地理院）',maxZoom:18}).addTo(map);
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src+' が読み込めません（HTMLと同じフォルダに置いてください）'));document.head.appendChild(s);});}
 const MUNI_AREA={},PREF_AREA={};GJ.features.forEach(f=>{MUNI_AREA[f.properties.code]=f.properties.area;const pc=f.properties.code.slice(0,2);PREF_AREA[pc]=(PREF_AREA[pc]||0)+f.properties.area;});
@@ -525,15 +528,16 @@ async function draw(){
   const vals={};const arr=[];
   for(const f of curFeatures()){let v;if(curTab==='census-limited'){const lr=limRowFor(f.properties.code,f.properties);v=lr?lr.row[m.key]:null;}else{const row=rowOf(f.properties.code);v=row?row[m.key]:null;}vals[f.properties.code]=(v===undefined?null:v);if(v!==null&&v!==undefined)arr.push(v);}
   arr.sort((a,b)=>a-b);
-  const hasNeg=arr.length&&arr[0]<0;
-  const cap=arr.length?arr[Math.min(arr.length-1,Math.floor(arr.length*0.98))]:0;
-  const capAbs=arr.length?Math.max(Math.abs(arr[Math.floor(arr.length*0.02)]||0),Math.abs(arr[Math.min(arr.length-1,Math.floor(arr.length*0.98))])):0;const gbSc=window.GB.scale(arr),gbInv=window.GB.invert(m.label);
+  const cls=window.GeoPrefScale?GeoPrefScale.classify(arr,m.label):null;
+  const hasNeg=cls?cls.type==='div':(arr.length&&arr[0]<0);
+  const divCenter=cls&&cls.center!==null?cls.center:0;
+  const capAbs=cls&&cls.type==='div'?cls.extent:(arr.length?Math.max(Math.abs(arr[Math.floor(arr.length*0.02)]||0),Math.abs(arr[Math.min(arr.length-1,Math.floor(arr.length*0.98))])):0);const gbSc=window.GB.scale(arr),gbInv=window.GB.invert(m.label);
   muniLayer=L.geoJSON(unitMode==='pref'?window.PREF_GJ:GJ,{
-    style:f=>{const v=vals[f.properties.code];if(v===null||v===undefined)return{color:'#0d1626',weight:0.4,fillColor:'#1a2436',fillOpacity:0.5};const t=hasNeg?Math.max(-1,Math.min(1,v/(capAbs||1))):gbSc.t(v,gbInv);return{color:'#0d1626',weight:0.4,fillColor:hasNeg?rampDiv(t):ramp(t),fillOpacity:0.85};},
+    style:f=>{const v=vals[f.properties.code];if(v===null||v===undefined)return{color:'#0d1626',weight:0.4,fillColor:'#1a2436',fillOpacity:0.5};const t=hasNeg?Math.max(-1,Math.min(1,(v-divCenter)/(capAbs||1))):gbSc.t(v,gbInv);return{color:'#0d1626',weight:0.4,fillColor:hasNeg?rampDiv(t):ramp(t),fillOpacity:0.85};},
     onEachFeature:(f,layer)=>layer.on('click',()=>{lastFeature=f;showInfo(f);})
   }).addTo(map);
   let lg='';
-  if(hasNeg){lg='<span>発散スケール：負（青）〜 0 〜 正（赤）／±'+fmt(capAbs,m.dec)+m.unit+'でキャップ（2〜98%ile）。明るい＝絶対値が大きい</span>';}else{lg=window.GB.legend(RAMP,gbSc,m,fmt);}
+  if(hasNeg){lg='<span>'+(window.GeoPrefScale?GeoPrefScale.legendNote(cls,v=>fmt(v,m.dec),m.unit):'発散スケール：負（青）〜 0 〜 正（赤）')+'</span>';}else{lg=window.GB.legend(RAMP,gbSc,m,fmt);}
   $('legend').innerHTML=lg+'<span style="margin-left:8px">'+m.label+'（'+m.unit+'）／灰色はデータなし</span>'+(curTab==='census-limited'&&limCurTableMeta()?'<span style="flex:1 1 100%">対象範囲：'+escS(limCurTableMeta().scope)+'。灰色は対象外（0埋めなし）。［'+m.tag+'次データ］</span>':'');
   const n=arr.length;
   $('msg').textContent=curYear+'年'+(TABS[curTab].src||'国勢調査')+' '+TABS[curTab].label+'：'+(unitMode==='pref'?'都道府県':'市区町村')+'表示／データあり '+n.toLocaleString('ja-JP')+' 件'+(CENSUS_TABS.has(curTab)?(curYear==='2015'?'（2015年は組替値のある指標のみ表示）':(curYear==='2020'?'／2020年の※印項目は'+(valueMode==='orig'?'原数値':'不詳補完値')+'で表示':'')):(curTab==='census-vital'?'（値は2020年境界への組替集計）':(curTab==='census-projection'?(curYear==='2020'?'（2020年は基準人口＝国勢調査・不詳補完値。2025年以降が推計値）':'（推計値。浜通り地域13市町村は個別推計なしで灰色）'):'')));
@@ -1278,10 +1282,10 @@ renderGraph=async function(){
 <style>
 
 .dtag.t3{background:#7d3c98}
-#dtagBar{padding:5px 8px;background:#101c30;color:#cfe0f4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;border-top:1px solid #22385c}
+#dtagBar{padding:5px 8px;background:#101c30;color:#cfe0f4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;border-top:1px solid #22385c}
 
 
-#docsDrawer .dtag{font-size:10px}
+#docsDrawer .dtag{font-size:11px}
 </style>
 <script>
 window.DTAG_REG = {"総人口": {"t": 1}, "男": {"t": 1}, "女": {"t": 1}, "総世帯数": {"t": 1}, "一般世帯数": {"t": 1}, "施設等の世帯数": {"t": 1}, "2015年人口（組替）": {"t": 1}, "人口増減数": {"t": 1}, "人口増減率 2015→2020": {"t": 1}, "2015年世帯数（組替）": {"t": 1}, "性比（女100）": {"t": 1}, "年少人口割合（15歳未満）": {"t": 1}, "生産年齢人口割合": {"t": 1}, "老年人口割合（65歳以上）": {"t": 1}, "平均年齢": {"t": 1}, "年齢中位数": {"t": 1}, "年少人口": {"t": 1}, "生産年齢人口": {"t": 1}, "老年人口": {"t": 1}, "年少人口（男）": {"t": 1}, "生産年齢人口（男）": {"t": 1}, "老年人口（男）": {"t": 1}, "年少人口（女）": {"t": 1}, "生産年齢人口（女）": {"t": 1}, "老年人口（女）": {"t": 1}, "年少人口割合（男）": {"t": 1}, "生産年齢人口割合（男）": {"t": 1}, "老年人口割合（男）": {"t": 1}, "年少人口割合（女）": {"t": 1}, "生産年齢人口割合（女）": {"t": 1}, "老年人口割合（女）": {"t": 1}, "核家族世帯": {"t": 1}, "夫婦のみ世帯": {"t": 1}, "夫婦と子世帯": {"t": 1}, "男親と子世帯": {"t": 1}, "女親と子世帯": {"t": 1}, "単独世帯": {"t": 1}, "高齢単独世帯": {"t": 1}, "高齢夫婦世帯": {"t": 1}, "三世代世帯": {"t": 1}, "外国人人口": {"t": 1}, "日本人人口": {"t": 1}, "労働力率": {"t": 1}, "労働力人口": {"t": 1}, "就業者数": {"t": 1}, "第1次産業割合": {"t": 1}, "第2次産業割合": {"t": 1}, "第3次産業割合": {"t": 1}, "第1次産業就業者": {"t": 1}, "第2次産業就業者": {"t": 1}, "第3次産業就業者": {"t": 1}, "15歳以上人口（第2面）": {"t": 1}, "15歳以上人口（男・第2面）": {"t": 1}, "労働力人口（男）": {"t": 1}, "労働力率（男）": {"t": 1}, "15歳以上人口（女・第2面）": {"t": 1}, "労働力人口（女）": {"t": 1}, "労働力率（女）": {"t": 1}, "昼間人口": {"t": 1}, "昼夜間人口比率": {"t": 1}, "流入人口": {"t": 1}, "流出人口": {"t": 1}, "自宅外通勤者（15歳以上就業者）": {"t": 1}, "通学者（15歳以上）": {"t": 1}, "人口密度": {"t": 2, "def": "総人口÷マスター面積（municipalities_2020.geojson）で算出。原典自身の人口密度とは分母が異なる"}, "外国人割合": {"t": 2, "def": "外国人人口÷総人口×100"}, "核家族世帯割合": {"t": 2, "def": "核家族世帯数÷一般世帯数×100"}, "単独世帯割合": {"t": 2, "def": "単独世帯数÷一般世帯数×100"}, "高齢単独世帯割合": {"t": 2, "def": "高齢単独世帯数÷一般世帯数×100"}, "三世代世帯割合": {"t": 2, "def": "三世代世帯数÷一般世帯数×100"}, "年少人口指数": {"t": 2, "def": "★新規：年少人口÷生産年齢人口×100"}, "老年人口指数": {"t": 2, "def": "★新規：老年人口÷生産年齢人口×100"}, "従属人口指数": {"t": 2, "def": "★新規：（年少人口＋老年人口）÷生産年齢人口×100"}, "老年化指数": {"t": 2, "def": "★新規：老年人口÷年少人口×100"},"女性割合": {"t": 2, "def": "★新規：女÷総人口×100"},"施設等の世帯割合": {"t": 2, "def": "★新規：施設等の世帯数÷総世帯数×100"},"生産年齢女性割合（総人口比）": {"t": 2, "def": "★新規：生産年齢人口（女）÷総人口×100（不詳補完値ベース）"},"老年人口性比（女100）": {"t": 2, "def": "★新規：老年人口（男）÷老年人口（女）×100（不詳補完値ベース）"},"夫婦のみ世帯割合": {"t": 2, "def": "★新規：夫婦のみ世帯数÷一般世帯数×100"},"高齢夫婦世帯割合": {"t": 2, "def": "★新規：高齢夫婦世帯数÷一般世帯数×100"},"ひとり親世帯割合": {"t": 2, "def": "★新規：（男親と子世帯数＋女親と子世帯数）÷一般世帯数×100"},"労働力率男女差（男−女）": {"t": 2, "def": "★新規：労働力率（男）−労働力率（女）（ポイント）"},"就業者数／生産年齢人口": {"t": 2, "def": "★新規：就業者数÷生産年齢人口×100。分子には65歳以上の就業者も含むため就業率そのものではない"},"昼夜間人口差（昼間−夜間）": {"t": 2, "def": "★新規：昼間人口−総人口（夜間人口）"},"流入超過数（流入−流出）": {"t": 2, "def": "★新規：流入人口−流出人口"},"流入超過率（総人口比）": {"t": 2, "def": "★新規：（流入人口−流出人口）÷総人口×100"}};
@@ -2022,7 +2026,7 @@ if(TAB_YEARS[curTab]&&curTab==='census-projection'){curYear='2050';setTab(curTab
 
 <style>
 #midtabs{display:flex;gap:4px;background:#0d1626;padding:2px 10px 4px;flex-wrap:wrap;flex:none}
-#midtabs a{color:#9db4d0;text-decoration:none;padding:4px 14px;border-radius:6px;font-size:14px;border:1px solid #2a3d5c}
+#midtabs a{color:#9db4d0;text-decoration:none;padding:4px 14px;border-radius:6px;font-size:15px;border:1px solid #2a3d5c}
 
 </style>
 <script>
@@ -2100,7 +2104,7 @@ if(TAB_YEARS[curTab]&&curTab==='census-projection'){curYear='2050';setTab(curTab
 
 
 
-#midtabs a{padding:4px 6px;font-size:14px}
+#midtabs a{padding:4px 6px;font-size:15px}
 
 
 
@@ -2141,4 +2145,6 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<script src="ui_common.js"></script>
+<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </body></html>

@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<script>/*2026-12-16 FOUC対策:描画前にテーマ確定*/try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<style>/*critical:タブ左詰め・背景ちらつき防止*/html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}#tabs,#midtabs,#subtabs{display:grid;gap:4px}#tabs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}#midtabs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#subtabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>経済 | 地理データベース</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -28,16 +30,16 @@
   .seg .viewBtn:last-child{border-radius:0 4px 4px 0}
   .seg .viewBtn+.viewBtn{border-left:none}
   #bar select{padding:4px 8px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px;max-width:46vw}
-  #legend{padding:5px 8px;background:#0d1626;color:#cfe0f4;display:flex;gap:4px 10px;flex-wrap:wrap;align-items:center;font-size:12.5px;border-top:1px solid #1b2a44}
+  #legend{padding:5px 8px;background:#0d1626;color:#cfe0f4;display:flex;gap:4px 10px;flex-wrap:wrap;align-items:center;font-size:13px;border-top:1px solid #1b2a44}
   .sw{display:inline-block;width:12px;height:12px;margin-right:4px;border:1px solid #666}
-  #msg{font-size:12.5px;color:#ffd97a;flex:1 1 100%;order:9;line-height:1.5}
+  #msg{font-size:13px;color:#ffd97a;flex:1 1 100%;order:9;line-height:1.5}
   #main{display:flex;flex:1;min-height:0}
   #map{flex:1;min-width:0;background:#0b1220}
   .leaflet-tile-pane{filter:invert(0.92) hue-rotate(185deg) saturate(0.32) brightness(0.92) contrast(0.95)}
   #panel{width:360px;max-width:44vw;overflow-y:auto;background:#0d1626;border-left:1px solid #35507a;padding:14px;box-sizing:border-box}
-  #panel h2,#graphPanel h2{margin:0 0 2px;font-size:21px}
+  #panel h2,#graphPanel h2{margin:0 0 2px;font-size:18px}
   #panel .sub,#graphPanel .sub{color:#9db4d0;font-size:13px;margin-bottom:10px}
-  #panel h3,#graphPanel h3,#graphArea h3{margin:16px 0 6px;font-size:14px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
+  #panel h3,#graphPanel h3,#graphArea h3{margin:16px 0 6px;font-size:15px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}
   #panel table,#graphPanel table{border-collapse:collapse;width:100%;font-size:13px}
   #panel td,#graphPanel td{padding:3px 6px 3px 0;vertical-align:top;border-bottom:1px solid #1b2a44}
   #panel td.k,#graphPanel td.k{color:#9db4d0}
@@ -46,7 +48,7 @@
   #panel tr.sel td{background:#1d2f45}
   #gTable tr.grpHead td{background:#16283c;color:#ffd97a;font-weight:bold;text-align:left}
   
-  .note{color:#a9c0d4;font-size:12.5px;line-height:1.6}
+  .note{color:#a9c0d4;font-size:13px;line-height:1.6}
   
   
   
@@ -83,7 +85,7 @@
   #chartCtl{display:flex;gap:6px;align-items:center;margin:2px 0 4px}
   
   
-  #dtagBar{padding:4px 8px;background:#101c30;color:#cfe0f4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;border-top:1px solid #22385c}
+  #dtagBar{padding:4px 8px;background:#101c30;color:#cfe0f4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;border-top:1px solid #22385c}
   
   
   .panelResizer{width:6px;cursor:col-resize;background:#16233a;flex:none}
@@ -106,10 +108,10 @@ body{display:flex;flex-direction:column;overflow:hidden}
  padding:7px 10px;font-size:13px;font-weight:bold;text-align:left;cursor:pointer}
 #ctlPanelBody{max-height:calc(100vh - 190px);overflow-y:auto;padding:8px 10px 10px}
 #ctlPanelBody>span,#ctlPanelBody>.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;
- background:#101c30;border:1px solid #22385c;border-radius:6px;padding:5px 8px;margin:0 0 6px;font-size:12.5px}
+ background:#101c30;border:1px solid #22385c;border-radius:6px;padding:5px 8px;margin:0 0 6px;font-size:13px}
 #ctlPanel select{flex:1 1 150px;min-width:0;max-width:100%;padding:4px 6px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px}
 #metricSearch{flex:1 1 100%;min-width:0;padding:4px 6px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px}
-#metricSearchNote{flex:1 1 100%;color:#9db4d0;font-size:11.5px}
+#metricSearchNote{flex:1 1 100%;color:#9db4d0;font-size:12px}
 #ctlPanel #legend{display:flex!important;flex-wrap:wrap;gap:4px 8px;background:none;border:none;
  border-top:1px solid #22385c;border-radius:0;padding:6px 2px 0;font-size:12px;line-height:1.5}
 #ctlPanel #dtagBar{display:flex;flex-wrap:wrap;gap:4px 8px;background:none;border:none;
@@ -121,7 +123,7 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .cmpAggBox{border:1px dashed #7a5a2a;background:rgba(60,44,14,.35);border-radius:6px;padding:4px 8px 8px;margin-top:6px}
 .cmpAggBox .cmpSepHead{color:#f2c14e}
 </style>
-<style id="unified-layout">
+<style>
 /* 統一レイアウト(2026-12-14): 全ページ共通のタブ・スクロール・高さ計算。
    bodyをflex縦並びにし、タブ類は自然高さ、#main/#graphMainが残り全部を使う。
    calc(100vh - Npx) 方式のページ間差(178/133px等)と中タブ追加時のずれを解消。 */
@@ -140,6 +142,7 @@ html,body{height:100dvh;overflow:hidden}
 
 
 </style>
+<script src="geo_pref_scale.js"></script>
 </head>
 <body>
 <nav id="tabs"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html" class="active">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a></nav>
@@ -160,6 +163,7 @@ html,body{height:100dvh;overflow:hidden}
 <div id="bar">
 <span class="ctl"><span class="ctlLabel">年次</span><select id="yearSel"></select></span>
 <span class="ctl"><span class="ctlLabel">指標</span><select id="metric"></select><span id="metricTag"></span></span>
+<span class="ctl"><span class="ctlLabel">表示単位</span><select id="unitSel"><option value="muni">市区町村</option><option value="pref">都道府県</option></select></span>
 <span class="ctl"><span class="ctlLabel">表示</span><span class="seg"><button class="viewBtn active" data-view="map" type="button">地図</button><button class="viewBtn" data-view="graph" type="button">グラフ</button><button class="viewBtn" data-view="table" type="button">表</button></span></span>
 <button id="docsBtn" type="button">データについて</button>
 <span id="msg">読み込み中…</span>
@@ -306,14 +310,15 @@ let curTab='establishment',curYearIdx=null,curMetricKey=null,viewMode='map';
 let graphSel='pref:13',chartType='line',lastMuniCode=null,lastPrefCode=null,drawSeq=0;
 let cmpOn=false,cmpChartType='bar';const cmpList=[];
 const dataPromises={};
-const RAMP=['#16324f','#1f6fb2','#2ea6c8','#7fd069','#f2e394','#e4572e'];
-const DIV_RAMP=['#2166ac','#67a9cf','#d1e5f0','#fddbc7','#f4a582','#b2182b'];
+const RAMP=['#0b2a4a','#14508c','#1f7fc1','#3fa7d6','#8fd0ee','#eaf6ff']; /* 1色濃淡（2026-12-16 tabfix2）明るいほど大きい */
+const DIV_RAMP=['#2166ac','#67a9cf','#dbe9f6','#fde3d3','#f4a582','#b2182b']; /* 2色発散（負=青・正=赤） */
 function divRamp(t){const x=(Math.max(-1,Math.min(1,t))+1)/2*(DIV_RAMP.length-1);const i=Math.floor(x),fr=x-i;
  const c1=DIV_RAMP[Math.min(i,DIV_RAMP.length-1)],c2=DIV_RAMP[Math.min(i+1,DIV_RAMP.length-1)];
  const p=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
  const a=p(c1),b=p(c2);return 'rgb('+a.map((v,j)=>Math.round(v+(b[j]-v)*fr)).join(',')+')';}
 function ramp(t){const x=Math.max(0,Math.min(1,t))*(RAMP.length-1);const i=Math.floor(x),fr=x-i;const c1=RAMP[Math.min(i,RAMP.length-1)],c2=RAMP[Math.min(i+1,RAMP.length-1)];const p=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];const a=p(c1),b=p(c2);return 'rgb('+a.map((v,j)=>Math.round(v+(b[j]-v)*fr)).join(',')+')';}
 const map=L.map('map').setView([37.6,137.8],6);
+window.map=map;/*2026-12-16 カメラ記憶用*/
 L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{attribution:'地図: 地理院タイル（淡色地図）'}).addTo(map);
 let muniLayer=null,cityLayer=null;
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src+' の読み込みに失敗しました'));document.head.appendChild(s);});}
@@ -345,6 +350,16 @@ let gbCommercialPromise=null;
 function ensureCommercial(data){if(data._gbCommercial)return Promise.resolve(data);if(!gbCommercialPromise)gbCommercialPromise=loadScript('economy_commercial_accumulation_data.js');return gbCommercialPromise.then(()=>{const ca=window.ECONOMY_COMMERCIAL_ACCUMULATION;if(!ca||data._gbCommercial)return data;data._gbCommercial=1;const yi=data.years.indexOf(2021);const n=data.years.length;const grp='商業集積地区（2021年・立地環境特性編）';ca.fields.forEach(f=>{data.metrics.push({key:f.key,label:f.label+'（2021年）',unit:f.unit,dec:f.dec,tag:1,num:f.key,mult:f.mult,group:grp,def:'令和3年経済センサス-活動調査 立地環境特性編 第2表の市区町村計（2021年のみ。他年はデータなし）。商業集積地区＝商店街（小売・飲食・サービス事業所30店舗以上の集積）を形成する地区。集計対象は小売業・飲食サービス業・生活関連サービス業。原典に行がない市区町村は商店街数0として表示（地区が存在しない）。秘匿（x）は欠測。金額は百万円単位の公表値を億円に、売場面積は㎡を万㎡に換算（単位換算のみ）。'});});/* 2次: 商店街内事業所の構成・規模 */data.metrics.push({key:'ca_estab_per_district',label:'1商店街当たり事業所数（小売＋飲食＋生活関連、2021年）',unit:'事業所',dec:1,tag:2,num:'ca_estab_total',den:'ca_districts',mult:1,group:grp,def:'★新規：（商業集積地区内 小売業＋飲食サービス業＋生活関連サービス業事業所数）÷商店街数（2次）'});data.metrics.push({key:'ca_retail_share_in_district',label:'商業集積地区内事業所に占める小売業割合（2021年）',unit:'%',dec:1,tag:2,num:'ca_retail_estab',den:'ca_estab_total',mult:100,group:grp,def:'★新規：商業集積地区内 小売業事業所数÷同3業種事業所数合計×100（2次）'});const put=(entry,vals)=>{if(!entry)return;entry.f=entry.f||{};ca.fields.forEach(f=>{const a=Array(n).fill(null);a[yi]=vals?vals[f.key]:0;entry.f[f.key]=a;});const tot=Array(n).fill(null);tot[yi]=vals?((vals.ca_retail_estab==null||vals.ca_food_estab==null||vals.ca_life_estab==null)?null:vals.ca_retail_estab+vals.ca_food_estab+vals.ca_life_estab):0;entry.f.ca_estab_total=tot;};for(const c in data.muni)put(data.muni[c],ca.muni[c]||null);for(const pc in data.pref)put(data.pref[pc],ca.pref[pc]||null);if(data.national)put(data.national,ca.national);if(data.cityAgg)for(const c in data.cityAgg)put(data.cityAgg[c],ca.city[c]||null);return data;});}
 function curData(){return window[TABS[curTab].varName];}
 function isPrefOnly(tab){return !!TABS[tab||curTab].prefOnly;}
+let unitMode='muni'; /* 2026-12-16 tabfix2: 都道府県切替 */
+function prefHasData(data){return !!(data&&data.pref&&Object.values(data.pref).some(e=>e.f&&Object.keys(e.f).length));}
+function isPrefView(tab,data){return isPrefOnly(tab)||(unitMode==='pref'&&prefHasData(data));}
+function syncUnitSel(data){const u=$('unitSel');if(!u||!data)return;const only=isPrefOnly();const has=prefHasData(data);
+ u.disabled=only||!has;u.value=only?'pref':(has?unitMode:'muni');
+ u.title=only?'この小タブは都道府県単位のみ公表です':(!has?'この小タブは特定都市のみ対象等のため都道府県表示はありません（対象外を0で埋めません）':'市区町村／都道府県の表示単位切替。都道府県表示では公表の県計を使い、比率は分子・分母の合計から再計算します。再計算できない指標は都道府県表示では出しません');}
+function prefVisibleMetrics(data,metrics){ /* 都道府県表示では県値のある指標だけ出す（再計算不可・対象外は出さない） */
+ if(unitMode!=='pref'||isPrefOnly()||!prefHasData(data))return metrics;
+ return metrics.filter(m=>Object.values(data.pref).some(e=>data.years.some((y,yi)=>mval(e,m,yi)!==null)));}
+
 function yLab(data,y){return y+(data.yearSuffix||'年');}
 const wardCityCache={};
 function wardToCity(data){
@@ -424,10 +439,11 @@ function initialMetricScore(m){
  return s;
 }
 function buildMetricSelect(data){
- if(!data.metrics.some(m=>m.key===curMetricKey)){
+ const visMetrics=prefVisibleMetrics(data,data.metrics);
+ if(!visMetrics.some(m=>m.key===curMetricKey)){
   const yi=data.years.length-1;
   let best=null,bestScore=-Infinity;
-  data.metrics.forEach(m=>{
+  visMetrics.forEach(m=>{
    if(!metricYearHasData(data,m,yi))return;
    const sc=initialMetricScore(m);
    if(sc>bestScore){bestScore=sc;best=m;}
@@ -435,7 +451,7 @@ function buildMetricSelect(data){
   curMetricKey=(best||data.metrics[0]).key;
  }
  let h='',curGroup=null;
- data.metrics.forEach(m=>{
+ visMetrics.forEach(m=>{
   const g=m.group||'その他';
   if(g!==curGroup){if(curGroup!==null)h+='</optgroup>';h+='<optgroup label="'+escS(g)+'">';curGroup=g;}
   h+='<option value="'+m.key+'">'+escS(m.label)+' ［'+m.tag+'次］</option>';
@@ -460,7 +476,7 @@ function statusText(entry,yi){
 async function draw(){
  const seq=++drawSeq;const tab=curTab;
  let data;
- try{data=await ensureData(tab);if(isPrefOnly(tab))await ensurePrefGeo();else await ensureGeo();
+ try{data=await ensureData(tab);if(isPrefOnly(tab)||unitMode==='pref')await ensurePrefGeo();if(!isPrefOnly(tab))await ensureGeo();
   if(tab==='resas'&&metricOf(data).ext){$('msg').textContent='産業中分類別データ（約21MB）を読み込み中…';await ensureResasIndustry();}}
  catch(e){$('msg').textContent=e.message;return;}
  if(seq!==drawSeq||tab!==curTab)return;
@@ -469,11 +485,12 @@ async function draw(){
  buildMetricSelect(data);
  adjustYearToMetric(data);
  buildYearSelect(data);
+ syncUnitSel(data);
  const m=metricOf(data),yi=curYearIdx,year=data.years[yi],ym=yearMeta(data,yi);
  if(muniLayer){map.removeLayer(muniLayer);muniLayer=null;}
  if(cityLayer){map.removeLayer(cityLayer);cityLayer=null;}
  const vals={};const arr=[];
- if(isPrefOnly(tab)){
+ if(isPrefView(tab,data)){
   for(const pc in data.pref){const v=mval(data.pref[pc],m,yi);vals[pc]=v;if(v!==null)arr.push(v);}
  }else{
   for(const c in data.muni){const e=data.muni[c];const v=(e.st[yi]===0)?mval(e,m,yi):null;vals[c]=v;if(v!==null)arr.push(v);}
@@ -482,13 +499,15 @@ async function draw(){
  }
  arr.sort((a,b)=>a-b);
  const cap=arr.length?arr[Math.min(arr.length-1,Math.floor(arr.length*0.98))]:0;const gbSc=window.GB.scale(arr),gbInv=window.GB.invert(m.label);
- const gj=isPrefOnly(tab)?window.PREF_GJ:window.ECONOMY_GJ;
- const minV=arr.length?arr[0]:0,diverging=minV<0;
- const capAbs=diverging?Math.max(Math.abs(arr[Math.floor(arr.length*0.02)]||0),cap):cap;
+ const gj=isPrefView(tab,data)?window.PREF_GJ:window.ECONOMY_GJ;
+ const cls=window.GeoPrefScale?GeoPrefScale.classify(arr,m.label):null;
+ const diverging=cls?cls.type==='div':(arr.length&&arr[0]<0);
+ const divCenter=cls&&cls.center!==null?cls.center:0;
+ const capAbs=diverging?(cls?cls.extent:Math.max(Math.abs(arr[Math.floor(arr.length*0.02)]||0),cap)):cap;
  muniLayer=L.geoJSON(gj,{
   style:f=>{const code=f.properties.code;const v=vals[code];
    if(v===null||v===undefined)return{color:'#0d1626',weight:0.4,fillColor:'#252f42',fillOpacity:0.55};
-   if(diverging){const t=capAbs>0?Math.max(-1,Math.min(1,v/capAbs)):0;
+   if(diverging){const t=capAbs>0?Math.max(-1,Math.min(1,(v-divCenter)/capAbs)):0;
     return{color:'#0d1626',weight:0.4,fillColor:divRamp(t),fillOpacity:0.85};}
    const t=gbSc.t(v,gbInv);
    return{color:'#0d1626',weight:0.4,fillColor:ramp(t),fillOpacity:0.85};},
@@ -505,7 +524,7 @@ async function draw(){
    cityLayer=L.geoJSON({type:'FeatureCollection',features:feats},{
     style:f=>{const code=w2c[f.properties.code]||f.properties.code;const v=cityVals[code];
      if(v===null||v===undefined)return{color:'#0d1626',weight:0.4,fillColor:'#252f42',fillOpacity:0.55};
-     if(diverging){const t=capAbs>0?Math.max(-1,Math.min(1,v/capAbs)):0;
+     if(diverging){const t=capAbs>0?Math.max(-1,Math.min(1,(v-divCenter)/capAbs)):0;
       return{color:'#e8eef7',weight:1,fillColor:divRamp(t),fillOpacity:0.9};}
      const t=gbSc.t(v,gbInv);
      return{color:'#e8eef7',weight:1,fillColor:ramp(t),fillOpacity:0.9};},
@@ -515,19 +534,21 @@ async function draw(){
  }
  let lg='';
  if(diverging){for(let i=0;i<DIV_RAMP.length;i++){const t=i/(DIV_RAMP.length-1)*2-1;
-   lg+='<span><i class="sw" style="background:'+DIV_RAMP[i]+'"></i>'+fmt(t*capAbs,m.dec)+'</span>';}
-   lg+='<span style="flex:1 1 100%">発散スケール：負（青）〜0〜正（赤）／±'+fmt(capAbs,m.dec)+escS(m.unit)+'でキャップ（2〜98%ile）。明るい＝絶対値が大きい</span>';}
+   lg+='<span><i class="sw" style="background:'+DIV_RAMP[i]+'"></i>'+fmt(divCenter+t*capAbs,m.dec)+'</span>';}
+   lg+='<span style="flex:1 1 100%">'+(window.GeoPrefScale?GeoPrefScale.legendNote(cls,v=>fmt(v,m.dec),escS(m.unit)):'発散スケール：負（青）〜0〜正（赤）')+'</span>';}
  else lg=window.GB.legend(RAMP,gbSc,m,fmt);
  $('legend').innerHTML=lg+'<span style="margin-left:8px">'+escS(m.label)+'（'+escS(m.unit)+'）／灰色はデータなし・対象外・部分カバー・分割・秘匿'+(data.mapNote?'／'+escS(data.mapNote):'')+'</span>';
  $('msg').textContent=yLab(data,year)+' '+ym.survey+' '+TABS[tab].label+'：'
   +(arr.length===0?'この指標は'+yLab(data,year)+'には公表値がありません（データなしであり、0ではありません。年次を変えてください）。':'')
-  +(data.mapNote?('値のある'+arr.length+(isPrefOnly(tab)?'都道府県':'市区町村')+'を表示。'+data.mapNote)
+  +(isPrefView(tab,data)&&!isPrefOnly(tab)?'都道府県表示（公表の県計。比率は分子・分母の合計から再計算。灰色は県計未収録・対象外で0ではありません）。値のある'+arr.length+'都道府県を表示。':data.mapNote?('値のある'+arr.length+(isPrefOnly(tab)?'都道府県':'市区町村')+'を表示。'+data.mapNote)
     :(tab==='factory'?'都道府県単位のみ公表（'+arr.length+'都道府県を表示）':'完全カバーの'+arr.length+'自治体を表示'))
   +'。'+(ym.note||'');
- if(isPrefOnly(tab)){if(lastMuniCode)showMuniPanel(lastMuniCode);else if(lastPrefCode)showPrefPanel(lastPrefCode);}
+ if(isPrefView(tab,data)&&lastPrefCode)showPrefPanel(lastPrefCode);
+ else if(isPrefOnly(tab)){if(lastMuniCode)showMuniPanel(lastMuniCode);else if(lastPrefCode)showPrefPanel(lastPrefCode);}
  else if(lastMuniCode)showMuniPanel(lastMuniCode);
 }
 function onMapClick(code){
+ if(unitMode==='pref'&&!isPrefOnly()&&code.length<=2){lastPrefCode=code;showPrefPanel(code);return;}
  if(isPrefOnly()){lastPrefCode=code.slice(0,2);if(code.length===5){lastMuniCode=code;showMuniPanel(code);}else{lastMuniCode=null;showPrefPanel(code);}return;}
  lastMuniCode=code;lastPrefCode=code.slice(0,2);showMuniPanel(code);
 }
@@ -1135,6 +1156,7 @@ document.querySelectorAll('.gTypeBtn').forEach(b=>b.addEventListener('click',()=
  document.querySelectorAll('.gTypeBtn').forEach(x=>x.classList.toggle('active',x===b));
  renderGraph();
 }));
+$('unitSel').addEventListener('change',()=>{unitMode=$('unitSel').value;if(viewMode==='map')draw();});
 $('metric').addEventListener('change',()=>{curMetricKey=$('metric').value;
  const data=curData();if(data)updateTagBar(data);
  if(viewMode==='map')draw();else renderGraph();});
@@ -1516,7 +1538,7 @@ draw();
 
 <style>
 #midtabs{display:flex;gap:4px;background:#0d1626;padding:2px 10px 4px;flex-wrap:wrap;flex:none}
-#midtabs a{color:#9db4d0;text-decoration:none;padding:4px 14px;border-radius:6px;font-size:14px;border:1px solid #2a3d5c}
+#midtabs a{color:#9db4d0;text-decoration:none;padding:4px 14px;border-radius:6px;font-size:15px;border:1px solid #2a3d5c}
 
 </style>
 <script>
@@ -1594,7 +1616,7 @@ draw();
 
 
 
-#midtabs a{padding:4px 6px;font-size:14px}
+#midtabs a{padding:4px 6px;font-size:15px}
 
 
 
@@ -1635,5 +1657,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<script src="ui_common.js"></script>
+<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </body>
 </html>
