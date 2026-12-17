@@ -168,7 +168,7 @@ function buildHtml(label){
   if(info.note)note=esc(info.note)+' '+note;
   var tagChip=info.tag?(' <span class="geoExplainTag">'+info.tag+'次データ</span>'):'';
   return '<summary>指標の説明：'+esc(label)+tagChip+
-    '<span class="geoExplainHint">（かみ砕き・定義・出典・時点・計算方法・注釈）</span></summary>'+
+    '<span class="geoExplainHint">（かみ砕き・定義・出典・時点・計算方法・注釈）</span> <span class="geoExplainVer">v1217</span></summary>'+
     '<dl class="geoDoc geoExplainDoc">'+
     '<dt>かみ砕くと</dt><dd>'+plain+'</dd>'+
     '<dt>定義</dt><dd>'+def+'</dd>'+
@@ -186,10 +186,11 @@ function ensureBox(){
     // flex で伸ばさない: 左パネルは縦flexのため flex:1 1 100% だと
     // 閉じていても残り高さを全部占有して巨大な空箱になる（2026-12-16実機報告）。
     // 横flexの #bar 内でも width:100% で1行を占める。開いた説明は dl 内部スクロール。
-    st.textContent='#geoMetricExplain{flex:none;align-self:stretch;width:100%;height:auto;max-height:none;margin:4px 0;padding:5px 10px;border:1px solid rgba(128,160,200,.45);'+
+    st.textContent='#geoMetricExplain{flex:none;align-self:stretch;width:100%;height:auto;min-height:0;max-height:min(48dvh,430px);overflow-y:auto;margin:4px 0;padding:5px 10px;border:1px solid rgba(128,160,200,.45);'+
       'border-radius:6px;background:rgba(90,130,180,.10);font-size:12px;line-height:1.6;max-width:min(100%,calc(100vw - 12px));box-sizing:border-box}'+
       '#geoMetricExplain summary{cursor:pointer;font-weight:bold}'+
       '#geoMetricExplain .geoExplainHint{font-weight:normal;opacity:.75;font-size:11px}'+
+      '#geoMetricExplain .geoExplainVer{font-weight:normal;opacity:.55;font-size:10px}'+
       '#geoMetricExplain .geoExplainTag{font-size:11px;border:1px solid rgba(128,160,200,.6);border-radius:3px;padding:0 4px}'+
       '#geoMetricExplain dl{display:grid;grid-template-columns:5.6em 1fr;gap:2px 10px;margin:6px 0 2px;max-height:min(36dvh,320px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}'+
       '#geoMetricExplain dt{font-weight:bold;opacity:.85}'+
@@ -206,6 +207,26 @@ function ensureBox(){
   else document.body.insertBefore(box,document.body.firstChild);
   return box;
 }
+
+// 巨大化ガードの最終防衛: インライン!importantで高さ・flexを固定する。
+// 外部CSSや旧版スタイルが残っていても、閉じた箱が残り高さを占有しない。
+function enforceBox(b){
+  if(!b)return;
+  var st=b.style;
+  st.setProperty('flex','none','important');
+  st.setProperty('flex-grow','0','important');
+  st.setProperty('flex-shrink','0','important');
+  st.setProperty('flex-basis','auto','important');
+  st.setProperty('height','auto','important');
+  st.setProperty('min-height','0','important');
+  st.setProperty('max-height','min(48dvh,430px)','important');
+  st.setProperty('overflow-y','auto','important');
+  var dl=b.querySelector('dl');
+  if(dl){
+    dl.style.setProperty('max-height','min(36dvh,320px)','important');
+    dl.style.setProperty('overflow-y','auto','important');
+  }
+}
 function showForSelect(el){
   if(!isMetricSelect(el))return;
   var opt=el.options&&el.options[el.selectedIndex];
@@ -221,8 +242,10 @@ function showForSelect(el){
   var wasOpen=b.open;
   b.innerHTML=buildHtml(label);
   b.open=wasOpen;
+  enforceBox(b);
 }
 function refresh(){
+  if(box)enforceBox(box);
   var sels=document.querySelectorAll('select');
   for(var i=0;i<sels.length;i++){
     var el=sels[i];
@@ -233,10 +256,10 @@ function refresh(){
   }
 }
 document.addEventListener('change',function(ev){showForSelect(ev.target);},true);
-ensureBox().innerHTML='<summary>指標の説明<span class="geoExplainHint">（指標が読み込まれると、かみ砕き・定義・出典・時点・計算方法・注釈を表示します）</span></summary>';
+ensureBox().innerHTML='<summary>指標の説明<span class="geoExplainHint">（指標が読み込まれると、かみ砕き・定義・出典・時点・計算方法・注釈を表示します）</span> <span class="geoExplainVer">v1217</span></summary>';
 refresh();
 // 小タブ切替で指標セレクトがプログラム的に差し替わるページがあるため、
 // 表示中の指標ラベルが変わったときだけ軽く追随する（1.5秒間隔・セレクト走査のみ）。
 setInterval(refresh,1500);
-window.GeoExplain={showForSelect:showForSelect,refresh:refresh,lookup:lookup,glossary:GLOSSARY};
+window.GeoExplain={showForSelect:showForSelect,refresh:refresh,lookup:lookup,glossary:GLOSSARY,version:'20261217'};
 })();

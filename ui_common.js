@@ -572,6 +572,33 @@
         hd.addEventListener('pointercancel', up);
       });
     });
+    // 保持高さが中身より大きく空きが目立つ場合は中身に合わせて縮める（2026-12-17）。
+    // 説明ボックス修正後もパネル自体が巨大な空箱に見える経路への対策。
+    // 読込直後の1回だけ（遅延読込の説明ボックス出現後）。ユーザーがドラッグしたら実行しない。
+    var userDragged = false;
+    panel.addEventListener('pointerdown', function (ev) {
+      if (ev.target.classList && ev.target.classList.contains('geoResizeHandle')) userDragged = true;
+    }, true);
+    setTimeout(function () {
+      if (userDragged || !panel.style.height) return;
+      var pr = panel.getBoundingClientRect();
+      if (!(pr.height > 0)) return;
+      var maxBottom = pr.top;
+      var kids = panel.querySelectorAll(':scope > *, #ctlPanelBody > *');
+      kids.forEach(function (k) {
+        if (k.classList && k.classList.contains('geoResizeHandle')) return;
+        var r = k.getBoundingClientRect();
+        if (r.height > 0 && r.bottom > maxBottom) maxBottom = r.bottom;
+      });
+      var needed = Math.round(maxBottom - pr.top) + 14;
+      if (pr.height - needed > 90 && needed >= MINH) {
+        apply(null, needed);
+        try {
+          var r2 = panel.getBoundingClientRect();
+          localStorage.setItem(key, JSON.stringify({ w: Math.round(r2.width), h: Math.round(r2.height) }));
+        } catch (e) { /* noop */ }
+      }
+    }, 3000);
     // 画面が小さくなったら保持サイズを画面内に収め直す（異常な保持値対策）
     window.addEventListener('resize', function () {
       var r = panel.getBoundingClientRect();

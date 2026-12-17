@@ -10,7 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/common.css?v=20261217">
+<style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7}
   #tabs{display:flex;gap:4px;background:#0d1626;padding:8px 10px 0}
@@ -118,7 +119,7 @@ html,body{height:100dvh;overflow:hidden}
 </head>
 <body>
 <nav id="tabs"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html" class="active">エネルギー・発電</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a></nav>
-<nav id="subtabs"><span data-subgroup="energy"><a href="#energy-sol" data-view="sol" class="active">太陽光発電</a><a href="#energy-power" data-view="power">発電施設</a></span></nav>
+<nav id="midtabs"><a href="#" data-mid="gen" class="active">発電・導入</a><a href="#" data-mid="cons">消費・CO2・インフラ</a></nav><nav id="subtabs"><span data-subgroup="energy" data-mid="gen"><a href="#energy-sol" data-view="sol" class="active">太陽光発電</a><a href="#energy-fit" data-view="fit">再エネ導入（FIT/FIP）</a><a href="#energy-power" data-view="power">発電施設（バイオマス）</a><a href="#energy-p03" data-view="p03">発電施設・全種別</a><a href="#energy-demand" data-view="demand">発電・需要実績</a><a href="#energy-self" data-view="self">再エネ比率・自給率</a><a href="#energy-repos" data-view="repos">導入ポテンシャル</a></span><span data-subgroup="energy" data-mid="cons" style="display:none"><a href="#energy-co2" data-view="co2">CO2排出量・部門別</a><a href="#energy-hhco2" data-view="hhco2">家庭CO2</a><a href="#energy-consumption" data-view="consumption">エネルギー消費・推計</a><a href="#energy-smallhydro" data-view="smallhydro">小水力・地熱</a><a href="#energy-secondary" data-view="secondary">2次指標</a><a href="#energy-grid" data-view="grid">送配電・電力エリア</a></span></nav><script src="energy_extra.js?v=20261217"></script><script>document.querySelectorAll("#midtabs a[data-mid]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();document.querySelectorAll("#midtabs a[data-mid]").forEach(function(x){x.classList.toggle("active",x===a)});document.querySelectorAll("#subtabs [data-mid]").forEach(function(g){g.style.display=g.dataset.mid===a.dataset.mid?"":"none"});});});</script>
 <div id="bar"><span class="ctl" id="unitWrap">表示単位 <select id="unitSel"><option value="muni">市区町村</option><option value="pref">都道府県</option></select></span>
   <span class="ctl" id="ctlWater" style="display:none">
     <label><input type="checkbox" id="showRivers" checked> 河川（水系で色分け）</label>
@@ -169,9 +170,9 @@ html,body{height:100dvh;overflow:hidden}
 </div>
 <div id="docsOverlay"></div>
 <aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><p class="note">出典・ライセンス・計算式・抽出方法・指標の注意点をまとめています。</p><h3>共通</h3><dl><dt>自治体</dt><dd>2020年国勢調査時点の市区町村1,896件（政令指定都市は行政区単位）。境界は国土数値情報の行政区域データに基づく。</dd><dt>データ</dt><dd>特記なきものは国土交通省「国土数値情報ダウンロードサービス」のデータセットを利用。</dd></dl><h3>太陽光発電（2026-12-15追加）</h3>
-<dl><dt>出典</dt><dd>資源エネルギー庁「FIT/FIP情報公表ウェブサイト」市町村別B表（2020年3月末・2023年3月末・2026年6月末時点）。市区町村合計＋「市町村不明」分が原典の全国合計と一致することを確認済み（容量は丸めで±2kW程度）。旧市区町村名の行（那珂川町など）は現行自治体に合算し、表記ゆれ（檮原町→梼原町、須惠町→須恵町）は対応表で名寄せしています。</dd>
+<dl><dt>出典</dt><dd>資源エネルギー庁「FIT/FIP情報公表ウェブサイト」市町村別B表（2020年3月末・2023年3月末・2026年6月末時点）。市区町村合計＋「市町村不明」分が原典の全国合計と一致することを確認済み（容量は丸めで±2kW程度）。旧市区町村名の行（那珂川町など）は現行自治体に合算し、表記ゆれ（檮原町→梼原町、須惠町→須恵町）は対応表で名寄せしています。2026-12-17差し替え：2020/2023年はB表2020年3月末・2023年3月末の値（旧値は出典時点不明のため置換、旧全国値は下記「再エネ導入（FIT/FIP全電源）」注記参照）。2026年6月末は不変。</dd>
 <dt>定義</dt><dd>「導入」は買取が開始された設備、「認定」は新規認定分（移行認定分を含まない）。導入容量・件数は新規認定分＋移行認定分の合算。住宅＝10kW未満、非住宅＝10kW以上。政令指定都市は市単位公表のため行政区には市全体の値を表示します。「市町村不明」分は市区町村に配分していません（都道府県表示には含みます）。</dd>
-<dt>面積について</dt><dd>設備の面積はFIT公表情報（市町村別B表）に公表がないため表示していません。容量から面積への換算は前提次第で大きく変わるため行わず、土地利用の強さは容量密度（kW/km²）で示しています。</dd></dl><h3>発電施設（国土数値情報P03・2013年）</h3><dl><dt>出典</dt><dd>国土交通省「国土数値情報」P03 発電施設（2013年）。原典の複数レイヤーのうちバイオマス発電所（400件）のみを集計している（火力・水力・太陽光など他の発電種別は未収録）。</dd><dt>地点表示</dt><dd>原典に名称・住所・座標があるため地点表示に切替可能（点クリックで名称・住所を表示）。</dd><dt>人口1万人当たり施設数 ［2次］</dt><dd>施設件数（2013年）÷2020年国勢調査人口×10,000（件/万人）。人口は総務省統計局 令和2年国勢調査「都道府県・市区町村別の主な結果」の総人口を切り出した pop2020.js（合計126,146,099人、双葉町は原典「-」のため欠測）。施設データ（2013年）と人口（2020年）で時点差があるため、指標名・表示メッセージ・右パネルに両時点を併記する。政令指定都市は行政区単位の人口で割る。</dd><dt>施設密度 ［2次］</dt><dd>施設件数÷自治体面積（件/km²）。山地・森林の広い自治体では小さく出るため、人口当たりと併せて読む。</dd></dl><h3>表示方法の注記</h3><p class="note">色の向きは背景黒に合わせ、明るいほど大きい表示です（優劣ではなく大小）。境界値は固定で、都市部の突出で地方の差が読めなくならないよう分位数を参考に低値側を細分した境界にしています。発電施設の2次指標は平方根スケール・98%ileキャップです。</p><h3>1次データ／2次データの区別（項目8で追加）</h3><p><span class="dtag t1">1次データ</span> 出典の公表値・原典の属性値をそのまま用いたデータ。<span class="dtag t2">2次データ</span> 1次データをサイト側で計算・集計・按分・再構成して算出したデータ。指標セレクトの選択肢とページ上部の凡例に［1次］／［2次］を付記している。</p><p class="note">太陽光の導入件数・容量はFIT/FIP情報公表の公表値を新規＋移行で合算した集計、容量密度・1件当たり容量はサイト側の計算（2次データ）。発電施設の件数・地点は原典の集計・位置で、人口当たり・密度は2次データ。</p></aside>
+<dt>面積について</dt><dd>設備の面積はFIT公表情報（市町村別B表）に公表がないため表示していません。容量から面積への換算は前提次第で大きく変わるため行わず、土地利用の強さは容量密度（kW/km²）で示しています。</dd></dl><h3>発電施設（国土数値情報P03・2013年）</h3><dl><dt>出典</dt><dd>国土交通省「国土数値情報」P03 発電施設（2013年）。原典の複数レイヤーのうちバイオマス発電所（400件）のみを集計している（火力・水力・太陽光など他の発電種別は未収録）。</dd><dt>地点表示</dt><dd>原典に名称・住所・座標があるため地点表示に切替可能（点クリックで名称・住所を表示）。</dd><dt>人口1万人当たり施設数 ［2次］</dt><dd>施設件数（2013年）÷2020年国勢調査人口×10,000（件/万人）。人口は総務省統計局 令和2年国勢調査「都道府県・市区町村別の主な結果」の総人口を切り出した pop2020.js（合計126,146,099人、双葉町は原典「-」のため欠測）。施設データ（2013年）と人口（2020年）で時点差があるため、指標名・表示メッセージ・右パネルに両時点を併記する。政令指定都市は行政区単位の人口で割る。</dd><dt>施設密度 ［2次］</dt><dd>施設件数÷自治体面積（件/km²）。山地・森林の広い自治体では小さく出るため、人口当たりと併せて読む。</dd></dl><h3>エネルギー追加統計（2026-12-17）</h3><dl><dt>再エネ導入（FIT/FIP全電源）</dt><dd>資源エネルギー庁FIT/FIP情報公表B表（2020年3月末・2023年3月末・2026年6月末）。風力・水力・地熱・バイオマスの導入容量・件数。B表に発電電力量の公表はないため市区町村別発電量は未収録。市町村不明分は配分しない。太陽光も同B表・同時点（2020年3月末・2023年3月末・2026年6月末）で統一。2026-12-17差し替え：従来の太陽光2020/2023年値はB表と一致せず出典時点を特定できなかったため、B表実時点値に置換した（旧全国値 2020年 導入容量66,596,427.8kW・件数3,684,935件・認定容量77,226,897.4kW→新48,028,679.1kW・3,030,571件・72,661,906.2kW、2023年 導入容量71,092,075.2kW・件数3,887,376件・認定容量73,893,228.1kW→新64,333,819.5kW・3,609,594件・76,350,901.4kW。2026年6月末は従来値と完全一致のため不変）。</dd><dt>発電・需要実績</dt><dd>電力調査統計2024年度。市町村別発電電力量の公式公表はなく、需要電力量と逆潮流量（自家消費を含まない）のみ。比率は同年度・同範囲の2次指標で「自給率」ではない。</dd><dt>発電施設・全種別</dt><dd>国土数値情報P03 2013年度・9レイヤー12,722件、容量付き。出力単位はレイヤーごとに異なり既知施設照合でkW換算。バイオマス容量には混焼で発電所全体の出力が入るため全種別合計容量は作らず種別別のみ。FIT認定設備は含まれない。</dd><dt>CO2・ポテンシャル・消費（推計）</dt><dd>CO2は環境省現況推計2023年度（推計・参考値、森林吸収含まず）。ポテンシャルは環境省REPOS導入ポテンシャル（推計、種別ごとに推計年度が違うため種別間合計なし、PDL1.0・出典表記）。消費は都道府県別エネルギー消費統計2022年度確定値の市区町村按分推計（貨物等を含まない原典範囲）。いずれも推計として分離明記し公式実績と混ぜない。</dd><dt>自給率・2次指標</dt><dd>電力版（逆潮流÷需要2024年度）と全エネルギー版（参考推計）を分離。100%でも自給自足を意味しない。ポテンシャル活用率は推計同士の比で100%超も丸めず理由を明記。恣意的複合スコアは作らない。</dd><dt>送配電</dt><dd>全国一律の公開データを確認できず未収録。電力エリア10区分は地域区分タブの管轄区分に収録済み。</dd></dl><h3>表示方法の注記</h3><p class="note">色の向きは背景黒に合わせ、明るいほど大きい表示です（優劣ではなく大小）。境界値は固定で、都市部の突出で地方の差が読めなくならないよう分位数を参考に低値側を細分した境界にしています。発電施設の2次指標は平方根スケール・98%ileキャップです。</p><h3>1次データ／2次データの区別（項目8で追加）</h3><p><span class="dtag t1">1次データ</span> 出典の公表値・原典の属性値をそのまま用いたデータ。<span class="dtag t2">2次データ</span> 1次データをサイト側で計算・集計・按分・再構成して算出したデータ。指標セレクトの選択肢とページ上部の凡例に［1次］／［2次］を付記している。</p><p class="note">太陽光の導入件数・容量はFIT/FIP情報公表の公表値を新規＋移行で合算した集計、容量密度・1件当たり容量はサイト側の計算（2次データ）。発電施設の件数・地点は原典の集計・位置で、人口当たり・密度は2次データ。</p></aside>
 <div id="main">
   <div id="map"></div>
   <div id="graphView" style="display:none"></div>
@@ -1985,9 +1986,9 @@ $('powerMode').addEventListener('change', () => {
 
 // ---------- ビュー切替（大タブ／小タブ） ----------
 const TERRAIN_LAYERS = ['shade','basins','basin-hl','rivers','river-hl','lakes','lake-hl'];
-const VIEW_MAJOR = { sol:'energy', power:'energy' };
-const VIEW_HASH = { sol:'energy-sol', power:'energy-power' };
-const HASH_VIEW = { 'energy-sol':'sol', 'energy-power':'power', 'landuse-sol':'sol' };
+const VIEW_MAJOR = { sol:'energy', power:'energy', fit:'energy', p03:'energy', demand:'energy', self:'energy', repos:'energy', smallhydro:'energy', co2:'energy', hhco2:'energy', consumption:'energy', secondary:'energy', grid:'energy' };
+const VIEW_HASH = { sol:'energy-sol', power:'energy-power', fit:'energy-fit', p03:'energy-p03', demand:'energy-demand', self:'energy-self', repos:'energy-repos', smallhydro:'energy-smallhydro', co2:'energy-co2', hhco2:'energy-hhco2', consumption:'energy-consumption', secondary:'energy-secondary', grid:'energy-grid' };
+const HASH_VIEW = { 'energy-sol':'sol', 'energy-power':'power', 'landuse-sol':'sol', 'energy-fit':'fit', 'energy-p03':'p03', 'energy-demand':'demand', 'energy-self':'self', 'energy-repos':'repos', 'energy-smallhydro':'smallhydro', 'energy-co2':'co2', 'energy-hhco2':'hhco2', 'energy-consumption':'consumption', 'energy-secondary':'secondary', 'energy-grid':'grid' };
 let mode = 'sol';
 let pendingMode = null;
 let panelTouched = false;
@@ -2001,6 +2002,7 @@ const PANEL_PLACEHOLDER = {
   urbvac: '地図上の自治体をクリックすると、ここに基本情報と、都市計画区域の区域区分・空き地（対象は都道府県・21大都市のみ）の内訳が表示されます。',
   sol: '地図上の自治体をクリックすると、ここに基本情報と、太陽光発電の導入件数・容量の内訳が表示されます。',
   power: '地図上の自治体をクリックすると、ここに基本情報と、発電施設（バイオマス発電所）の件数・2次指標が表示されます。',
+  fit:'自治体をクリックすると再エネ導入の内訳を表示します。', p03:'自治体をクリックすると発電施設・全種別の内訳を表示します。', demand:'自治体をクリックすると需要・逆潮流の内訳を表示します。', self:'自治体をクリックすると再エネ比率・自給率の内訳を表示します。', repos:'自治体をクリックすると導入ポテンシャルの内訳を表示します。', smallhydro:'自治体をクリックすると小水力・地熱の内訳を表示します。', co2:'自治体をクリックするとCO2部門別内訳を表示します。', hhco2:'自治体をクリックすると家庭CO2の内訳を表示します。', consumption:'自治体をクリックするとエネルギー消費推計とフロー図を表示します。', secondary:'自治体をクリックすると2次指標の内訳を表示します。', grid:'送配電は未収録です。電力エリアは地域区分タブで表示できます。',
   koji: '地図上の自治体をクリックすると、ここに地価公示の集計と地点一覧が表示されます。ズーム10以上にすると個々の地点が表示され、地点をクリックすると詳細が出ます。',
   chosa: '地図上の自治体をクリックすると、ここに都道府県地価調査の集計と地点一覧が表示されます。ズーム10以上にすると個々の地点が表示され、地点をクリックすると詳細が出ます。'
 };
@@ -2009,6 +2011,7 @@ function showPanelFor(p){
   else if (mode === 'elev') showElevPanel(p);
   else if (mode === 'use') showLandusePanel(p, 'use');
   else if (mode === 'did') showLandusePanel(p, 'did');
+  else if (window.EnergyExtra && EnergyExtra.isMode(mode)) EnergyExtra.showPanel(p);
   else if (mode === 'power') showPowerPanel(p);
   else if (EXTRA_MODES.includes(mode)) showExtraPanel(p, mode);
   else showLpMuni(p);
@@ -2054,10 +2057,11 @@ function rebuildLuMetricOptions(){
 function setMode(m){
   if (!VIEW_MAJOR[m]) m = 'sol';
   mode = m;
-  if (unitMode === 'pref' && !(m === 'power' || m === 'use' || m === 'did' || EXTRA_MODES.includes(m))) restoreUnit();
+  if (unitMode === 'pref' && !(m === 'power' || m === 'use' || m === 'did' || EXTRA_MODES.includes(m) || (window.EnergyExtra && EnergyExtra.isMode(m)))) restoreUnit();
+  if (window.EnergyExtra && !EnergyExtra.isMode(m)) EnergyExtra.deactivate();
   $('ctlPower').style.display = m === 'power' ? '' : 'none';
   document.querySelectorAll('#tabs a[data-major]').forEach(a => a.classList.toggle('active', a.dataset.major === VIEW_MAJOR[m]));
-  document.querySelectorAll('#subtabs [data-subgroup]').forEach(g => g.style.display = g.dataset.subgroup === VIEW_MAJOR[m] ? '' : 'none');
+  document.querySelectorAll('#subtabs [data-subgroup]').forEach(g => { const midOk = !g.dataset.mid || g.querySelector('a[data-view="' + m + '"]'); g.style.display = (g.dataset.subgroup === VIEW_MAJOR[m] && midOk) ? '' : 'none'; if (midOk && g.dataset.mid) document.querySelectorAll('#midtabs a[data-mid]').forEach(x => x.classList.toggle('active', x.dataset.mid === g.dataset.mid)); });
   document.querySelectorAll('#subtabs a[data-view]').forEach(a => a.classList.toggle('active', a.dataset.view === m));
   $('ctlWater').style.display = m === 'water' ? '' : 'none';
   $('ctlElev').style.display = m === 'elev' ? '' : 'none';
@@ -2070,9 +2074,9 @@ function setMode(m){
   if (m === 'use') ensureLuSecondary('a29patch'); // 用途地域小タブを開いたときだけ読む
   if (lastProps && dataReadyFor(m)) { if (unitMode === 'pref') showPrefPanel(lastProps); else showPanelFor(lastProps); }
   else if (!lastProps && !panelTouched) $('panel').innerHTML = `<div class="empty">${PANEL_PLACEHOLDER[m]}</div>`;
-  if (!map.isStyleLoaded()){ pendingMode = m; return; }
+  if ((typeof map==='undefined' || !map.isStyleLoaded()) && !(window.EnergyExtra && EnergyExtra.isMode(m))){ pendingMode = m; return; }
   pendingMode = null;
-  const ensure = m === 'power' ? ensurePower() : m === 'water' ? ensureWater() : m === 'did' ? Promise.all([ensureLanduse(), ensureDev()]) : m === 'use' ? ensureLanduse() : EXTRA_MODES.includes(m) ? ensureExtra() : (m === 'koji' || m === 'chosa') ? ensureLpYear(lpYear, false) : Promise.resolve();
+  const ensure = (window.EnergyExtra && EnergyExtra.isMode(m)) ? EnergyExtra.activate(m) : m === 'power' ? ensurePower() : m === 'water' ? ensureWater() : m === 'did' ? Promise.all([ensureLanduse(), ensureDev()]) : m === 'use' ? ensureLanduse() : EXTRA_MODES.includes(m) ? ensureExtra() : (m === 'koji' || m === 'chosa') ? ensureLpYear(lpYear, false) : Promise.resolve();
   if (!dataReadyFor(m)) $('msg').textContent = 'データを読み込んでいます…';
   ensure.then(() => {
     if (mode !== m) return;
@@ -2084,8 +2088,10 @@ function setMode(m){
   }).catch(err => { $('msg').textContent = err.message; });
 }
 function applyModeToMap(m){
-  if (!map.isStyleLoaded()){ pendingMode = m; return; }
+  if (window.EnergyExtra && EnergyExtra.isMode(m)){ EnergyExtra.refresh(); return; }
+  if (typeof map==='undefined' || !map.isStyleLoaded()){ pendingMode = m; return; }
   if (m !== 'power') setVis('power-points', 'none');
+  if (window.EnergyExtra && EnergyExtra.isMode(m)){ map.setTerrain(null); map.setPaintProperty('muni-line', 'line-opacity', 0.55); EnergyExtra.refresh(); return; }
   pendingMode = null;
   for (const id of TERRAIN_LAYERS) setVis(id, 'none');
   const isLp = (m === 'koji' || m === 'chosa');
@@ -2296,6 +2302,7 @@ function powerPrefInfo(pc){
 }
 
 function showPrefPanel(p){
+  if (window.EnergyExtra && EnergyExtra.isMode(mode)){ EnergyExtra.showPanel(p); return; }
   if (mode === 'power'){ showGenericPrefPanel(p, powerPrefInfo(p.code)); return; }
   if (EXTRA_MODES.includes(mode)){ showExtraPrefPanel(p); return; }
   panelTouched = true;
@@ -3892,7 +3899,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="ui_common.js"></script>
-<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
+<script src="ui_common.js?v=20261217"></script>
+<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261217";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </body>
 </html>
