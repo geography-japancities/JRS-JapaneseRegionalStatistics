@@ -237,3 +237,139 @@ body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!
 @media (max-width:720px){
   body #geoMetricExplain dl{max-height:min(34dvh,300px)}
 }
+
+/* ===== 2026-12-17 白テーマ黒残り統一＋タブFOUC修正 (v1217b) ===== */
+/* FOUC真因: ページ側<style>（common.cssより後）の #tabs{display:flex} が
+   critical CSSとcommon.cssのgridを上書きし、本文末尾の統一レイアウトstyleが
+   読まれるまでタブが左詰め・小さく表示されていた。gridを!important化して
+   最初の描画から等幅・正しい高さにする（全ページ共通、HTML個別修正不要）。 */
+#tabs,#midtabs,#subtabs{display:grid!important;gap:4px!important;flex-wrap:initial!important}
+#tabs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))!important}
+#midtabs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))!important}
+#subtabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))!important}
+#subtabs>span{display:contents!important}
+#tabs a{display:flex!important;align-items:center;justify-content:center;min-height:42px!important;box-sizing:border-box}
+#midtabs a{display:flex!important;align-items:center;justify-content:center;min-height:36px!important;box-sizing:border-box}
+#subtabs a{display:flex!important;align-items:center;justify-content:center;min-height:30px!important;box-sizing:border-box}
+@media (max-width:720px){
+  #tabs a{min-height:38px!important}
+  #midtabs a{min-height:33px!important}
+  #subtabs a{min-height:28px!important}
+}
+
+/* --- 白テーマ: 黒が残っていた箇所を白/薄グレーへ統一（黒テーマは従来通り） --- */
+/* 操作系全般（セレクト・入力・非アクティブボタン） */
+html[data-theme="light"] select,html[data-theme="light"] input,html[data-theme="light"] textarea{
+  background:#fff!important;color:#16233a!important;border-color:#8fb4d6!important}
+html[data-theme="light"] button:not(.active):not(.on):not(.gact){
+  background:#fff!important;color:#24405f!important;border-color:#8fb4d6!important}
+html[data-theme="light"] button:not(.active):not(.on):not(.gact):hover{background:#dbe7f5!important}
+html[data-theme="light"] .viewBtn,html[data-theme="light"] .seg button,html[data-theme="light"] #ctlGraph button{
+  background:#fff!important;color:#24405f!important;border-color:#8fb4d6!important}
+html[data-theme="light"] .viewBtn.active,html[data-theme="light"] .seg button.active,html[data-theme="light"] #ctlGraph button.gact{
+  background:#35507a!important;color:#fff!important;border-color:#35507a!important}
+html[data-theme="light"] #ctlToggle,html[data-theme="light"] #ctlPanelBtn,html[data-theme="light"] #ctlPanelHead{
+  background:#dbe7f5!important;color:#16233a!important;border-color:#b9c9de!important}
+html[data-theme="light"] .ctl{background:#eef3fa!important;border-color:#b9c9de!important;color:#16233a!important}
+html[data-theme="light"] .ctlLabel,html[data-theme="light"] label{color:#35507a!important}
+html[data-theme="light"] #metricSearch,html[data-theme="light"] .selSearch,html[data-theme="light"] .gSel,html[data-theme="light"] #muniSel{
+  background:#fff!important;color:#16233a!important;border-color:#8fb4d6!important}
+/* 左パネル下部の薄文字・補助文字のコントラスト確保 */
+html[data-theme="light"] .note,html[data-theme="light"] .empty,html[data-theme="light"] .sub,
+html[data-theme="light"] .lb,html[data-theme="light"] .gnote,html[data-theme="light"] .rpNote,
+html[data-theme="light"] #legend,html[data-theme="light"] #ctlPanelBody,html[data-theme="light"] #dtagCurrent .dtagDef{
+  color:#35507a!important}
+html[data-theme="light"] #dtagCurrent{color:#8a5a00!important}
+html[data-theme="light"] .geoDoc,html[data-theme="light"] .geoDoc dd{color:#24405f!important}
+html[data-theme="light"] .geoDoc dt{color:#2c4a7c!important}
+html[data-theme="light"] #geoMetricExplain{background:#f4f6fa!important;border-color:#b9c9de!important;color:#24405f!important}
+/* グラフ表示領域・グラフパネル */
+html[data-theme="light"] #graphView,html[data-theme="light"] #graphArea,html[data-theme="light"] #graphMain,
+html[data-theme="light"] #graphPane,html[data-theme="light"] #graphChartWrap{
+  background:#f4f6fa!important;color:#16233a!important}
+html[data-theme="light"] #graphPanel{background:#fff!important;color:#16233a!important;border-color:#b9c9de!important}
+html[data-theme="light"] #graphView .gh,html[data-theme="light"] #graphArea h3,html[data-theme="light"] #graphPanel h3,
+html[data-theme="light"] #panel h3{color:#8a5a00!important;border-bottom-color:#d7e2ef!important}
+html[data-theme="light"] #graphView .grank{background:#fff!important;color:#24405f!important;border-color:#b9c9de!important}
+html[data-theme="light"] #graphView table.gt th,html[data-theme="light"] #graphArea table th,html[data-theme="light"] #panel table th{
+  background:#dbe7f5!important;color:#16233a!important;border-color:#b9c9de!important}
+html[data-theme="light"] #graphView table.gt td,html[data-theme="light"] #graphArea table td{
+  border-color:#d7e2ef!important;color:#16233a!important}
+html[data-theme="light"] #graphView table.gt td:first-child{color:#35507a!important}
+html[data-theme="light"] #graphView table.gt td.pos{color:#1e7a1e!important}
+html[data-theme="light"] #graphView table.gt td.neg{color:#b2182b!important}
+html[data-theme="light"] .bar-row .bl{color:#35507a!important}
+html[data-theme="light"] .bar-row .bt{background:#d7e2ef!important}
+html[data-theme="light"] .bar-row .bv{color:#16233a!important}
+html[data-theme="light"] .stackBar{background:#d7e2ef!important}
+/* 右パネル絞り込みバー・グラフ（rightpanel_ui.js注入分） */
+html[data-theme="light"] #panel .rpBar{background:#fff!important;border-bottom-color:#b9c9de!important}
+html[data-theme="light"] #panel .rpSearch{background:#fff!important;color:#16233a!important;border-color:#8fb4d6!important}
+html[data-theme="light"] #panel .rpBtn{background:#fff!important;color:#24405f!important;border-color:#8fb4d6!important}
+html[data-theme="light"] #panel .rpBtn:hover{background:#dbe7f5!important}
+html[data-theme="light"] #panel .rpBtn.on{background:#35507a!important;color:#fff!important}
+html[data-theme="light"] #panel .rpBtn.t1.on{background:#1f6fb2!important}
+html[data-theme="light"] #panel .rpBtn.t2.on{background:#e4572e!important}
+html[data-theme="light"] #panel .rpBtn.t3.on{background:#7d3c98!important}
+html[data-theme="light"] #panel .rpCount,html[data-theme="light"] #panel tr.grpHead .rpSecCount,
+html[data-theme="light"] #panel h3.rpHead .rpSecCount{color:#4a6484!important}
+html[data-theme="light"] #panel .rpGraph{background:#fbfcfe!important;border-color:#8fb4d6!important}
+html[data-theme="light"] #panel .rpGraph summary{color:#8a5a00!important}
+html[data-theme="light"] #panel .rpGraph h4{color:#24405f!important}
+html[data-theme="light"] #panel .rpShareRow .rpShareLab,html[data-theme="light"] #panel .rpShareRow .rpShareVal{color:#24405f!important}
+html[data-theme="light"] #panel .rpShareRow .rpShareBarWrap{background:#d7e2ef!important}
+html[data-theme="light"] #panel .rpMore button{background:#fff!important;color:#8a5a00!important;border-color:#8fb4d6!important}
+html[data-theme="light"] #panel tr.grpHead td,html[data-theme="light"] #graphPanel tr.grpHead td,html[data-theme="light"] #gTable tr.grpHead td{
+  background:#dbe7f5!important;color:#8a5a00!important}
+html[data-theme="light"] #panel tr.grpHead .rpArrow,html[data-theme="light"] #panel h3.rpHead .rpArrow{color:#8a5a00!important}
+html[data-theme="light"] #panel h3.rpHead:hover{color:#8a5a00!important}
+/* SVGグラフの軸ラベル・グリッド・黄色系列（白背景で読める色へ） */
+html[data-theme="light"] #panel svg text,html[data-theme="light"] #graphPanel svg text,
+html[data-theme="light"] #graphView svg text,html[data-theme="light"] #graphArea svg text,
+html[data-theme="light"] #graphMain svg text,html[data-theme="light"] .rpGraph svg text{fill:#35507a!important}
+html[data-theme="light"] #panel svg line[stroke="#2a3d5f"],html[data-theme="light"] #graphArea svg line[stroke="#2a3d5f"],
+html[data-theme="light"] #graphView svg line[stroke="#2a3d5f"]{stroke:#c9d6e8!important}
+html[data-theme="light"] #panel svg line[stroke="#ffd94d"],html[data-theme="light"] #graphArea svg line[stroke="#ffd94d"],
+html[data-theme="light"] #graphView svg line[stroke="#ffd94d"]{stroke:#b96a00!important}
+html[data-theme="light"] #panel svg circle[fill="#ffd94d"],html[data-theme="light"] #graphArea svg circle[fill="#ffd94d"],
+html[data-theme="light"] #graphView svg circle[fill="#ffd94d"]{fill:#b96a00!important}
+html[data-theme="light"] #panel canvas,html[data-theme="light"] #graphPanel canvas,
+html[data-theme="light"] #graphArea canvas,html[data-theme="light"] #graphView canvas{background:#fbfcfe!important}
+/* トップページのカード・説明ボックス */
+html[data-theme="light"] a.card,html[data-theme="light"] div.card{
+  background:#fff!important;color:#16233a!important;border-color:#b9c9de!important}
+html[data-theme="light"] a.card:hover{background:#eef3fa!important;border-color:#2c4a7c!important}
+html[data-theme="light"] a.card .d,html[data-theme="light"] div.card .d,html[data-theme="light"] .lead{color:#35507a!important}
+html[data-theme="light"] div.card .d a{color:#1f6fb2!important}
+html[data-theme="light"] footer{color:#4a6484!important}
+html[data-theme="light"] .wrap>div{background:#fff!important;border-color:#b9c9de!important;color:#16233a!important}
+/* その他: 地図コンテナ・ポップアップ・比較UI・ドロワー内操作系 */
+html[data-theme="light"] .leaflet-container{background:#eef3fa!important}
+html[data-theme="light"] .leaflet-popup-content-wrapper,html[data-theme="light"] .leaflet-popup-tip{
+  background:#fff!important;color:#16233a!important}
+html[data-theme="light"] #docsDrawer select,html[data-theme="light"] #docsDrawer button{
+  background:#fff!important;color:#24405f!important;border-color:#8fb4d6!important}
+html[data-theme="light"] .cmpBar,html[data-theme="light"] .cmpCtl,html[data-theme="light"] #cmpBar{
+  background:#eef3fa!important;color:#16233a!important;border-color:#b9c9de!important}
+html[data-theme="light"] .panelResizer{background:#b9c9de!important}
+html[data-theme="light"] #dtagBar{background:#eef3fa!important;color:#24405f!important}
+
+/* v1217b 追補: display:contents!important が中タブの小タブ非表示（インラインstyle）を
+   上書きして全小タブが出てしまうため、非表示グループを除外する */
+#subtabs>span[style*="display:none"],#subtabs>span[style*="display: none"]{display:none!important}
+#subtabs>span:not([style*="display:none"]):not([style*="display: none"]){display:contents!important}
+/* グラフ本体SVGの黒背景（census等 #graphChart svg） */
+html[data-theme="light"] #graphChart svg,html[data-theme="light"] #graphArea svg,
+html[data-theme="light"] #graphView svg,html[data-theme="light"] #graphMain svg{
+  background:#ffffff!important;border-color:#b9c9de!important}
+html[data-theme="light"] .gLegend,html[data-theme="light"] #chartCtl,html[data-theme="light"] #chartCtl span{color:#35507a!important}
+html[data-theme="light"] .stackYear{color:#35507a!important}
+html[data-theme="light"] .stackBar{background:#d7e2ef!important}
+html[data-theme="light"] #gTable th{background:#dbe7f5!important;color:#16233a!important;border-color:#b9c9de!important}
+html[data-theme="light"] #gTable td{border-color:#d7e2ef!important;color:#16233a!important}
+html[data-theme="light"] #gTable td.k,html[data-theme="light"] #gTable th.k{color:#35507a!important}
+html[data-theme="light"] #gTable tr.sel td{background:#fff3d6!important}
+html[data-theme="light"] .cmpSepHead{color:#8a5a00!important}
+html[data-theme="light"] .cmpAggBox{background:#fff8e6!important;border-color:#d9b45c!important}
+html[data-theme="light"] .cmpAggBox .cmpSepHead{color:#8a5a00!important}
+html[data-theme="light"] #metricSearchNote{color:#4a6484!important}

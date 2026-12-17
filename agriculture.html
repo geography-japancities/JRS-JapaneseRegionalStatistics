@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="css/common.css?v=20261217">
+<link rel="stylesheet" href="css/common.css?v=20261217b">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7;display:flex;flex-direction:column;height:100vh}
@@ -151,6 +151,7 @@ html,body{height:100dvh;overflow:hidden}
 <a href="#agriculture-farming" data-view="farming" class="active">農業</a>
 <a href="#agriculture-forestry" data-view="forestry">林業</a>
 <a href="#agriculture-fisheries" data-view="fisheries">漁業（海面・湖沼）</a>
+<a href="#agriculture-tameike" data-view="tameike">ため池</a>
 <a href="#agriculture-agripref" data-view="agripref">農業（都道府県詳細）</a>
 <a href="#agriculture-agripref2" data-view="agripref2">林業・総農家・認定・集落等（都道府県）</a>
 <a href="#agriculture-agrclass" data-view="agrclass">農業分類編・相関（地域／都道府県）</a>
@@ -201,7 +202,7 @@ html,body{height:100dvh;overflow:hidden}
 <dt>内水面（湖沼）</dt><dd>2023年のみ。指定湖沼における湖沼漁業経営体（団体経営体及び年間湖上作業従事日数30日以上の個人経営体）で、複数の湖沼にまたがる市区町村は湖沼別公表値の合計。海面の経営体数とは合算しない。河川漁業・内水面養殖業は市区町村単位の公表を確認できなかったため収録していない。</dd></dl>
 <h3>1次データ／2次データの区別</h3>
 <p><span class="dtag t1">1次データ</span> 出典の公表値をそのまま用いたデータ。<span class="dtag t2">2次データ</span> 1次データをサイト側で計算・集計・再構成したデータ（割合・1経営体当たり・販売金額階層の合算・合併した旧自治体の合計・海区別／湖沼別公表値の合計など）。指標セレクトの選択肢に［1次］／［2次］を付記し、表示中の指標の定義を操作パネルに示す。合併合計系列は、元の公表値が1次でも再構成値としては2次データである。色スケールは分位数で、優れている方が自明な指標は明るい方を優れた方とし、自明でない指標は凡例にその旨を明記する。</p>
-</aside>
+<h3>ため池（2026-12-17追加）</h3><dl><dt>出典・時点</dt><dd>農林水産省「農業用ため池一覧（令和8年3月末時点）」。ため池防災支援システムに登録された農業用ため池161,846か所。</dd><dt>防災重点</dt><dd>この一覧には防災重点農業用ため池の指定フラグ列がないため、防災重点の市区町村別・都道府県別数は出せない（部分実施）。全国の防災重点農業用ため池は52,380か所（2025年3月末、農林水産省の点検・検証資料）で、登録数161,846か所（2026年3月末）とは時点・母集団が異なるため、割合の算出もしない。</dd><dt>集計</dt><dd>原典記載の市区町村（郡名除去・ヶ→ケ正規化）で集計し、政令指定都市は市名のみのため座標で行政区へ割当てた（3,903件、2次）。旧町名等の注記付き記載は座標で割当てた。全161,846件割当済み・未割当0件、1,314自治体に所在。0は登録がないことを示し、ため池の不存在の証明ではない。</dd><dt>使わない列</dt><dd>原典の総貯水量・満水面積は都道府県間で単位不整合と思われる異常値があるため、集計指標には使っていない。</dd></dl></aside>
 <div id="main"><div id="map"></div><aside id="panel"><p class="note">自治体をクリックすると、選択中の小タブの全指標を表示します。</p></aside></div>
 <div id="graphMain">
 <div id="graphArea">
@@ -262,6 +263,7 @@ const TABS={
  farming:{label:'農業',file:'agriculture_farming_data.js',varName:'AGRI_FARMING'},
  forestry:{label:'林業',file:'agriculture_forestry_data.js',varName:'AGRI_FORESTRY'},
  fisheries:{label:'漁業（海面・湖沼）',file:'agriculture_fisheries_data.js',varName:'AGRI_FISHERIES'},
+ tameike:{label:'ため池（登録数・防災重点は注記）',file:'agriculture_tameike_data.js',varName:'AGRI_TAMEIKE'},
  agripref:{label:'農業（都道府県詳細）',file:'agriculture_agripref_data.js',varName:'AGRI_PREF',prefOnly:true},
  agripref2:{label:'林業・総農家・認定・集落等（都道府県）',file:'agriculture_agripref2_data.js',varName:'AGRI_PREF2',prefOnly:true},
  agrclass:{label:'農業分類編・相関（全国農業地域／都道府県）',file:'agriculture_agrclass_data.js',varName:'AGRI_CLASS',prefOnly:true},
@@ -1313,7 +1315,7 @@ draw();
 <script>
 /* 中タブ: 小タブを最大7件ずつのグループに分け、大(ページ)>中>小の3階層表示にする */
 (function(){
-  var GROUPS = [["農業・林業・漁業", ["farming", "forestry", "fisheries"]], ["農業・林業（都道府県詳細）", ["agripref", "agripref2", "agrclass", "agrdept"]], ["漁業（都道府県詳細）", ["fishpref", "fishdist", "fishprod"]]];
+  var GROUPS = [["農業・林業・漁業", ["farming", "forestry", "fisheries", "tameike"]], ["農業・林業（都道府県詳細）", ["agripref", "agripref2", "agrclass", "agrdept"]], ["漁業（都道府県詳細）", ["fishpref", "fishdist", "fishprod"]]];
   var sub = document.getElementById('subtabs');
   var tabs = document.getElementById('tabs');
   if (!sub || !tabs) return;
@@ -1426,7 +1428,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="ui_common.js?v=20261217"></script>
+<script src="ui_common.js?v=20261217b"></script>
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261217";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </body>
 </html>

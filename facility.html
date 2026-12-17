@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="css/common.css?v=20261217">
+<link rel="stylesheet" href="css/common.css?v=20261217b">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7}
@@ -136,10 +136,10 @@ html,body{height:100dvh;overflow:hidden}
 </head>
 <body>
 <nav id="tabs"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="facility.html" class="active">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a></nav>
-<nav id="subtabs"><span data-subgroup="facility"><a href="#facility-admin" data-view="facility-admin">一般行政機関</a><a href="#facility-public" data-view="facility-public">公共利用施設</a><a href="#facility-other" data-view="facility-other">その他の施設</a><a href="#facility-social" data-view="facility-social">社会教育施設</a><a href="#facility-life" data-view="facility-life">生活・商業施設</a><a href="#facility-park" data-view="facility-park">都市公園</a><a href="#facility-waste" data-view="facility-waste">廃棄物処理詳細</a></span><span data-subgroup="orgchart" style="display:none"><a href="#facility-org-ibaraki" data-view="facility-org-ibaraki">都道府県</a></span></nav>
+<nav id="subtabs"><span data-subgroup="facility"><a href="#facility-admin" data-view="facility-admin">一般行政機関</a><a href="#facility-public" data-view="facility-public">公共利用施設</a><a href="#facility-other" data-view="facility-other">その他の施設</a><a href="#facility-social" data-view="facility-social">社会教育施設</a><a href="#facility-life" data-view="facility-life">生活・商業施設</a><a href="#facility-park" data-view="facility-park">都市公園</a><a href="#facility-waste" data-view="facility-waste">廃棄物処理詳細</a></span><span data-subgroup="orgchart" style="display:none"><a href="#facility-org-ibaraki" data-view="facility-org-ibaraki">都道府県</a><a href="#facility-fire" data-view="facility-fire">消防・救急・自主防災</a></span></nav>
 <div id="bar"></div>
 <div id="docsOverlay"></div>
-<aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><p class="note">出典・ライセンス・計算式・抽出方法・指標の注意点をまとめています。</p><h3>共通</h3><dl><dt>自治体</dt><dd>2020年国勢調査時点の市区町村1,896件（政令指定都市は行政区単位）。境界は国土数値情報の行政区域データに基づく。</dd><dt>データ</dt><dd>特記なきものは国土交通省「国土数値情報ダウンロードサービス」のデータセットを利用。</dd></dl><h3>施設データ（21種）</h3><dl><dt>出典</dt><dd>国土数値情報の施設データ: P28 国・都道府県の機関（2022）／P05 市町村役場等及び公的集会施設（2022）／P34 市区町村役場（2014）／P02 公共施設（2006）／P18 警察署（2012）／P17 消防署（2012）／P30 郵便局（2013）／P04 医療機関（2020）／P14 福祉施設（2023）／P27 文化施設（2013）／P29 学校（2023）／P21 上水道関連施設（2012）／P22 下水道関連施設（2012）／P15 廃棄物処理施設（2012）／P07 燃料給油所（2015）／P26 ニュータウン（2013）／L05 工業用地（2009）／P16 研究機関（2012）／P24 地場産業関連施設（2012）／P31 物流拠点（2013）／P33 集客施設（2014）。</dd><dt>ライセンス</dt><dd>大半は国土数値情報の利用約款に基づく（非商用）。P05・P04・P14・P29はCC BY 4.0（P14は一部制限あり）。</dd><dt>地点表示</dt><dd>一般行政機関とその他の施設は、原典に名称・住所・座標があるため地点表示に切替可能（点クリックで名称・住所・所属自治体を表示）。名称のないデータセット（燃料給油所）は住所をラベルに使う。工業用地の地点は区域ポリゴンの重心。</dd></dl><h3>人口カバー率（公共利用施設）</h3><dl><dt>計算式</dt><dd>人口は国土数値情報「500mメッシュ別将来推計人口」の2020年値。メッシュ中心から最寄り施設までの直線距離を求め、半径以内に施設があるメッシュの人口÷自治体総人口×100。半径は100m〜2kmを100m刻みで切替可能。</dd><dt>注意</dt><dd>直線距離であり、道路距離・所要時間ではない。隣接自治体の施設による越境カバーも含む。海上にかかる沿岸メッシュは最寄り自治体へ寄せて集計。カバー率は公共利用施設（公共施設・医療機関・福祉施設・文化施設・学校）のみ。</dd></dl><h3>施設データの注意点</h3><dl><dt>P02</dt><dd>公共施設は最新でも2006年版しか存在しないため、2020年人口との間に時点のズレがある。</dd><dt>P15</dt><dd>廃棄物処理施設は一般廃棄物処理施設のみ（産業廃棄物処理施設は未収録）。</dd><dt>L05</dt><dd>工業用地は原典3,539区域のうち、自治体へ割当てられた3,513区域が件数・面積集計の対象。</dd><dt>時点</dt><dd>施設データの年度は2012〜2023年と幅があり、現在の施設状況とは異なる場合がある。</dd></dl><h3>2次指標（2026-12-14追加）</h3><dl><dt>人口1万人当たり施設数 ［2次］</dt><dd>施設件数÷2020年国勢調査人口×10,000（件/万人）。人口は総務省統計局 令和2年国勢調査「都道府県・市区町村別の主な結果」の総人口を切り出した pop2020.js（合計126,146,099人、双葉町は原典「-」のため欠測）。施設データの年次は種別ごとに2006〜2023年と異なり、人口（2020年）との時点差があるため、指標名・表示メッセージ・右パネルに両時点を併記する。政令指定都市は行政区単位の人口で割る。工業用地は区域数を件数として使う。都道府県表示は件数合計÷県人口合計で再計算する。</dd><dt>施設密度 ［2次］</dt><dd>施設件数÷自治体面積（件/km²）。山地・森林の広い自治体では小さく出るため、人口当たりと併せて読む。都道府県表示は件数合計÷面積合計。</dd><dt>カバー率の近接比 ［2次］</dt><dd>公共利用施設5種について、500m人口カバー率÷2km人口カバー率。1に近いほど人口が施設の近くに集まっている。分母（2kmカバー率）が0%の自治体は欠測とし、0では埋めない。直線距離・越境カバーを含む既存カバー率の定義を継承する。都道府県表示は県カバー率（人口重み付き平均）の比。</dd></dl><h3>1次データ／2次データの区別（項目8で追加）</h3><p><span class="dtag t1">1次データ</span> 出典の公表値・原典の属性値をそのまま用いたデータ。<span class="dtag t2">2次データ</span> 1次データをサイト側で計算・集計・按分・再構成して算出したデータ。指標セレクトの選択肢とページ上部の凡例に［1次］／［2次］を付記している。</p><p style="margin:6px 0 2px"><b>このページの2次データの定義</b></p><dl><dt style="float:none;width:auto">被覆率 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）</dd><dt style="float:none;width:auto">面積 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">原典ポリゴンと自治体の重なり面積（按分集計）</dd><dt style="float:none;width:auto">行政区域塗り（被覆率） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）</dd><dt style="float:none;width:auto">（カバー率で塗り分け） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">人口カバー率＝半径圏内メッシュ人口÷自治体総人口×100</dd><dt style="float:none;width:auto">塗りつぶし <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">カバー率・被覆率による塗り分け（2次データ）</dd></dl><p class="note">地域区分・管轄区分・指定地域への所属そのものは原典の分類・関係データ（1次データ）。施設の人口カバー率、災害・保護保全の被覆率と面積、施設件数などの自治体集計は2次データ。</p><h3>行政機関組織図（茨城県・試作）</h3><dl><dt>出典</dt><dd>茨城県行政組織規則（茨城県規則第46号、令和7年の規則改正まで反映）と茨城県公式サイトの組織案内・県庁舎案内。</dd><dt>時点</dt><dd>2026年12月16日時点の試作。組織改正で名称・管轄が変わる場合があります。</dd><dt>本庁</dt><dd>知事部局の部・局・課と行政委員会事務局は県庁（水戸市笠原町978番6）に所在するため、組織図では展開し、マップのピンは本庁として1か所にまとめます。東京渉外局は東京都千代田区平河町2-6-3都道府県会館9階に所在し、県外ですが住所位置にピンを出します。</dd><dt>出先機関</dt><dd>所在地自治体と管轄自治体を区別して表示します。管轄は規則に管轄区域の表がある機関のみ表示し、表がない機関は推測で補わず「管轄表なし」と明記します。</dd><dt>1次/2次</dt><dd>機関名・所在地・管轄は原典の記載（1次データ）。自治体ポリゴンへの割当てとピンの位置（自治体代表点）はサイト側の表示処理です。</dd></dl></aside>
+<aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><p class="note">出典・ライセンス・計算式・抽出方法・指標の注意点をまとめています。</p><h3>共通</h3><dl><dt>自治体</dt><dd>2020年国勢調査時点の市区町村1,896件（政令指定都市は行政区単位）。境界は国土数値情報の行政区域データに基づく。</dd><dt>データ</dt><dd>特記なきものは国土交通省「国土数値情報ダウンロードサービス」のデータセットを利用。</dd></dl><h3>施設データ（21種）</h3><dl><dt>出典</dt><dd>国土数値情報の施設データ: P28 国・都道府県の機関（2022）／P05 市町村役場等及び公的集会施設（2022）／P34 市区町村役場（2014）／P02 公共施設（2006）／P18 警察署（2012）／P17 消防署（2012）／P30 郵便局（2013）／P04 医療機関（2020）／P14 福祉施設（2023）／P27 文化施設（2013）／P29 学校（2023）／P21 上水道関連施設（2012）／P22 下水道関連施設（2012）／P15 廃棄物処理施設（2012）／P07 燃料給油所（2015）／P26 ニュータウン（2013）／L05 工業用地（2009）／P16 研究機関（2012）／P24 地場産業関連施設（2012）／P31 物流拠点（2013）／P33 集客施設（2014）。</dd><dt>ライセンス</dt><dd>大半は国土数値情報の利用約款に基づく（非商用）。P05・P04・P14・P29はCC BY 4.0（P14は一部制限あり）。</dd><dt>地点表示</dt><dd>一般行政機関とその他の施設は、原典に名称・住所・座標があるため地点表示に切替可能（点クリックで名称・住所・所属自治体を表示）。名称のないデータセット（燃料給油所）は住所をラベルに使う。工業用地の地点は区域ポリゴンの重心。</dd></dl><h3>人口カバー率（公共利用施設）</h3><dl><dt>計算式</dt><dd>人口は国土数値情報「500mメッシュ別将来推計人口」の2020年値。メッシュ中心から最寄り施設までの直線距離を求め、半径以内に施設があるメッシュの人口÷自治体総人口×100。半径は100m〜2kmを100m刻みで切替可能。</dd><dt>注意</dt><dd>直線距離であり、道路距離・所要時間ではない。隣接自治体の施設による越境カバーも含む。海上にかかる沿岸メッシュは最寄り自治体へ寄せて集計。カバー率は公共利用施設（公共施設・医療機関・福祉施設・文化施設・学校）のみ。</dd></dl><h3>施設データの注意点</h3><dl><dt>P02</dt><dd>公共施設は最新でも2006年版しか存在しないため、2020年人口との間に時点のズレがある。</dd><dt>P15</dt><dd>廃棄物処理施設は一般廃棄物処理施設のみ（産業廃棄物処理施設は未収録）。</dd><dt>L05</dt><dd>工業用地は原典3,539区域のうち、自治体へ割当てられた3,513区域が件数・面積集計の対象。</dd><dt>時点</dt><dd>施設データの年度は2012〜2023年と幅があり、現在の施設状況とは異なる場合がある。</dd></dl><h3>2次指標（2026-12-14追加）</h3><dl><dt>人口1万人当たり施設数 ［2次］</dt><dd>施設件数÷2020年国勢調査人口×10,000（件/万人）。人口は総務省統計局 令和2年国勢調査「都道府県・市区町村別の主な結果」の総人口を切り出した pop2020.js（合計126,146,099人、双葉町は原典「-」のため欠測）。施設データの年次は種別ごとに2006〜2023年と異なり、人口（2020年）との時点差があるため、指標名・表示メッセージ・右パネルに両時点を併記する。政令指定都市は行政区単位の人口で割る。工業用地は区域数を件数として使う。都道府県表示は件数合計÷県人口合計で再計算する。</dd><dt>施設密度 ［2次］</dt><dd>施設件数÷自治体面積（件/km²）。山地・森林の広い自治体では小さく出るため、人口当たりと併せて読む。都道府県表示は件数合計÷面積合計。</dd><dt>カバー率の近接比 ［2次］</dt><dd>公共利用施設5種について、500m人口カバー率÷2km人口カバー率。1に近いほど人口が施設の近くに集まっている。分母（2kmカバー率）が0%の自治体は欠測とし、0では埋めない。直線距離・越境カバーを含む既存カバー率の定義を継承する。都道府県表示は県カバー率（人口重み付き平均）の比。</dd></dl><h3>1次データ／2次データの区別（項目8で追加）</h3><p><span class="dtag t1">1次データ</span> 出典の公表値・原典の属性値をそのまま用いたデータ。<span class="dtag t2">2次データ</span> 1次データをサイト側で計算・集計・按分・再構成して算出したデータ。指標セレクトの選択肢とページ上部の凡例に［1次］／［2次］を付記している。</p><p style="margin:6px 0 2px"><b>このページの2次データの定義</b></p><dl><dt style="float:none;width:auto">被覆率 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）</dd><dt style="float:none;width:auto">面積 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">原典ポリゴンと自治体の重なり面積（按分集計）</dd><dt style="float:none;width:auto">行政区域塗り（被覆率） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）</dd><dt style="float:none;width:auto">（カバー率で塗り分け） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">人口カバー率＝半径圏内メッシュ人口÷自治体総人口×100</dd><dt style="float:none;width:auto">塗りつぶし <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">カバー率・被覆率による塗り分け（2次データ）</dd></dl><p class="note">地域区分・管轄区分・指定地域への所属そのものは原典の分類・関係データ（1次データ）。施設の人口カバー率、災害・保護保全の被覆率と面積、施設件数などの自治体集計は2次データ。</p><h3>行政機関組織図（茨城県・試作）</h3><dl><dt>出典</dt><dd>茨城県行政組織規則（茨城県規則第46号、令和7年の規則改正まで反映）と茨城県公式サイトの組織案内・県庁舎案内。</dd><dt>時点</dt><dd>2026年12月16日時点の試作。組織改正で名称・管轄が変わる場合があります。</dd><dt>本庁</dt><dd>知事部局の部・局・課と行政委員会事務局は県庁（水戸市笠原町978番6）に所在するため、組織図では展開し、マップのピンは本庁として1か所にまとめます。東京渉外局は東京都千代田区平河町2-6-3都道府県会館9階に所在し、県外ですが住所位置にピンを出します。</dd><dt>出先機関</dt><dd>所在地自治体と管轄自治体を区別して表示します。管轄は規則に管轄区域の表がある機関のみ表示し、表がない機関は推測で補わず「管轄表なし」と明記します。</dd><dt>1次/2次</dt><dd>機関名・所在地・管轄は原典の記載（1次データ）。自治体ポリゴンへの割当てとピンの位置（自治体代表点）はサイト側の表示処理です。</dd></dl><h3>ダム（W01・2026-12-17追加、その他の施設）</h3><dl><dt>出典・時点</dt><dd>国土交通省 国土数値情報「ダムデータ」（W01）、2014年4月1日時点（原典は日本ダム協会「ダム年鑑2015」水系別ダム一覧表）。非商用。2014年以降に竣工・廃止されたダムは反映されない。</dd><dt>突合</dt><dd>原典2,749件全件を座標で2020年自治体（1,896件）へ割当て、未割当0件・886自治体に所在。件数は所在地集計（2次データ）。</dd><dt>注意</dt><dd>ため池・砂防ダム・堰等は対象外。所在自治体と洪水調節・利水の効果範囲は一致しない。地点表示（表示切替）で目的・形式・総貯水量・竣工年・事業者を確認できる。</dd></dl><h3>消防・救急・自主防災（2026-12-17追加、行政機関組織図側）</h3><dl><dt>配置</dt><dd>施設統計の中タブは小タブ7つで上限のため、行政機関組織図の中タブ側に小タブ「消防・救急・自主防災」を新設した（組織図＋本タブの2つ）。一般行政機関の「消防署」地点（国土数値情報P17・2012年）とは別データ。</dd><dt>出典・時点</dt><dd>総務省消防庁 令和7年版消防白書 資料2-1-2・資料4-1（2025年4月1日現在）、救急出動のみ資料2-5-3（2024年中）。</dd><dt>単位</dt><dd>消防本部は単独市町村・一部事務組合等の管轄単位であり、公表表は都道府県別のみのため、市区町村へ按分せず都道府県表示のみとする。本部ごとの管轄・構成市町村は消防庁「全国消防便覧」（令和8年3月、PDF）の記載が原典だが、機械可読表ではないため本サイトでは対応表を作っていない（部分実施）。東京都は東京消防庁（都の機関）が特別区と多摩地域の一部市町村を管轄する特殊な体制で、島しょ部等には市町村本部・非常備町村もある。</dd><dt>突合</dt><dd>消防本部720・消防署1,716・出張所3,081・消防職員169,730人・消防団員732,223人・救急出動7,718,380件・自主防災カバー率85.9%（1,697/1,741市区町村）は公表合計と一致。消防団数は都道府県別合計2,167団と公表合計2,169団に2団差があり、原典のまま明記した。自主防災組織数167,722は全国値のみ公表のため県別には載せていない。</dd></dl></aside>
 <div id="main"><div id="ctlPanel"><button id="ctlPanelBtn" type="button" aria-expanded="true">操作・凡例 ▾</button><div id="ctlPanelBody">
   <span id="ctlScheme"><span>方式 <select id="scheme"></select></span></span><span id="ctlMetro" style="display:none"><span>年代 <select id="metroYear"><option value="2020">2020年国勢調査</option><option value="2015">2015年国勢調査</option><option value="2010">2010年国勢調査</option></select></span></span><span id="ctlDesig" style="display:none"><span>条件不利 <select id="desig"></select></span></span><span id="ctlHaz" style="display:none"><span>災害 <select id="haz"></select></span></span><span id="ctlFac" style="display:none"><span><span id="facCtlLabel">施設</span> <select id="fac"></select></span></span><span id="ctlCovR" style="display:none"><span>カバー半径 <input type="range" id="covR" min="100" max="2000" step="100" value="1000" style="width:170px;vertical-align:middle"> <span id="covRVal">1km</span></span></span>
   <span id="ctlFacMode" style="display:none"><span>表示 <select id="facMode"><option value="fill">塗りつぶし</option><option value="point">地点</option></select></span></span>
@@ -166,7 +166,7 @@ SCHEMES['大都市圏・都市圏（2020年国勢調査）'] = {};
 
 const HAZ_NAMES = ["洪水浸水想定区域", "土砂災害警戒区域", "土砂災害特別警戒区域", "津波浸水想定区域", "高潮浸水想定区域", "地すべり防止区域", "急傾斜地崩壊危険区域", "災害危険区域", "砂防指定地", "雨水出水浸水想定区域"];
 
-const FAC_NAMES = ["工業用地", "公共施設", "発電施設", "医療機関", "市町村役場等及び公的集会施設", "燃料給油所", "福祉施設", "廃棄物処理施設", "研究機関", "消防署", "警察署", "上水道関連施設", "下水道関連施設", "地場産業関連施設", "ニュータウン", "文化施設", "国・都道府県の機関", "学校", "郵便局", "物流拠点", "集客施設", "市区町村役場"];
+const FAC_NAMES = ["工業用地", "公共施設", "発電施設", "医療機関", "市町村役場等及び公的集会施設", "燃料給油所", "福祉施設", "廃棄物処理施設", "研究機関", "消防署", "警察署", "上水道関連施設", "下水道関連施設", "地場産業関連施設", "ニュータウン", "文化施設", "国・都道府県の機関", "学校", "郵便局", "物流拠点", "集客施設", "市区町村役場", "ダム"];
 const FAC_L05 = 0;
 
 
@@ -195,7 +195,7 @@ const facModeSel = document.getElementById('facMode');
 facModeSel.addEventListener('change', () => { draw(); });
 // ---------- 2次指標（2026-12-14追加）: 人口1万人当たり施設数／施設密度／カバー率の近接比 ----------
 const facMetricSel = document.getElementById('facMetric');
-const FAC_YEAR_MAP = {L05: 2009, P02: 2006, P03: 2013, P04: 2020, P05: 2022, P07: 2015, P14: 2023, P15: 2012, P16: 2012, P17: 2012, P18: 2012, P21: 2012, P22: 2012, P24: 2012, P26: 2013, P27: 2013, P28: 2022, P29: 2023, P30: 2013, P31: 2013, P33: 2014, P34: 2014};
+const FAC_YEAR_MAP = {L05: 2009, P02: 2006, P03: 2013, P04: 2020, P05: 2022, P07: 2015, P14: 2023, P15: 2012, P16: 2012, P17: 2012, P18: 2012, P21: 2012, P22: 2012, P24: 2012, P26: 2013, P27: 2013, P28: 2022, P29: 2023, P30: 2013, P31: 2013, P33: 2014, P34: 2014, W01: 2014};
 function facMetric(){ return facMetricSel.value || 'count'; }
 function facYearOf(fi){ return FAC_YEAR_MAP[FAC_IDS[fi]]; }
 let popFacTried = false;
@@ -398,8 +398,8 @@ function loadData(name){
   return dataPromises[name];
 }
 // ---------- 施設の地点表示（行政機関・その他の施設） ----------
-const FAC_IDS = ['L05','P02','P03','P04','P05','P07','P14','P15','P16','P17','P18','P21','P22','P24','P26','P27','P28','P29','P30','P31','P33','P34'];
-const FAC_POINT_IDS = ['P28','P05','P34','P18','P17','P30','P21','P22','P15','P07','P26','L05','P16','P24','P31','P33'];
+const FAC_IDS = ['L05','P02','P03','P04','P05','P07','P14','P15','P16','P17','P18','P21','P22','P24','P26','P27','P28','P29','P30','P31','P33','P34','W01'];
+const FAC_POINT_IDS = ['P28','P05','P34','P18','P17','P30','P21','P22','P15','P07','P26','L05','P16','P24','P31','P33','W01'];
 let pointsLayer = null;
 const facPointPromises = {};
 function loadFacPoints(id){
@@ -743,11 +743,11 @@ function showFacPrefPanel(f){
 const FAC_GROUPS = {
   'facility-admin': ['国・都道府県の機関','市区町村役場','市町村役場等及び公的集会施設','警察署','消防署','郵便局'],
   'facility-public': ['公共施設','医療機関','福祉施設','文化施設','学校'],
-  'facility-other': ['工業用地','燃料給油所','廃棄物処理施設','研究機関','上水道関連施設','下水道関連施設','地場産業関連施設','ニュータウン','物流拠点','集客施設'],
+  'facility-other': ['工業用地','燃料給油所','廃棄物処理施設','研究機関','上水道関連施設','下水道関連施設','地場産業関連施設','ニュータウン','物流拠点','集客施設','ダム'],
   'facility-social': [], 'facility-life': [], 'facility-park': [], 'facility-waste': [], 'facility-org-ibaraki': []};
-const FAC_GROUP_LABELS = {'facility-admin':'一般行政機関','facility-public':'公共利用施設','facility-other':'その他の施設','facility-social':'社会教育施設','facility-life':'生活・商業施設','facility-park':'都市公園','facility-waste':'廃棄物処理詳細','facility-org-ibaraki':'都道府県'};
-const VIEW_MAJOR = {'facility-admin':'facility','facility-public':'facility','facility-other':'facility','facility-social':'facility','facility-life':'facility','facility-park':'facility','facility-waste':'facility','facility-org-ibaraki':'facility'};
-const FAC67_VIEWS = ['facility-social','facility-life','facility-park','facility-waste'];
+const FAC_GROUP_LABELS = {'facility-admin':'一般行政機関','facility-public':'公共利用施設','facility-other':'その他の施設','facility-social':'社会教育施設','facility-life':'生活・商業施設','facility-park':'都市公園','facility-waste':'廃棄物処理詳細','facility-org-ibaraki':'都道府県','facility-fire':'消防・救急・自主防災'};
+const VIEW_MAJOR = {'facility-admin':'facility','facility-public':'facility','facility-other':'facility','facility-social':'facility','facility-life':'facility','facility-park':'facility','facility-waste':'facility','facility-org-ibaraki':'facility','facility-fire':'facility'};
+const FAC67_VIEWS = ['facility-social','facility-life','facility-park','facility-waste','facility-fire'];
 const METRO_KEY = y => `大都市圏・都市圏（${y}年国勢調査）`;
 let view = 'region-scheme';
 let lastFeature = null;
@@ -1261,7 +1261,7 @@ document.getElementById('docsDrawer').insertAdjacentHTML('beforeend',
 #docsDrawer .dtag{font-size:11px}
 </style>
 <script>
-window.DTAG_REG = {"人口1万人当たり施設数（人口2020年）": {"t": 2, "def": "施設件数（種別ごとに2006〜2023年）÷2020年国勢調査人口×10,000。政令市は行政区単位、双葉町は人口欠測"}, "施設密度": {"t": 2, "def": "施設件数÷自治体面積（件/km²）。山地・森林の広い自治体では小さく出る"}, "カバー率の近接比（500m÷2km）": {"t": 2, "def": "500m人口カバー率÷2km人口カバー率（公共5種）。2kmでも0%は欠測"}, "人口カバー率（半径切替）": {"t": 2, "def": "半径圏内メッシュ人口（2020年）÷自治体総人口×100"}, "件数（工業用地は面積割合）": {"t": 2, "def": "原典施設の自治体集計件数（工業用地は面積割合）"}, "被覆率": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）"}, "面積": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積（按分集計）"}, "行政区域塗り（被覆率）": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）"}, "（カバー率で塗り分け）": {"t": 2, "def": "人口カバー率＝半径圏内メッシュ人口÷自治体総人口×100"}, "塗りつぶし": {"t": 2, "def": "カバー率・被覆率による塗り分け（2次データ）"}, "地域ポリゴン": {"t": 1, "def": "原典ポリゴンをそのまま表示"}, "地点": {"t": 1, "def": "原典の地点をそのまま表示"}};
+window.DTAG_REG = {"ダム": {"t": 2, "def": "国土数値情報W01ダムデータ（2014年4月1日時点・非商用）2,749件を座標で2020年自治体へ割当てた所在地集計（2次）。ダム年鑑2015掲載ダムが対象で、ため池・砂防ダム等は含まない。所在自治体と治水・利水の受益範囲は別。地点表示では名称・水系河川・目的・形式・総貯水量・竣工年・事業者を表示"}, "人口1万人当たり施設数（人口2020年）": {"t": 2, "def": "施設件数（種別ごとに2006〜2023年）÷2020年国勢調査人口×10,000。政令市は行政区単位、双葉町は人口欠測"}, "施設密度": {"t": 2, "def": "施設件数÷自治体面積（件/km²）。山地・森林の広い自治体では小さく出る"}, "カバー率の近接比（500m÷2km）": {"t": 2, "def": "500m人口カバー率÷2km人口カバー率（公共5種）。2kmでも0%は欠測"}, "人口カバー率（半径切替）": {"t": 2, "def": "半径圏内メッシュ人口（2020年）÷自治体総人口×100"}, "件数（工業用地は面積割合）": {"t": 2, "def": "原典施設の自治体集計件数（工業用地は面積割合）"}, "被覆率": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）"}, "面積": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積（按分集計）"}, "行政区域塗り（被覆率）": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）"}, "（カバー率で塗り分け）": {"t": 2, "def": "人口カバー率＝半径圏内メッシュ人口÷自治体総人口×100"}, "塗りつぶし": {"t": 2, "def": "カバー率・被覆率による塗り分け（2次データ）"}, "地域ポリゴン": {"t": 1, "def": "原典ポリゴンをそのまま表示"}, "地点": {"t": 1, "def": "原典の地点をそのまま表示"}};
 window.DTAG_PRIMARY = ["facMetric", "consMetric", "hazMode", "facMode"];
 (function(){
   function stripSuffix(t){return t.replace(/ ［[12]次］$/,'').trim();}
@@ -1665,7 +1665,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
 // 既存3小タブ（国土数値情報22種別）は置換せず残し、新規4小タブを汎用指標エンジンで追加する。
 (function(){
   const FILES = {'facility-social':'facility_social_data.js','facility-life':'facility_life_data.js',
-                 'facility-park':'facility_park_data.js','facility-waste':'facility_waste_data.js'};
+                 'facility-park':'facility_park_data.js','facility-waste':'facility_waste_data.js','facility-fire':'facility_fire_data.js'};
   const is67 = v => Object.prototype.hasOwnProperty.call(FILES, v);
   const PAL = ['#023858','#034e7b','#0570b0','#3690c0','#74a9cf','#a6bddb','#e8f0fa'];
   const HAMA_OLD = ['22131','22132','22133','22134','22135','22136','22137'];
@@ -1711,8 +1711,9 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   function setView67(v){
     view = v;
     document.querySelectorAll('#tabs a[data-major]').forEach(a => a.classList.toggle('active', a.dataset.major === 'facility'));
-    document.querySelectorAll('#subtabs [data-subgroup]').forEach(g => g.style.display = g.dataset.subgroup === 'facility' ? '' : 'none');
+    document.querySelectorAll('#subtabs [data-subgroup]').forEach(g => g.style.display = g.dataset.subgroup === (v === 'facility-fire' ? 'orgchart' : 'facility') ? '' : 'none');
     document.querySelectorAll('#subtabs a[data-view]').forEach(a => a.classList.toggle('active', a.dataset.view === v));
+    if (v === 'facility-fire' && unitMode !== 'pref'){ unitMode = 'pref'; const us = document.getElementById('unitSel'); if (us) us.value = 'pref'; }
     ctl67();
     desigSel.value = ''; hazSel.value = '';
     const hh = '#' + v;
@@ -1773,6 +1774,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
     }).addTo(map);
     const nOk = vals.filter(v => v != null).length;
     $('legend').innerHTML = legend67(m, cap);
+    if (view === 'facility-fire'){ $('msg').textContent = '消防・救急・自主防災は都道府県単位の公表のため、市区町村表示では値がありません。表示単位を「都道府県」にしてください（消防本部の管轄は市区町村へ按分しません）。'; return; }
     $('msg').textContent = d.label + '「' + m.label + '」［' + m.tag + '次］（' + d.year + '）: データあり ' + nOk + ' 自治体'
       + (m.national != null ? '（全国 ' + facFmtVal(m.national, m.dec) + ' ' + m.unit + '）' : '')
       + (view === 'facility-park' ? '／A55公園ファイルのある自治体のみ（無い自治体はデータなし）' : '');
@@ -2210,7 +2212,7 @@ body.org-mode #panel{width:520px;max-width:54vw}
   }));
   function syncMid(){
     mid.querySelectorAll('a').forEach(a =>
-      a.classList.toggle('active', (a.dataset.mid === 'org') === orgActive));
+      a.classList.toggle('active', (a.dataset.mid === 'org') === (orgActive || view === 'facility-fire')));
   }
 
   // 操作パネルに組織図用コントロールを追加
@@ -2736,7 +2738,7 @@ body.org-mode #panel{width:520px;max-width:54vw}
     addrPins: Object.values(nodeById).filter(n => n.lat != null).length});
 })();
 </script>
-<script src="ui_common.js?v=20261217"></script>
+<script src="ui_common.js?v=20261217b"></script>
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261217";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
-</body>
+<script src="facility_energy_m4_data.js?v=20261217"></script><script>(function(){if(window.__ENERGY_M4_BOX__)return;window.__ENERGY_M4_BOX__=true;function add(){var bar=document.getElementById("bar");if(!bar||document.getElementById("energyM4Box"))return;var d=window.ENERGY_M4_FACILITY;if(!d)return;var span=document.createElement("span");span.className="ctl";span.id="energyM4Box";var opts=Object.keys(d.pref).sort().map(function(c){return "<option value=\""+c+"\">"+d.pref[c].name+"</option>"}).join("");span.innerHTML="EV充電・水素（都道府県単位） <select id=\"energyM4Pref\">"+opts+"</select> <span id=\"energyM4Val\"></span>";bar.appendChild(span);function show(){var c=document.getElementById("energyM4Pref").value;var r=d.pref[c];document.getElementById("energyM4Val").textContent=r.name+"：EV急速 補助金交付累計 "+r.ev_rapid_subsidy_cum.toLocaleString()+"基／普通 "+r.ev_normal_subsidy_cum.toLocaleString()+"基（2009〜2025年度累計、現存全数ではない）／商用水素ステーション "+r.h2_stations+"箇所（2026年7月時点）。市区町村別・地点・人口カバー率は公式一覧がないためデータなし（0ではありません）。";}document.getElementById("energyM4Pref").addEventListener("change",show);show();}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",add);else add();})();</script></body>
 </html>

@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261217">
+<link rel="stylesheet" href="css/common.css?v=20261217b">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7}
@@ -119,7 +119,8 @@ html,body{height:100dvh;overflow:hidden}
 </head>
 <body>
 <nav id="tabs"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html" class="active">災害</a><a href="energy.html">エネルギー・発電</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a></nav>
-<nav id="subtabs"><span data-subgroup="disaster"><a href="#disaster-hazard" data-view="hazard" class="active">災害地域</a><a href="#disaster-quake" data-view="quake">活断層・地震</a><a href="#disaster-detail" data-view="terrain65">地震・火山・降雪詳細</a></span></nav>
+<nav id="midtabs"><a href="#disaster-hazard" data-mid="risk" class="active">危険・被災</a><a href="#disaster-shelter" data-mid="prep">備え・インフラ</a></nav>
+<nav id="subtabs"><span data-subgroup="risk"><a href="#disaster-hazard" data-view="hazard" class="active">災害地域</a><a href="#disaster-quake" data-view="quake">活断層・地震</a><a href="#disaster-detail" data-view="terrain65">地震・火山・降雪詳細</a><a href="#disaster-exposure" data-view="exposure">人口曝露</a><a href="#disaster-suigai" data-view="suigai">被災履歴（水害）</a></span><span data-subgroup="prep" style="display:none"><a href="#disaster-shelter" data-view="shelter">避難施設</a><a href="#disaster-infra" data-view="infra">緊急輸送・盛土</a></span></nav>
 <div id="bar"><span class="ctl" id="unitWrap">表示単位 <select id="unitSel"><option value="muni">市区町村</option><option value="pref">都道府県</option></select></span>
   <span class="ctl" id="ctlHaz" style="display:none"><span>災害 <select id="haz"></select></span> <span>表示 <select id="hazMode"><option value="fill">行政区域塗り（被覆率）</option><option value="poly">地域ポリゴン</option></select></span><span class="legend" id="hazLegend"></span></span>
   <span class="ctl" id="ctlWater" style="display:none">
@@ -200,6 +201,67 @@ html,body{height:100dvh;overflow:hidden}
     </select></span>
     <span class="legend" id="terrain65Legend"></span>
   </span>
+  <span class="ctl" id="ctlShelter" style="display:none">
+    <span>指標 <select id="shelterMetric">
+      <optgroup label="施設数（国土地理院・2026-12-17取得）">
+      <option value="n_shelter">指定避難所数</option>
+      <option value="n_emerg">指定緊急避難場所数</option>
+      <option value="per10k">指定緊急避難場所 人口1万人当たり ［2次］</option></optgroup>
+      <optgroup label="人口カバー率（1km圏・2020年メッシュ人口）">
+      <option value="cover_shelter">指定避難所 1km圏人口カバー率 ［2次］</option>
+      <option value="cover_emerg">指定緊急避難場所 1km圏人口カバー率 ［2次］</option></optgroup>
+      <optgroup label="災害種別対応の指定緊急避難場所数">
+      <option value="flag_0">洪水対応</option><option value="flag_1">崖崩れ・土石流・地滑り対応</option>
+      <option value="flag_2">高潮対応</option><option value="flag_3">地震対応</option>
+      <option value="flag_4">津波対応</option><option value="flag_5">大規模な火事対応</option>
+      <option value="flag_6">内水氾濫対応</option><option value="flag_7">火山現象対応</option></optgroup>
+      <optgroup label="危険区域内にある避難施設の割合">
+      <option value="overlap_0">津波浸水想定区域内の割合 ［2次］</option>
+      <option value="overlap_1">高潮浸水想定区域内の割合 ［2次］</option>
+      <option value="overlap_2">雨水出水浸水想定区域内の割合 ［2次］</option>
+      <option value="overlap_3">大規模盛土造成地内の割合 ［2次］</option></optgroup>
+    </select></span>
+    <label><input type="checkbox" id="shelterPts"> 地点表示（遅延読み込み約4MB）</label>
+    <span class="legend" id="shelterLegend"></span>
+  </span>
+  <span class="ctl" id="ctlExposure" style="display:none">
+    <span>指標 <select id="exposureMetric">
+      <option value="flood_pct">洪水 区域内人口割合 ［2次］</option>
+      <option value="flood_pop">洪水 区域内人口 ［2次］</option>
+      <option value="flood_deeppct">洪水 浸水深3.0m以上 人口割合 ［2次］</option>
+      <option value="flood_deeppop">洪水 浸水深3.0m以上 人口 ［2次］</option>
+      <option value="tsunami_pct">津波 区域内人口割合 ［2次］</option>
+      <option value="tsunami_pop">津波 区域内人口 ［2次］</option>
+      <option value="tsunami_deeppct">津波 浸水深0.5m以上 人口割合 ［2次］</option>
+      <option value="surge_pct">高潮 区域内人口割合 ［2次］</option>
+      <option value="surge_pop">高潮 区域内人口 ［2次］</option>
+      <option value="inland_pct">雨水出水 区域内人口割合 ［2次］</option>
+      <option value="inland_pop">雨水出水 区域内人口 ［2次］</option>
+    </select></span>
+    <span class="legend" id="exposureLegend"></span>
+  </span>
+  <span class="ctl" id="ctlSuigai" style="display:none">
+    <span>指標 <select id="suigaiMetric">
+      <option value="houses">被災家屋棟数（2023年）</option>
+      <option value="house_rate">被災家屋棟数 人口1万人当たり（2023年／人口2020年） ［2次］</option>
+      <option value="area">水害区域面積（2023年）</option>
+      <option value="damage">被害額合計（2023年・推計含む）</option>
+    </select></span>
+    <span class="legend" id="suigaiLegend"></span>
+  </span>
+  <span class="ctl" id="ctlInfra" style="display:none">
+    <span>指標 <select id="infraMetric">
+      <optgroup label="緊急輸送道路（N10・2024年度）">
+      <option value="road_km">緊急輸送道路延長 ［2次］</option>
+      <option value="road_dens">緊急輸送道路 延長密度 ［2次］</option>
+      <option value="road_n">緊急輸送道路 区間数 ［2次］</option></optgroup>
+      <optgroup label="大規模盛土造成地（A54・2023年版）">
+      <option value="morido_rate">盛土 被覆率 ［2次］</option>
+      <option value="morido_area">盛土 区域面積 ［2次］</option>
+      <option value="morido_n">盛土 箇所数 ［2次］</option></optgroup>
+    </select></span>
+    <span class="legend" id="infraLegend"></span>
+  </span>
   <span class="ctl" id="ctlLanduse" style="display:none">
     <span>年度 <select id="luYear"></select></span>
     <span>指標 <select id="luMetric"></select></span>
@@ -226,7 +288,10 @@ html,body{height:100dvh;overflow:hidden}
   <span id="msg">読み込み中…</span>
 </div>
 <div id="docsOverlay"></div>
-<aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><p class="note">出典・ライセンス・計算式・抽出方法・指標の注意点をまとめています。</p><h3>共通</h3><dl><dt>自治体</dt><dd>2020年国勢調査時点の市区町村1,896件（政令指定都市は行政区単位）。境界は国土数値情報の行政区域データに基づく。</dd><dt>データ</dt><dd>特記なきものは国土交通省「国土数値情報ダウンロードサービス」のデータセットを利用。</dd></dl><h3>災害地域</h3><dl><dt>出典</dt><dd>国土数値情報 A31a 洪水浸水想定区域／A33 土砂災害警戒区域／A40 津波浸水想定／A49 高潮浸水想定区域／A46 地すべり防止区域／A47 急傾斜地崩壊危険区域／A48 災害危険区域／A52 砂防指定地／A51 雨水出水浸水想定区域。</dd><dt>計算式</dt><dd>自治体ポリゴンと区域ポリゴンを等積投影（EPSG:6933）で交差し、被覆面積と被覆率（被覆面積÷自治体面積）を算出。</dd><dt>注意</dt><dd>洪水は河川別データ（想定最大規模L2のみ）の合算のため、複数河川の区域が重なる低地では被覆率が100%を超える自治体がある（表示は100%で頭打ち、面積は延べ表示）。区域の指定時点はデータセットごとに異なる。「表示：地域ポリゴン」では区域ポリゴンそのものを表示できる（洪水はメッシュ状データのため対象外）。ポリゴンは表示用に簡略化（最大で約1kmの許容誤差）しており、被覆率などの数値は原典ポリゴンから集計したもので変わらない。</dd></dl><h3>活断層・地震（2026-12-15追加）</h3><dl><dt>出典</dt><dd>防災科学技術研究所J-SHIS確率論的地震動予測地図2024年版（平均ケース・全地震、評価基準日2024年1月1日）を加工。J-SHIS利用規約により、加工結果の配布は出典明示のうえ可、原データそのものの再配布は不可のため、自治体集計値のみを掲載する。</dd><dt>確率の集計方法</dt><dd>30年震度6弱以上超過確率（250mメッシュ値）を、自治体内に面積に応じて系統配置した標本点（自治体面積に応じ6〜32点。値の無い海域等のメッシュは除く）で公式Web APIから照会し、その平均を自治体平均確率の推定値とした2次データ。全メッシュの面積加重平均ではなく標本推定であるため、パネルに標本数と標準誤差を表示する。標本最大と確率26%以上の標本割合も併記する。</dd><dt>活断層距離</dt><dd>自治体境界から、J-SHISの主要活断層帯・その他の活断層の震源断層モデル上端（地下数kmにある断層面上端を地表へ投影した線。赤線で表示）までの最短距離。地表トレース（実際の活断層の地表位置）までの距離ではなく、モデル化されていない活断層は含まない。産総研活断層データベースは断層線ベクトルの一括ダウンロードが認められていないため使用していない。</dd><dt>注意</dt><dd>確率が低い地域でも大きな地震は起こりうる。同一自治体内でも地盤により確率は大きく異なるため、標本最大もあわせて見ること。</dd></dl><h3>地震・火山・降雪詳細（2026-12-15追加）</h3><dl><dt>降雪</dt><dd>降雪量年合計と長期積雪（根雪）初日・終日は、気象庁「2020年平年値（1991〜2020年）」地上気象観測の気象官署157地点の値で、自治体重心に最も近い官署の値を示す（自治体内の値ではなく、官署名と距離をパネルに表示）。長期積雪期間は終日−初日＋1日で算出し、長期積雪の平年値がある官署は36地点のみのため、最寄り官署に平年値がない自治体は0ではなくデータなし。月最深積雪（12〜3月）は国土数値情報G02平年値メッシュ2022年版（気象庁メッシュ平年値2020、非商用）の面積加重で、少雪地域は平年値未作成のためデータなし（被覆率50%未満もデータなし）。G02とアメダス平年値には降雪量・根雪の項目がないため、降雪量は官署値で代用している。</dd><dt>地震震度履歴</dt><dd>気象庁「震度データ」年別ファイル（1961〜2024年、地震184,794件）の観測点別震度を、震度観測点一覧（code_p）の位置（緯度経度は分単位）で現在の自治体境界へ割り当てた2次データ。最大震度と震度5弱以上の回数は自治体内の観測点で観測された値で、自治体全体の震度ではない。観測点は期間中に増設されたため後年ほど数えやすく、期間内に観測点がなかった46自治体は0回ではなくデータなし。1996年9月以前は震度5・6に弱強の区分がないため、5は5弱以上、6は6弱以上として数え、最大震度の表示も5弱・6弱に寄せている。</dd><dt>火山</dt><dd>気象庁防災情報の活火山リスト（2026年12月取得、全120件中座標のある117件。副火口等で同一火山が複数件含まれる）への、自治体境界からの最短距離（EPSG:6933投影）と、20km／50km以内の件数。火山ハザード区域の被覆率ではない（全国一括の火山ハザード区域GISは国土数値情報にないため未収録）。</dd></dl><h3>表示方法の注記</h3><p class="note">色の向きは背景黒に合わせ、災害被覆率・災害種別数は低い方が明るく、活断層・活火山までの距離は遠い方が明るい表示です。優劣が自明でない指標（地震確率・震度履歴・降雪など）は明るいほど大きいとし、各凡例に明記しています。境界値は固定です。</p><h3>1次データ／2次データの区別（項目8で追加）</h3><p><span class="dtag t1">1次データ</span> 出典の公表値・原典の属性値をそのまま用いたデータ。<span class="dtag t2">2次データ</span> 1次データをサイト側で計算・集計・按分・再構成して算出したデータ。指標セレクトの選択肢とページ上部の凡例に［1次］／［2次］を付記している。</p><p style="margin:6px 0 2px"><b>このページの2次データの定義</b></p><dl><dt style="float:none;width:auto">被覆率 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）</dd><dt>災害種別数（被覆あり） <span class="dtag t2">2次</span></dt><dd>災害10種のうち被覆率&gt;0の種別数。被覆率の大きさではなく複合災害の広がりを見る指標。区域の指定時点はデータセットごとに異なる。集計の無い6自治体はデータなし（0種と区別する）。</dd></dl><p class="note">災害区域・活断層・火山の位置そのものは原典データ（1次データ）。被覆率・種別数、地震確率の自治体平均（標本推定）、距離、震度履歴・降雪の自治体集計は2次データ。</p></aside>
+<aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><p class="note">出典・ライセンス・計算式・抽出方法・指標の注意点をまとめています。</p><h3>共通</h3><dl><dt>自治体</dt><dd>2020年国勢調査時点の市区町村1,896件（政令指定都市は行政区単位）。境界は国土数値情報の行政区域データに基づく。</dd><dt>データ</dt><dd>特記なきものは国土交通省「国土数値情報ダウンロードサービス」のデータセットを利用。</dd></dl><h3>災害地域</h3><dl><dt>出典</dt><dd>国土数値情報 A31a 洪水浸水想定区域／A33 土砂災害警戒区域／A40 津波浸水想定／A49 高潮浸水想定区域／A46 地すべり防止区域／A47 急傾斜地崩壊危険区域／A48 災害危険区域／A52 砂防指定地／A51 雨水出水浸水想定区域。</dd><dt>計算式</dt><dd>自治体ポリゴンと区域ポリゴンを等積投影（EPSG:6933）で交差し、被覆面積と被覆率（被覆面積÷自治体面積）を算出。</dd><dt>注意</dt><dd>洪水は河川別データ（想定最大規模L2のみ）の合算のため、複数河川の区域が重なる低地では被覆率が100%を超える自治体がある（表示は100%で頭打ち、面積は延べ表示）。区域の指定時点はデータセットごとに異なる。「表示：地域ポリゴン」では区域ポリゴンそのものを表示できる（洪水はメッシュ状データのため対象外）。ポリゴンは表示用に簡略化（最大で約1kmの許容誤差）しており、被覆率などの数値は原典ポリゴンから集計したもので変わらない。</dd></dl><h3>活断層・地震（2026-12-15追加）</h3><dl><dt>出典</dt><dd>防災科学技術研究所J-SHIS確率論的地震動予測地図2024年版（平均ケース・全地震、評価基準日2024年1月1日）を加工。J-SHIS利用規約により、加工結果の配布は出典明示のうえ可、原データそのものの再配布は不可のため、自治体集計値のみを掲載する。</dd><dt>確率の集計方法</dt><dd>30年震度6弱以上超過確率（250mメッシュ値）を、自治体内に面積に応じて系統配置した標本点（自治体面積に応じ6〜32点。値の無い海域等のメッシュは除く）で公式Web APIから照会し、その平均を自治体平均確率の推定値とした2次データ。全メッシュの面積加重平均ではなく標本推定であるため、パネルに標本数と標準誤差を表示する。標本最大と確率26%以上の標本割合も併記する。</dd><dt>活断層距離</dt><dd>自治体境界から、J-SHISの主要活断層帯・その他の活断層の震源断層モデル上端（地下数kmにある断層面上端を地表へ投影した線。赤線で表示）までの最短距離。地表トレース（実際の活断層の地表位置）までの距離ではなく、モデル化されていない活断層は含まない。産総研活断層データベースは断層線ベクトルの一括ダウンロードが認められていないため使用していない。</dd><dt>注意</dt><dd>確率が低い地域でも大きな地震は起こりうる。同一自治体内でも地盤により確率は大きく異なるため、標本最大もあわせて見ること。</dd></dl><h3>地震・火山・降雪詳細（2026-12-15追加）</h3><dl><dt>降雪</dt><dd>降雪量年合計と長期積雪（根雪）初日・終日は、気象庁「2020年平年値（1991〜2020年）」地上気象観測の気象官署157地点の値で、自治体重心に最も近い官署の値を示す（自治体内の値ではなく、官署名と距離をパネルに表示）。長期積雪期間は終日−初日＋1日で算出し、長期積雪の平年値がある官署は36地点のみのため、最寄り官署に平年値がない自治体は0ではなくデータなし。月最深積雪（12〜3月）は国土数値情報G02平年値メッシュ2022年版（気象庁メッシュ平年値2020、非商用）の面積加重で、少雪地域は平年値未作成のためデータなし（被覆率50%未満もデータなし）。G02とアメダス平年値には降雪量・根雪の項目がないため、降雪量は官署値で代用している。</dd><dt>地震震度履歴</dt><dd>気象庁「震度データ」年別ファイル（1961〜2024年、地震184,794件）の観測点別震度を、震度観測点一覧（code_p）の位置（緯度経度は分単位）で現在の自治体境界へ割り当てた2次データ。最大震度と震度5弱以上の回数は自治体内の観測点で観測された値で、自治体全体の震度ではない。観測点は期間中に増設されたため後年ほど数えやすく、期間内に観測点がなかった46自治体は0回ではなくデータなし。1996年9月以前は震度5・6に弱強の区分がないため、5は5弱以上、6は6弱以上として数え、最大震度の表示も5弱・6弱に寄せている。</dd><dt>火山</dt><dd>気象庁防災情報の活火山リスト（2026年12月取得、全120件中座標のある117件。副火口等で同一火山が複数件含まれる）への、自治体境界からの最短距離（EPSG:6933投影）と、20km／50km以内の件数。火山ハザード区域の被覆率ではない（全国一括の火山ハザード区域GISは国土数値情報にないため未収録）。</dd></dl><h3>表示方法の注記</h3><p class="note">色の向きは背景黒に合わせ、災害被覆率・災害種別数は低い方が明るく、活断層・活火山までの距離は遠い方が明るい表示です。優劣が自明でない指標（地震確率・震度履歴・降雪など）は明るいほど大きいとし、各凡例に明記しています。境界値は固定です。</p><h3>1次データ／2次データの区別（項目8で追加）</h3><p><span class="dtag t1">1次データ</span> 出典の公表値・原典の属性値をそのまま用いたデータ。<span class="dtag t2">2次データ</span> 1次データをサイト側で計算・集計・按分・再構成して算出したデータ。指標セレクトの選択肢とページ上部の凡例に［1次］／［2次］を付記している。</p><p style="margin:6px 0 2px"><b>このページの2次データの定義</b></p><dl><dt style="float:none;width:auto">被覆率 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）</dd><dt>災害種別数（被覆あり） <span class="dtag t2">2次</span></dt><dd>災害10種のうち被覆率&gt;0の種別数。被覆率の大きさではなく複合災害の広がりを見る指標。区域の指定時点はデータセットごとに異なる。集計の無い6自治体はデータなし（0種と区別する）。</dd></dl><h3>避難施設（2026-12-17追加）</h3><dl><dt>出典</dt><dd>国土地理院「指定緊急避難場所・指定避難所データ」全国統合CSV（2026-12-17取得。指定避難所83,423件・指定緊急避難場所79,271件）。自治体ごとに更新日が異なるため、取得日時点のスナップショットである。</dd><dt>定義</dt><dd>指定避難所（被災者が一定期間滞在）と指定緊急避難場所（災害時に緊急退避、災害種別フラグ付き）は別概念で合算しない。同一施設が両方に登場しうる。収容人数は原典CSVに項目がないため未収録（人口比の収容力は出していない）。</dd><dt>集計</dt><dd>原典は市町村単位（政令指定都市は市単位）のため、施設座標の点内包判定で行政区へ割当てた2次集計。境界簡略化で自治体外に出た694件は最寄り自治体（約2km以内）へ割当て、座標欠落1件は除外。公開自治体は1,879自治体（市コード1,724件）で、未公開17自治体は0件ではなくデータなし。</dd><dt>カバー率</dt><dd>2020年国勢調査500mメッシュ人口（国土数値情報）の中心点から直線1km以内に施設がある人口の割合。道路距離・避難経路の安全性は考慮しない。地点表示は4分割ファイルを遅延読み込みする（合計約4.1MB、初期表示では読まない）。</dd></dl>
+<h3>浸水深・人口曝露（2026-12-17追加）</h3><dl><dt>浸水深</dt><dd>災害地域セレクトの「浸水深」系は、原典ポリゴンを浸水深ランク別に自治体集計した被覆率（2次）。洪水A31a-24想定最大規模は原典GML計4.23GBの再集計が未完了のため未算出（データなし表示、部分集計は出していない）。津波A40-23・高潮A49-23・雨水出水A51-24（0.3m未満〜10m以上の6区分）。洪水は原典ランクのまま。津波・高潮・雨水出水は原典のランク表記が都道府県ごとに異なる（例: 0.5m以上〜1m未満、0.3〜1.0m）ため、ランク下限値で共通区分（下限0.5m以上等）へ寄せて集計した。洪水は河川合算の延べ面積のため100%を超える場合がある。津波・高潮・雨水出水は国土数値情報に原典ファイルのある都道府県のみ（津波12県・高潮8県・雨水9県相当）で、それ以外は区域なしとして0表示する既存被覆率と同じ扱い。ポリゴン表示は既存の簡略化ポリゴン（浸水深別ポリゴンは容量のため未追加、被覆率塗りのみ）。</dd><dt>人口曝露</dt><dd>2020年500mメッシュ人口の中心点が区域ポリゴン内にあるメッシュの人口合計と割合（2次・推定）。メッシュ内の人口分布は考慮しない。人口は2020年、区域指定時点はデータセットごとに異なる。種別同士は重なるため合計できない。洪水・土砂災害等の曝露は未算出（洪水は原典再集計未完了）。</dd><dt>重なり</dt><dd>避難施設地点が津波・高潮・雨水出水・盛土の原典ポリゴン内にある割合（2次）。洪水・土砂は未算出。区域内にあること自体が施設の不適を意味しない。</dd></dl>
+<h3>被災履歴・盛土・緊急輸送（2026-12-17追加）</h3><dl><dt>水害統計</dt><dd>国土交通省 水害統計調査 令和5年（2023年）市区町村別水害被害（表-3、e-Stat）。掲載971自治体で、全国合計（水害区域面積198.49km²・被災家屋31,424棟・被害額713,252,161千円）と完全一致を検証済み。表にない自治体は被害報告なしとしてデータなし表示し0と断定しない。被害額は被害率等の係数による推計を含む。単年表示のため経年比較はできない（2024年分は公表遅延中）。</dd><dt>盛土</dt><dd>国土数値情報 A54 大規模盛土造成地（2023年版、2023-03-31基準、CC BY 4.0）52,530箇所を自治体交差で集計。地震時の滑動崩落等の素因であり危険度判定ではない。値0は区域なし（調査・公表の進捗差を含む）。災害種別数には含めていない。</dd><dt>緊急輸送</dt><dd>国土数値情報 N10（2024年度、非商用）を自治体境界で切り分けた延長。交通タブの既存集計を災害側へ再掲したもので、交通側にも残している。指定基準は都道府県の地域防災計画に依存し、自治体間比較は指定の手厚さであって道路整備水準そのものではない。記録のない26自治体はデータなし。</dd></dl>
+<p class="note">災害区域・活断層・火山の位置そのものは原典データ（1次データ）。被覆率・種別数、地震確率の自治体平均（標本推定）、距離、震度履歴・降雪の自治体集計は2次データ。</p></aside>
 <div id="main">
   <div id="map"></div>
   <div id="graphView" style="display:none"></div>
@@ -479,6 +544,7 @@ function dataReadyFor(m){
   if (m === 'quake') return typeof window.QUAKE !== 'undefined';
   if (m === 'terrain65') return typeof window.TERRAIN65 !== 'undefined';
   if (m === 'hazard') return typeof window.HAZ !== 'undefined';
+  if (H_MODES.includes(m)) return typeof window.DISASTER_H !== 'undefined';
   return true;
 }
 async function ensureWater(){ await loadData('water'); }
@@ -1396,6 +1462,7 @@ function hazLegendSw(items, note){
 }
 function updateHazard(){
   const hname = $('haz').value;
+  if (DEPTH_DEFS[hname]){ updateDepthHazard(hname); return; }
   const polyMode = $('hazMode').value === 'poly';
   if (unitMode === 'pref'){
     setHazPolyVis('none');
@@ -1519,16 +1586,366 @@ function showHazardPanel(p){
 { const hazSel = $('haz');
   HAZ_NAMES.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; hazSel.appendChild(o); });
   const oo = document.createElement('option'); oo.value = '__hazcount'; oo.textContent = '災害種別数（被覆あり）'; hazSel.appendChild(oo);
+  const og = document.createElement('optgroup'); og.label = '浸水深・盛土（2026-12-17追加）';
+  [['__depth_flood_deep','洪水 浸水深3.0m以上 被覆率 ［2次］'],
+   ['__depth_flood_all','洪水 浸水深ランク別合計 被覆率 ［2次］'],
+   ['__depth_tsunami_deep','津波 浸水深0.5m以上 被覆率 ［2次］'],
+   ['__depth_surge_deep','高潮 浸水深0.5m以上 被覆率 ［2次］'],
+   ['__depth_inland_deep','雨水出水 浸水深0.5m以上 被覆率 ［2次］'],
+   ['__morido_rate','大規模盛土造成地 被覆率 ［2次］']].forEach(([v, t]) => {
+    const o = document.createElement('option'); o.value = v; o.textContent = t; og.appendChild(o); });
+  hazSel.appendChild(og);
   hazSel.value = HAZ_NAMES[0];
 }
 $('haz').addEventListener('change', () => { if (mode === 'hazard'){ updateHazard(); if (lastProps) showHazardPanel(lastProps); } });
 $('hazMode').addEventListener('change', () => { if (mode === 'hazard'){ updateHazard(); if (lastProps) showHazardPanel(lastProps); } });
+[['shelterMetric','shelter',updateShelter,showShelterPanel],['exposureMetric','exposure',updateExposure,showExposurePanel],['suigaiMetric','suigai',updateSuigai,showSuigaiPanel],['infraMetric','infra',updateInfra,showInfraPanel]].forEach(([id, md, upd, panel]) => $(id).addEventListener('change', () => { if (mode === md){ upd(); if (lastProps && unitMode !== 'pref') panel(lastProps); } }));
+$('shelterPts').addEventListener('change', () => { if (mode === 'shelter') updateShelter(); });
+
+// ---------- 災害タブ H群 (2026-12-17 担当A) ----------
+// データ: disaster_h_data.js (window.DISASTER_H) を小タブ選択時に遅延読み込み。
+// 地点: disaster_shelter_pts_1..4.js (避難施設タブで「地点表示」ON時のみ遅延読み込み)
+const H_MODES = ['shelter', 'exposure', 'suigai', 'infra'];
+function ensureHData(){ return loadScriptOnce('disaster_h_data.js'); }
+function hData(){ return window.DISASTER_H || null; }
+const H_SCALE_PCT = { stops: [1, 5, 15, 30, 50, 75], colors: ['#4a1a08', '#8c2d04', '#d94801', '#f16913', '#fd8d3c', '#fdae6b', '#ffffcc'], fmt: v => v + '%' };
+const H_SCALE_COVER = { stops: [30, 50, 70, 85, 95], colors: ['#08306b', '#2171b5', '#4292c6', '#6baed6', '#bdd7e7', '#ffffff'], fmt: v => v + '%' };
+const H_SCALE_N = { stops: [1, 5, 15, 40, 100, 250], colors: ['#08306b', '#08519c', '#2171b5', '#4292c6', '#6baed6', '#bdd7e7', '#ffffff'], fmt: v => fmt(v) };
+const H_SCALE_KM = { stops: [5, 15, 40, 100, 250], colors: ['#08306b', '#08519c', '#2171b5', '#4292c6', '#6baed6', '#ffffff'], fmt: v => fmt(v) + 'km' };
+const H_SCALE_DENS = { stops: [0.1, 0.3, 0.6, 1, 1.8], colors: ['#08306b', '#08519c', '#2171b5', '#4292c6', '#6baed6', '#ffffff'], fmt: v => v + 'km/km²' };
+const H_SCALE_AREA = { stops: [0.01, 0.1, 0.5, 2, 10], colors: ['#4a1a08', '#8c2d04', '#d94801', '#f16913', '#fd8d3c', '#ffffcc'], fmt: v => v + 'km²' };
+const H_SCALE_YEN = { stops: [10000, 100000, 1000000, 10000000, 100000000], colors: ['#4a1a08', '#8c2d04', '#d94801', '#f16913', '#fd8d3c', '#ffffcc'], fmt: v => fmt(v) + '千円' };
+function hLegend(selId, sc, note){
+  let lh = '<b style="margin-right:6px">' + esc(selText(selId)) + '</b>';
+  const bounds = [null, ...sc.stops];
+  for (let i = 0; i < sc.colors.length; i++){
+    const lo = bounds[i], hi = bounds[i + 1];
+    const lb = lo == null ? '~' + sc.fmt(hi) : hi == null ? sc.fmt(lo) + '~' : sc.fmt(lo) + '~' + sc.fmt(hi);
+    lh += '<span class="sw" style="background:' + sc.colors[i] + '"></span><span class="lb">' + lb + '</span>';
+  }
+  lh += '<span class="sw" style="background:' + NODATA + '"></span><span class="lb">データなし・対象外（0とは別）</span>';
+  lh += '<span class="lb">' + note + '</span>';
+  return lh;
+}
+function hChoro(valueOf, sc){
+  if (unitMode === 'pref'){
+    return choroplethPref(pc => hPrefValue(pc, valueOf), sc);
+  }
+  return choropleth(valueOf, sc);
+}
+// 都道府県値: 率・密度は分子分母から再計算できない指標が多いため、
+// ここでは「面積加重平均」ではなく単純な県内自治体値の集計方式を指標ごとに定義する。
+// hPrefValue は現在のモード・指標に応じて hPrefAgg の定義を使う。
+let hPrefAgg = null; // {sum:bool} sum=true は県内合計、false は人口/面積加重不可のため平均
+function hPrefValue(pc, valueOf){
+  const vals = [];
+  for (const f of prefMuni(pc)){
+    const v = valueOf(f.properties.code);
+    if (v != null && !isNaN(v)) vals.push([v, f.properties.area || 0]);
+  }
+  if (!vals.length) return null;
+  if (hPrefAgg && hPrefAgg.sum) return vals.reduce((a, x) => a + x[0], 0);
+  const den = vals.reduce((a, x) => a + x[1], 0);
+  return den ? vals.reduce((a, x) => a + x[0] * x[1], 0) / den : null;
+}
+function hPrefNote(){
+  return unitMode === 'pref'
+    ? '。都道府県表示は' + (hPrefAgg && hPrefAgg.sum ? '県内自治体の合計' : '自治体値を面積で重み付けした近似（分子・分母からの再計算ではない）')
+    : '';
+}
+
+// ----- H1 避難施設 -----
+const SHELTER_FLAGS = ['洪水', '崖崩れ・土石流・地滑り', '高潮', '地震', '津波', '大規模な火事', '内水氾濫', '火山現象'];
+function shelterValue(code){
+  const D = hData(); if (!D) return null;
+  const d = D.shelter[code]; if (!d) return null; // 未公開自治体=データなし
+  const m = $('shelterMetric').value;
+  const pop = (window.POP2020 || {})[code];
+  if (m === 'n_shelter') return d[0];
+  if (m === 'n_emerg') return d[1];
+  if (m === 'cover_shelter') return d[10];
+  if (m === 'cover_emerg') return d[11];
+  if (m === 'per10k') return pop ? Math.round(10000 * d[1] / pop * 100) / 100 : null;
+  if (m.startsWith('flag_')) return d[2 + parseInt(m.slice(5), 10)];
+  if (m.startsWith('overlap_')){
+    const o = D.overlap[code]; if (!o || !o[0]) return null;
+    return Math.round(1000 * o[1 + parseInt(m.slice(8), 10)] / o[0]) / 10;
+  }
+  return null;
+}
+function shelterScale(){
+  const m = $('shelterMetric').value;
+  if (m.startsWith('cover_')) return H_SCALE_COVER;
+  if (m === 'per10k') return { stops: [2, 5, 10, 20, 40], colors: H_SCALE_N.colors, fmt: v => v + '件/万人' };
+  if (m.startsWith('overlap_')) return H_SCALE_PCT;
+  return H_SCALE_N;
+}
+let shelterPtsLoaded = false, shelterPtsLoading = false;
+function ensureShelterPts(){
+  if (shelterPtsLoaded || shelterPtsLoading) return;
+  shelterPtsLoading = true;
+  $('msg').textContent = '避難施設の地点データを読み込んでいます…';
+  [1, 2, 3, 4].reduce((p, i) => p.then(() => loadScriptOnce('disaster_shelter_pts_' + i + '.js')), Promise.resolve())
+    .then(() => {
+      shelterPtsLoaded = true; shelterPtsLoading = false;
+      if (mode === 'shelter') updateShelter();
+    }).catch(err => { shelterPtsLoading = false; $('msg').textContent = err.message; });
+}
+function updateShelterPtsLayer(){
+  const show = mode === 'shelter' && $('shelterPts').checked;
+  if (show && !shelterPtsLoaded){ ensureShelterPts(); return; }
+  if (!map.getSource('shelter-pts')){
+    if (!shelterPtsLoaded) return;
+    const feats = (window.SHELTER_PTS || []).map(p => ({
+      type: 'Feature', properties: { t: p[2] },
+      geometry: { type: 'Point', coordinates: [p[0], p[1]] } }));
+    map.addSource('shelter-pts', { type: 'geojson', data: { type: 'FeatureCollection', features: feats } });
+    map.addLayer({ id: 'shelter-pts', type: 'circle', source: 'shelter-pts',
+      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 1.2, 10, 3, 14, 5],
+        'circle-color': ['match', ['get', 't'], 1, '#ffd43b', '#4dabf7'],
+        'circle-opacity': 0.85, 'circle-stroke-width': 0.4, 'circle-stroke-color': '#0b1220' } });
+  }
+  setVis('shelter-pts', show ? 'visible' : 'none');
+}
+function updateShelter(){
+  const D = hData(); if (!D) return;
+  const m = $('shelterMetric').value;
+  hPrefAgg = { sum: !(m.startsWith('cover_') || m === 'per10k' || m.startsWith('overlap_')) };
+  const sc = shelterScale();
+  const n = hChoro(shelterValue, sc);
+  updateShelterPtsLayer();
+  $('shelterLegend').innerHTML = hLegend('shelterMetric', sc,
+    '国土地理院 指定避難所・指定緊急避難場所データ（2026-12-17取得）。未公開自治体はデータなし（0件ではない）。'
+    + '収容人数は原典CSVに項目がないため未収録。カバー率は500mメッシュ人口（2020年）のうち施設から1km以内の割合［2次］'
+    + '。地点は黄=指定避難所・青=指定緊急避難場所' + hPrefNote());
+  $('msg').textContent = '避難施設（国土地理院・2026-12-17取得）: 値あり ' + n
+    + (unitMode === 'pref' ? ' 都道府県' : ' 市町村（未公開はデータなし）')
+    + '。自治体をクリックすると内訳を表示します';
+}
+function showShelterPanel(p){
+  panelTouched = true;
+  const D = hData();
+  let h = '<h2>' + esc(p.name) + '</h2><div class="sub">' + esc(p.pref) + ' ／ 避難施設</div>'
+    + '<h3>基本情報</h3><table>' + basicInfoRows(p) + '</table>';
+  if (!D){ h += '<p class="empty">データを読み込んでいます…</p>'; $('panel').innerHTML = h; return; }
+  const d = D.shelter[p.code];
+  if (!d){
+    h += '<h3>避難施設</h3><p class="empty">この自治体は国土地理院データで未公開のためデータなしです（0件ではありません）。</p>';
+    $('panel').innerHTML = h; return;
+  }
+  const pop = (window.POP2020 || {})[p.code];
+  h += '<h3>避難施設 <span class="dtag t2">2次</span></h3><table>'
+    + '<tr><td class="k">指定避難所（滞在）</td><td>' + fmt(d[0]) + ' 件</td></tr>'
+    + '<tr><td class="k">指定緊急避難場所（緊急退避）</td><td>' + fmt(d[1]) + ' 件</td></tr>'
+    + SHELTER_FLAGS.map((fl, i) => '<tr><td class="k">緊急避難場所：' + fl + '対応</td><td>' + fmt(d[2 + i]) + ' 件</td></tr>').join('')
+    + '<tr><td class="k">避難所1km圏人口カバー率［2次］</td><td>' + (d[10] == null ? 'データなし' : d[10] + '%') + '</td></tr>'
+    + '<tr><td class="k">緊急避難場所1km圏人口カバー率［2次］</td><td>' + (d[11] == null ? 'データなし' : d[11] + '%') + '</td></tr>'
+    + '<tr><td class="k">緊急避難場所 人口1万人当たり［2次］</td><td>'
+    + (pop ? (Math.round(10000 * d[1] / pop * 100) / 100) + ' 件/万人（人口2020年）' : 'データなし') + '</td></tr></table>';
+  const o = D.overlap[p.code];
+  if (o && o[0]){
+    const names = ['津波浸水想定区域', '高潮浸水想定区域', '雨水出水浸水想定区域', '大規模盛土造成地'];
+    h += '<h3>危険区域内にある避難施設の割合 <span class="dtag t2">2次</span></h3><table>'
+      + names.map((nm, i) => '<tr><td class="k">' + nm + '内</td><td>'
+        + (Math.round(1000 * o[1 + i] / o[0]) / 10) + '%（' + fmt(o[1 + i]) + '/' + fmt(o[0]) + '件）</td></tr>').join('')
+      + '</table><p class="empty note">施設地点が原典区域ポリゴン（A40/A49/A51/A54）内にある割合。洪水・土砂は原典ポリゴンの再走査範囲外のため未算出。区域内にあること自体が不適を意味しない（高層階避難等の指定条件は原典にない）。</p>';
+  }
+  h += '<p class="empty note" style="margin-top:8px">出典: 国土地理院「指定緊急避難場所・指定避難所データ」全国統合CSV（2026-12-17取得）。指定避難所と指定緊急避難場所は別概念で合算していない。政令指定都市は施設座標から行政区へ割当てた2次集計。収容人数は原典CSVに項目がないため未収録。カバー率は2020年500mメッシュ人口の中心点から直線1km以内に施設がある人口の割合で、道路距離ではない。</p>';
+  $('panel').innerHTML = h;
+}
+
+// ----- H3 人口曝露 -----
+const EXPOSURE_KINDS = { flood: '洪水浸水想定区域（想定最大規模）', tsunami: '津波浸水想定区域',
+  surge: '高潮浸水想定区域', inland: '雨水出水浸水想定区域' };
+function exposureValue(code){
+  const D = hData(); if (!D) return null;
+  const [kind, what] = $('exposureMetric').value.split('_');
+  if (!D.exposure[kind]) return null; // 未算出 (洪水は原典再集計が未完了)
+  const e = (D.exposure[kind] || {})[code];
+  if (!e) return 0; // 区域内にメッシュ人口なし=曝露0（区域自体がない場合も含む。注記明記）
+  return what === 'pop' ? e[0] : what === 'pct' ? e[1] : what === 'deeppop' ? e[2] : e[3];
+}
+function updateExposure(){
+  const D = hData(); if (!D) return;
+  const [kind, what] = $('exposureMetric').value.split('_');
+  hPrefAgg = { sum: what === 'pop' || what === 'deeppop' };
+  const sc = what.endsWith('pct') ? H_SCALE_PCT
+    : { stops: [100, 1000, 5000, 20000, 100000], colors: H_SCALE_PCT.colors, fmt: v => fmt(v) + '人' };
+  const n = hChoro(exposureValue, sc);
+  $('exposureLegend').innerHTML = hLegend('exposureMetric', sc,
+    '2020年500mメッシュ人口の中心点が区域ポリゴン内にある人口の合計［2次・推定］。'
+    + '人口2020年×区域指定時点は種別ごとに異なる。値0は区域内メッシュ人口なし（区域なしを含む。津波・高潮・雨水出水は原典ファイルのある都道府県のみで、それ以外は区域なしとして0）' + hPrefNote());
+  $('msg').textContent = '人口曝露「' + EXPOSURE_KINDS[kind] + '」（2020年メッシュ人口・推定）: 値あり ' + n
+    + (unitMode === 'pref' ? ' 都道府県' : ' 市町村') + '。自治体をクリックすると内訳を表示します';
+}
+function showExposurePanel(p){
+  panelTouched = true;
+  const D = hData();
+  let h = '<h2>' + esc(p.name) + '</h2><div class="sub">' + esc(p.pref) + ' ／ 人口曝露</div>'
+    + '<h3>基本情報</h3><table>' + basicInfoRows(p) + '</table>';
+  if (!D){ h += '<p class="empty">データを読み込んでいます…</p>'; $('panel').innerHTML = h; return; }
+  const deepLabel = { flood: 'うち浸水深3.0m以上', tsunami: 'うち浸水深0.5m以上',
+    surge: 'うち浸水深0.5m以上', inland: 'うち浸水深0.5m以上' };
+  h += '<h3>危険区域内人口（推定） <span class="dtag t2">2次</span></h3><table>';
+  for (const kind of Object.keys(EXPOSURE_KINDS)){
+    const e = (D.exposure[kind] || {})[p.code];
+    h += '<tr><td class="k">' + EXPOSURE_KINDS[kind] + '</td><td>'
+      + (!D.exposure[kind] ? 'データなし（未算出）' : e ? fmt(e[0]) + ' 人（' + e[1] + '%）／' + deepLabel[kind] + ' ' + fmt(e[2]) + ' 人（' + e[3] + '%）'
+           : '0 人（区域内メッシュ人口なし）') + '</td></tr>';
+  }
+  h += '</table><p class="empty note">2020年国勢調査500mメッシュ人口（国土数値情報）の中心点が区域ポリゴン内にあるメッシュの人口合計。メッシュ内の分布は考慮しない推定値で、種別同士は重なるため合計できない。人口は2020年、区域の指定時点はデータセットごとに異なる（洪水A31a-24・津波A40-23・高潮A49-23・雨水出水A51-24）。土砂等の曝露は未算出。</p>';
+  $('panel').innerHTML = h;
+}
+
+// ----- H4 水害統計 -----
+function suigaiValue(code){
+  const D = hData(); if (!D) return null;
+  const d = D.suigai[code]; if (!d) return null; // 表にない=被害報告なし（0と断定しない）
+  const m = $('suigaiMetric').value;
+  if (m === 'area') return d[0];
+  if (m === 'houses') return d[1];
+  if (m === 'damage') return d[6];
+  if (m === 'house_rate'){
+    const pop = (window.POP2020 || {})[code];
+    return pop ? Math.round(10000 * d[1] / pop * 100) / 100 : null;
+  }
+  return null;
+}
+function updateSuigai(){
+  const D = hData(); if (!D) return;
+  const m = $('suigaiMetric').value;
+  hPrefAgg = { sum: m !== 'house_rate' };
+  const sc = m === 'area' ? H_SCALE_AREA : m === 'damage' ? H_SCALE_YEN
+    : m === 'house_rate' ? { stops: [1, 5, 20, 100, 500], colors: H_SCALE_PCT.colors, fmt: v => v + '棟/万人' }
+    : { stops: [1, 10, 100, 500, 2000], colors: H_SCALE_PCT.colors, fmt: v => fmt(v) + '棟' };
+  const n = hChoro(suigaiValue, sc);
+  $('suigaiLegend').innerHTML = hLegend('suigaiMetric', sc,
+    '国土交通省 水害統計調査 2023年（令和5年）市区町村別水害被害（表-3）。表に掲載のない自治体は被害報告なしとしてデータなし表示（0と断定しない）。'
+    + '被害額は被害率等の係数による推計を含む。単年のため大規模水害の有無で大きく変動する' + hPrefNote());
+  $('msg').textContent = '水害統計（2023年・市区町村別）: 値あり ' + n
+    + (unitMode === 'pref' ? ' 都道府県' : ' 市町村') + '。自治体をクリックすると内訳を表示します';
+}
+function showSuigaiPanel(p){
+  panelTouched = true;
+  const D = hData();
+  let h = '<h2>' + esc(p.name) + '</h2><div class="sub">' + esc(p.pref) + ' ／ 被災履歴（水害）</div>'
+    + '<h3>基本情報</h3><table>' + basicInfoRows(p) + '</table>';
+  if (!D){ h += '<p class="empty">データを読み込んでいます…</p>'; $('panel').innerHTML = h; return; }
+  const d = D.suigai[p.code];
+  if (!d){
+    h += '<h3>水害被害（2023年）</h3><p class="empty">2023年水害統計調査の市区町村別表に掲載がありません（被害報告なし。0と断定しません）。</p>';
+    $('panel').innerHTML = h; return;
+  }
+  h += '<h3>水害被害（2023年）</h3><table>'
+    + '<tr><td class="k">水害区域面積</td><td>' + d[0] + ' km²</td></tr>'
+    + '<tr><td class="k">被災家屋棟数（計）</td><td>' + fmt(d[1]) + ' 棟</td></tr>'
+    + '<tr><td class="k">うち床下浸水</td><td>' + fmt(d[2]) + ' 棟</td></tr>'
+    + '<tr><td class="k">うち床上浸水</td><td>' + fmt(d[3]) + ' 棟</td></tr>'
+    + '<tr><td class="k">うち半壊</td><td>' + fmt(d[4]) + ' 棟</td></tr>'
+    + '<tr><td class="k">うち全壊・流失</td><td>' + fmt(d[5]) + ' 棟</td></tr>'
+    + '<tr><td class="k">被害額合計（推計含む）</td><td>' + fmt(d[6]) + ' 千円</td></tr></table>'
+    + '<p class="empty note">出典: 国土交通省 水害統計調査 令和5年（2023年）市区町村別水害被害（表-3、e-Stat）。被害額は一般資産・公共土木・公益事業の合計で、被害率等の係数による推計を含む。政令指定都市は行政区単位で公表。</p>';
+  $('panel').innerHTML = h;
+}
+
+// ----- H5/H6 盛土・緊急輸送 -----
+function infraValue(code){
+  const D = hData(); if (!D) return null;
+  const m = $('infraMetric').value;
+  if (m.startsWith('road_')){
+    const d = D.road[code]; if (!d) return null;
+    return m === 'road_km' ? d[0] : m === 'road_dens' ? d[2] : d[1];
+  }
+  const d = D.morido[code];
+  if (!d) return 0; // A54に区域なし（未調査・未公表を含む。注記明記）
+  return m === 'morido_rate' ? d[2] : m === 'morido_area' ? d[1] : d[0];
+}
+function updateInfra(){
+  const D = hData(); if (!D) return;
+  const m = $('infraMetric').value;
+  hPrefAgg = { sum: m !== 'road_dens' && m !== 'morido_rate' };
+  const sc = m === 'road_km' ? H_SCALE_KM : m === 'road_dens' ? H_SCALE_DENS
+    : m === 'morido_rate' ? { stops: [0.1, 0.5, 1, 3, 10], colors: H_SCALE_PCT.colors, fmt: v => v + '%' }
+    : m === 'morido_area' ? H_SCALE_AREA : H_SCALE_N;
+  const n = hChoro(infraValue, sc);
+  $('infraLegend').innerHTML = hLegend('infraMetric', sc,
+    m.startsWith('road_')
+      ? '国土数値情報 N10 緊急輸送道路（2024年度、非商用）を自治体境界で切り分けた延長［2次］。指定基準は都道府県の地域防災計画に依存し、道路整備水準そのものではない。記録のない自治体はデータなし'
+      : '国土数値情報 A54 大規模盛土造成地（2023年版、CC BY 4.0）。地震時の滑動崩落等の素因であり危険度判定ではない。値0は区域なし（調査・公表の進捗差を含む）'
+    + hPrefNote());
+  $('msg').textContent = (m.startsWith('road_') ? '緊急輸送道路（N10・2024年度）' : '大規模盛土造成地（A54・2023年版）')
+    + ': 値あり ' + n + (unitMode === 'pref' ? ' 都道府県' : ' 市町村')
+    + '。自治体をクリックすると内訳を表示します';
+}
+function showInfraPanel(p){
+  panelTouched = true;
+  const D = hData();
+  let h = '<h2>' + esc(p.name) + '</h2><div class="sub">' + esc(p.pref) + ' ／ 緊急輸送・盛土</div>'
+    + '<h3>基本情報</h3><table>' + basicInfoRows(p) + '</table>';
+  if (!D){ h += '<p class="empty">データを読み込んでいます…</p>'; $('panel').innerHTML = h; return; }
+  const r = D.road[p.code], mo = D.morido[p.code];
+  h += '<h3>緊急輸送道路（N10・2024年度） <span class="dtag t2">2次</span></h3>'
+    + (r ? '<table><tr><td class="k">自治体内延長</td><td>' + r[0] + ' km</td></tr>'
+      + '<tr><td class="k">延長密度</td><td>' + r[2] + ' km/km²</td></tr>'
+      + '<tr><td class="k">区間数</td><td>' + fmt(r[1]) + ' 件</td></tr></table>'
+      : '<p class="empty">記録がありません（データなし。0kmと断定しません）。</p>')
+    + '<h3>大規模盛土造成地（A54・2023年版） <span class="dtag t2">2次</span></h3>'
+    + (mo ? '<table><tr><td class="k">箇所数（自治体と交差）</td><td>' + fmt(mo[0]) + ' 箇所</td></tr>'
+      + '<tr><td class="k">区域面積（自治体内）</td><td>' + mo[1] + ' km²</td></tr>'
+      + '<tr><td class="k">被覆率</td><td>' + mo[2] + '%</td></tr>'
+      + '<tr><td class="k">谷埋め型／腹付け型／区分なし</td><td>' + fmt(mo[3]) + '／' + fmt(mo[4]) + '／' + fmt(mo[5]) + ' 箇所</td></tr></table>'
+      : '<p class="empty">A54に区域の記録がありません（未調査・未公表を含むため、盛土がないとは断定しません）。</p>')
+    + '<p class="empty note">緊急輸送道路の指定基準は都道府県計画に依存する。盛土は安全性確認が必要な造成地の概ねの範囲で、直ちに危険な盛土を示すものではない（国土数値情報の注意書き）。交通タブにも緊急輸送道路を掲載しており、災害側は防災の文脈で再掲する。</p>';
+  $('panel').innerHTML = h;
+}
+
+// ----- H2 浸水深ランク別被覆率（災害地域セレクト内） -----
+const DEPTH_DEFS = {
+  __depth_flood_deep: { kind: 'flood', ranks: [2, 3, 4, 5], label: '洪水 浸水深3.0m以上 被覆率' },
+  __depth_flood_all: { kind: 'flood', ranks: [0, 1, 2, 3, 4, 5], label: '洪水 浸水深ランク別合計 被覆率' },
+  __depth_tsunami_deep: { kind: 'tsunami', ranks: [2, 3, 4, 5], label: '津波 浸水深0.5m以上 被覆率' },
+  __depth_surge_deep: { kind: 'surge', ranks: [2, 3, 4, 5], label: '高潮 浸水深0.5m以上 被覆率' },
+  __depth_inland_deep: { kind: 'inland', ranks: [2, 3, 4, 5], label: '雨水出水 浸水深0.5m以上 被覆率' },
+  __morido_rate: { kind: 'morido', ranks: null, label: '大規模盛土造成地 被覆率' },
+};
+function depthValue(code, def){
+  const D = hData(); if (!D) return null;
+  if (def.kind === 'morido'){
+    const d = D.morido[code]; return d ? d[2] : 0;
+  }
+  if (!D.depth[def.kind]) return null; // 未算出
+  const arr = (D.depth[def.kind] || {})[code];
+  if (!arr) return 0;
+  return Math.round(100 * def.ranks.reduce((a, i) => a + (arr[i] || 0), 0)) / 100;
+}
+function updateDepthHazard(hname){
+  const def = DEPTH_DEFS[hname];
+  setHazPolyVis('none');
+  if (!hData()){
+    $('msg').textContent = 'データを読み込んでいます…';
+    ensureHData().then(() => { if (mode === 'hazard') updateHazard(); })
+      .catch(err => { $('msg').textContent = err.message; });
+    return true;
+  }
+  hPrefAgg = { sum: false };
+  const sc = H_SCALE_PCT;
+  const n = hChoro(code => depthValue(code, def), sc);
+  $('hazLegend').innerHTML = hLegend('haz', sc,
+    def.kind === 'morido'
+      ? '国土数値情報 A54（2023年版）。素因であり危険度判定ではない。値0は区域なし（調査・公表進捗差を含む）。災害種別数には含めていない'
+      : '浸水深ランク別区域面積の合計÷自治体面積［2次］。洪水は河川合算の延べ面積で100%を超える場合がある。洪水は原典ランクのまま、津波・高潮・雨水出水は原典表記が都道府県ごとに異なるためランク下限で共通区分へ寄せた（A31a-24／A40-23／A49-23／A51-24）'
+    + hPrefNote());
+  $('msg').textContent = def.label + ': 値あり ' + n
+    + (unitMode === 'pref' ? ' 都道府県' : ' 市町村') + '。自治体をクリックすると内訳を表示します';
+  return true;
+}
 
 // ---------- ビュー切替（大タブ／小タブ） ----------
 const TERRAIN_LAYERS = ['shade','basins','basin-hl','rivers','river-hl','lakes','lake-hl','fault-lines'];
-const VIEW_MAJOR = { hazard:'disaster', quake:'disaster', terrain65:'disaster' };
-const VIEW_HASH = { hazard:'disaster-hazard', quake:'disaster-quake', terrain65:'disaster-detail' };
-const HASH_VIEW = { 'disaster-hazard':'hazard', 'disaster-quake':'quake', 'disaster-detail':'terrain65', 'region-hazard':'hazard', 'nature-quake':'quake', 'nature-terrain65':'terrain65' };
+const VIEW_MAJOR = { hazard:'risk', quake:'risk', terrain65:'risk', exposure:'risk', suigai:'risk', shelter:'prep', infra:'prep' };
+const MID_FIRST = { risk:'hazard', prep:'shelter' };
+const VIEW_HASH = { hazard:'disaster-hazard', quake:'disaster-quake', terrain65:'disaster-detail', exposure:'disaster-exposure', suigai:'disaster-suigai', shelter:'disaster-shelter', infra:'disaster-infra' };
+const HASH_VIEW = { 'disaster-hazard':'hazard', 'disaster-quake':'quake', 'disaster-detail':'terrain65', 'disaster-exposure':'exposure', 'disaster-suigai':'suigai', 'disaster-shelter':'shelter', 'disaster-infra':'infra', 'region-hazard':'hazard', 'nature-quake':'quake', 'nature-terrain65':'terrain65' };
 let mode = 'hazard';
 let pendingMode = null;
 let panelTouched = false;
@@ -1542,6 +1959,10 @@ const PANEL_PLACEHOLDER = {
   quake: '地図上の自治体をクリックすると、ここに基本情報と、30年震度6弱以上確率（推定）と最寄り活断層までの距離が表示されます。',
   hazard: '地図上の自治体をクリックすると、ここに基本情報と、災害10種の被覆率の内訳が表示されます。',
   terrain65: '地図上の自治体をクリックすると、ここに基本情報と、降雪・地震震度履歴・火山の内訳が表示されます。',
+  shelter: '地図上の自治体をクリックすると、ここに基本情報と、指定避難所・指定緊急避難場所の内訳が表示されます。',
+  exposure: '地図上の自治体をクリックすると、ここに基本情報と、危険区域内人口（推定）の内訳が表示されます。',
+  suigai: '地図上の自治体をクリックすると、ここに基本情報と、2023年水害被害の内訳が表示されます。',
+  infra: '地図上の自治体をクリックすると、ここに基本情報と、緊急輸送道路・大規模盛土造成地の内訳が表示されます。',
   use: '地図上の自治体をクリックすると、ここに基本情報と、土地利用の用途構成・指標が表示されます。',
   did: '地図上の自治体をクリックすると、ここに基本情報と、DID（人口集中地区）の内訳が表示されます。',
   koji: '地図上の自治体をクリックすると、ここに地価公示の集計と地点一覧が表示されます。ズーム10以上にすると個々の地点が表示され、地点をクリックすると詳細が出ます。',
@@ -1556,6 +1977,10 @@ function showPanelFor(p){
   else if (mode === 'geo') showGeoPanel(p);
   else if (mode === 'quake') showQuakePanel(p);
   else if (mode === 'terrain65') showTerrain65Panel(p);
+  else if (mode === 'shelter') showShelterPanel(p);
+  else if (mode === 'exposure') showExposurePanel(p);
+  else if (mode === 'suigai') showSuigaiPanel(p);
+  else if (mode === 'infra') showInfraPanel(p);
   else if (mode === 'use') showLandusePanel(p, 'use');
   else if (mode === 'did') showLandusePanel(p, 'did');
   else showLpMuni(p);
@@ -1582,8 +2007,8 @@ function rebuildLuMetricOptions(){
 function setMode(m){
   if (!VIEW_MAJOR[m]) m = 'hazard';
   mode = m;
-  if (unitMode === 'pref' && !['hazard','quake','terrain65'].includes(m)) restoreUnit();
-  document.querySelectorAll('#tabs a[data-major]').forEach(a => a.classList.toggle('active', a.dataset.major === VIEW_MAJOR[m]));
+  if (unitMode === 'pref' && !['hazard','quake','terrain65','shelter','exposure','suigai','infra'].includes(m)) restoreUnit();
+  document.querySelectorAll('#midtabs a[data-mid]').forEach(a => a.classList.toggle('active', a.dataset.mid === VIEW_MAJOR[m]));
   document.querySelectorAll('#subtabs [data-subgroup]').forEach(g => g.style.display = g.dataset.subgroup === VIEW_MAJOR[m] ? '' : 'none');
   document.querySelectorAll('#subtabs a[data-view]').forEach(a => a.classList.toggle('active', a.dataset.view === m));
   $('ctlHaz').style.display = m === 'hazard' ? '' : 'none';
@@ -1594,6 +2019,10 @@ function setMode(m){
   $('ctlGeo').style.display = m === 'geo' ? '' : 'none';
   $('ctlQuake').style.display = m === 'quake' ? '' : 'none';
   $('ctlTerrain65').style.display = m === 'terrain65' ? '' : 'none';
+  $('ctlShelter').style.display = m === 'shelter' ? '' : 'none';
+  $('ctlExposure').style.display = m === 'exposure' ? '' : 'none';
+  $('ctlSuigai').style.display = m === 'suigai' ? '' : 'none';
+  $('ctlInfra').style.display = m === 'infra' ? '' : 'none';
   $('ctlLanduse').style.display = (m === 'use' || m === 'did') ? '' : 'none';
   $('ctlLandprice').style.display = (m === 'koji' || m === 'chosa') ? '' : 'none';
   $('didChkWrap').style.display = m === 'did' ? '' : 'none';
@@ -1604,7 +2033,7 @@ function setMode(m){
   else if (!lastProps && !panelTouched) $('panel').innerHTML = `<div class="empty">${PANEL_PLACEHOLDER[m]}</div>`;
   if (!map.isStyleLoaded()){ pendingMode = m; return; }
   pendingMode = null;
-  const ensure = m === 'hazard' ? ensureHazData() : m === 'water' ? ensureWater() : (m === 'use' || m === 'did') ? ensureLanduse() : (m === 'koji' || m === 'chosa') ? ensureLpYear(lpYear, false) : m === 'elev' ? ensureElevCluster() : m === 'cons' ? loadData('conservation') : m === 'climate' ? loadData('climate') : m === 'geo' ? Promise.all([loadData('geology'), loadData('soil')]) : m === 'quake' ? loadData('quake') : m === 'terrain65' ? loadData('terrain65') : Promise.resolve();
+  const ensure = m === 'hazard' ? ensureHazData() : m === 'water' ? ensureWater() : (m === 'use' || m === 'did') ? ensureLanduse() : (m === 'koji' || m === 'chosa') ? ensureLpYear(lpYear, false) : m === 'elev' ? ensureElevCluster() : m === 'cons' ? loadData('conservation') : m === 'climate' ? loadData('climate') : m === 'geo' ? Promise.all([loadData('geology'), loadData('soil')]) : m === 'quake' ? loadData('quake') : m === 'terrain65' ? loadData('terrain65') : H_MODES.includes(m) ? ensureHData() : Promise.resolve();
   if (!dataReadyFor(m)) $('msg').textContent = 'データを読み込んでいます…';
   ensure.then(() => {
     if (mode !== m) return;
@@ -1618,6 +2047,7 @@ function setMode(m){
 function applyModeToMap(m){
   if (!map.isStyleLoaded()){ pendingMode = m; return; }
   if (m !== 'hazard') setHazPolyVis('none');
+  if (m !== 'shelter' && map.getLayer && map.getLayer('shelter-pts')) setVis('shelter-pts', 'none');
   pendingMode = null;
   for (const id of TERRAIN_LAYERS) setVis(id, 'none');
   const isLp = (m === 'koji' || m === 'chosa');
@@ -1653,6 +2083,15 @@ function applyModeToMap(m){
     setVis('fault-lines', 'none');
     map.setPaintProperty('muni-line', 'line-opacity', 0.55);
     updateHazard();
+  } else if (H_MODES.includes(m)){
+    map.setTerrain(null);
+    setVis('shade', 'none');
+    setVis('fault-lines', 'none');
+    map.setPaintProperty('muni-line', 'line-opacity', 0.55);
+    if (m === 'shelter') updateShelter();
+    else if (m === 'exposure') updateExposure();
+    else if (m === 'suigai') updateSuigai();
+    else updateInfra();
   } else if (m === 'climate' || m === 'geo' || m === 'quake' || m === 'terrain65'){
     map.setTerrain(null);
     setVis('shade', 'none');
@@ -1689,7 +2128,7 @@ function initialMode(){
 window.addEventListener('hashchange', () => { const v = HASH_VIEW[location.hash.replace('#', '')]; if (v && v !== mode) setMode(v); });
 // タブはクリックで直接切り替える（ハッシュ変化だけに頼らない）
 document.querySelectorAll('#subtabs a[data-view]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); setMode(a.dataset.view); }));
-document.querySelectorAll('#tabs a[data-major]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); setMode({ disaster:'hazard' }[a.dataset.major]); }));
+document.querySelectorAll('#midtabs a[data-mid]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); setMode(MID_FIRST[a.dataset.mid]); }));
 // スタイル読み込み中に保留された切り替えは、読み込みが落ち着いた時点で必ず反映する
 map.on('idle', () => { if (pendingMode) setMode(pendingMode); });
 
@@ -1952,6 +2391,19 @@ function prefCurrentInfo(pc){
     const unit = m === 'tkcount' ? ' 件' : m === 'tkarea' ? ' ha' : m === 'volcdist' ? ' km' : m === 'qcount5' ? ' 回（自治体別回数の合計）' : m === 'qmax' ? '' : '%';
     return { label: selText('terrain65Metric'), text: fmtPrefVal(v, m === 'tkarea' || m === 'volcdist' ? 1 : 2) + unit,
       note: '標高帯・傾斜地居住率はメッシュ人口で重み付け、地形割合・積雪メッシュは面積×被覆率で重み付けした近似値です。特定植物群落は合計、最大震度は県内最大、最寄り活火山までの距離は県内最小です。震度5弱以上の回数は自治体別回数の合計で、同一地震が複数自治体で観測されると重複計上されます。' };
+  }
+  if (H_MODES.includes(mode)){
+    const selId = { shelter:'shelterMetric', exposure:'exposureMetric', suigai:'suigaiMetric', infra:'infraMetric' }[mode];
+    const fn = { shelter:shelterValue, exposure:exposureValue, suigai:suigaiValue, infra:infraValue }[mode];
+    const v = hPrefValue(pc, fn);
+    return { label: selText(selId), text: v == null ? 'データなし' : fmtPrefVal(Math.round(v * 100) / 100, 2),
+      note: '都道府県表示は' + (hPrefAgg && hPrefAgg.sum ? '県内自治体の合計' : '自治体値を面積で重み付けした近似値（分子・分母からの再計算ではない）') + 'です。定義・出典は凡例と「データについて」を参照してください。' };
+  }
+  if (mode === 'hazard' && DEPTH_DEFS[$('haz').value]){
+    const def = DEPTH_DEFS[$('haz').value];
+    const v = hPrefValue(pc, code => depthValue(code, def));
+    return { label: def.label, text: v == null ? 'データなし' : fmtPrefVal(Math.round(v * 100) / 100, 2) + '%',
+      note: '都道府県表示は自治体被覆率を面積で重み付けした近似値です。' };
   }
   if (mode === 'hazard'){
     const v = hazardPrefValue(pc), isCount = $('haz').value === '__hazcount';
@@ -2928,7 +3380,7 @@ document.getElementById('docsOverlay').addEventListener('click', closeDocs);
 </style>
 <script>
 window.DTAG_REG = {"降雪量平年値（最寄り気象官署）": {"t": 2, "def": "気象庁2020年平年値（1991〜2020年）の降雪量年合計。最寄り気象官署157地点の値で自治体内の値ではない"}, "長期積雪（根雪）期間（最寄り気象官署）": {"t": 2, "def": "最寄り気象官署の長期積雪初日から終日までの日数（平年値1991〜2020年）。平年値がある官署は36地点のみ"}, "2月最深積雪（メッシュ平年値）": {"t": 2, "def": "G02平年値メッシュ2022年版の2月最深積雪を面積加重。少雪地域は平年値未作成でデータなし"}, "1月最深積雪（メッシュ平年値）": {"t": 2, "def": "G02平年値メッシュ2022年版の1月最深積雪を面積加重。少雪地域は平年値未作成でデータなし"}, "過去の最大震度": {"t": 2, "def": "1961〜2024年に自治体内の震度観測点で観測された最大震度（気象庁震度データ）。1996年9月以前の震度5・6は5弱・6弱に寄せる"}, "震度5弱以上の回数": {"t": 2, "def": "1961〜2024年に自治体内観測点で震度5弱以上を観測した地震の回数。観測点なし自治体はデータなし"}, "最寄り活火山までの距離": {"t": 2, "def": "自治体境界から気象庁活火山リスト（座標あり117件）の最寄り火山までの最短距離"}, "20km以内の活火山数": {"t": 2, "def": "自治体境界から20km以内にある活火山の数（副火口等の重複を含む）"}, "30年震度6弱以上確率（自治体平均・推定）": {"t": 2, "def": "J-SHIS確率論的地震動予測地図2024年版（平均ケース・全地震）の250mメッシュ値を自治体内標本点で照会し平均した推定値"}, "30年震度6弱以上確率（標本最大）": {"t": 2, "def": "J-SHIS 2024年版の自治体内標本点における30年震度6弱以上確率の最大値"}, "確率26%以上の標本割合": {"t": 2, "def": "J-SHIS 2024年版の自治体内標本点のうち30年震度6弱以上確率が26%以上の割合"}, "最寄り活断層までの距離": {"t": 2, "def": "自治体境界からJ-SHIS主要活断層帯・その他の活断層の震源断層モデル上端までの最短距離（地表トレースまでの距離ではない）"}, "災害種別数（被覆あり）": {"t": 2, "def": "災害10種のうち被覆率>0の種別数。区域の指定時点はデータセットごとに異なる"}, "被覆率": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）"}, "面積": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積（按分集計）"}, "行政区域塗り（被覆率）": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）"}, "地域ポリゴン": {"t": 1, "def": "原典ポリゴンをそのまま表示"}, "洪水浸水想定区域": {"t": 2, "def": "区域ポリゴンと自治体境界の交差面積÷自治体面積×100（被覆率。区域の指定時点はデータセットごとに異なる）"}, "土砂災害警戒区域": {"t": 2, "def": "区域ポリゴンと自治体境界の交差面積÷自治体面積×100（被覆率。区域の指定時点はデータセットごとに異なる）"}, "土砂災害特別警戒区域": {"t": 2, "def": "区域ポリゴンと自治体境界の交差面積÷自治体面積×100（被覆率。区域の指定時点はデータセットごとに異なる）"}, "津波浸水想定区域": {"t": 2, "def": "区域ポリゴンと自治体境界の交差面積÷自治体面積×100（被覆率。区域の指定時点はデータセットごとに異なる）"}, "高潮浸水想定区域": {"t": 2, "def": "区域ポリゴンと自治体境界の交差面積÷自治体面積×100（被覆率。区域の指定時点はデータセットごとに異なる）"}, "地すべり防止区域": {"t": 2, "def": "区域ポリゴンと自治体境界の交差面積÷自治体面積×100（被覆率。区域の指定時点はデータセットごとに異なる）"}, "急傾斜地崩壊危険区域": {"t": 2, "def": "区域ポリゴンと自治体境界の交差面積÷自治体面積×100（被覆率。区域の指定時点はデータセットごとに異なる）"}, "災害危険区域": {"t": 2, "def": "区域ポリゴンと自治体境界の交差面積÷自治体面積×100（被覆率。区域の指定時点はデータセットごとに異なる）"}, "砂防指定地": {"t": 2, "def": "区域ポリゴンと自治体境界の交差面積÷自治体面積×100（被覆率。区域の指定時点はデータセットごとに異なる）"}, "雨水出水浸水想定区域": {"t": 2, "def": "区域ポリゴンと自治体境界の交差面積÷自治体面積×100（被覆率。区域の指定時点はデータセットごとに異なる）"}};
-window.DTAG_PRIMARY = ["haz", "hazMode", "quakeMetric", "terrain65Metric"];
+window.DTAG_PRIMARY = ["haz", "hazMode", "quakeMetric", "terrain65Metric", "shelterMetric", "exposureMetric", "suigaiMetric", "infraMetric"];
 (function(){
   function stripSuffix(t){return t.replace(/ ［[12]次］$/,'').trim();}
   function dtagVisible(el){var n=el;while(n&&n!==document.body){if(n.style&&n.style.display==='none')return false;n=n.parentElement;}return true;}
@@ -3394,7 +3846,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="ui_common.js?v=20261217"></script>
+<script src="ui_common.js?v=20261217b"></script>
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261217";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </body>
 </html>

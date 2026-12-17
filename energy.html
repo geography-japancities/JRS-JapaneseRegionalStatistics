@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261217">
+<link rel="stylesheet" href="css/common.css?v=20261217b">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7}
@@ -119,7 +119,7 @@ html,body{height:100dvh;overflow:hidden}
 </head>
 <body>
 <nav id="tabs"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html" class="active">エネルギー・発電</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a></nav>
-<nav id="midtabs"><a href="#" data-mid="gen" class="active">発電・導入</a><a href="#" data-mid="cons">消費・CO2・インフラ</a></nav><nav id="subtabs"><span data-subgroup="energy" data-mid="gen"><a href="#energy-sol" data-view="sol" class="active">太陽光発電</a><a href="#energy-fit" data-view="fit">再エネ導入（FIT/FIP）</a><a href="#energy-power" data-view="power">発電施設（バイオマス）</a><a href="#energy-p03" data-view="p03">発電施設・全種別</a><a href="#energy-demand" data-view="demand">発電・需要実績</a><a href="#energy-self" data-view="self">再エネ比率・自給率</a><a href="#energy-repos" data-view="repos">導入ポテンシャル</a></span><span data-subgroup="energy" data-mid="cons" style="display:none"><a href="#energy-co2" data-view="co2">CO2排出量・部門別</a><a href="#energy-hhco2" data-view="hhco2">家庭CO2</a><a href="#energy-consumption" data-view="consumption">エネルギー消費・推計</a><a href="#energy-smallhydro" data-view="smallhydro">小水力・地熱</a><a href="#energy-secondary" data-view="secondary">2次指標</a><a href="#energy-grid" data-view="grid">送配電・電力エリア</a></span></nav><script src="energy_extra.js?v=20261217"></script><script>document.querySelectorAll("#midtabs a[data-mid]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();document.querySelectorAll("#midtabs a[data-mid]").forEach(function(x){x.classList.toggle("active",x===a)});document.querySelectorAll("#subtabs [data-mid]").forEach(function(g){g.style.display=g.dataset.mid===a.dataset.mid?"":"none"});});});</script>
+<nav id="midtabs"><a href="#" data-mid="gen" class="active">発電・導入</a><a href="#" data-mid="cons">消費・CO2・インフラ</a></nav><nav id="subtabs"><span data-subgroup="energy" data-mid="gen"><a href="#energy-sol" data-view="sol" class="active">太陽光発電</a><a href="#energy-fit" data-view="fit">再エネ導入（FIT/FIP）</a><a href="#energy-power" data-view="power">発電施設（バイオマス）</a><a href="#energy-p03" data-view="p03">発電施設・全種別</a><a href="#energy-demand" data-view="demand">発電・需要実績</a><a href="#energy-self" data-view="self">再エネ比率・自給率</a><a href="#energy-repos" data-view="repos">導入ポテンシャル</a></span><span data-subgroup="energy" data-mid="cons" style="display:none"><a href="#energy-co2" data-view="co2">CO2排出量・部門別</a><a href="#energy-hhco2" data-view="hhco2">家庭CO2</a><a href="#energy-consumption" data-view="consumption">エネルギー消費・推計</a><a href="#energy-smallhydro" data-view="smallhydro">小水力・地熱</a><a href="#energy-secondary" data-view="secondary">2次指標</a><a href="#energy-grid" data-view="grid">送配電・電力エリア</a></span></nav><script src="energy_extra.js?v=20261217b"></script><script>document.querySelectorAll("#midtabs a[data-mid]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();document.querySelectorAll("#midtabs a[data-mid]").forEach(function(x){x.classList.toggle("active",x===a)});document.querySelectorAll("#subtabs [data-mid]").forEach(function(g){g.style.display=g.dataset.mid===a.dataset.mid?"":"none"});});});</script>
 <div id="bar"><span class="ctl" id="unitWrap">表示単位 <select id="unitSel"><option value="muni">市区町村</option><option value="pref">都道府県</option></select></span>
   <span class="ctl" id="ctlWater" style="display:none">
     <label><input type="checkbox" id="showRivers" checked> 河川（水系で色分け）</label>
@@ -345,12 +345,17 @@ let extraLoadPromise = null, extraLoadError = null;
 function ensureExtra(){
   if (window.LANDUSE_EXTRA) return Promise.resolve();
   if (!extraLoadPromise){
-    extraLoadPromise = Promise.all([loadFileB28('landuse_extra_data.js'), loadFileB28('landuse_dev_data.js')]).then(() => {
+    // 太陽光(sol)に必要なのは landuse_extra_data.js のみ。devデータは補助なので
+    // 無くても太陽光タブを落とさない（失敗は握って補助表示だけ諦める）
+    ensureDev().catch(() => {});
+    extraLoadPromise = loadFileB28('landuse_extra_data.js').then(() => {
+      if (!window.LANDUSE_EXTRA) throw new Error('landuse_extra_data.js は読み込めましたが中身が旧版・別ファイルの可能性があります（LANDUSE_EXTRA がありません）。最新のzipを一番最後に展開し直してください。');
+      extraLoadError = null;
       if (EXTRA_MODES.includes(mode)){
         updateLanduse();
         if (lastProps){ if (unitMode === 'pref') showPrefPanel(lastProps); else showPanelFor(lastProps); }
       }
-    }).catch(err => { extraLoadError = err; $('msg').textContent = err.message; throw err; });
+    }).catch(err => { extraLoadError = err; extraLoadPromise = null; $('msg').textContent = 'エラー: ' + err.message + ' 対処: 最新のzipを公開フォルダへ一番最後に展開し、Ctrl+F5で再読み込みしてください。'; throw err; });
   }
   return extraLoadPromise;
 }
@@ -1793,15 +1798,17 @@ const _powerScriptP = {};
 function loadScriptOnceE(file){
   if (!_powerScriptP[file]) _powerScriptP[file] = new Promise((res, rej) => {
     const sc = document.createElement('script');
-    sc.src = file;
+    sc.src = file + '?v=20261217b';
     sc.onload = () => res();
-    sc.onerror = () => rej(new Error('データファイル ' + file + ' が見つかりません。HTMLと同じフォルダに置いてください。'));
+    sc.onerror = () => { delete _powerScriptP[file]; rej(new Error('データファイル ' + file + ' が見つかりません。HTMLと同じフォルダに置いてください（最新のzipを一番最後に展開し、Ctrl+F5）。')); };
     document.head.appendChild(sc);
   });
   return _powerScriptP[file];
 }
 function ensurePower(){
-  return Promise.all([loadScriptOnceE('region_data_facility.js'), loadScriptOnceE('pop2020.js')]);
+  return Promise.all([loadScriptOnceE('region_data_facility.js'), loadScriptOnceE('pop2020.js')]).then(() => {
+    if (!window.FAC) throw new Error('region_data_facility.js は読み込めましたが中身が旧版・別ファイルの可能性があります（FAC がありません）。最新のzipを一番最後に展開し直してください。');
+  });
 }
 function powerCount(code){
   const e = ((window.FAC || {})[code] || {})[POWER_FI];
@@ -2054,9 +2061,11 @@ function rebuildLuMetricOptions(){
   const defM = { use: 'share_建物用地', did: 'did_pop', ff: 'ff_abandoned_rate', urbvac: 'urb_plan_rate', sol: 'sol_cap_density' }[mode];
   selM.value = list.some(x => x.v === cur) ? cur : (list.some(x => x.v === defM) ? defM : list[0].v);
 }
+const ENERGY_EXTRA_MODES = ['fit','p03','demand','self','repos','smallhydro','co2','hhco2','consumption','secondary','grid'];
 function setMode(m){
   if (!VIEW_MAJOR[m]) m = 'sol';
   mode = m;
+  try { const hh0 = '#' + VIEW_HASH[m]; if (location.hash !== hh0) history.replaceState(null, '', hh0); } catch (e) {}
   if (unitMode === 'pref' && !(m === 'power' || m === 'use' || m === 'did' || EXTRA_MODES.includes(m) || (window.EnergyExtra && EnergyExtra.isMode(m)))) restoreUnit();
   if (window.EnergyExtra && !EnergyExtra.isMode(m)) EnergyExtra.deactivate();
   $('ctlPower').style.display = m === 'power' ? '' : 'none';
@@ -2076,7 +2085,9 @@ function setMode(m){
   else if (!lastProps && !panelTouched) $('panel').innerHTML = `<div class="empty">${PANEL_PLACEHOLDER[m]}</div>`;
   if ((typeof map==='undefined' || !map.isStyleLoaded()) && !(window.EnergyExtra && EnergyExtra.isMode(m))){ pendingMode = m; return; }
   pendingMode = null;
-  const ensure = (window.EnergyExtra && EnergyExtra.isMode(m)) ? EnergyExtra.activate(m) : m === 'power' ? ensurePower() : m === 'water' ? ensureWater() : m === 'did' ? Promise.all([ensureLanduse(), ensureDev()]) : m === 'use' ? ensureLanduse() : EXTRA_MODES.includes(m) ? ensureExtra() : (m === 'koji' || m === 'chosa') ? ensureLpYear(lpYear, false) : Promise.resolve();
+  const ensure = (window.EnergyExtra && EnergyExtra.isMode(m)) ? EnergyExtra.activate(m)
+    : ENERGY_EXTRA_MODES.includes(m) ? Promise.reject(new Error('energy_extra.js が読み込めていません（ファイル不足か旧版HTMLとの組み合わせ）。最新のzipを公開フォルダへ一番最後に展開し、Ctrl+F5で再読み込みしてください。'))
+    : m === 'power' ? ensurePower() : m === 'water' ? ensureWater() : m === 'did' ? Promise.all([ensureLanduse(), ensureDev()]) : m === 'use' ? ensureLanduse() : EXTRA_MODES.includes(m) ? ensureExtra() : (m === 'koji' || m === 'chosa') ? ensureLpYear(lpYear, false) : Promise.resolve();
   if (!dataReadyFor(m)) $('msg').textContent = 'データを読み込んでいます…';
   ensure.then(() => {
     if (mode !== m) return;
@@ -2085,10 +2096,11 @@ function setMode(m){
     if (m === 'water') ensureWaterGeo();
     if (m === 'did') ensureDidGeo();
     if (m === 'koji' || m === 'chosa') ensurePoints();
-  }).catch(err => { $('msg').textContent = err.message; });
+  }).catch(err => { if (mode === m) { $('msg').textContent = 'エラー: ' + err.message; if (!window.EnergyExtra && ENERGY_EXTRA_MODES.includes(m)) $('panel').innerHTML = '<div class="empty">この小タブを表示できませんでした。<br>' + esc(err.message) + '</div>'; } });
 }
 function applyModeToMap(m){
   if (window.EnergyExtra && EnergyExtra.isMode(m)){ EnergyExtra.refresh(); return; }
+  if (ENERGY_EXTRA_MODES.includes(m)) return; // 未読込エラーは setMode 側で表示済み。地価表示へ落とさない
   if (typeof map==='undefined' || !map.isStyleLoaded()){ pendingMode = m; return; }
   if (m !== 'power') setVis('power-points', 'none');
   if (window.EnergyExtra && EnergyExtra.isMode(m)){ map.setTerrain(null); map.setPaintProperty('muni-line', 'line-opacity', 0.55); EnergyExtra.refresh(); return; }
@@ -2187,9 +2199,9 @@ $('lpSrc').addEventListener('change', updateLandprice);
 $('lpMetric').addEventListener('change', updateLandprice);
 $('lpYear').addEventListener('change', e => setLpYear(parseInt(e.target.value, 10)));
 $('elevMetric').addEventListener('change', updateElev);
-map.on('load', () => { setMode(pendingMode || initialMode()); });
+map.on('load', () => { setMode(pendingMode || (mode && mode !== 'sol' ? mode : initialMode())); });
 // タイル取得失敗等で load が来ない場合の保険: 操作UIだけ先に初期モードへ合わせる
-(function forceInitialMode(n){ setTimeout(() => { if (map.isStyleLoaded() && (pendingMode || /読み込/.test(document.querySelector('#msg').textContent))) setMode(pendingMode || initialMode()); if (n < 10) forceInitialMode(n + 1); }, 3000); })(0);
+(function forceInitialMode(n){ setTimeout(() => { if (map.isStyleLoaded() && pendingMode) setMode(pendingMode); if (n < 10) forceInitialMode(n + 1); }, 3000); })(0);
 map.on('zoom', () => {
   if (mode === 'koji' || mode === 'chosa') $('msg').textContent = map.getZoom() >= 10 ? '地点を表示中です。地点をクリックすると詳細が出ます。' : '自治体をクリックすると地価の内訳を表示します。ズーム10以上で地点が表示されます。';
 });
@@ -2219,7 +2231,7 @@ map.on('mouseleave', 'muni-fill', () => map.getCanvas().style.cursor = '');
 // ---------- バッチ28: 都道府県表示 ----------
 let unitMode = 'muni', prefReady = false, PREF_ELEV = null;
 const _pfP = {};
-function loadFileB28(f){ if (!_pfP[f]) _pfP[f] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = f; s.onload = res; s.onerror = () => rej(new Error('データファイル ' + f + ' が見つかりません。HTMLと同じフォルダに置いてください。')); document.head.appendChild(s); }); return _pfP[f]; }
+function loadFileB28(f){ if (!_pfP[f]) _pfP[f] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = f + '?v=20261217b'; s.onload = res; s.onerror = () => { delete _pfP[f]; rej(new Error('データファイル ' + f + ' が見つかりません。HTMLと同じフォルダに置いてください（最新のzipを一番最後に展開し、Ctrl+F5）。')); }; document.head.appendChild(s); }); return _pfP[f]; }
 function restoreUnit(){ unitMode = 'muni'; const us = $('unitSel'); if (us) us.value = 'muni'; lastProps = null; if (map.getSource('muni')) map.getSource('muni').setData(GJ); }
 async function setUnit(u){
   if (u === unitMode) return;
@@ -2236,6 +2248,7 @@ async function setUnit(u){
 
 function buildPrefData(){ /* landuse/DID は PREF_STATS を直接参照する */ }
 function refreshAfterUnit(){
+  if (window.EnergyExtra && EnergyExtra.isMode(mode)){ EnergyExtra.refresh(); return; }
   if (mode === 'power'){ updatePower(); return; }
   updateLanduse(); updateDidLayer();
 }
@@ -3899,7 +3912,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="ui_common.js?v=20261217"></script>
+<script src="ui_common.js?v=20261217b"></script>
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261217";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </body>
 </html>
