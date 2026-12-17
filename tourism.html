@@ -136,10 +136,11 @@ html,body{height:100dvh;overflow:hidden}
 </head>
 <body>
 <nav id="tabs"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html" class="active">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a></nav>
-<nav id="subtabs"><span data-subgroup="tourism"><a href="#tourism-spot" data-view="tourism-spot" class="active">観光地</a></span></nav>
+<nav id="midtabs"><a href="#tourism-stay" data-mid="demand" class="active">来訪・宿泊</a><a href="#tourism-culture" data-mid="resource">観光資源・文化財</a><a href="#tourism-capacity" data-mid="supply">宿泊容量・受入</a></nav>
+<nav id="subtabs"><span data-subgroup="tourism" data-mid="demand"><a href="#tourism-stay" data-view="stay" class="active">宿泊者数</a><a href="#tourism-irikomi" data-view="irikomi">観光入込客・観光消費</a><a href="#tourism-inbound" data-view="inbound">インバウンド</a></span><span data-subgroup="tourism" data-mid="resource" style="display:none"><a href="#tourism-culture" data-view="culture">文化財</a><a href="#tourism-heritage" data-view="heritage">世界遺産・日本遺産</a><a href="#tourism-resource" data-view="resource">観光資源・地域資源</a><a href="#tourism-onsen" data-view="onsen">温泉</a><a href="#tourism-park" data-view="park">自然公園・祭り・水浴場</a></span><span data-subgroup="tourism" data-mid="supply" style="display:none"><a href="#tourism-capacity" data-view="capacity">宿泊容量</a><a href="#tourism-michi" data-view="michi">道の駅・案内所</a><a href="#tourism-dmo" data-view="dmo">観光圏・DMO</a></span></nav>
 <div id="bar"></div>
 <div id="docsOverlay"></div>
-<aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><p class="note">出典・ライセンス・計算式・抽出方法・指標の注意点をまとめています。</p>
+<aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><div class="ksj-source-block" style="border:1px solid #888;border-radius:6px;padding:8px 12px;margin:8px 0"><strong>国土数値情報の出典</strong><br>出典：国土交通省国土数値情報ダウンロードサイト（<a href="https://nlftp.mlit.go.jp/ksj/index.html" target="_blank" rel="noopener">https://nlftp.mlit.go.jp/ksj/index.html</a>）<br>本ページの集計・地図は「国土数値情報（各データ）」（国土交通省）（各データの個別ページURL）を加工して作成しています。使用データセット・使用版・使用許諾条件（非商用データを含む）の一覧は<a href="sources.html">出典一覧（国土数値情報）</a>にまとめています。非商用データは非商用目的のみの利用です。</div><p class="note">出典・ライセンス・計算式・抽出方法・指標の注意点をまとめています。</p>
 <h3>共通</h3><dl><dt>自治体</dt><dd>2020年国勢調査時点の市区町村（1,896件）が集計単位。面積は自治体マスターの公式面積。</dd><dt>年代の混在</dt><dd>観光系の国土数値情報はデータセットごとに最新版の年度が異なり（2010〜2022年度）、統一できる版が存在しないため、各データセットの最新版を採用し、年度はデータ名に明記している。</dd><dt>データ</dt><dd>国土交通省「国土数値情報ダウンロードサービス」のデータセットを利用。いずれも非商用ライセンス。</dd></dl>
 <h3>観光地</h3><dl>
 <dt>都道府県指定文化財（P32・2014年版）</dt><dd>都道府県指定の文化財の地点（19,336件）。東京・奈良・大分は原典で全件非公開のためファイル自体が存在せず、この3都県の文化財は含まれない。博物館収蔵品は収蔵先の地点に打たれている場合がある。</dd>
@@ -219,12 +220,13 @@ function loadScript(src) { return new Promise((res, rej) => { const s = document
 function ensureStats() { if (window.TOURISM) return Promise.resolve(); if (!dataPromises.stats) dataPromises.stats = loadScript('tourism_data_stats.js'); return dataPromises.stats; }
 function ensurePoints(key) { if (window['TOURISM_POINTS_' + key]) return Promise.resolve(); const id = 'pts_' + key; if (!dataPromises[id]) dataPromises[id] = loadScript('tourism_points_' + key + '.js'); return dataPromises[id]; }
 async function draw() {
+  if (window.__tourismExtra && window.__tourismExtra.isExtra(curDs)) return window.__tourismExtra.draw();
   const seq = ++drawSeq;
   try { await ensureStats(); } catch (e) { if (seq === drawSeq) $('msg').textContent = e.message; return; }
   if (seq !== drawSeq) return;
   if (curDs === 'stay_mesh' && !window.POP2020){ try { await loadScript('pop2020.js'); } catch (e) { if (seq === drawSeq) $('msg').textContent = e.message; return; } if (seq !== drawSeq) return; }
   if (unitMode === 'pref' && !window.PREF_GJ){ try { await loadScript('pref_geo.js'); } catch (e) { if (seq === drawSeq) $('msg').textContent = e.message; return; } if (seq !== drawSeq) return; }
-  const ds = DS[curDs];
+  const ds = DS[curDs]; if (!ds) return window.__tourismExtra.draw();
   if (muniLayer) { map.removeLayer(muniLayer); muniLayer = null; }
   if (pointLayer) { map.removeLayer(pointLayer); pointLayer = null; }
   if (mode === 'point' && ds.points && unitMode !== 'pref') {
@@ -344,6 +346,7 @@ function buildDsSelect() {
   buildMetricSelect();
 }
 function buildMetricSelect() {
+  if (window.__tourismExtra && window.__tourismExtra.isExtra(curDs)) return window.__tourismExtra.buildMetricSelect();
   $('metric').innerHTML = DS[curDs].metrics.map((m, i) => '<option value="' + i + '">' + m.label + '</option>').join('');
   $('metric').value = curMetric;
 }
@@ -668,6 +671,7 @@ document.querySelectorAll('#ctlGraph button').forEach(b => b.addEventListener('c
 // ---------- グラフ表示：観光（選択自治体の県内シェア・指標比較） ----------
 async function gxRender(){
   const gp = document.getElementById('graphPane');
+  if (window.__tourismExtra && window.__tourismExtra.isExtra(curDs)) return window.__tourismExtra.graph(gp);
   try { await ensureStats(); } catch (e) { gp.innerHTML = '<p class="gnote">' + gxEsc(e.message) + '</p>'; return; }
   if (curDs === 'stay_mesh' && !window.POP2020){ try { await loadScript('pop2020.js'); } catch (e) {} }
   if (gxMode !== 'graph') return;
@@ -1183,6 +1187,8 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
 })();
 </script>
 <script src="ui_common.js?v=20261217b"></script>
+<script src="tourism_extra_registry.js?v=20261217"></script>
+<script src="tourism_extra.js?v=20261217"></script>
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261217";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </body>
 </html>
