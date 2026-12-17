@@ -226,3 +226,14 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,su
   #ctlPanel{width:min(320px,calc(100vw - 16px))!important}
   #panel{max-width:calc(100vw - 16px)}
 }
+
+/* ===== 2026-12-16 指標説明ボックス巨大化の修正 ===== */
+/* 原因: #geoMetricExplain{flex:1 1 100%} が縦flexの #ctlPanelBody 内で
+   残り高さを占有し、閉じた状態でも巨大な空箱になっていた。
+   説明は内容高さ、開いた本文は最大高さ＋内部スクロールに固定する。 */
+#ctlPanelBody>*{flex:none}
+body #geoMetricExplain{flex:none!important;height:auto!important;max-height:none!important;align-self:stretch}
+body #geoMetricExplain dl{max-height:min(36dvh,320px);overflow-y:auto;overscroll-behavior:contain}
+@media (max-width:720px){
+  body #geoMetricExplain dl{max-height:min(34dvh,300px)}
+}

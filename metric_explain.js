@@ -183,15 +183,18 @@ function ensureBox(){
   if(box&&document.body.contains(box))return box;
   if(!document.getElementById('geoExplainStyle')){
     var st=document.createElement('style');st.id='geoExplainStyle';
-    st.textContent='#geoMetricExplain{flex:1 1 100%;margin:4px 8px;padding:5px 10px;border:1px solid rgba(128,160,200,.45);'+
-      'border-radius:6px;background:rgba(90,130,180,.10);font-size:12.5px;line-height:1.6;max-width:min(100%,calc(100vw - 12px));box-sizing:border-box}'+
+    // flex で伸ばさない: 左パネルは縦flexのため flex:1 1 100% だと
+    // 閉じていても残り高さを全部占有して巨大な空箱になる（2026-12-16実機報告）。
+    // 横flexの #bar 内でも width:100% で1行を占める。開いた説明は dl 内部スクロール。
+    st.textContent='#geoMetricExplain{flex:none;align-self:stretch;width:100%;height:auto;max-height:none;margin:4px 0;padding:5px 10px;border:1px solid rgba(128,160,200,.45);'+
+      'border-radius:6px;background:rgba(90,130,180,.10);font-size:12px;line-height:1.6;max-width:min(100%,calc(100vw - 12px));box-sizing:border-box}'+
       '#geoMetricExplain summary{cursor:pointer;font-weight:bold}'+
-      '#geoMetricExplain .geoExplainHint{font-weight:normal;opacity:.75;font-size:11.5px}'+
-      '#geoMetricExplain .geoExplainTag{font-size:10.5px;border:1px solid rgba(128,160,200,.6);border-radius:3px;padding:0 4px}'+
-      '#geoMetricExplain dl{display:grid;grid-template-columns:5.6em 1fr;gap:2px 10px;margin:6px 0 2px}'+
+      '#geoMetricExplain .geoExplainHint{font-weight:normal;opacity:.75;font-size:11px}'+
+      '#geoMetricExplain .geoExplainTag{font-size:11px;border:1px solid rgba(128,160,200,.6);border-radius:3px;padding:0 4px}'+
+      '#geoMetricExplain dl{display:grid;grid-template-columns:5.6em 1fr;gap:2px 10px;margin:6px 0 2px;max-height:min(36dvh,320px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}'+
       '#geoMetricExplain dt{font-weight:bold;opacity:.85}'+
       '#geoMetricExplain dd{margin:0;min-width:0;overflow-wrap:anywhere}'+
-      '@media (max-width:720px){#geoMetricExplain{margin:4px 4px;font-size:12px;width:calc(100vw - 56px)}'+
+      '@media (max-width:720px){#geoMetricExplain{margin:4px 0;font-size:12px;width:100%}'+
       '#geoMetricExplain dl{grid-template-columns:4.9em 1fr}}';
     document.head.appendChild(st);
   }

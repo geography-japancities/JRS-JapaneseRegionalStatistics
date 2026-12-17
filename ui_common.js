@@ -509,8 +509,15 @@
     panel.dataset.geoResizable = '1';
     var MINW = 220, MINH = 120;
     function maxW() { return Math.max(MINW, Math.min(680, window.innerWidth - 24)); }
-    function maxH() { return Math.max(MINH, window.innerHeight - 24); }
+    function maxH() {
+      // パネル上端（タブの下）から画面下端まで。保持値が異常でも画面外へ伸ばさない
+      var top = panel.getBoundingClientRect().top;
+      if (!(top >= 0 && top < window.innerHeight)) top = 10;
+      return Math.max(MINH, window.innerHeight - top - 12);
+    }
     function apply(w, h) {
+      w = (typeof w === 'number' && isFinite(w) && w > 0) ? w : null;
+      h = (typeof h === 'number' && isFinite(h) && h > 0) ? h : null;
       if (w) {
         w = Math.round(Math.max(MINW, Math.min(maxW(), w)));
         panel.style.width = w + 'px';
@@ -522,7 +529,7 @@
       if (h) {
         h = Math.round(Math.max(MINH, Math.min(maxH(), h)));
         panel.style.height = h + 'px';
-        panel.style.maxHeight = 'calc(100dvh - 20px)';
+        panel.style.maxHeight = maxH() + 'px';
       }
     }
     try {
@@ -533,7 +540,7 @@
     ['e', 's', 'se'].forEach(function (dir) {
       var hd = document.createElement('div');
       hd.className = 'geoResizeHandle geoResize-' + dir;
-      hd.title = 'ドラッグでパネルの大きさを変更';
+      hd.title = 'ドラッグでパネルの大きさを変更（ダブルクリックで既定に戻す）';
       hd.setAttribute('aria-hidden', 'true');
       panel.appendChild(hd);
       hd.addEventListener('pointerdown', function (ev) {
@@ -564,6 +571,12 @@
         hd.addEventListener('pointerup', up);
         hd.addEventListener('pointercancel', up);
       });
+    });
+    // 画面が小さくなったら保持サイズを画面内に収め直す（異常な保持値対策）
+    window.addEventListener('resize', function () {
+      var r = panel.getBoundingClientRect();
+      if (panel.style.width) apply(Math.min(r.width, maxW()), null);
+      if (panel.style.height) apply(null, Math.min(r.height, maxH()));
     });
     // ダブルクリックで既定サイズに戻す
     panel.addEventListener('dblclick', function (ev) {
