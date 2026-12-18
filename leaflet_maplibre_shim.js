@@ -406,6 +406,7 @@
   }
   MarkerLayer.prototype = Object.create(BaseLayer.prototype);
   MarkerLayer.prototype._attach = function (map) {
+    if (this._marker) return; // 2026-12-18: 二重attachで古いラベルが残るのを防ぐ
     var icon = this.options.icon || {};
     var el = document.createElement('div');
     el.className = icon.className || 'shim-div-icon';

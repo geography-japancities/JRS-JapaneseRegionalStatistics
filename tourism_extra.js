@@ -18,6 +18,7 @@ var VIEWS = {
   park:{mid:'resource', label:'自然公園・祭り・水浴場', ds:['natural_park_visitors_pref','natural_park_membership_muni','matsuri_unesco_muni','matsuri_folk_pref','suiyoku_national']},
   capacity:{mid:'supply', label:'宿泊容量', ds:['stay_mesh','ryokan_pref','ryokan_city']},
   michi:{mid:'supply', label:'道の駅・案内所', ds:['michi_no_eki_muni','roadside_station','jnto_tic_pref']},
+  designation:{mid:'resource', label:'景観・重伝建・国際会議観光都市', ds:['keikan_admin_muni','judenken_muni','kokusai_kaigi_muni','japan_heritage_muni']},
   dmo:{mid:'supply', label:'観光圏・DMO', ds:['kankoken_muni','dmo_muni','dmo_pref','ski_area']}
 };
 var curView = 'stay';

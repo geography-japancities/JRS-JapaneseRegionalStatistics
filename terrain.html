@@ -123,7 +123,7 @@ html,body{height:100dvh;overflow:hidden}
 <script src="geo_pref_scale.js"></script>
 </head>
 <body>
-<nav id="tabs"><a href="region_map.html" class="active">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a></nav>
+<nav id="tabs"><a href="region_map.html" class="active">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html">環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a></nav>
 <nav id="midtabs"><a href="region_map.html">地域区分</a><a href="terrain.html" class="active">自然・地形</a><a href="landuse.html">土地利用</a><a href="landprice.html">地価</a></nav>
 <nav id="subtabs"><span data-subgroup="nature"><a href="#nature-water" data-view="water" class="active">湖沼・河川・流域</a><a href="#nature-elev" data-view="elev">標高</a><a href="#nature-conservation" data-view="cons">保護保全</a><a href="#nature-climate" data-view="climate">気候</a><a href="#nature-geology" data-view="geo">地質・土壌</a><a href="#nature-terrain65" data-view="terrain65">地形詳細</a></span></nav>
 <div id="bar"><span class="ctl" id="unitWrap">表示単位 <select id="unitSel"><option value="muni">市区町村</option><option value="pref">都道府県</option></select></span>
@@ -160,7 +160,7 @@ html,body{height:100dvh;overflow:hidden}
     <span class="legend" id="elevLegend"></span>
   </span>
   <span class="ctl" id="ctlCons" style="display:none">
-    <span>保護保全 <select id="cons"><option value="park">自然公園地域</option><option value="nature">自然保全地域</option><option value="bird">鳥獣保護区</option></select></span>
+    <span>保護保全 <select id="cons"><option value="park">自然公園地域</option><option value="nature">自然保全地域</option><option value="bird">鳥獣保護区</option><option value="eco">ユネスコエコパーク所在</option><option value="geopark">ジオパーク所在</option></select></span>
     <span>指標 <select id="consMetric"><option value="rate">被覆率</option><option value="area">面積</option><option value="totalrate">延べ被覆率（3種合計）</option></select></span>
     <span class="legend" id="consLegend"></span>
   </span>
@@ -869,6 +869,15 @@ function consColor(v, metric){
 }
 function updateCons(){
   const ds = $('cons').value, metric = $('consMetric').value;
+  if(ds==='eco'||ds==='geopark'){
+    if(!window.ADD2026){ const sc=document.createElement('script'); sc.src='region_data_add20261219.js'; sc.onload=()=>updateCons(); sc.onerror=()=>{$('msg').textContent='データファイル region_data_add20261219.js が見つかりません';}; document.head.appendChild(sc); $('msg').textContent='読み込み中…'; return; }
+    const T=window.ADD2026.terrain[ds==='eco'?'9':'10']; const expr=['match',['get','code']]; let n=0;
+    for(const feat of GJ.features){ const hit=T.map[feat.properties.code]; if(hit)n++; expr.push(feat.properties.code, hit?'#2f9e6e':'#39424e'); }
+    expr.push('#39424e'); map.setPaintProperty('muni-fill','fill-color',expr); map.setPaintProperty('muni-fill','fill-opacity',0.82);
+    $('consLegend').innerHTML='<span class="sw" style="background:#2f9e6e"></span><span class="lb">所在自治体</span><span class="sw" style="background:#39424e"></span><span class="lb">対象外（データなし・0ではない）</span><span class="lb">'+T.name+'。区域は自治体全域ではなく一部を含む。出典・時点はデータについて参照</span>';
+    $('msg').textContent=T.name+': 所在 '+n+' 市町村';
+    return;
+  }
   const total = metric === 'totalrate';
   const NAMES = {park: '自然公園地域（国土数値情報A10・2015年度版）', nature: '自然保全地域（国土数値情報A11・2015年度版）', bird: '鳥獣保護区（国土数値情報A15・2015年度版）'};
   const valOf = p => { if (total) return consTotalRate(p); const d = (window.CONSERVATION || {})[p.code]; if (!d || !d[ds]) return null; return metric === 'rate' ? d[ds][1] : d[ds][0]; };
@@ -917,6 +926,7 @@ function showConsPanel(p){
   const CN = {park: '自然公園地域', nature: '自然保全地域', bird: '鳥獣保護区'};
   const consRows = ['park', 'nature', 'bird'].map(k => { const d = cc[k]; if (!d) return `<tr><td class="k">${CN[k]}</td><td>なし</td></tr>`; const names = d.slice(2).filter(Boolean); return `<tr><td class="k">${CN[k]}</td><td>被覆 ${d[0]} km²（${d[1]}%）${names.length ? '<br>' + names.join('、') : ''}</td></tr>`; }).join('');
   const ctr = consTotalRate(p);
+  const addRows = window.ADD2026 ? ['9','10'].map(k=>{const T=window.ADD2026.terrain[k]; const v=T.map[p.code]; return '<tr><td class="k">'+T.name+'</td><td>'+(v||'対象外')+'</td></tr>';}).join('') : '';
   $('panel').innerHTML = `<h2>${esc(p.name)}</h2><div class="sub">${esc(p.pref)} ／ 保護保全の被覆状況</div>` +
     `<h3>基本情報</h3><table>${basicInfoRows(p)}</table>` +
     `<h3>保護保全</h3><table>${consRows}<tr><td class="k">延べ被覆率（3種合計） <span class="dtag t2">2次</span></td><td>${ctr === null ? 'データなし（鳥獣保護区が原典欠落のため算出しない）' : (Math.round(ctr * 100) / 100) + '%'}</td></tr></table>` +
