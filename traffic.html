@@ -139,7 +139,7 @@ html,body{height:100dvh;overflow:hidden}
 <nav id="subtabs"><span data-subgroup="traffic"><a href="#traffic-road" data-view="traffic-road">道路</a><a href="#traffic-bus" data-view="traffic-bus">バス</a><a href="#traffic-rail" data-view="traffic-rail">鉄道</a><a href="#traffic-air" data-view="traffic-air">空港・航空</a><a href="#traffic-sea" data-view="traffic-sea">港湾・海運</a><a href="#traffic-safety" data-view="traffic-safety">安全・自動車</a><a href="#traffic-access" data-view="traffic-access">アクセス・分担</a></span></nav>
 <div id="bar"></div>
 <div id="docsOverlay"></div>
-<aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><p class="note">出典・ライセンス・計算式・抽出方法・指標の注意点をまとめています。</p>
+<aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><div class="ksj-source-block" style="border:1px solid #888;border-radius:6px;padding:8px 12px;margin:8px 0"><strong>国土数値情報の出典</strong><br>出典：国土交通省国土数値情報ダウンロードサイト（<a href="https://nlftp.mlit.go.jp/ksj/index.html" target="_blank" rel="noopener">https://nlftp.mlit.go.jp/ksj/index.html</a>）<br>本ページの集計・地図は「国土数値情報（各データ）」（国土交通省）（各データの個別ページURL）を加工して作成しています。使用データセット・使用版・使用許諾条件（非商用データを含む）の一覧は<a href="sources.html">出典一覧（国土数値情報）</a>にまとめています。非商用データは非商用目的のみの利用です。</div><p class="note">出典・ライセンス・計算式・抽出方法・指標の注意点をまとめています。</p>
 <h3>共通</h3>
 <dl>
 <dt>集計方法</dt><dd>自治体境界は2020年国勢調査時点の1,896自治体。延長・面積は等積投影（EPSG:6933）で計算し、ラインは自治体境界で切り取って集計した。地点は自治体への割当済みで、境界付近の点は最寄り自治体に寄せたものを含む（件数は各データの注記参照）。データセットごとに原典・年度・定義が異なり、時点の異なるデータを混在させていない（各データの年度は名称に併記）。出典はすべて国土数値情報。</dd>
@@ -419,7 +419,7 @@ async function draw() {
   } catch (e) { if (seq === drawSeq) $('msg').textContent = e.message; return; }
   if (seq !== drawSeq) return;
   const ds = DS[curDs];
-  if (ds.extra && !window.TRAFFIC_EXTRA) { try { await loadScript('traffic_extra_data.js?v=20261217'); } catch (e) { if (seq === drawSeq) $('msg').textContent = e.message; return; } if (seq !== drawSeq) return; }
+  if (ds.extra && !window.TRAFFIC_EXTRA) { try { await loadScript('traffic_extra_data.js?v=20261217b'); } catch (e) { if (seq === drawSeq) $('msg').textContent = e.message; return; } if (seq !== drawSeq) return; }
   if (ds.metrics[curMetric].cov && !window.TRAFFIC_COV) { try { await loadScript('traffic_data_coverage.js'); } catch (e) { if (seq === drawSeq) $('msg').textContent = e.message; return; } if (seq !== drawSeq) return; }
   if (muniLayer) { map.removeLayer(muniLayer); muniLayer = null; }
   if (pointLayer) { map.removeLayer(pointLayer); pointLayer = null; }
@@ -609,7 +609,7 @@ function buildMuniRows(f) {
   const g = groupOf(curDs);
   h += '<h3>' + GROUP_LABEL[g] + 'の他のデータ</h3><table>' + GROUPS[g].filter(k => k !== curDs).map(k => {
     const r = rowOf(p.code)[k]; const m0 = DS[k].metrics[0];
-    return '<tr><td>' + DS[k].name + '</td><td>' + (r ? fmt(m0.get(r, p.area, p.code), m0.dec) + ' ' + m0.unit : '-') + '</td></tr>';
+    return '<tr><td>' + DS[k].name + '</td><td>' + (r ? fmt(m0.get(r, p.area, p.code), m0.dec) + ' ' + m0.unit : (DS[k].prefOnly ? '対象外（都道府県単位）' : '-')) + '</td></tr>';
   }).join('') + '</table>';
   return h;
 }
@@ -719,7 +719,8 @@ function buildPrefTraffic(){
 }
 function curFeatures(){ return unitMode === 'pref' ? window.PREF_GJ.features : GJ.features; }
 function areaOf(f){ return f.properties.area !== undefined ? f.properties.area : f.properties.area_km2; }
-function rowOf(code){ const base = unitMode === 'pref' ? (PREF_TRAFFIC[code] || {}) : ((window.TRAFFIC || {})[code] || {}); if (!window.TRAFFIC_EXTRA) return base; const out = Object.assign({}, base); for (const k in window.TRAFFIC_EXTRA) { const e = window.TRAFFIC_EXTRA[k]; const r = unitMode === 'pref' ? (e.pref || {})[code] : (e.muni || {})[code]; if (r) out[k] = r; } return out; }
+function rowFor(code, mode){ const base = mode === 'pref' ? ((typeof PREF_TRAFFIC !== 'undefined' && PREF_TRAFFIC && PREF_TRAFFIC[code]) || {}) : ((window.TRAFFIC || {})[code] || {}); if (!window.TRAFFIC_EXTRA) return base; const out = Object.assign({}, base); for (const k in window.TRAFFIC_EXTRA) { const e = window.TRAFFIC_EXTRA[k]; const r = mode === 'pref' ? (e.pref || {})[code] : (e.muni || {})[code]; if (r) out[k] = r; } return out; }
+function rowOf(code){ return rowFor(code, unitMode); }
 function covRadiusT(){ return parseInt($('covT').value, 10); }
 function covValue(code, kind){
   const idx = covRadiusT() / 100 - 1;
@@ -746,13 +747,13 @@ async function setUnitT(u){
 }
 function showTrafficPrefPanel(f){
   const p = f.properties; const ds = DS[curDs];
-  const row = (PREF_TRAFFIC[p.code] || {})[curDs];
+  const row = rowFor(p.code, 'pref')[curDs];
   let h = '<h2>' + escS(p.name) + '</h2><div class="sub">都道府県（都道府県表示）／面積 ' + fmt(p.area_km2, 2) + ' km²</div>';
   h += '<h3>' + ds.name + '</h3>';
   if (row) h += '<table>' + ds.metrics.map(mm => '<tr><td>' + mm.label + '</td><td>' + (mm.cat === 'railpass' ? '県内集計では区分しない（市区町村表示で確認）' : fmt(mm.get(row, p.area_km2, p.code), mm.dec) + ' ' + mm.unit) + '</td></tr>').join('') + '</table>';
-  else h += '<p class="note">このデータセットのデータはありません。</p>';
+  else h += '<p class="note">' + (ds.prefOnly ? '都道府県単位の統計ですが、この都道府県のデータは収録されていません（データなし）。' : 'この都道府県にはこのデータセットのデータはありません（対象外・データなし。0ではありません）。') + '</p>';
   const g = groupOf(curDs);
-  h += '<h3>' + GROUP_LABEL[g] + 'の他のデータ</h3><table>' + GROUPS[g].filter(k => k !== curDs).map(k => { const r = (PREF_TRAFFIC[p.code] || {})[k]; const m0 = DS[k].metrics[0]; return '<tr><td>' + DS[k].name + '</td><td>' + (r ? fmt(m0.get(r, p.area_km2, p.code), m0.dec) + ' ' + m0.unit : '-') + '</td></tr>'; }).join('') + '</table>';
+  h += '<h3>' + GROUP_LABEL[g] + 'の他のデータ</h3><table>' + GROUPS[g].filter(k => k !== curDs).map(k => { const r = rowFor(p.code, 'pref')[k]; const m0 = DS[k].metrics[0]; return '<tr><td>' + DS[k].name + '</td><td>' + (r ? fmt(m0.get(r, p.area_km2, p.code), m0.dec) + ' ' + m0.unit : '-') + '</td></tr>'; }).join('') + '</table>';
   if (ds.extra && window.TRAFFIC_EXTRA && window.TRAFFIC_EXTRA[curDs] && window.TRAFFIC_EXTRA[curDs].city && Object.keys(window.TRAFFIC_EXTRA[curDs].city).length) {
     const CITYN = {'01100':'札幌市','04100':'仙台市','11100':'さいたま市','12100':'千葉市','14100':'横浜市','14130':'川崎市','14150':'相模原市','15100':'新潟市','22100':'静岡市','22130':'浜松市','23100':'名古屋市','26100':'京都市','27100':'大阪市','27140':'堺市','28100':'神戸市','33100':'岡山市','34100':'広島市','40100':'北九州市','40130':'福岡市','43100':'熊本市'};
     const rows = Object.keys(window.TRAFFIC_EXTRA[curDs].city).filter(c => c.slice(0,2) === p.code);
@@ -1115,6 +1116,7 @@ async function gxRender(){
   const gp = document.getElementById('graphPane');
   try { await ensureStats(); } catch (e) { gp.innerHTML = '<p class="gnote">' + gxEsc(e.message) + '</p>'; return; }
   const ds = DS[curDs];
+  if (ds.extra && !window.TRAFFIC_EXTRA){ try { await loadScript('traffic_extra_data.js?v=20261217b'); } catch (e) { gp.innerHTML = '<p class="gnote">' + gxEsc(e.message) + '</p>'; return; } }
   if (ds.metrics.some(m => m.cov) && !window.TRAFFIC_COV){ try { await loadScript('traffic_data_coverage.js'); } catch (e) {} }
   if ((curDs === 'road' || curDs === 'rail') && !window.POP2020){ try { await loadScript('pop2020.js'); } catch (e) {} }
   if (curDs === 'pax' && !window.TRAFFIC_PAX_PUBLISHED){ try { await loadScript('traffic_pax_published.js'); } catch (e) {} }
@@ -1133,13 +1135,14 @@ async function gxRender(){
     gp.innerHTML = h; gxWireMuni(); return;
   }
   const p = f.properties, code = p.code;
-  const row = (window.TRAFFIC[code] || {})[curDs];
+  const row = ds.prefOnly ? null : rowFor(code, 'muni')[curDs];
   h += '<h3>' + gxEsc(p.name) + '（' + gxEsc(p.pref) + '）／' + gxEsc(ds.name) + '</h3>';
-  if (!row) h += '<p class="gnote">このデータセットのデータはありません。</p>';
+  if (ds.prefOnly) h += '<p class="gnote">都道府県単位の統計のため、この自治体は対象外です（表示単位を都道府県に切り替えると県値が見られます。市区町村へ按分・0埋めはしません）。</p>';
+  else if (!row) h += '<p class="gnote">このデータセットのデータはありません。</p>';
   let selRank = null;
   ds.metrics.forEach((m, mi) => {
     const entries = GJ.features.map(ff => {
-      const r = (window.TRAFFIC[ff.properties.code] || {})[curDs];
+      const r = ds.prefOnly ? null : rowFor(ff.properties.code, 'muni')[curDs];
       let v = null;
       if (r || m.hist){ try { v = m.get(r, ff.properties.area, ff.properties.code); } catch (e) { v = null; } }
       return { code: ff.properties.code, pref: ff.properties.pref, v };
@@ -1198,7 +1201,7 @@ function gxCmpMeta(){
   const ds = DS[curDs], m = ds.metrics[curMetric];
   const summable = (m.unit === '件' || m.unit === 'km' || m.unit === '人');
   const meta = { label: ds.name + ' ' + m.label, unit: m.unit, dec: m.dec, summable, tag: 2, note: m.note ? m.note.replace(/^／/, '') : null,
-    get: code => { const r = (window.TRAFFIC[code] || {})[curDs]; if (!r && !m.hist) return null; const f = GJ.features.find(x => x.properties.code === code); try { return m.get(r, f.properties.area, code); } catch (e) { return null; } } };
+    get: code => { if (ds.prefOnly) return null; const r = rowFor(code, 'muni')[curDs]; if (!r && !m.hist) return null; const f = GJ.features.find(x => x.properties.code === code); try { return m.get(r, f.properties.area, code); } catch (e) { return null; } } };
   // 時系列データセット (鉄道・高速・空港) は設置期間判定の系列も出す。
   // 延長・延長密度・空港数のみ (区間数/接続部数・区域面積は表の値と系列の
   // 定義が一致しないため棒グラフのみ)。年は10年刻み+最新年。
@@ -1243,6 +1246,14 @@ function gxPrefHtml(){
   const pc = feat.properties.code.slice(0, 2);
   const agg = (window.PREF_STATS.traffic || {})[pc] || {};
   const ds = DS[curDs];
+  if (ds.extra){
+    const rowE = rowFor(pc, 'pref')[curDs];
+    let he = '<h3>' + gxEsc(gxTargetPref) + '（都道府県全体）／' + gxEsc(ds.name) + '</h3>';
+    if (!rowE){ he += '<p class="gnote">' + (ds.prefOnly ? '都道府県単位の統計ですが、この都道府県のデータは収録されていません（データなし）。' : 'この都道府県にはこのデータセットのデータはありません（対象外・データなし。0ではありません）。') + '</p>'; return he; }
+    he += '<table>' + ds.metrics.map(mm => '<tr><td class="k">' + gxEsc(mm.label) + '</td><td>' + gxFmt(mm.get(rowE, null, pc), mm.dec) + ' ' + gxEsc(mm.unit) + '</td></tr>').join('') + '</table>';
+    he += '<div class="gnote">都道府県単位の値です（市区町村へ按分していません）。</div>';
+    return he;
+  }
   const e = agg[curDs];
   let h = '<h3>' + gxEsc(gxTargetPref) + '（都道府県全体）／' + gxEsc(ds.name) + '</h3>';
   if (!e){ h += '<p class="gnote">県集計なし：このデータセットの都道府県集計は pref_stats.js に収録されていません。</p>'; return h; }
@@ -1255,7 +1266,7 @@ function gxPrefHtml(){
   const mSel = ds.metrics[curMetric];
   if (mSel && mSel.cat !== 'railpass' && !mSel.cov){
     const areaTot = feats => feats.reduce((a, f) => a + (f.properties.area || 0), 0);
-    const rowP = ((typeof PREF_TRAFFIC !== 'undefined' && PREF_TRAFFIC) ? (PREF_TRAFFIC[pc] || {}) : {})[curDs];
+    const rowP = rowFor(pc, 'pref')[curDs];
     let vP = null;
     try { vP = (rowP || mSel.hist) ? mSel.get(rowP, areaTot(GJ.features.filter(f => f.properties.pref === gxTargetPref)), pc) : null; } catch (e) { vP = null; }
     h += '<h3>選択中指標「' + gxEsc(mSel.label) + '」</h3><table><tr><td class="k">' + gxEsc(gxTargetPref) + '</td><td>' + gxFmt(vP, mSel.dec) + ' ' + gxEsc(mSel.unit) + '（分子・分母の県合計から再計算）</td></tr></table>';
