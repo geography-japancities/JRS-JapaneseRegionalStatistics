@@ -116,6 +116,17 @@
   };
   Bounds.prototype.getSouthWest = function () { return { lat: this._sw[1], lng: this._sw[0] }; };
   Bounds.prototype.getNorthEast = function () { return { lat: this._ne[1], lng: this._ne[0] }; };
+  Bounds.prototype.getWest = function () { return this._sw[0]; };
+  Bounds.prototype.getSouth = function () { return this._sw[1]; };
+  Bounds.prototype.getEast = function () { return this._ne[0]; };
+  Bounds.prototype.getNorth = function () { return this._ne[1]; };
+  Bounds.prototype.getCenter = function () {
+    return { lat: (this._sw[1] + this._ne[1]) / 2, lng: (this._sw[0] + this._ne[0]) / 2 };
+  };
+  Bounds.prototype.contains = function (latlng) {
+    var c = ll(latlng);
+    return c[0] >= this._sw[0] && c[0] <= this._ne[0] && c[1] >= this._sw[1] && c[1] <= this._ne[1];
+  };
   function boundsOfCoords(coords, b) {
     if (typeof coords[0] === 'number') {
       if (coords[0] < b[0]) b[0] = coords[0];

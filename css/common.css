@@ -387,3 +387,8 @@ body.ctl-closed .maplibregl-ctrl-top-left{left:0!important}
      小タブ領域は約2行分で内部スクロールにする */
   #subtabs{max-height:76px;overflow-y:auto!important;overscroll-behavior:contain}
 }
+/* 2026-12-18 中タブ絞り込み修正: #subtabs a{display:flex!important}が
+   中タブスクリプトのインラインdisplay:noneを上書きし小タブが全部表示されていた */
+#tabs a[style*="display:none"],#tabs a[style*="display: none"],
+#midtabs a[style*="display:none"],#midtabs a[style*="display: none"],
+#subtabs a[style*="display:none"],#subtabs a[style*="display: none"]{display:none!important}

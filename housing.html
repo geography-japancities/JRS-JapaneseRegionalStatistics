@@ -1330,7 +1330,7 @@ window.DTAG_PRIMARY = ["metric"];
 <script src="b_limited_viewer.js"></script>
 <script>
 window.map=map;window.GJ=GJ;
-window.BVIEWER.init({"mapType": "leaflet", "indexVar": "BIDX_housing", "indexFile": "bdata/bidx_housing.js", "subtabs": [{"id": "bl-housing-detail", "label": "細分類（都道府県・大都市・市区）", "setIds": ["housing2023_basic", "housing2023_struct", "housing2018_basic", "housing2018_struct"]}, {"id": "bl-housing-land", "label": "土地所有（乙調査）", "setIds": ["housing2023_land", "housing2018_land"]}, {"id": "bl-corp", "label": "法人土地・建物（都道府県・政令市）", "setIds": ["corp2023_pref", "corp2023_city"]}, {"id": "bl-constr", "label": "住宅着工・建築着工（年次）", "setIds": ["constr_2024", "constr_2023", "constr_2022", "constr_2021", "constr_2020"]}]});
+window.BVIEWER.init({"mapType": "leaflet", "indexVar": "BIDX_housing", "indexFile": "bdata/bidx_housing.js", "subtabs": [{"id": "bl-housing-detail", "label": "細分類（都道府県・大都市・市区）", "setIds": ["housing2023_basic", "housing2023_struct", "housing2018_basic", "housing2018_struct"]}, {"id": "bl-housing-land", "label": "土地所有・空家対策・固定資産", "setIds": ["housing2023_land", "housing2018_land", "akiya2025", "kotei2024_land"]}, {"id": "bl-corp", "label": "法人土地・建物（都道府県・政令市）", "setIds": ["corp2023_pref", "corp2023_city"]}, {"id": "bl-constr", "label": "住宅着工・建築着工・工事受注", "setIds": ["constr_2025", "constr_2024", "constr_2023", "constr_2022", "constr_2021", "constr_2020", "koji2025fy"]}]});
 (function(){var d=document.getElementById("docsDrawer");if(d)d.insertAdjacentHTML("beforeend","<h3>B群 対象地域限定・分類詳細（2026-12-12追加）</h3><p class=\"note\">小タブ「細分類」は住宅・土地統計調査2023年・2018年の基本集計／構造等集計のうち、都道府県・21大都市表と市区表（市区町村表より分類が細かい限定対象表）を全件収録。「土地所有（乙調査）」は土地集計（現住居以外の土地所有・住宅敷地の所有名義等）の全表。標本調査の推計値で原則10単位丸め。対象範囲は表ごとに異なり、凡例と各表注記に明記。対象外・秘匿は無色＋「対象外」で0埋めなし。</p><p class=\"note\">「法人土地・建物」は法人土地・建物基本調査2023年の都道府県編・政令指定都市編（各196表）。市区町村表はない。建物資産額は2025年12月の訂正公表があるため注意。「住宅着工・建築着工」は建築着工統計調査の年次2020〜2024年（都道府県表・市区町村表・全国分類表）。2025年4月の法改正で年度表が分割公表となったため年次を収録。</p><p class=\"note\">公表値は1次、構成比（総数比）は2次計算値としてタグ表示。色は分位数スケールで大きいほど明るい。初期表示地域は東京都。</p>");})();
 </script>
 <!-- B-LIMITED-END -->
@@ -1406,6 +1406,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<script src="housing_addon_20261218.js"></script>
 <script src="ui_common.js?v=20261218"></script>
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261217";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </body>

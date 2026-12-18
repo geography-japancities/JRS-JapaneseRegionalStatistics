@@ -1214,6 +1214,7 @@ draw();
 <script src="economy_c_addon.js"></script>
 <script src="economy_d_addon.js"></script>
 <script src="economy_secondary2_addon.js"></script>
+<script src="economy_addon_20261218.js"></script>
 <!-- CMPCHART:BEGIN -->
 <script>
 // ===== 比較モードのグラフ表示 (共通スニペット) =====
@@ -1546,7 +1547,7 @@ draw();
 <script>
 /* 中タブ: 小タブを最大7件ずつのグループに分け、大(ページ)>中>小の3階層表示にする */
 (function(){
-  var GROUPS = [["事業所・企業", ["establishment", "enterprise", "commerce", "manufacturing", "factory"]], ["地域経済計算", ["kenmin", "municipal", "resas"]], ["家計・物価・労働・生活", ["kakei", "cpi", "roudou", "seikatsu"]]];
+  var GROUPS = [["事業所・企業", ["establishment", "enterprise", "commerce", "manufacturing", "factory"]], ["地域経済計算", ["kenmin", "municipal", "resas"]], ["家計・物価・労働・生活", ["kakei", "cpi", "roudou", "seikatsu"]], ["経済センサス詳細", ["cestab", "cent", "cserv", "ccomm", "cmfg", "cfact"]]];
   var sub = document.getElementById('subtabs');
   var tabs = document.getElementById('tabs');
   if (!sub || !tabs) return;
