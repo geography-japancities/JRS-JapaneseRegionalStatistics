@@ -156,7 +156,7 @@ html,body{height:100dvh;overflow:hidden}
 </head>
 <body>
 <nav id="tabs"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html" class="active">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a></nav>
-<nav id="subtabs"><span data-subgroup="census"><a href="#census-pop" data-view="census-pop" class="active">人口・世帯</a><a href="#census-age" data-view="census-age">年齢構成</a><a href="#census-household" data-view="census-household">世帯構成</a><a href="#census-foreigner" data-view="census-foreigner">外国人</a><a href="#census-work" data-view="census-work">就業・産業</a><a href="#census-commute" data-view="census-commute">通勤・通学</a><a href="#census-migration" data-view="census-migration">社会増減（人口移動報告）</a><a href="#census-vital" data-view="census-vital">自然増減（人口動態統計）</a><a href="#census-projection" data-view="census-projection">将来推計（社人研2023年推計）</a><a href="#census-limited" data-view="census-limited">限定分類（対象地域限定）</a></span></nav>
+<nav id="subtabs"><span data-subgroup="census"><a href="#census-pop" data-view="census-pop" class="active">人口・世帯</a><a href="#census-age" data-view="census-age">年齢構成</a><a href="#census-household" data-view="census-household">世帯構成</a><a href="#census-foreigner" data-view="census-foreigner">外国人</a><a href="#census-work" data-view="census-work">就業・産業</a><a href="#census-commute" data-view="census-commute">通勤・通学</a><a href="#census-migration" data-view="census-migration">社会増減（人口移動報告）</a><a href="#census-vital" data-view="census-vital">自然増減（人口動態統計）</a><a href="#census-projection" data-view="census-projection">将来推計（社人研2023年推計）</a><a href="#census-limited" data-view="census-limited">限定分類（対象地域限定）</a><a href="#census-juki" data-view="census-juki">住民基本台帳人口</a><a href="#census-tfr" data-view="census-tfr">合計特殊出生率</a><a href="#census-zairyu" data-view="census-zairyu">在留外国人</a></span></nav>
 <div id="bar"><span><span>年次 <select id="yearSel"><option value="2020">2020年</option><option value="2015">2015年</option></select></span></span><span id="limCtl" style="display:none"><span>調査 <select id="limGroup"></select></span><span>表 <select id="limTable"></select></span></span><span><span>指標 <select id="metric"></select></span></span><span><span>表示単位 <select id="unitSel"><option value="muni">市区町村</option><option value="pref">都道府県</option></select></span></span><span><span>2020年の値 <select id="valSel"><option value="orig">原数値</option><option value="hokan">不詳補完値</option></select></span></span><span>表示 <button class="viewBtn active" data-view="map" type="button">地図</button><button class="viewBtn" data-view="graph" type="button">グラフ</button><button class="viewBtn" data-view="table" type="button">表</button></span><button id="docsBtn" type="button">データについて</button><span id="msg">読み込み中…</span></div><div id="legend"></div>
 <div id="docsOverlay"></div>
 <aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><div class="ksj-source-block" style="border:1px solid #888;border-radius:6px;padding:8px 12px;margin:8px 0"><strong>国土数値情報の出典</strong><br>出典：国土交通省国土数値情報ダウンロードサイト（<a href="https://nlftp.mlit.go.jp/ksj/index.html" target="_blank" rel="noopener">https://nlftp.mlit.go.jp/ksj/index.html</a>）<br>本ページの集計・地図は「国土数値情報（各データ）」（国土交通省）（各データの個別ページURL）を加工して作成しています。使用データセット・使用版・使用許諾条件（非商用データを含む）の一覧は<a href="sources.html">出典一覧（国土数値情報）</a>にまとめています。非商用データは非商用目的のみの利用です。</div><p class="note">出典・定義・注意点をまとめています。</p>
@@ -203,6 +203,23 @@ html,body{height:100dvh;overflow:hidden}
 <dt>世帯推計</dt><dd>社人研 令和6年推計は都道府県のみ（市区町村推計は存在しない）。2020年は国勢調査基準値、2025年以降は推計値。家族類型は単独・夫婦のみ・夫婦と子・ひとり親と子・その他。</dd>
 <dt>未収録・除外</dt><dd>人口動態統計の保管統計表都道府県編（報告書非掲載表）はe-Statのデータベース型のみでファイル型が無く取得できないため未収録（死因簡単分類・母の年齢・出産順位等は中巻のファイル型表で代替）。平均婚姻年齢の都道府県別は職業・産業別統計2020年度（職業別平均初婚年齢）で代替。住民基本台帳人口の都道府県版年齢階級別人口は市区町村版と分類の刻みが同一（5歳階級）のため対象限定表としては収録していない。移動報告の公表移動率は分母定義が2025年に変更されており、現行の自前計算率（住基人口分母）と重なるため未収録。</dd>
 </dl>
+<h3>住民基本台帳人口（2026-12-18追加）</h3><dl>
+<dt>出典・時点</dt><dd>住民基本台帳人口・世帯数（総務省）2022〜2026年・各年1月1日現在。2026年の全国人口は123,767,642人、世帯数61,747,140世帯、外国人住民4,031,159人。住民基本台帳に登録された住民の数で、国勢調査の常住人口とは定義が異なる（同一系列として接続しない）。</dd>
+<dt>2次</dt><dd>前年比増減率、1世帯当たり人員（住基人口÷住基世帯数。国勢調査の一般世帯1世帯当たり人員とは分母が異なる）、年齢3区分・75歳以上割合（5歳階級表から集計）、外国人住民割合（2026年のみ）。浜松市は2024年の区再編のため旧7区は2024年以降欠測（新区値の按分はしていない）。</dd></dl>
+<h3>合計特殊出生率（2026-12-18追加）</h3><dl>
+<dt>出典・時点</dt><dd>人口動態統計特殊報告「平成30年〜令和4年 人口動態保健所・市区町村別統計」（厚生労働省）第2表。2018〜2022年の合計特殊出生率と母の年齢階級別出生率（女性人口千対）のベイズ推定値。全国は1.33。単年値ではなく、子ども女性比とも異なる。福島県双葉郡8町村・球磨村は対象外で欠測。全国との差は2次指標。</dd></dl>
+<h3>在留外国人（2026-12-18追加）</h3><dl>
+<dt>出典・時点</dt><dd>在留外国人統計（出入国在留管理庁）2025年12月末現在。中長期在留者＋特別永住者が対象で短期滞在者は含まない。国勢調査の外国人人口とは定義が異なる。市区町村総数の合計は4,085,986人で、都道府県表の総数4,125,395人とは差がある（市区町村表に現れない分等を含むため。差を按分していない）。</dd>
+<dt>部分実施</dt><dd>国籍・在留資格の構成は都道府県表から集計した都道府県のみ（2次）。市区町村別内訳は原典Excelのデータモデル形式で通常の表として読み取れなかったため未収録。総数10人以下の市区町村は原典で内訳が秘匿され、秘匿は0ではない。在留外国人割合の分母は住民基本台帳人口（2026年1月1日現在）で時点が1日ずれる。</dd></dl>
+<h3>世帯人員・完結率・年齢別社会増減・出生死亡比（2026-12-18追加）</h3><dl>
+<dt>世帯人員</dt><dd>2020年国勢調査 人口等基本集計 第6-3表から一般世帯人員と一般世帯の1世帯当たり人員（公表値、全国2.211人）を世帯構成タブに追加。総人口÷一般世帯数による代用はしていない。世帯人員1人の一般世帯割合は2次指標。</dd>
+<dt>完結率</dt><dd>2020年国勢調査の常住地×従業地・通学地表から、自市区町村内完結率＝自市区町村内で就業・通学する人数÷（自市区町村内＋他市区町村へ流出）×100（2次）を就業者・15歳以上通学者・通学者（15歳未満含む）で算出し通勤・通学タブに追加。勤務地・通学地不詳と外国は原典で常住地と同一市区町村に含まれる。政令指定都市の区間移動は流出に含まれる。都道府県値は構成市区町村の合計から再計算した参考値。</dd>
+<dt>通勤圏・生活圏</dt><dd>圏域の定義（閾値・中心都市の定め方）は未決定のため、圏域そのものの設定は未実施。定義に依存しない完結率のみ先行収録した。勝手な閾値で圏域を作っていない。</dd>
+<dt>年齢別社会増減</dt><dd>住民基本台帳人口移動報告の年齢5歳階級別転入超過数を0〜19歳・20〜39歳・40〜64歳・65歳以上の粗区分に集計（2次）し社会増減タブに追加。年齢不詳の移動者があるため粗区分の合計は国内転入超過数と一致しない場合がある。</dd>
+<dt>出生・死亡比</dt><dd>出生数÷死亡数（2次）を自然増減タブに追加。小規模自治体では年変動が大きい。</dd></dl>
+<h3>未実施・重複回避（人口・2026-12-18）</h3><dl>
+<dt>標高・傾斜別人口</dt><dd>標高・傾斜帯別の人口割合は、メッシュ人口と標高・傾斜メッシュの再集計が必要で、年代の揃った公式メッシュ人口を本作業で入手・検証できなかったため未実施。面積割合からの推計で埋めていない。</dd>
+<dt>家計・生活時間</dt><dd>家計調査・国民生活基礎調査等の限定地域統計は経済タブ（家計・物価・労働・生活）に既収録のため、本ページでの重複収録はしていない。全国消費実態調査・社会生活基本調査そのものの市区町村全域公表はない。</dd></dl>
 </aside>
 <div id="main"><div id="map"></div><aside id="panel"><p class="note">自治体をクリックすると、選択中の小タブの全指標を表示します。</p></aside></div>
 <div id="graphMain"><div id="graphArea">
@@ -283,7 +300,7 @@ const TABS = {
    {key:'father_and_children_households',label:'男親と子世帯',unit:'世帯',dec:0},{key:'mother_and_children_households',label:'女親と子世帯',unit:'世帯',dec:0},
    {key:'single_person_households',label:'単独世帯',unit:'世帯',dec:0},{key:'elderly_single_households',label:'高齢単独世帯',unit:'世帯',dec:0},
    {key:'elderly_couple_households',label:'高齢夫婦世帯',unit:'世帯',dec:0},{key:'three_generation_households',label:'三世代世帯',unit:'世帯',dec:0},{key:'couple_only_share_pct',label:'夫婦のみ世帯割合',unit:'%',dec:2},{key:'elderly_couple_share_pct',label:'高齢夫婦世帯割合',unit:'%',dec:2},{key:'single_parent_share_pct',label:'ひとり親世帯割合',unit:'%',dec:2},
-   {key:'couple_and_children_share_pct',label:'夫婦と子世帯割合',unit:'%',dec:2},{key:'elderly_single_in_single_share_pct',label:'高齢単独世帯の単独世帯内割合',unit:'%',dec:2},{key:'mother_in_single_parent_share_pct',label:'母子世帯割合（ひとり親世帯内）',unit:'%',dec:2},{key:'elderly_living_alone_rate_pct',label:'高齢者の一人暮らし率（近似）',unit:'%',dec:2}]},
+   {key:'couple_and_children_share_pct',label:'夫婦と子世帯割合',unit:'%',dec:2},{key:'elderly_single_in_single_share_pct',label:'高齢単独世帯の単独世帯内割合',unit:'%',dec:2},{key:'mother_in_single_parent_share_pct',label:'母子世帯割合（ひとり親世帯内）',unit:'%',dec:2},{key:'elderly_living_alone_rate_pct',label:'高齢者の一人暮らし率（近似）',unit:'%',dec:2},{key:'general_household_persons',label:'一般世帯人員',unit:'人',dec:0},{key:'persons_per_general_household',label:'一般世帯の1世帯当たり人員',unit:'人/世帯',dec:3},{key:'single_1person_share',label:'世帯人員1人の一般世帯割合［2次］',unit:'%',dec:2}]},
  'census-foreigner': {label:'外国人', metrics:[
    {key:'foreigner_population',label:'外国人人口',unit:'人',dec:0},{key:'foreigner_share_pct',label:'外国人割合',unit:'%',dec:3},
    {key:'japanese_population',label:'日本人人口',unit:'人',dec:0}]},
@@ -301,7 +318,7 @@ const TABS = {
    {key:'daytime_population',label:'昼間人口',unit:'人',dec:0},{key:'day_night_population_ratio',label:'昼夜間人口比率',unit:'',dec:2},
    {key:'inflow_population',label:'流入人口',unit:'人',dec:0},{key:'outflow_population',label:'流出人口',unit:'人',dec:0},
    {key:'commuters_out_of_home_workers_15plus',label:'自宅外通勤者（15歳以上就業者）',unit:'人',dec:0},
-   {key:'students_15plus',label:'通学者（15歳以上）',unit:'人',dec:0},{key:'day_night_diff',label:'昼夜間人口差（昼間−夜間）',unit:'人',dec:0},{key:'net_inflow',label:'流入超過数（流入−流出）',unit:'人',dec:0},{key:'net_inflow_rate_pct',label:'流入超過率（総人口比）',unit:'%',dec:2},{key:'daytime_density_per_km2',label:'昼間人口密度',unit:'人/km²',dec:1},{key:'total_flow_rate_pct',label:'総流動率（（流入＋流出）÷総人口）',unit:'%',dec:2}]}
+   {key:'students_15plus',label:'通学者（15歳以上）',unit:'人',dec:0},{key:'day_night_diff',label:'昼夜間人口差（昼間−夜間）',unit:'人',dec:0},{key:'net_inflow',label:'流入超過数（流入−流出）',unit:'人',dec:0},{key:'net_inflow_rate_pct',label:'流入超過率（総人口比）',unit:'%',dec:2},{key:'daytime_density_per_km2',label:'昼間人口密度',unit:'人/km²',dec:1},{key:'total_flow_rate_pct',label:'総流動率（（流入＋流出）÷総人口）',unit:'%',dec:2},{key:'completion_worker',label:'自市区町村内完結率（就業者）［2次］',unit:'%',dec:2},{key:'completion_student15',label:'自市区町村内完結率（15歳以上通学者）［2次］',unit:'%',dec:2},{key:'completion_student_all',label:'自市区町村内完結率（通学者・15歳未満含む）［2次］',unit:'%',dec:2},{key:'within_worker',label:'自市区町村内就業者数',unit:'人',dec:0},{key:'outflow_worker',label:'他市区町村への流出就業者数',unit:'人',dec:0}]}
 ,
  'census-migration': {label:'社会増減（人口移動報告）', src:'住民基本台帳人口移動報告', metrics:[
    {key:'social',label:'社会増加数',unit:'人',dec:0},{key:'social_rate',label:'社会増加率',unit:'%',dec:2},
@@ -317,7 +334,7 @@ const TABS = {
    {key:'young_net',label:'若年層（20〜39歳）転入超過数',unit:'人',dec:0},
    {key:'young_male',label:'若年層（20〜39歳）転入超過数（男）',unit:'人',dec:0},
    {key:'young_female',label:'若年層（20〜39歳）転入超過数（女）',unit:'人',dec:0},
-   {key:'net_abroad',label:'国外純移動数（国外転入−国外転出）',unit:'人',dec:0},{key:'net_foreign',label:'外国人転入超過数（国内移動・外国人転入−外国人転出）',unit:'人',dec:0}]},
+   {key:'net_abroad',label:'国外純移動数（国外転入−国外転出）',unit:'人',dec:0},{key:'net_foreign',label:'外国人転入超過数（国内移動・外国人転入−外国人転出）',unit:'人',dec:0},{key:'net_age_0_19',label:'転入超過数（国内・0〜19歳）［2次］',unit:'人',dec:0},{key:'net_age_20_39',label:'転入超過数（国内・20〜39歳）［2次］',unit:'人',dec:0},{key:'net_age_40_64',label:'転入超過数（国内・40〜64歳）［2次］',unit:'人',dec:0},{key:'net_age_65plus',label:'転入超過数（国内・65歳以上）［2次］',unit:'人',dec:0}]},
  'census-vital': {label:'自然増減（人口動態統計）', src:'人口動態統計', metrics:[
    {key:'natural',label:'自然増減数',unit:'人',dec:0},{key:'natural_rate',label:'自然増減率（人口千対）',unit:'‰',dec:1},
    {key:'births',label:'出生数',unit:'人',dec:0},{key:'birth_rate',label:'出生率（人口千対）',unit:'‰',dec:1},
@@ -330,7 +347,7 @@ const TABS = {
    {key:'perinatal',label:'周産期死亡数',unit:'人',dec:0},{key:'perinatal_rate',label:'周産期死亡率（出産千対）',unit:'‰',dec:1},
    {key:'still_22w',label:'妊娠満22週以後の死産数',unit:'人',dec:0},{key:'early_neonatal',label:'早期新生児死亡数',unit:'人',dec:0},
    {key:'marriages',label:'婚姻件数',unit:'件',dec:0},{key:'marriage_rate',label:'婚姻率（人口千対）',unit:'‰',dec:1},
-   {key:'divorces',label:'離婚件数',unit:'件',dec:0},{key:'divorce_rate',label:'離婚率（人口千対）',unit:'‰',dec:1}]},
+   {key:'divorces',label:'離婚件数',unit:'件',dec:0},{key:'divorce_rate',label:'離婚率（人口千対）',unit:'‰',dec:1},{key:'birth_death_ratio',label:'出生・死亡比（出生数÷死亡数）［2次］',unit:'倍',dec:3}]},
  'census-projection': {label:'将来推計', src:'社人研将来推計人口（2023年推計）', metrics:[
    {key:'pop_total',label:'総人口（推計）',unit:'人',dec:0},
    {key:'pop_index',label:'総人口指数（2020年＝100）（推計）',unit:'',dec:1},
@@ -353,7 +370,10 @@ const TABS = {
    {key:'pop_female',label:'女（推計）',unit:'人',dec:0},
    {key:'sex_ratio',label:'性比（女100）（推計）',unit:'',dec:2},
    {key:'late_early_elderly_ratio',label:'後期÷前期高齢比（75歳以上÷65〜74歳）（推計）',unit:'',dec:2}]},
- 'census-limited': {label:'限定分類（対象地域限定）', src:'対象地域限定・分類詳細', metrics:[]}
+ 'census-limited': {label:'限定分類（対象地域限定）', src:'対象地域限定・分類詳細', metrics:[]},
+ 'census-juki': {label:'住民基本台帳人口', src:'住民基本台帳人口・世帯数（総務省）各年1月1日現在', metrics:[{key:'juki_pop',label:'住民基本台帳人口（総計）',unit:'人',dec:0},{key:'juki_male',label:'住民基本台帳人口（男）',unit:'人',dec:0},{key:'juki_female',label:'住民基本台帳人口（女）',unit:'人',dec:0},{key:'juki_households',label:'住民基本台帳世帯数',unit:'世帯',dec:0},{key:'juki_pop_change_rate',label:'住民基本台帳人口 前年比増減率［2次］',unit:'%',dec:2},{key:'juki_households_change_rate',label:'住民基本台帳世帯数 前年比増減率［2次］',unit:'%',dec:2},{key:'juki_persons_per_household',label:'1世帯当たり人員（住基人口÷住基世帯数）［2次］',unit:'人/世帯',dec:3},{key:'juki_share_under15',label:'年少人口割合（0〜14歳・住基）［2次］',unit:'%',dec:2},{key:'juki_share_15_64',label:'生産年齢人口割合（15〜64歳・住基）［2次］',unit:'%',dec:2},{key:'juki_share_65plus',label:'老年人口割合（65歳以上・住基）［2次］',unit:'%',dec:2},{key:'juki_share_75plus',label:'後期高齢人口割合（75歳以上・住基）［2次］',unit:'%',dec:2},{key:'juki_foreign_pop',label:'外国人住民人口（2026年のみ）',unit:'人',dec:0},{key:'juki_foreign_share',label:'外国人住民割合（2026年のみ）［2次］',unit:'%',dec:2}]},
+ 'census-tfr': {label:'合計特殊出生率', src:'人口動態統計特殊報告2018〜2022年（ベイズ推定値）', metrics:[{key:'tfr',label:'合計特殊出生率（2018〜2022年・ベイズ推定値）',unit:'',dec:2},{key:'birth_rate_15_19',label:'母の年齢階級別出生率 15〜19歳（女性人口千対・ベイズ推定値）',unit:'‰',dec:1},{key:'birth_rate_20_24',label:'母の年齢階級別出生率 20〜24歳（女性人口千対・ベイズ推定値）',unit:'‰',dec:1},{key:'birth_rate_25_29',label:'母の年齢階級別出生率 25〜29歳（女性人口千対・ベイズ推定値）',unit:'‰',dec:1},{key:'birth_rate_30_34',label:'母の年齢階級別出生率 30〜34歳（女性人口千対・ベイズ推定値）',unit:'‰',dec:1},{key:'birth_rate_35_39',label:'母の年齢階級別出生率 35〜39歳（女性人口千対・ベイズ推定値）',unit:'‰',dec:1},{key:'birth_rate_40_44',label:'母の年齢階級別出生率 40〜44歳（女性人口千対・ベイズ推定値）',unit:'‰',dec:1},{key:'birth_rate_45_49',label:'母の年齢階級別出生率 45〜49歳（女性人口千対・ベイズ推定値）',unit:'‰',dec:1},{key:'tfr_natdiff',label:'合計特殊出生率の全国（1.33）との差［2次］',unit:'',dec:2}]},
+ 'census-zairyu': {label:'在留外国人', src:'在留外国人統計（出入国在留管理庁）2025年12月末現在', metrics:[{key:'zairyu_total',label:'在留外国人数（2025年12月末）',unit:'人',dec:0},{key:'zairyu_share',label:'在留外国人割合（住基人口2026年1月1日比）［2次］',unit:'%',dec:2},{key:'zairyu_china_share',label:'中国国籍割合（都道府県のみ）［2次］',unit:'%',dec:1},{key:'zairyu_vietnam_share',label:'ベトナム国籍割合（都道府県のみ）［2次］',unit:'%',dec:1},{key:'zairyu_korea_share',label:'韓国国籍割合（都道府県のみ）［2次］',unit:'%',dec:1},{key:'zairyu_philippines_share',label:'フィリピン国籍割合（都道府県のみ）［2次］',unit:'%',dec:1},{key:'zairyu_brazil_share',label:'ブラジル国籍割合（都道府県のみ）［2次］',unit:'%',dec:1},{key:'zairyu_nepal_share',label:'ネパール国籍割合（都道府県のみ）［2次］',unit:'%',dec:1},{key:'zairyu_status_permanent_share',label:'在留資格「永住者」割合（都道府県のみ）［2次］',unit:'%',dec:1},{key:'zairyu_status_special_permanent_share',label:'在留資格「特別永住者」割合（都道府県のみ）［2次］',unit:'%',dec:1},{key:'zairyu_status_trainee_share',label:'在留資格「技能実習」割合（都道府県のみ）［2次］',unit:'%',dec:1},{key:'zairyu_status_specified_skilled_share',label:'在留資格「特定技能」割合（都道府県のみ）［2次］',unit:'%',dec:1},{key:'zairyu_status_student_share',label:'在留資格「留学」割合（都道府県のみ）［2次］',unit:'%',dec:1}]}
 };
 const INDUSTRY_LABELS = {A_agriculture_forestry:'農林業',A_of_which_agriculture:'うち農業',B_fisheries:'漁業',C_mining:'鉱業等',D_construction:'建設業',E_manufacturing:'製造業',F_utilities:'電気・ガス・水道等',G_information_communications:'情報通信業',H_transport_postal:'運輸・郵便業',I_wholesale_retail:'卸売・小売業',J_finance_insurance:'金融・保険業',K_real_estate_rental:'不動産・物品賃貸業',L_scientific_professional_services:'学術研究・専門技術サービス',M_accommodation_food:'宿泊・飲食サービス',N_living_services_amusement:'生活関連サービス・娯楽',O_education:'教育・学習支援',P_medical_welfare:'医療・福祉',Q_compound_services:'複合サービス',R_services_nec:'サービス業（他）',S_public_services:'公務'};
 const OCCUPATION_LABELS = {A_managers:'管理的職業従事者',B_professionals_engineers:'専門的・技術的職業従事者',C_clerical:'事務従事者',D_sales:'販売従事者',E_services:'サービス職業従事者',F_security:'保安職業従事者',G_agriculture_forestry_fishery:'農林漁業従事者',H_production:'生産工程従事者',I_transport_machine_operation:'輸送・機械運転従事者',J_construction_mining:'建設・採掘従事者',K_carrying_cleaning_packaging:'運搬・清掃・包装等従事者'};
@@ -366,7 +386,7 @@ let curYear='2020';
 let valueMode='orig';
 const AVAIL_2015=new Set(['population','population_density_per_km2','households_total']);
 const CENSUS_TABS=new Set(['census-pop','census-age','census-household','census-foreigner','census-work','census-commute']);
-const TAB_YEARS={'census-projection':['2050','2045','2040','2035','2030','2025','2020'],'census-migration':['2025','2024','2023','2022','2021','2020'],'census-vital':['2025','2024','2023','2022','2021','2020','2019','2018','2017','2016','2015','2014','2013','2012','2011','2010','2009','2008','2007','2006','2005','2004','2003','2002','2001','2000','1999','1998','1997','1996','1995']};
+const TAB_YEARS={'census-juki':['2026','2025','2024','2023','2022'],'census-tfr':['2022'],'census-zairyu':['2025'],'census-projection':['2050','2045','2040','2035','2030','2025','2020'],'census-migration':['2025','2024','2023','2022','2021','2020'],'census-vital':['2025','2024','2023','2022','2021','2020','2019','2018','2017','2016','2015','2014','2013','2012','2011','2010','2009','2008','2007','2006','2005','2004','2003','2002','2001','2000','1999','1998','1997','1996','1995']};
 let muniLayer=null;
 const dataPromises={};
 const RAMP=['#0b2a4a','#14508c','#1f7fc1','#3fa7d6','#8fd0ee','#eaf6ff']; /* 1色濃淡（2026-12-16 tabfix2）明るいほど大きい */
@@ -432,10 +452,20 @@ function injectMigDerived(){[window.MIG,window.MIG_PREF].forEach(all=>{if(!all)r
   r.net_abroad=(r.in_abroad!=null&&r.out_abroad!=null)?r.in_abroad-r.out_abroad:null;
   r.net_foreign=(r.in_fr!=null&&r.out_fr!=null)?r.in_fr-r.out_fr:null;}}});}
 function ensureMig(){const p=window.MIG?Promise.resolve():(dataPromises.mig||(dataPromises.mig=loadScript('census_migration_map.js')));return p.then(()=>{injectMigDerived();});}
-function ensureVitalYear(){const y=Number(curYear);if(window.VIT_YEAR&&window.VIT_YEAR.year===y)return Promise.resolve();const k='vit'+y;if(!dataPromises[k])dataPromises[k]=loadScript('census_vital_map_'+y+'.js');return dataPromises[k];}
+function ensureVitalYear(){const y=Number(curYear);if(window.VIT_YEAR&&window.VIT_YEAR.year===y)return Promise.resolve();const k='vit'+y;if(!dataPromises[k])dataPromises[k]=loadScript('census_vital_map_'+y+'.js').then(()=>{const V=window.VIT_YEAR;if(V&&!V._bdr){V._bdr=1;[V.muni,V.pref].forEach(rows=>{if(!rows)return;for(const c in rows){const r=rows[c];if(r)r.birth_death_ratio=(r.births!=null&&r.deaths)?Math.round(r.births/r.deaths*1000)/1000:null;}});}});return dataPromises[k];}
 function ensurePref(){if(prefReady)return Promise.resolve();if(!dataPromises.pref)dataPromises.pref=loadScript('pref_geo.js').then(()=>{prefReady=true;});return dataPromises.pref;}
 function areaOf(f){return f.properties.area!=null?f.properties.area:f.properties.area_km2;}
-function curData(){if(curTab==='census-projection')return (unitMode==='pref'?window.PROJ_PREF:window.PROJ)?(unitMode==='pref'?window.PROJ_PREF[curYear]:window.PROJ[curYear]):undefined;if(curTab==='census-migration')return (unitMode==='pref'?window.MIG_PREF:window.MIG)?(unitMode==='pref'?window.MIG_PREF[curYear]:window.MIG[curYear]):undefined;if(curTab==='census-vital')return window.VIT_YEAR?(unitMode==='pref'?window.VIT_YEAR.pref:window.VIT_YEAR.muni):undefined;return curYear==='2015'?(unitMode==='pref'?window.CENSUS_PREF_2015:window.CENSUS_2015):(unitMode==='pref'?window.CENSUS_PREF:window.CENSUS);}
+const NEW_TABS=new Set(['census-juki','census-tfr','census-zairyu']);
+function ensureCensusNew(){const p=window.CENSUS_NEW?Promise.resolve():(dataPromises.cnew||(dataPromises.cnew=loadScript('census_new_data.js')));return p;}
+function ensureCensusInject(){const p=window.CENSUS_INJECT?Promise.resolve():(dataPromises.cinj||(dataPromises.cinj=loadScript('census_inject_data.js')));return p.then(()=>{applyCensusInject();});}
+let __cinjDone=false;
+function applyCensusInject(){if(__cinjDone||!window.CENSUS_INJECT)return;__cinjDone=true;const I=window.CENSUS_INJECT;
+  const put=(rows,src)=>{if(!rows||!src)return;for(const c in src){if(rows[c])Object.assign(rows[c],src[c]);}};
+  put(window.CENSUS,I.household);put(window.CENSUS_PREF,I.household_pref);
+  put(window.CENSUS,I.commute);put(window.CENSUS_PREF,I.commute_pref);
+  const putMig=(all,src)=>{if(!all||!src)return;for(const c in src){for(const y in src[c]){if(all[y]&&all[y][c])Object.assign(all[y][c],src[c][y]);}}};
+  putMig(window.MIG,I.migration_age);putMig(window.MIG_PREF,I.migration_age_pref);}
+function curData(){if(NEW_TABS.has(curTab)){const d=window.CENSUS_NEW?window.CENSUS_NEW[curTab]:null;if(!d)return undefined;const yi=d.years.indexOf(Number(curYear));if(yi<0)return {};const src=unitMode==='pref'?d.pref:d.muni;const out={};for(const c in src){const e=src[c],row={};for(const k in d.metrics)row[k]=e.s[k]?e.s[k][yi]:null;out[c]=row;}return out;}if(curTab==='census-projection')return (unitMode==='pref'?window.PROJ_PREF:window.PROJ)?(unitMode==='pref'?window.PROJ_PREF[curYear]:window.PROJ[curYear]):undefined;if(curTab==='census-migration')return (unitMode==='pref'?window.MIG_PREF:window.MIG)?(unitMode==='pref'?window.MIG_PREF[curYear]:window.MIG[curYear]):undefined;if(curTab==='census-vital')return window.VIT_YEAR?(unitMode==='pref'?window.VIT_YEAR.pref:window.VIT_YEAR.muni):undefined;return curYear==='2015'?(unitMode==='pref'?window.CENSUS_PREF_2015:window.CENSUS_2015):(unitMode==='pref'?window.CENSUS_PREF:window.CENSUS);}
 function rowOf(code){const d=curData();const r=d?d[code]:undefined;if(!r||!CENSUS_TABS.has(curTab)||curYear!=='2020'||valueMode!=='orig')return r;const o=(unitMode==='pref'?window.CENSUS_ORIG_PREF:window.CENSUS_ORIG);const orow=o?o[code]:undefined;if(!orow)return r;return Object.assign({},r,orow);}
 function curFeatures(){return unitMode==='pref'?window.PREF_GJ.features:GJ.features;}
 function visibleMetrics(){let ms=TABS[curTab].metrics.slice();if(curTab==='census-limited')return ms;if(CENSUS_TABS.has(curTab)&&curYear==='2015')ms=ms.filter(m=>AVAIL_2015.has(m.key));if(unitMode==='pref'){const d=curData();if(d){const rows=Object.values(d);ms=ms.filter(m=>rows.some(r=>r[m.key]!==null&&r[m.key]!==undefined));}}return ms;}
@@ -515,7 +545,7 @@ function limGraphData(){
 }
 async function draw(){
   const seq=++drawSeq;
-  try{if(curTab==='census-limited')await ensureLimited();else if(curTab==='census-projection')await ensureProj();else if(curTab==='census-migration')await ensureMig();else if(curTab==='census-vital')await ensureVitalYear();else{await ensureStats();await ensureYear();await ensureOrig();if(curTab==='census-age'&&curYear==='2020')await ensureAgeDerived();}if(unitMode==='pref')await ensurePref();}catch(e){if(seq===drawSeq)$('msg').textContent=e.message;return;}
+  try{if(NEW_TABS.has(curTab))await ensureCensusNew();else if(curTab==='census-limited')await ensureLimited();else if(curTab==='census-projection')await ensureProj();else if(curTab==='census-migration'){await ensureMig();await ensureCensusInject();}else if(curTab==='census-vital')await ensureVitalYear();else{await ensureStats();if(curTab==='census-household'||curTab==='census-commute')await ensureCensusInject();await ensureYear();await ensureOrig();if(curTab==='census-age'&&curYear==='2020')await ensureAgeDerived();}if(unitMode==='pref')await ensurePref();}catch(e){if(seq===drawSeq)$('msg').textContent=e.message;return;}
   if(seq!==drawSeq)return;
   buildMetricSelect();
   const ms=visibleMetrics();const m=ms[curMetric];
@@ -573,6 +603,10 @@ function buildRows(f){
         +'<p class="note">※この自治体は個別推計がなく、「浜通り地域」として一括推計されています。個別値は0や按分で埋めずデータなしとしています。</p>';
     }
   }
+  if(curTab==='census-juki')h+='<p class="note">※住民基本台帳に登録された住民の人口で、国勢調査の常住人口とは定義が異なります（同一系列として接続しないでください）。浜松市は2024年の区再編のため旧7区は2024年以降欠測です。外国人住民人口は2026年のみ収録しています。</p>';
+  if(curTab==='census-tfr')h+='<p class="note">※2018〜2022年の5年間のベイズ推定値です（単年値・子ども女性比ではありません）。福島県双葉郡8町村・球磨村は対象外で欠測です。全国は1.33です。</p>';
+  if(curTab==='census-zairyu')h+='<p class="note">※中長期在留者＋特別永住者の数で、短期滞在者は含みません。国勢調査の外国人人口とは定義が異なります。国籍・在留資格の構成は都道府県のみ収録しています（市区町村別内訳は原典ファイルのデータモデル形式のため未収録。総数10人以下の市区町村は原典で内訳が秘匿されます）。</p>';
+  if(curTab==='census-commute')h+='<p class="note">※自市区町村内完結率は、自市区町村内で就業・通学する人数÷（自市区町村内＋他市区町村へ流出）×100の2次指標です。勤務地・通学地不詳と外国は原典で常住地と同一市区町村に含まれるため完結率に含まれます。政令指定都市の区間移動は流出に含まれます。通勤圏・生活圏そのものの圏域設定は定義の決定待ちのため未実施です（勝手な閾値で圏域を作っていません）。</p>';
   if(curTab==='census-migration'&&(curYear==='2024'||curYear==='2025'))h+='<p class="note">※浜松市は2024年1月の区再編のため、旧7区は2023年まで、新3区（中央区・浜名区・天竜区）は2024年以降のみ値があります。</p>';
   if(p.code==='07546'&&curTab==='census-pop'&&curYear==='2020'){h+='<p class="note">※双葉町は第1面の全項目が原典で「-」表記です（2020年国勢調査で常住人口は0人として扱われました）。推測で0を入れず、データなしとして保持しています。</p>';}
   if(row.source_note)h+='<p class="note">※'+escS(row.source_note)+'</p>';
@@ -640,7 +674,7 @@ if(tab==='census-work'){add('employed_per_labour_force_pct','就業者割合（�
 if(tab==='census-migration'){add('net_abroad','国外純移動数（国外転入−国外転出）［2次］','人',0,(e,i)=>{const a=(e.s.in_abroad||[])[i],b=(e.s.out_abroad||[])[i];return (a==null||b==null)?null:a-b;},[]);}
 if(tab==='census-projection'){add('late_early_elderly_ratio','後期÷前期高齢比（75歳以上÷65〜74歳）（推計）［2次］','',2,(e,i)=>{const a=(e.s.age_75plus||[])[i],b=(e.s.age_65_74||[])[i];return (a==null||!b)?null:Math.round(a/b*1000)/1000;},[[2020,2025],[2025,2030],[2030,2035],[2035,2040],[2040,2045],[2045,2050]]);}
 return data;}
-function ensureGraph(){if(curTab==='census-limited')return ensureLimited().then(()=>limGraphData());const f=GTAB[curTab][0],v=GTAB[curTab][1];if(window[v])return Promise.resolve(injectGraphDerived(window[v],curTab));if(!graphPromises[v])graphPromises[v]=loadScript('census_graph_'+f+'.js').then(()=>{if(f==='population'&&!window.CENSUS_GRAPH_POPULATION._histApplied)return loadScript('census_graph_population_hist.js').catch(()=>{});}).then(()=>injectGraphDerived(window[v],curTab));return graphPromises[v];}
+function ensureGraph(){if(NEW_TABS.has(curTab))return ensureCensusNew().then(()=>window.CENSUS_NEW[curTab]);if(curTab==='census-limited')return ensureLimited().then(()=>limGraphData());const f=GTAB[curTab][0],v=GTAB[curTab][1];if(window[v])return Promise.resolve(injectGraphDerived(window[v],curTab));if(!graphPromises[v])graphPromises[v]=loadScript('census_graph_'+f+'.js').then(()=>{if(f==='population'&&!window.CENSUS_GRAPH_POPULATION._histApplied)return loadScript('census_graph_population_hist.js').catch(()=>{});}).then(()=>injectGraphDerived(window[v],curTab));return graphPromises[v];}
 function onTabOrMetric(){if(viewMode==='map')draw();else renderGraph();}
 function setView(mode){
   viewMode=mode;curMetric=0;
@@ -2034,7 +2068,7 @@ if(TAB_YEARS[curTab]&&curTab==='census-projection'){curYear='2050';setTab(curTab
 <script>
 /* 中タブ: 小タブを最大7件ずつのグループに分け、大(ページ)>中>小の3階層表示にする */
 (function(){
-  var GROUPS = [["人口・世帯の構成", ["census-pop", "census-age", "census-household", "census-foreigner"]], ["就業・移動", ["census-work", "census-commute", "census-migration", "census-vital"]], ["推計・限定分類", ["census-projection", "census-limited"]]];
+  var GROUPS = [["人口・世帯の構成", ["census-pop", "census-age", "census-household", "census-foreigner"]], ["就業・移動", ["census-work", "census-commute", "census-migration", "census-vital"]], ["推計・限定分類", ["census-projection", "census-limited"]], ["住基・出生・在留外国人", ["census-juki", "census-tfr", "census-zairyu"]]];
   var sub = document.getElementById('subtabs');
   var tabs = document.getElementById('tabs');
   if (!sub || !tabs) return;

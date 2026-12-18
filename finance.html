@@ -151,6 +151,12 @@ html,body{height:100dvh;overflow:hidden}
 <a href="#finance-kessan" data-view="kessan" class="active">決算（歳入・歳出）</a>
 <a href="#finance-shihyo" data-view="shihyo">財政指標</a>
 <a href="#finance-furusato" data-view="furusato">ふるさと納税</a>
+<a href="#finance-cross" data-view="cross">目的×性質×財源（代表）</a>
+<a href="#finance-tax" data-view="tax">税・徴収／課税状況</a>
+<a href="#finance-zaimu" data-view="zaimu">財務書類（ストック）</a>
+<a href="#finance-koueiindiv" data-view="koueiindiv">公営企業個別</a>
+<a href="#finance-staffmuni" data-view="staffmuni">職員数（市区町村）</a>
+<a href="#finance-budget" data-view="budget">予算・決算対比</a>
 <a href="#finance-pref" data-view="pref">都道府県財政</a>
 <a href="#finance-bigcity" data-view="bigcity">大都市財政（政令市・中核市等）</a>
 <a href="#finance-kouei" data-view="kouei">公営企業・収益事業</a>
@@ -173,7 +179,8 @@ html,body{height:100dvh;overflow:hidden}
 <dt>主要財政指標一覧</dt><dd>総務省「主要財政指標一覧」（全市町村・全都道府県）。ラスパイレス指数はここから収録し、財政力指数・経常収支比率・実質公債費比率・将来負担比率は決算状況調「概況」と照合した（東京都特別区の財政力指数は概況では「―」のため、2009年度以降は主要財政指標一覧の値を収録。2008年度は両資料とも公表なし）。</dd>
 <dt>都道府県決算状況調</dt><dd>総務省「都道府県決算状況調」の第1表（決算状況・実質収支比率等）、第3表歳入内訳、第5表目的別歳出内訳、第6表性質別歳出内訳、第13表基金、第17表（年度により第18表）地方債現在高の都道府県別内訳。2008〜2024年度、普通会計。</dd>
 <dt>ふるさと納税</dt><dd>総務省「ふるさと納税に関する現況調査」。受入額・受入件数は「各自治体のふるさと納税受入額及び受入件数（平成20年度〜令和7年度）」パネル（2008〜2025年度、現行市区町村単位）。住民税控除額・適用者数は「ふるさと納税に係る寄附金税額控除の適用状況」の市区町村別ファイル（2015年寄附分＝2016年度課税〜2025年寄附分＝2026年度課税、控除額は推計値含む）。それ以前の控除額は市区町村別ファイルが確認できず未収録。募集費用の内訳は未収録。</dd>
-<dt>検証</dt><dd>市町村決算は全17年度で、加算項目すべてについて市区町村合計＝都道府県別合計（都市合計＋町村合計）＝全国計（都市全国計＋町村全国計）が完全一致し、歳入内訳19項目・目的別14項目・性質別14項目の合計が各自治体の歳入総額・歳出総額と完全一致することを確認した。都道府県決算は全項目で47都道府県合計＝公表合計と完全一致。ふるさと納税受入額は市区町村合計＋都道府県自身への寄附＝全国合計、控除額は市区町村合計＝公表総計（推計値の丸め差のみ）を確認した。</dd></dl>
+<dt>検証</dt><dd>市町村決算は全17年度で、加算項目すべてについて市区町村合計＝都道府県別合計（都市合計＋町村合計）＝全国計（都市全国計＋町村全国計）が完全一致し、歳入内訳19項目・目的別14項目・性質別14項目の合計が各自治体の歳入総額・歳出総額と完全一致することを確認した。都道府県決算は全項目で47都道府県合計＝公表合計と完全一致。ふるさと納税受入額は市区町村合計＋都道府県自身への寄附＝全国合計、控除額は市区町村合計＝公表総計（推計値の丸め差のみ）を確認した。</dd><dt>2026-12-18追加（財政）</dt><dd>目的×性質×財源は代表セル抽出で全クロス表ではない。税は徴収実績2022-2024年度と課税状況2025年度を分離。財務書類は2021-2023年度で一般会計等／全体／連結を分離し未作成は対象外。公営企業個別は代表業種のみ、組合・企業団は按分せず除外、事業なしは対象外。企業版ふるさと納税は都道府県別2023・2024年度のみで個人版と合算せず、団体別一覧未取得のため市区町村別はデータなし。予算・決算対比は予算定義（当初／補正後）未確認のため執行率とは呼ばない。複合健全度スコアは作らない。</dd>
+</dl>
 <h3>対象地域限定・分類詳細（2026-12-12追加）</h3><dl>
 <dt>大都市財政</dt><dd>地方財政統計年報2021〜2023年度の政令指定都市・中核市・施行時特例市・特別区限定表（目的別×性質別クロス、税目別徴収実績、地方交付税、普通建設事業費、物件費、維持補修費、繰出金・貸付金、積立金、貸付金・投資出資金、地方債・債務負担行為、用地取得費等）と、政令指定都市の職員・給与（2024年）・部門別職員数（2025年）。対象外の市区町村は無色・「対象外」表示で0ではない。団体区分計の表は区分内の全団体に区分計を表示する（個別団体の値ではない。指標名・定義に明記）。年により出典・時点が異なる指標が混在するため、年度表示と指標の定義で確認すること。</dd>
 <dt>公営企業・収益事業</dt><dd>地方財政統計年報2021〜2023年度の地方公営企業決算・収益事業決算。団体区分計の公表のため区分内の団体に区分計を表示する（個別団体の値ではない）。</dd>
@@ -261,6 +268,12 @@ const TABS={
  kessan:{label:'決算（歳入・歳出）',file:'finance_kessan_data.js',varName:'FINANCE_KESSAN'},
  shihyo:{label:'財政指標',file:'finance_shihyo_data.js',varName:'FINANCE_SHIHYO'},
  furusato:{label:'ふるさと納税',file:'finance_furusato_data.js',varName:'FINANCE_FURUSATO'},
+ cross:{label:'目的×性質×財源（代表セル）',file:'finance_cross_data.js',varName:'FIN_CROSS'},
+ tax:{label:'税・徴収／課税状況',file:'finance_tax_data.js',varName:'FIN_TAX'},
+ zaimu:{label:'財務書類（ストック）',file:'finance_zaimu_data.js',varName:'FIN_ZAIMU'},
+ koueiindiv:{label:'公営企業個別（代表業種）',file:'finance_koueiindiv_data.js',varName:'FIN_KOUEIINDIV'},
+ staffmuni:{label:'職員数（市区町村）',file:'finance_staffmuni_data.js',varName:'FIN_STAFFMUNI'},
+ budget:{label:'予算・決算対比',file:'finance_budget_data.js',varName:'FIN_BUDGET'},
  pref:{label:'都道府県財政',file:'finance_pref_data.js',varName:'FINANCE_PREF',prefOnly:true},
  bigcity:{label:'大都市財政（政令指定都市・中核市・施行時特例市・特別区）',file:'finance_bigcity_data.js',varName:'FINANCE_BIGCITY'},
  kouei:{label:'公営企業・収益事業（団体区分計）',file:'finance_kouei_data.js',varName:'FINANCE_KOUEI'},
@@ -1460,5 +1473,28 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
 </script>
 <script src="ui_common.js?v=20261218"></script>
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261217";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
+<script>
+/* 中タブ: 財政を市区町村／都道府県・大都市に分割（小タブ最大7件） */
+(function(){
+  if(window.__FIN_MIDTABS__)return;window.__FIN_MIDTABS__=true;
+  var GROUPS = [["市区町村財政", ["kessan", "shihyo", "cross", "tax", "zaimu", "koueiindiv", "furusato"]], ["都道府県・大都市財政", ["pref", "bigcity", "kouei", "staff", "staffmuni", "budget"]]];
+  var sub = document.getElementById('subtabs'); var tabs = document.getElementById('tabs');
+  if (!sub || !tabs) return;
+  var anchors = {}; sub.querySelectorAll('a[data-view]').forEach(function(a){ anchors[a.dataset.view] = a; });
+  var groupOf = {}; GROUPS.forEach(function(g, i){ g[1].forEach(function(v){ groupOf[v] = i; }); });
+  var mid = document.createElement('nav'); mid.id = 'midtabs';
+  var midLinks = GROUPS.map(function(g, i){ var a = document.createElement('a'); a.href = '#'; a.textContent = g[0];
+    a.addEventListener('click', function(e){ e.preventDefault(); showGroup(i); var first = anchors[g[1][0]]; if (first && !first.classList.contains('active')) first.click(); });
+    mid.appendChild(a); return a; });
+  tabs.parentNode.insertBefore(mid, sub);
+  var current = -1;
+  function showGroup(i){ if (i === current) return; current = i;
+    GROUPS.forEach(function(g, gi){ midLinks[gi].classList.toggle('active', gi === i);
+      g[1].forEach(function(v){ if (anchors[v]) anchors[v].style.display = (gi === i) ? '' : 'none'; }); }); }
+  function sync(){ var act = sub.querySelector('a[data-view].active');
+    if (act && groupOf[act.dataset.view] !== undefined) showGroup(groupOf[act.dataset.view]); else if (current < 0) showGroup(0); }
+  new MutationObserver(sync).observe(sub, {subtree:true, attributes:true, attributeFilter:['class']}); sync();
+})();
+</script>
 </body>
 </html>
