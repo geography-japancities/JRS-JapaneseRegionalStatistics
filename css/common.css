@@ -117,7 +117,7 @@ html[data-theme="light"] ::-webkit-scrollbar-thumb{background:#8fb4d6}
   #bar select{max-width:64vw}
 }
 
-/* ===== 2026-12-16 担当A: 地図本体の白テーマ連動＋Leaflet疑似傾き ===== */
+/* ===== 2026-12-16 担当A: 地図本体の白テーマ連動 ===== */
 /* MapLibre/Leaflet のコントロール・ポップアップ・帰属表示を白基調へ */
 html[data-theme="light"] .maplibregl-ctrl-group,html[data-theme="light"] .leaflet-bar{background:#fff;border-color:#b9c9de}
 html[data-theme="light"] .maplibregl-ctrl-group button,html[data-theme="light"] .leaflet-bar a{background:#fff;color:#24405f;border-color:#d7e2ef}
@@ -132,15 +132,6 @@ html[data-theme="light"] .region-label-inner{color:#16233a;text-shadow:0 0 3px #
 /* Canvas描画Leafletページ（facility/tourism/traffic）: 個別パス変換ができないため
    オーバーレイ全体に明度反転フィルタを掛け、黒背景向け塗り分けを白背景向けにする */
 html[data-theme="light"] .geoCanvasMap .leaflet-overlay-pane{filter:invert(0.92) hue-rotate(185deg) saturate(1.05)}
-/* Leaflet疑似傾きプレビュー */
-.geoTiltWrap{perspective:1100px;overflow:hidden}
-#map.geoTilting{transition:transform .35s ease;will-change:transform}
-.geoTiltNote{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:1100;background:rgba(13,22,38,.88);color:#fff;font-size:12.5px;padding:5px 12px;border-radius:999px;pointer-events:none;white-space:nowrap;max-width:94%}
-html[data-theme="light"] .geoTiltNote{background:rgba(255,255,255,.92);color:#16233a;border:1px solid #8fb4d6}
-#tiltNote{font-size:11.5px;color:#9db4d0;cursor:help}
-html[data-theme="light"] #tiltNote{color:#4a6484}
-#tiltCtl button:disabled{opacity:.38;cursor:default}
-@media (max-width:720px){.geoTiltNote{white-space:normal;text-align:center;font-size:11.5px}}
 /* 操作パネル（左上）も白基調へ */
 html[data-theme="light"] #ctlPanel{background:rgba(255,255,255,.96)!important;border-color:#b9c9de!important;color:#16233a!important;box-shadow:0 4px 18px rgba(22,35,58,.18)}
 html[data-theme="light"] #ctlPanelHead{background:#dbe7f5!important;color:#16233a!important;border-bottom-color:#b9c9de!important}
@@ -176,9 +167,6 @@ html[data-theme="light"] #ctlPanelHead{background:#dbe7f5!important;color:#16233
   body:not(.ctl-closed) .maplibregl-ctrl-top-left{left:calc(var(--geo-ctl-w,300px) + 12px)!important}
   body:not(.ctl-closed) #graphMain,body:not(.ctl-closed) #graphView{padding-left:calc(var(--geo-ctl-w,300px) + 26px)!important}
 }
-/* 疑似傾き: 透視を弱め、空白部は地図背景色で意図した余白に見せる */
-.geoTiltWrap{perspective:1600px!important;overflow:hidden;background:#0d1626}
-html[data-theme="light"] .geoTiltWrap{background:#eef3fa}
 @media (max-width:700px){
   #ctlPanel{max-width:calc(100vw - 20px)!important}
   #blPanel{max-width:calc(100vw - 20px)!important}
@@ -208,7 +196,6 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,su
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
 /* 文字・余白スケール寄せ（11/12/13/15/18）: 補助文字の最小を11pxに */
-#tiltNote{font-size:11px}
 .dtag{font-size:11px}
 /* スマホ: タップ領域確保しつつ横はみ出し防止 */
 @media (max-width:720px){
@@ -373,3 +360,30 @@ html[data-theme="light"] .cmpSepHead{color:#8a5a00!important}
 html[data-theme="light"] .cmpAggBox{background:#fff8e6!important;border-color:#d9b45c!important}
 html[data-theme="light"] .cmpAggBox .cmpSepHead{color:#8a5a00!important}
 html[data-theme="light"] #metricSearchNote{color:#4a6484!important}
+
+/* ===== 2026-12-18 拡大縮小ボタン定位置化＋疑似傾き廃止 (ui v1218) ===== */
+/* 真因: education/facility/medical/tourism/traffic はページ側
+   .leaflet-top.leaflet-left{left:320px} と共通CSSの margin-left(パネル幅+12px)
+   が二重に効き、ズームが地図中央付近(x=642等)に浮いていた。
+   agriculture/census/economy/finance/housing は左下配置で左パネルの下に隠れていた。
+   統一先: デスクトップは左上・左パネルの右隣（パネル幅に追従、閉じたら左端）、
+   スマホ(<=700px)は左下（パネル最大高さは ui_common.js が実測で制限）。 */
+.leaflet-top.leaflet-left{left:0!important;top:0!important}
+.leaflet-bottom.leaflet-left{left:0!important}
+.maplibregl-ctrl-top-left{top:0!important}
+body.ctl-closed .leaflet-top.leaflet-left{margin-left:0!important}
+body.ctl-closed .maplibregl-ctrl-top-left{left:0!important}
+@media (max-width:700px){
+  body:not(.ctl-closed) .leaflet-top.leaflet-left,
+  body.ctl-closed .leaflet-top.leaflet-left{
+    top:auto!important;bottom:24px!important;left:0!important;margin-left:0!important}
+  body:not(.ctl-closed) .maplibregl-ctrl-top-left,
+  body.ctl-closed .maplibregl-ctrl-top-left{
+    top:auto!important;bottom:24px!important;left:0!important}
+  .leaflet-control-zoom,.maplibregl-ctrl-group{margin-bottom:0!important}
+}
+@media (max-width:700px){
+  /* 小タブが多いページ（医療30件等）で地図が潰れズームが重なるため、
+     小タブ領域は約2行分で内部スクロールにする */
+  #subtabs{max-height:76px;overflow-y:auto!important;overscroll-behavior:contain}
+}

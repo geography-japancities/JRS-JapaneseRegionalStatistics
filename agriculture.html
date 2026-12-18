@@ -9,8 +9,8 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="css/common.css?v=20261217b">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="css/common.css?v=20261218">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7;display:flex;flex-direction:column;height:100vh}
@@ -171,7 +171,7 @@ html,body{height:100dvh;overflow:hidden}
 <div id="dtagBar"><span><span class="dtag t1">1次データ</span>公表値そのまま</span><span><span class="dtag t2">2次データ</span>サイト側計算（定義は指標名の横）</span><span id="dtagCurrent"></span></div>
 <div id="legend"></div>
 <div id="docsOverlay"></div>
-<aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><p class="note">出典・定義・注意点をまとめています。</p>
+<aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><div class="ksj-source-block" style="border:1px solid #888;border-radius:6px;padding:8px 12px;margin:8px 0"><strong>国土数値情報の出典</strong><br>出典：国土交通省国土数値情報ダウンロードサイト（<a href="https://nlftp.mlit.go.jp/ksj/index.html" target="_blank" rel="noopener">https://nlftp.mlit.go.jp/ksj/index.html</a>）<br>本ページの集計・地図は「国土数値情報（各データ）」（国土交通省）（各データの個別ページURL）を加工して作成しています。使用データセット・使用版・使用許諾条件（非商用データを含む）の一覧は<a href="sources.html">出典一覧（国土数値情報）</a>にまとめています。非商用データは非商用目的のみの利用です。</div><p class="note">出典・定義・注意点をまとめています。</p>
 <h3>出典</h3><dl>
 <dt>農林業センサス</dt><dd>農林水産省。2010年・2015年・2020年調査（各年2月1日現在）の第1巻都道府県別統計書・市区町村表（e-Stat、政府統計コード00500209）。農業・林業の小タブは同じ調査の表を分野別に分けたもので、調査年・基準日は共通。2025年調査は2026-12-12時点で総括編（全国・都道府県）のみ公表され、市区町村表が未公表のため収録していない（農業集落単位のファイルは秘匿セルを含み市区町村公表値と一致しないため代用していない）。</dd>
 <dt>漁業センサス</dt><dd>農林水産省。2013年・2018年・2023年調査（各年11月1日現在、政府統計コード00500210）。2013・2018年は第3巻海面漁業に関する統計（市区町村編）、2023年は海面漁業調査（漁業経営体調査）地域等別統計表の市区町村ファイル。内水面（湖沼）は2023年内水面漁業調査の湖沼・市区町村表のみ収録（2013・2018年は市区町村単位の湖沼表を確認できなかった）。漁獲量は漁業センサスの市区町村表にはない。海面漁業生産統計調査は都道府県単位のため「漁業生産（都道府県）」小タブに収録した。</dd>
@@ -253,7 +253,8 @@ window.GB=(function(){
  return {invert:invert,scale:scale,legend:legend};
 })();
 </script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="leaflet_maplibre_shim.js?v=20261218"></script>
 <script src="pref_underlay.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -1428,7 +1429,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="ui_common.js?v=20261217b"></script>
+<script src="ui_common.js?v=20261218"></script>
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261217";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </body>
 </html>

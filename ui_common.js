@@ -92,14 +92,32 @@
 
   // ---------- カメラ記憶＋傾き（共通3） ----------
   var CAM_KEY = 'geo_camera';
+  var PITCH_KEY = 'geo_pitch'; // 傾き専用キー: Leaflet側の保存で上書き・初期化されないよう分離
+  function loadPitch() {
+    try { return JSON.parse(sessionStorage.getItem(PITCH_KEY) || 'null'); } catch (e) { /* fallthrough */ }
+    try { return JSON.parse(localStorage.getItem(PITCH_KEY) || 'null'); } catch (e) { return null; }
+  }
   function loadCam() {
-    // file:// 等で sessionStorage が使えない環境では localStorage にフォールバック
-    try { return JSON.parse(sessionStorage.getItem(CAM_KEY) || 'null'); } catch (e) { /* fallthrough */ }
-    try { return JSON.parse(localStorage.getItem(CAM_KEY) || 'null'); } catch (e) { return null; }
+    var cam = null;
+    try { cam = JSON.parse(sessionStorage.getItem(CAM_KEY) || 'null'); } catch (e) { /* fallthrough */ }
+    if (!cam) { try { cam = JSON.parse(localStorage.getItem(CAM_KEY) || 'null'); } catch (e) { cam = null; } }
+    // 傾きは専用キーを正とする（カメラ側に古い値が残っていてもそちらを優先）
+    var p = loadPitch();
+    if (p && isFinite(p.pitch)) {
+      cam = cam || {};
+      cam.pitch = p.pitch; cam.bearing = isFinite(p.bearing) ? p.bearing : 0;
+    }
+    return cam;
   }
   function saveCam(c) {
-    try { sessionStorage.setItem(CAM_KEY, JSON.stringify(c)); return; } catch (e) { /* fallthrough */ }
+    // session/local 両方へ書く（タブを閉じて開き直しても傾き・位置が残る）
+    try { sessionStorage.setItem(CAM_KEY, JSON.stringify(c)); } catch (e) { /* noop */ }
     try { localStorage.setItem(CAM_KEY, JSON.stringify(c)); } catch (e) { /* 保持不可なら諦める */ }
+  }
+  function savePitch(pitch, bearing) {
+    var v = JSON.stringify({ pitch: pitch, bearing: bearing });
+    try { sessionStorage.setItem(PITCH_KEY, v); } catch (e) { /* noop */ }
+    try { localStorage.setItem(PITCH_KEY, v); } catch (e) { /* noop */ }
   }
   function isMapLibre(m) { return m && typeof m.getPitch === 'function' && typeof m.easeTo === 'function'; }
   function isLeaflet(m) { return m && typeof m.getCenter === 'function' && typeof m.setView === 'function' && !isMapLibre(m); }
@@ -122,6 +140,33 @@
     bar.appendChild(wrap);
   }
 
+
+  // スマホ(<=700px)では左パネルが地図左側をほぼ覆うため、左下のズームと
+  // 重ならないようパネルの最大高さを実測で制限する（本文は内部スクロール）。
+  // デスクトップはCSSでパネル右隣に置くためここでは何もしない。
+  function layoutZoom() {
+    var ctl = document.getElementById('ctlPanel');
+    var mapEl = document.getElementById('map');
+    if (!ctl || !mapEl) return;
+    if (window.innerWidth > 700) {
+      if (ctl.dataset.geoZoomCap) { ctl.style.maxHeight = ''; delete ctl.dataset.geoZoomCap; }
+      return;
+    }
+    var mr = mapEl.getBoundingClientRect(), cr = ctl.getBoundingClientRect();
+    if (!(mr.height > 0) || !(cr.top > 0)) return;
+    var avail = Math.floor(mr.bottom - 140 - cr.top); // 左下ズーム(Leaflet約86px/MapLibre約118px)+余白
+    if (avail >= 48) {
+      ctl.style.maxHeight = avail + 'px';
+      ctl.dataset.geoZoomCap = '1';
+    }
+  }
+  window.__geoLayoutZoom = layoutZoom;
+  var layoutZoomTimer = null;
+  window.addEventListener('resize', function () {
+    if (layoutZoomTimer) return;
+    layoutZoomTimer = setTimeout(function () { layoutZoomTimer = null; layoutZoom(); }, 120);
+  });
+
   function hookMap(m) {
     if (!m || m.__geoCamHooked) return;
     m.__geoCamHooked = true;
@@ -141,6 +186,7 @@
       try {
         if (isMapLibre(m)) {
           var c = m.getCenter();
+          savePitch(m.getPitch(), m.getBearing());
           saveCam({ lat: c.lat, lng: c.lng, zoom: m.getZoom(), pitch: m.getPitch(), bearing: m.getBearing() });
         } else if (isLeaflet(m)) {
           var c2 = m.getCenter();
@@ -152,12 +198,18 @@
       } catch (e) { /* 保存失敗は無視 */ }
     };
     if (typeof m.on === 'function') { m.on('moveend', save); }
+    // 拡大縮小ボタン定位置化: Leafletの左下配置ページも左上へ統一する
+    // （位置の詳細は css/common.css の v1218 節。左パネル右隣／スマホは左下）
+    try { if (isLeaflet(m) && m.zoomControl && m.zoomControl.setPosition) m.zoomControl.setPosition('topleft'); } catch (e) { /* noop */ }
+    layoutZoom();
+    setTimeout(layoutZoom, 1000);
+    setTimeout(layoutZoom, 3000);
     addTiltButtons(m);
     if (window.__geoHookMapTheme) window.__geoHookMapTheme(m);
   }
 
 
-  // ---------- 地図本体の白テーマ連動＋Leaflet疑似傾き（2026-12-16 担当A） ----------
+  // ---------- 地図本体の白テーマ連動（2026-12-16 担当A） ----------
   // MapLibre: 背景/ラスター/陰影/境界/塗り分け/選択線を白基調へ変換する。
   // 塗り分け色は原則「黒背景で明るい＝大きい・優れている」を白背景では
   // 「濃い＝大きい・優れている」へ明度反転する。ただし次の例外は反転すると
@@ -169,11 +221,9 @@
   // 反転した凡例でのみ「濃いほど」へ言い換える（黒へ戻すと復元）。
   // Leaflet: SVGポリゴンの fill/stroke を同様に変換。Canvas描画ページ
   // （facility/tourism/traffic）はオーバーレイ全体へ反転フィルタを掛ける。
-  // 傾き: Leafletは2Dで真の傾き（pitch）を持てない。CSS transform の
-  // 疑似傾きは座標変換とずれてクリック・ドラッグが壊れるため、操作中は
-  // 使わず「表示のみのプレビュー」として提供する（傾けている間は地図操作
-  // を止め、解除で中心・ズームそのまま操作再開）。MapLibre側で付けた
-  // pitch/bearing は従来どおりカメラ記憶に保持され引き継がれる。
+  // 傾き: Leafletは2Dで真の傾き（pitch）を持てない。疑似傾きプレビューは
+  // 2026-12-18に廃止。MapLibre側で付けた pitch/bearing は専用キー
+  // 'geo_pitch' に保持され、Leafletページを挟んでも引き継がれる。
   var GEO_NODATA = { '#3a4a63': 1, '#39424e': 1, '#1a2436': 1, '#26303d': 1, '#3d3d3d': 1 };
   function geoParseColor(c) {
     if (typeof c !== 'string') return null;
@@ -437,65 +487,10 @@
     if (typeof m.on === 'function') m.on('layeradd', lfSchedule);
   }
 
-  // ----- Leaflet 疑似傾きプレビュー（表示のみ） -----
-  function addLeafletTilt(m) {
-    if (document.getElementById('tiltCtl')) return;
-    var bar = document.getElementById('bar');
-    if (!bar) return;
-    var container = null;
-    try { container = m.getContainer(); } catch (e) { /* noop */ }
-    if (!container) return;
-    var angles = [0, 15, 30, 45], idx = 0;
-    var wrap = document.createElement('span');
-    wrap.id = 'tiltCtl';
-    wrap.innerHTML = '疑似傾き（表示のみ） <button type="button" data-ltilt="-1" title="傾きを浅くする">−</button>' +
-      '<button type="button" data-ltilt="1" title="傾きを深くする">＋</button>' +
-      '<button type="button" data-ltilt="reset" title="傾きを解除して操作に戻る">解除</button>' +
-      '<span id="tiltNote" title="Leafletは2D地図のため真の傾き（pitch）はできません。CSSで表示だけ傾けるプレビューで、傾けている間はクリック・ドラッグ等の地図操作を止めます。中心・ズームは保持され、解除すればそのまま操作できます。MapLibreページで付けた傾き・向きも保持されます。">※2Dのため表示のみ</span>';
-    var note = document.createElement('div');
-    note.className = 'geoTiltNote';
-    note.textContent = '疑似傾きプレビュー中（表示のみ・操作は「解除」後）。中心・ズームは保持しています。';
-    note.style.display = 'none';
-    function apply() {
-      var a = angles[idx], parent = container.parentElement;
-      if (a > 0) {
-        if (parent) { parent.classList.add('geoTiltWrap'); if (note.parentElement !== parent) parent.appendChild(note); }
-        // 2026-12-16修正: 原点62%+拡大で台形が下に偏り上部空白・右パネル重なりが
-        // 起きたため、原点を中央にし透視で手前辺がはみ出さないよう縮小率を
-        // コンテナ実寸から計算する（地図はコンテナ内に収まり中央に留まる）。
-        var P = 1600, h = container.clientHeight || 600;
-        var s = Math.min(1, 0.98 * (P - (h / 2) * Math.sin(a * Math.PI / 180)) / P);
-        container.style.transform = 'rotateX(' + a + 'deg) scale(' + s.toFixed(3) + ')';
-        container.style.transformOrigin = '50% 50%';
-        container.style.pointerEvents = 'none';
-        container.classList.add('geoTilting');
-        note.style.display = '';
-      } else {
-        container.style.transform = '';
-        container.style.pointerEvents = '';
-        container.classList.remove('geoTilting');
-        note.style.display = 'none';
-      }
-      wrap.querySelectorAll('button').forEach(function (b) {
-        var v = b.getAttribute('data-ltilt');
-        b.disabled = (v === '-1' && idx === 0) || (v === '1' && idx === angles.length - 1) || (v === 'reset' && idx === 0);
-      });
-    }
-    wrap.addEventListener('click', function (ev) {
-      var v = ev.target && ev.target.getAttribute && ev.target.getAttribute('data-ltilt');
-      if (!v) return;
-      if (v === 'reset') idx = 0;
-      else idx = Math.max(0, Math.min(angles.length - 1, idx + parseInt(v, 10)));
-      apply();
-    });
-    bar.appendChild(wrap);
-    apply();
-  }
-
   window.__geoOnTheme = function () { mlApply(); lfApply(); legendApply(); };
   window.__geoHookMapTheme = function (m) {
     if (isMapLibre(m)) hookMapLibreTheme(m);
-    else if (isLeaflet(m)) { hookLeafletTheme(m); addLeafletTilt(m); }
+    else if (isLeaflet(m)) { hookLeafletTheme(m); }
     legendObserve();
   };
 
@@ -566,6 +561,7 @@
               else if (window.map.resize) window.map.resize();
             }
           } catch (e) { /* noop */ }
+          layoutZoom();
         }
         hd.addEventListener('pointermove', move);
         hd.addEventListener('pointerup', up);
@@ -626,6 +622,17 @@
 
   function init() {
     addThemeButton();
+    // 適用確認用の版表示（展開漏れ・キャッシュ切り分け用）
+    try {
+      var bar = document.getElementById('bar');
+      if (bar && !document.getElementById('geoUiVer')) {
+        var ver = document.createElement('span');
+        ver.id = 'geoUiVer'; ver.textContent = 'ui v1218';
+        ver.title = '共通UI版（拡大縮小定位置・疑似傾き廃止・傾き保持）';
+        ver.style.cssText = 'font-size:11px;opacity:.65;white-space:nowrap';
+        bar.appendChild(ver);
+      }
+    } catch (e) { /* noop */ }
     initPanelResize();
     // map はページ側で const 宣言のため window.map 公開済みページと未公開ページが混在する。
     // 公開されるまで短時間だけポーリングする（初期表示を重くしないため上限つき）。
