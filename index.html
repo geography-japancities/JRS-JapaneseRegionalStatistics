@@ -73,12 +73,61 @@
   .tag1{background:#1f6fb2}.tag2{background:#e4572e}
   footer{margin-top:32px;font-size:12px;color:var(--faint);line-height:1.8}
   footer a{color:var(--accent-text)}
+
+  /* 大タブ円状配置（2026-12-19） */
+  .orbit{position:relative;width:min(780px,100%);aspect-ratio:1/1;margin:8px auto 0}
+  .orbit::before{content:"";position:absolute;inset:8%;border:1px dashed var(--border);border-radius:50%}
+  .orbit-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:32%;aspect-ratio:1/1;border-radius:50%;background:var(--surface);
+    border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;padding:16px;box-sizing:border-box}
+  .orbit-hub .hn{font-size:24px;font-weight:bold;line-height:1.2}
+  .orbit-hub .hl{font-size:12px;color:var(--muted);line-height:1.7;margin-top:4px}
+  .orbit-btn{position:absolute;transform:translate(-50%,-50%);width:15%;aspect-ratio:1/1;
+    border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    padding:8px;box-sizing:border-box;cursor:pointer;font-family:inherit;text-align:center;
+    transition:border-color .15s,background .15s}
+  .orbit-btn svg{flex:0 0 auto;color:var(--accent-text)}
+  .orbit-btn .bl{font-size:13px;font-weight:bold;line-height:1.35;word-break:auto-phrase}
+  .orbit-btn:hover{border-color:var(--accent);background:var(--surface2)}
+  .orbit-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .orbit-btn[aria-expanded="true"]{border-color:var(--accent);background:var(--surface2);
+    box-shadow:inset 0 0 0 2px var(--accent)}
+  #tabPop{position:fixed;z-index:50;width:min(320px,calc(100vw - 24px));box-sizing:border-box;
+    background:var(--surface);border:1px solid var(--accent);border-radius:8px;padding:16px;
+    box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  #tabPop[hidden]{display:none}
+  #tabPop::before{content:"";position:absolute;width:12px;height:12px;background:var(--surface);
+    left:var(--ax,50%);transform:translateX(-50%) rotate(45deg)}
+  #tabPop.below::before{top:-7px;border-left:1px solid var(--accent);border-top:1px solid var(--accent)}
+  #tabPop.above::before{bottom:-7px;border-right:1px solid var(--accent);border-bottom:1px solid var(--accent)}
+  #tabPop:focus{outline:none}
+  .pop-head{display:flex;align-items:flex-start;gap:8px}
+  .pop-title{font-size:15px;font-weight:bold;flex:1;line-height:1.5}
+  .pop-close{flex:0 0 auto;width:44px;height:44px;margin:-8px -8px 0 0;border:none;background:transparent;
+    color:var(--muted);font-size:18px;cursor:pointer;border-radius:8px}
+  .pop-close:hover{color:var(--text)}
+  .pop-desc{font-size:13px;color:var(--muted);line-height:1.8;margin:4px 0 12px}
+  .pop-links{display:flex;flex-direction:column;gap:8px}
+  .pop-links a{display:flex;align-items:center;min-height:44px;padding:0 16px;box-sizing:border-box;
+    border:1px solid var(--border);border-radius:8px;color:var(--accent-text);
+    text-decoration:none;font-size:13px;background:var(--bg)}
+  .pop-links a:hover{border-color:var(--accent)}
+  .pop-links a .sub{color:var(--faint);font-size:12px;margin-left:8px}
   @media(max-width:700px){
     .wrap{padding:16px 12px 48px}
     .hero{padding-top:16px}
     .grid{grid-template-columns:1fr}
     .stats{grid-template-columns:1fr 1fr}
     select{width:100%}
+    .orbit{width:100%;aspect-ratio:auto;display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;justify-items:center}
+    .orbit::before,.orbit-hub{display:none}
+    .orbit-btn{position:static;transform:none;width:100%;max-width:120px;min-height:96px}
+    .orbit-btn .bl{font-size:12px}
+    #tabPop{left:12px!important;right:12px;top:auto!important;bottom:12px;width:auto}
+    #tabPop::before{display:none}
   }
   @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -86,7 +135,7 @@
 <body>
 <div class="wrap">
   <div id="bar">
-    <span class="version">home v1219h</span>
+    <span class="version">home v1219i</span>
     <span class="spacer"></span>
   </div>
 
@@ -103,22 +152,29 @@
 
   <section aria-labelledby="h-tabs">
     <h2 id="h-tabs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>大タブの一覧</h2>
-    <p class="sec-lead">テーマごとに地図と統計をまとめています。各ページの「データについて」に出典、時点、計算方法、注釈を記載しています。</p>
-    <div class="grid">
-      <div class="card"><div class="t">地域・地形・土地</div><div class="d"><a href="region_map.html">地域区分</a>（管轄区分、都市圏、条件不利地域、指定都市一覧）／<a href="terrain.html">自然・地形</a>（湖沼・河川・流域、標高・傾斜、保護保全、気候、地質）／<a href="landuse.html">土地利用</a>（土地利用の推移、人口集中地区）／<a href="landprice.html">地価</a>（公示地価などの地点と自治体別集計）</div></div>
-      <a class="card" href="disaster.html"><div class="t">災害</div><div class="d">避難施設、浸水・土砂災害の区域、活断層・地震、火山、降雪、被害想定など</div></a>
-      <a class="card" href="energy.html"><div class="t">エネルギー・発電</div><div class="d">発電・導入の実績、再生可能エネルギーの導入容量、消費と二酸化炭素排出など</div></a>
-      <a class="card" href="environment.html"><div class="t">環境</div><div class="d">犯罪・相談、公害・大気・水、ごみ・緑、自然・気候・暑熱、生活保護、生活時間など</div></a>
-      <a class="card" href="facility.html"><div class="t">施設</div><div class="d">公共施設などの件数と人口カバー率、行政機関組織図</div></a>
-      <a class="card" href="traffic.html"><div class="t">交通</div><div class="d">道路、鉄道、バス、空港、港湾、交通事故、物流など</div></a>
-      <a class="card" href="tourism.html"><div class="t">観光</div><div class="d">来訪・宿泊、観光資源・文化財、宿泊容量・受入体制など</div></a>
-      <a class="card" href="education.html"><div class="t">教育</div><div class="d">学区・学校配置、児童生徒、保育・子育て、高等教育、教育環境など</div></a>
-      <a class="card" href="medical.html"><div class="t">医療・介護</div><div class="d">医療圏、医療・介護の供給と受療、健康・費用・予防など</div></a>
-      <a class="card" href="census.html"><div class="t">人口・世帯</div><div class="d">国勢調査、住民基本台帳人口、出生、社会増減、自然増減、将来推計など</div></a>
-      <a class="card" href="housing.html"><div class="t">住宅・土地</div><div class="d">住宅総数、空き家、住環境、建築着工、土地所有など</div></a>
-      <a class="card" href="economy.html"><div class="t">経済</div><div class="d">事業所・企業、商業、製造業、就業、家計、賃金、市町村民計算など</div></a>
-      <a class="card" href="agriculture.html"><div class="t">農林漁業</div><div class="d">農林業センサス、農業産出額、作物、林業、漁業など</div></a>
-      <a class="card" href="finance.html"><div class="t">財政</div><div class="d">歳入・歳出、税、財務書類、財政指標、ふるさと納税など</div></a>
+    <p class="sec-lead">テーマごとに地図と統計をまとめています。丸いボタンを選ぶと詳細と入口が吹き出しで開きます。各ページの「データについて」に出典、時点、計算方法、注釈を記載しています。</p>
+    <div class="orbit" id="tabOrbit">
+      <div class="orbit-hub" aria-hidden="true"><div class="hn">大タブ 14</div><div class="hl">丸いボタンを選ぶと、詳細と入口が吹き出しで開きます</div></div>
+      <button type="button" class="orbit-btn" data-tab="region" aria-expanded="false" aria-haspopup="dialog" style="left:50.0%;top:8.0%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span class="bl">地域・地形・土地</span></button>
+      <button type="button" class="orbit-btn" data-tab="disaster" aria-expanded="false" aria-haspopup="dialog" style="left:68.2%;top:12.2%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4L2.5 20h19z"/><path d="M12 10v4M12 17.2v.3"/></svg><span class="bl">災害</span></button>
+      <button type="button" class="orbit-btn" data-tab="energy" aria-expanded="false" aria-haspopup="dialog" style="left:82.8%;top:23.8%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg><span class="bl">エネルギー・発電</span></button>
+      <button type="button" class="orbit-btn" data-tab="environment" aria-expanded="false" aria-haspopup="dialog" style="left:90.9%;top:40.7%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 19C5 10 12 4 20 4c0 8-6 15-15 15z"/><path d="M5 19c3-6 7-10 11-12"/></svg><span class="bl">環境</span></button>
+      <button type="button" class="orbit-btn" data-tab="facility" aria-expanded="false" aria-haspopup="dialog" style="left:90.9%;top:59.3%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h3a1 1 0 0 1 1 1v11M2 21h20M8 7h2m-2 4h2m-2 4h2"/></svg><span class="bl">施設</span></button>
+      <button type="button" class="orbit-btn" data-tab="traffic" aria-expanded="false" aria-haspopup="dialog" style="left:82.8%;top:76.2%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 21L10 3M19 21L14 3M12 6v2m0 4v2m0 4v2"/></svg><span class="bl">交通</span></button>
+      <button type="button" class="orbit-btn" data-tab="tourism" aria-expanded="false" aria-haspopup="dialog" style="left:68.2%;top:87.8%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span class="bl">観光</span></button>
+      <button type="button" class="orbit-btn" data-tab="education" aria-expanded="false" aria-haspopup="dialog" style="left:50.0%;top:92.0%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h14"/></svg><span class="bl">教育</span></button>
+      <button type="button" class="orbit-btn" data-tab="medical" aria-expanded="false" aria-haspopup="dialog" style="left:31.8%;top:87.8%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7-4.3-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.7-9 9-9 9z"/><path d="M4 12h4l2-3 3 5 2-2h5"/></svg><span class="bl">医療・介護</span></button>
+      <button type="button" class="orbit-btn" data-tab="census" aria-expanded="false" aria-haspopup="dialog" style="left:17.2%;top:76.2%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M16 5.4a3.2 3.2 0 0 1 0 5.9M17.8 15.3c1.6.7 2.6 2.3 2.9 4.7"/></svg><span class="bl">人口・世帯</span></button>
+      <button type="button" class="orbit-btn" data-tab="housing" aria-expanded="false" aria-haspopup="dialog" style="left:9.1%;top:59.3%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V21h13V9.5M10 21v-6h4v6"/></svg><span class="bl">住宅・土地</span></button>
+      <button type="button" class="orbit-btn" data-tab="economy" aria-expanded="false" aria-haspopup="dialog" style="left:9.1%;top:40.7%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span class="bl">経済</span></button>
+      <button type="button" class="orbit-btn" data-tab="agriculture" aria-expanded="false" aria-haspopup="dialog" style="left:17.2%;top:23.8%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13C12 9 9 6.5 5 6.5c0 4 2.5 6.5 7 6.5zM12 11c0-4 3-6.5 7-6.5 0 4-2.5 6.5-7 6.5z"/></svg><span class="bl">農林漁業</span></button>
+      <button type="button" class="orbit-btn" data-tab="finance" aria-expanded="false" aria-haspopup="dialog" style="left:31.8%;top:12.2%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.5 5.6A6 6 0 1 1 9 15M7 7.5h4M7 10h4M9 6v6"/></svg><span class="bl">財政</span></button>
+    </div>
+    <div id="tabPop" role="dialog" aria-modal="false" aria-labelledby="popTitle" tabindex="-1" hidden>
+      <div class="pop-head"><div class="pop-title" id="popTitle"></div>
+      <button type="button" class="pop-close" id="popClose" aria-label="閉じる">×</button></div>
+      <p class="pop-desc" id="popDesc"></p>
+      <div class="pop-links" id="popLinks"></div>
     </div>
   </section>
 
@@ -195,6 +251,97 @@
     }catch(e){}
     saved.textContent=sel.value?('保存済み：'+sel.options[sel.selectedIndex].textContent):'';
   });
+})();
+</script>
+
+<script>
+(function(){
+  var INFO={
+    region:{t:"地域・地形・土地",d:"管轄区分・都市圏・条件不利地域などの区域、湖沼・河川・標高・傾斜などの地形、土地利用、地価など、地域の枠組みと土地の性質をまとめた大タブです。中タブごとにページが分かれています。",
+      links:[["region_map.html","地域区分","管轄区分・都市圏・指定都市"],["terrain.html","自然・地形","湖沼・河川・標高・保護保全"],["landuse.html","土地利用","土地利用の推移・人口集中地区"],["landprice.html","地価","公示地価などの地点と集計"]]},
+    disaster:{t:"災害",d:"避難施設、洪水・土砂・津波などの被災区域、活断層・地震、火山・降雪、被害想定などをまとめた大タブです。",links:[["disaster.html","災害を開く",""]]},
+    energy:{t:"エネルギー・発電",d:"太陽光などの再生可能エネルギーの導入件数・容量、発電施設、エネルギー消費と二酸化炭素排出などをまとめた大タブです。",links:[["energy.html","エネルギー・発電を開く",""]]},
+    environment:{t:"環境",d:"犯罪・相談、公害・大気・水、ごみ・緑、自然・気候・暑熱、生活保護、生活時間など、都市で暮らす条件の統計をまとめた大タブです。",links:[["environment.html","環境を開く",""]]},
+    facility:{t:"施設",d:"公共施設などの件数と人口カバー率、行政機関組織図をまとめた大タブです。",links:[["facility.html","施設を開く",""]]},
+    traffic:{t:"交通",d:"道路・バス・鉄道・空港・港湾の延長・件数・乗降客数、交通事故、物流などをまとめた大タブです。",links:[["traffic.html","交通を開く",""]]},
+    tourism:{t:"観光",d:"来訪・宿泊、観光資源・文化財、宿泊容量・受入体制などをまとめた大タブです。",links:[["tourism.html","観光を開く",""]]},
+    education:{t:"教育",d:"学区・学校配置、児童生徒、保育・子育て、高等教育、教育環境などをまとめた大タブです。",links:[["education.html","教育を開く",""]]},
+    medical:{t:"医療・介護",d:"医療圏、医療・介護の供給と受療、健康・費用・予防などをまとめた大タブです。",links:[["medical.html","医療・介護を開く",""]]},
+    census:{t:"人口・世帯",d:"国勢調査の人口・年齢・世帯・外国人・就業・通勤通学、住民基本台帳人口、出生、社会増減・自然増減、将来推計などをまとめた大タブです。",links:[["census.html","人口・世帯を開く",""]]},
+    housing:{t:"住宅・土地",d:"住宅総数・空き家、住環境、建築着工、土地所有などをまとめた大タブです。",links:[["housing.html","住宅・土地を開く",""]]},
+    economy:{t:"経済",d:"事業所・企業、商業・製造業、就業・家計・賃金、市町村民計算などをまとめた大タブです。",links:[["economy.html","経済を開く",""]]},
+    agriculture:{t:"農林漁業",d:"農林業センサス、農業産出額・作物、林業、漁業などをまとめた大タブです。",links:[["agriculture.html","農林漁業を開く",""]]},
+    finance:{t:"財政",d:"歳入・歳出、税、財務書類、財政指標、ふるさと納税などをまとめた大タブです。",links:[["finance.html","財政を開く",""]]}
+  };
+  var btns=[].slice.call(document.querySelectorAll('.orbit-btn'));
+  var pop=document.getElementById('tabPop');
+  var popTitle=document.getElementById('popTitle');
+  var popDesc=document.getElementById('popDesc');
+  var popLinks=document.getElementById('popLinks');
+  var current=null;
+  function place(){
+    if(!current||pop.hidden) return;
+    if(window.innerWidth<=700) return; /* スマホは下部固定（CSS） */
+    var r=current.getBoundingClientRect();
+    var pw=pop.offsetWidth, ph=pop.offsetHeight;
+    var left=Math.min(Math.max(12,r.left+r.width/2-pw/2),window.innerWidth-pw-12);
+    var below=r.bottom+12;
+    var above=r.top-ph-12;
+    var top,cls;
+    if(below+ph<=window.innerHeight-12||above<12){top=Math.min(below,window.innerHeight-ph-12);cls='below';}
+    else{top=above;cls='above';}
+    top=Math.max(12,top);
+    pop.style.left=left+'px'; pop.style.top=top+'px';
+    pop.className=cls;
+    var ax=r.left+r.width/2-left;
+    ax=Math.min(Math.max(20,ax),pw-20);
+    pop.style.setProperty('--ax',ax+'px');
+  }
+  function close(refocus){
+    if(pop.hidden) return;
+    pop.hidden=true;
+    btns.forEach(function(b){b.setAttribute('aria-expanded','false')});
+    var c=current; current=null;
+    if(refocus&&c) c.focus();
+  }
+  function open(btn){
+    var info=INFO[btn.getAttribute('data-tab')];
+    if(!info) return;
+    if(current===btn&&!pop.hidden){close(true);return;}
+    current=btn;
+    btns.forEach(function(b){b.setAttribute('aria-expanded',b===btn?'true':'false')});
+    popTitle.textContent=info.t;
+    popDesc.textContent=info.d;
+    popLinks.innerHTML='';
+    info.links.forEach(function(l){
+      var a=document.createElement('a'); a.href=l[0];
+      a.textContent=l[1];
+      if(l[2]){var sp=document.createElement('span');sp.className='sub';sp.textContent=l[2];a.appendChild(sp);}
+      popLinks.appendChild(a);
+    });
+    pop.hidden=false;
+    place();
+    pop.focus();
+  }
+  btns.forEach(function(btn,i){
+    btn.addEventListener('click',function(){open(btn);});
+    btn.addEventListener('keydown',function(e){
+      var n=null;
+      if(e.key==='ArrowRight'||e.key==='ArrowDown') n=btns[(i+1)%btns.length];
+      else if(e.key==='ArrowLeft'||e.key==='ArrowUp') n=btns[(i-1+btns.length)%btns.length];
+      if(n){e.preventDefault();n.focus();}
+    });
+  });
+  document.getElementById('popClose').addEventListener('click',function(){close(true);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close(true);});
+  document.addEventListener('click',function(e){
+    if(pop.hidden) return;
+    if(pop.contains(e.target)) return;
+    if(e.target.closest&&e.target.closest('.orbit-btn')) return;
+    close(false);
+  });
+  window.addEventListener('resize',place);
+  window.addEventListener('scroll',place,{passive:true});
 })();
 </script>
 <script src="ui_common.js?v=20261219u"></script>
