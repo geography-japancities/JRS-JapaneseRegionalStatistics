@@ -152,6 +152,10 @@
       if (ctl.dataset.geoZoomCap) { ctl.style.maxHeight = ''; delete ctl.dataset.geoZoomCap; }
       return;
     }
+    // スマホ版(v1219m): ズームは地図右上へ移し、パネル高さはCSS(56dvh)で制限するため
+    // ここでの実測キャップは不要（旧キャップが残っていたら外す）
+    if (ctl.dataset.geoZoomCap) { ctl.style.maxHeight = ''; delete ctl.dataset.geoZoomCap; }
+    return;
     var mr = mapEl.getBoundingClientRect(), cr = ctl.getBoundingClientRect();
     if (!(mr.height > 0) || !(cr.top > 0)) return;
     var avail = Math.floor(mr.bottom - 140 - cr.top); // 左下ズーム(Leaflet約86px/MapLibre約118px)+余白
@@ -620,15 +624,134 @@
     }, 100);
   }
 
+  // ---------- スマホ版対応（2026-12-19 ui v1219m） ----------
+  // 地図最優先: 操作・凡例は既定折りたたみ、右パネルは下部シート（既定は
+  // 見出しだけ、自治体選択等で中身が書き換わったら自動で開く）、
+  // アクティブなタブは横スクロール行の中央へ寄せる。
+  // レイアウト本体は css/common.css の @media(max-width:700px) 側。
+  function isMobile() { return window.innerWidth <= 700; }
+  function scrollActiveTabs() {
+    if (!isMobile()) return;
+    document.querySelectorAll('#tabs a.active,#midtabs a.active,#subtabs a.active').forEach(function (a) {
+      try { a.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { /* noop */ }
+    });
+  }
+  function setupPanelSheet() {
+    var panel = document.getElementById('panel');
+    if (!panel || panel.dataset.geoSheet) return;
+    panel.dataset.geoSheet = '1';
+    document.body.classList.add('geo-panel-closed');
+    function updateBtn() {
+      var b = panel.querySelector('#geoPanelToggle');
+      if (b) b.textContent = document.body.classList.contains('geo-panel-closed') ? '詳細 ▸' : '詳細 ▾';
+    }
+    function ensureBtn() {
+      if (panel.querySelector('#geoPanelToggle')) { updateBtn(); return; }
+      var b = document.createElement('button');
+      b.id = 'geoPanelToggle'; b.type = 'button';
+      b.title = '右パネル（下部シート）の開閉';
+      b.addEventListener('click', function () {
+        document.body.classList.toggle('geo-panel-closed');
+        updateBtn();
+      });
+      panel.insertBefore(b, panel.firstChild);
+      updateBtn();
+    }
+    ensureBtn();
+    // 地図を触った直後の書き換えだけ「自治体選択」とみなして開く
+    // （初期表示でページ側がパネルを埋める分では開かない）
+    var lastMapTouch = 0;
+    var mapEl = document.getElementById('map');
+    if (mapEl) mapEl.addEventListener('pointerdown', function () { lastMapTouch = Date.now(); }, true);
+    if (window.MutationObserver) {
+      var obs = new MutationObserver(function (muts) {
+        var external = muts.some(function (m) {
+          return Array.prototype.some.call(m.addedNodes, function (n) {
+            return !(n.nodeType === 1 && n.id === 'geoPanelToggle');
+          }) || m.removedNodes.length > 0;
+        });
+        ensureBtn();
+        if (external && isMobile() && Date.now() - lastMapTouch < 10000) {
+          document.body.classList.remove('geo-panel-closed');
+          updateBtn();
+        }
+      });
+      obs.observe(panel, { childList: true });
+    }
+  }
+  function initMobile() {
+    if (!isMobile()) return;
+    document.body.classList.add('geo-mobile');
+    var bar = document.getElementById('bar');
+    if (bar && bar.querySelector('#tabs')) bar.classList.add('geo-bar-tabs');
+    setTimeout(scrollActiveTabs, 60);
+    setTimeout(scrollActiveTabs, 700);
+    setupPanelSheet();
+    // 操作・凡例を既定で折りたたむ。ページ側の開閉状態とずれないよう
+    // 見出しボタンのクリックで閉じる（パネル生成が遅いページはポーリング）。
+    var tries = 0;
+    var t = setInterval(function () {
+      tries++;
+      var head = document.querySelector('#ctlPanelBtn,#ctlPanelHead,#ctlToggle');
+      var ctl = document.getElementById('ctlPanel');
+      var bar2 = document.getElementById('bar');
+      if (bar2 && bar2.querySelector('#tabs')) {
+        bar2.classList.add('geo-bar-tabs');
+        var wrap = bar2.querySelector('.geoBarCtl');
+        if (!wrap) { wrap = document.createElement('div'); wrap.className = 'geoBarCtl'; bar2.appendChild(wrap); }
+        Array.prototype.slice.call(bar2.children).forEach(function (c) {
+          if (c !== wrap && !/^(tabs|midtabs|subtabs)$/.test(c.id)) wrap.appendChild(c);
+        });
+      }
+      var closed = document.body.classList.contains('ctl-closed') ||
+        (ctl && ctl.classList.contains('closed')) ||
+        (head && head.getAttribute('aria-expanded') === 'false');
+      if (head && !closed) {
+        head.click();
+        // グループCページの同期スクリプトが body.ctl-closed を外し直すため、
+        // パネル自体にも closed を付けて閉状態を固定する（開く操作で外す）
+        if (head.id === 'ctlPanelBtn' && ctl) ctl.classList.add('closed');
+      }
+      // ページ側初期化が後から開き直す場合があるため、閉じた状態を確認できるまで
+      // 最大約5秒見張る（ユーザーが開く操作をしたら即終了）
+      if ((closed && tries > 12) || tries > 50) clearInterval(t);
+    }, 100);
+    document.addEventListener('pointerdown', function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest('#ctlPanelBtn,#ctlPanelHead,#ctlToggle')) {
+        clearInterval(t);
+        var ctl = document.getElementById('ctlPanel');
+        if (ctl && ev.target.closest('#ctlPanelBtn')) {
+          ctl.classList.remove('closed');
+          var head = ev.target.closest('#ctlPanelBtn');
+          setTimeout(function () {
+            if (head && head.getAttribute('aria-expanded') === 'false') {
+              ctl.classList.add('closed');
+              document.body.classList.add('ctl-closed');
+            }
+          }, 150);
+        }
+      }
+    }, true);
+  }
+  window.addEventListener('resize', function () {
+    if (!isMobile()) {
+      document.body.classList.remove('geo-mobile');
+      document.body.classList.remove('geo-panel-closed');
+    } else if (!document.body.classList.contains('geo-mobile')) {
+      initMobile();
+    }
+  });
+
   function init() {
     addThemeButton();
+    initMobile();
     // 適用確認用の版表示（展開漏れ・キャッシュ切り分け用）
     try {
       var bar = document.getElementById('bar');
       if (bar && !document.getElementById('geoUiVer')) {
         var ver = document.createElement('span');
-        ver.id = 'geoUiVer'; ver.textContent = 'ui v1218';
-        ver.title = '共通UI版（拡大縮小定位置・疑似傾き廃止・傾き保持）';
+        ver.id = 'geoUiVer'; ver.textContent = 'ui v1219m';
+        ver.title = '共通UI版（スマホ版対応: タブ横スクロール・下部シート）';
         ver.style.cssText = 'font-size:11px;opacity:.65;white-space:nowrap';
         bar.appendChild(ver);
       }
