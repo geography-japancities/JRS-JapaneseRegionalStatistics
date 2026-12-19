@@ -107,7 +107,9 @@ window.drawEduExtra=function(view){
  function paint(){
   var gj=isPref?window.PREF_GJ:GJ;
   var vals=gj.features.map(function(f){return valueFor(ds,mi,f.properties.code,isPref);});
-  var b=breaks(vals);
+  var pairs=gj.features.map(function(f,i){return [f.properties.code,vals[i]];}).filter(function(p){return p[1]!=null;}); /* focus v1220m */
+  if(window.GeoFocus)GeoFocus.setMother({pairs:pairs,unit:metric.unit||'',fmt:function(x){return fmt(x,metric.dec);}});
+  var b=breaks(vals.filter(function(v,i){return !window.GeoFocus||GeoFocus.inScale(gj.features[i].properties.code);}));
   layer=L.geoJSON(gj,{
    style:function(f){var v=valueFor(ds,mi,f.properties.code,isPref);
     return{color:light?'#ffffff':'#0b1220',weight:0.5,fillColor:color(v,b,metric,light),fillOpacity:0.88};},
@@ -127,7 +129,7 @@ window.drawEduExtra=function(view){
   if(metric.neutral)lg+='<div>※この指標は多い＝悪いではありません（認知・把握の積極性等も反映します）。色は中立色です。</div>';
   if(ds.unit==='pref'||ds.unit==='pref_city')lg+='<div>※都道府県・指定都市別統計です。市区町村へ按分せず、所属都道府県（指定都市は市）の値を同色表示しています。</div>';
   if(isPref&&ds.unit==='muni')lg+='<div>※都道府県表示では件数系（1次・整数）のみ県内合計し、比率・当たり量は対象外（データなし）です。</div>';
-  $('legend').innerHTML=lg;
+  $('legend').innerHTML=lg+(window.GeoFocus?GeoFocus.legendNote(pairs,metric.unit||'',function(x){return fmt(x,metric.dec);}):'');
   $('msg').textContent=ds.name+'（'+ds.date+'）education v1218';
  }
  if(isPref&&!window.PREF_GJ){

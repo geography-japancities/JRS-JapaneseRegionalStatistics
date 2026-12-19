@@ -9,7 +9,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="css/common.css?v=20261219u">
+<link rel="stylesheet" href="css/common.css?v=20261220">
 <style>
   :root{
     --bg:#0b1220; --surface:#0e1a29; --surface2:#12253c; --border:#1e3a56;
@@ -194,28 +194,28 @@
         <a href="landuse.html">土地利用で見る</a>
         <a href="facility.html">施設で見る</a>
       </div>
-      <p class="note">現在は各ページ側の都道府県切替・フォーカスで絞り込みます。ホームで選んだ都道府県を全ページへ引き継ぐ移行は、段階的に進める予定です。保存された選択は、その移行の接続点として使います。</p>
+      <p class="note">フォーカスは都道府県単体・地方（標準8地方＋細分プリセット）・カスタム（任意の複数県）の3種です。上の「フォーカス変更」から3種すべて選べ、選んだ範囲と母数は全ページに引き継がれます（このタブ内・再読み込みでも保持、タブを閉じると全国に戻ります）。下の都道府県選択は単体フォーカスの簡易入口です。</p>
     </div>
   </section>
 
   <section class="future" aria-labelledby="h-future">
     <h2 id="h-future"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>分析・出力</h2>
-    <p class="sec-lead">統計同士を組み合わせて使う機能の入口です。本体はこれから作るため、現在は準備中です。</p>
+    <p class="sec-lead">統計同士を組み合わせて使う機能の入口です。比較・相関性等確認は利用できます。</p>
     <div class="grid">
       <div class="card">
-        <div class="t">比較・相関性等確認 <span class="badge">準備中</span></div>
-        <div class="d">2つの指標の相関、1つの指標における自治体の分布、似た自治体の抽出、自治体データのまとまった確認を行う予定です。</div>
-        <button class="disabled" type="button" disabled>準備中</button>
+        <div class="t">比較・相関性等確認</div>
+        <div class="d">数値比較、2〜5指標の相関（3D散布図・相関行列・平行座標）、マップ重ね、分布、似た自治体、時系列、プロフィール、ランキング表を確認できます。</div>
+        <a href="compare.html">比較を開く</a>
       </div>
       <div class="card">
-        <div class="t">CSV・JSON等出力 <span class="badge">準備中</span></div>
-        <div class="d">選んだ自治体と指標だけを、CSVやJSONなどの形式で取り出せるようにする予定です。出典と時点も一緒に出力します。</div>
-        <button class="disabled" type="button" disabled>準備中</button>
+        <div class="t">CSV・JSON等出力</div>
+        <div class="d">比較ページのランキング表などから、選んだ自治体と指標だけをCSVやJSONで取り出せます。出典・定義・時点・欠測理由も一緒に出力します。</div>
+        <a href="compare.html">比較ページで出力する</a>
       </div>
       <div class="card">
-        <div class="t">統計から地域分析を行うAI <span class="badge">準備中</span></div>
-        <div class="d">収録統計を検索・集計し、使った指標、定義、出典、計算過程を示しながら地域の特徴を説明する仕組みを検討しています。数値はプログラムで計算し、根拠なしに作りません。</div>
-        <button class="disabled" type="button" disabled>準備中</button>
+        <div class="t">統計から地域分析を行うAI <span class="badge">試作</span></div>
+        <div class="d">質問の型（自治体の特徴、2自治体比較、相関の探索、似た自治体など8件）を選ぶと、統計を計算して根拠付きの回答文を出します。数値はプログラムで計算し、根拠なしに作りません。</div>
+        <a href="ai.html">試作を開く</a>
       </div>
     </div>
   </section>
@@ -344,6 +344,24 @@
   window.addEventListener('scroll',place,{passive:true});
 })();
 </script>
-<script src="ui_common.js?v=20261219u"></script>
+<script src="ui_common.js?v=20261220"></script>
+<script src="geo_focus.js?v=20261220"></script>
+<script>/* focus v1219f: ホーム入口同期 (Q12) */
+(function(){
+  var sel=document.getElementById('prefSelect'), saved=document.getElementById('prefSaved');
+  if(!sel||!window.GeoFocus)return;
+  function reflect(){
+    var st=GeoFocus.getState();
+    sel.value=(st.type==='pref')?st.prefs[0]:'';
+    if(saved)saved.textContent=GeoFocus.isActive()?('フォーカス中：'+GeoFocus.label()):'';
+  }
+  sel.addEventListener('change',function(){
+    if(sel.value)GeoFocus.setFocus({type:'pref',prefs:[sel.value]});
+    else GeoFocus.clear();
+  });
+  document.addEventListener('geo-focus-change',reflect);
+  reflect();
+})();
+</script>
 </body>
 </html>

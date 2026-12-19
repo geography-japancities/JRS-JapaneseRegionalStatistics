@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261219u">
+<link rel="stylesheet" href="css/common.css?v=20261220">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7}
@@ -115,10 +115,10 @@ html,body{height:100dvh;overflow:hidden}
 
 
 </style>
-<script src="geo_pref_scale.js"></script>
+<script src="geo_pref_scale.js?v=20261220"></script>
 </head>
 <body>
-<nav id="tabs"><a href="region_map.html" class="active">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html">環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a></nav>
+<nav id="tabs"><a href="region_map.html" class="active">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html">環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a><a href="index.html">ホーム</a><a href="compare.html">比較</a><a href="ai.html">AI</a></nav>
 <nav id="midtabs"><a href="region_map.html">地域区分</a><a href="terrain.html">自然・地形</a><a href="landuse.html">土地利用</a><a href="landprice.html" class="active">地価</a></nav>
 <nav id="subtabs"><span data-subgroup="landprice"><a href="#landprice-koji" data-view="koji">公示地価</a><a href="#landprice-chosa" data-view="chosa">都道府県地価調査</a><a href="#landprice-long" data-view="long">長期変動率（継続地点）</a><a href="#landprice-rosenka" data-view="rosenka">路線価（最高）</a></span></nav>
 <div id="bar"><span class="ctl" id="unitWrap">表示単位 <select id="unitSel"><option value="muni">市区町村</option><option value="pref">都道府県</option></select></span>
@@ -320,6 +320,11 @@ function luLegendHtml(){
   h += (m === 'bld_growth' || m === 'did_growth')
     ? `<span class="lb">赤=増加・青=減少（中心1倍）。境界値は固定</span>`
     : `<span class="lb">明るいほど大きい（優劣ではなく大小）。境界値は固定（分位数を参考に低値側を細分）</span>`;
+  if (window.GeoFocus && typeof LANDUSE !== 'undefined' && typeof DIDSTATS !== 'undefined'){
+    const prs = [...new Set([...Object.keys(LANDUSE), ...Object.keys(DIDSTATS)])].map(c => [c, luValue(c, m)]);
+    GeoFocus.setMother({ pairs: prs, unit: '', fmt: null, fixed: true });
+    h += GeoFocus.legendNote(prs, '', null, true);
+  }
   return h;
 }
 function updateLanduse(){
@@ -523,10 +528,11 @@ function updateLpLong(){
     const vals = {}; let np = 0;
     for (const ft of window.PREF_GJ.features){ const v = lpLongPrefValue(ft.properties.code); vals[ft.properties.code] = v; if (v != null) np++; }
     const scP = m === 'n' ? prefQuantileScale(Object.values(vals), sc0.colors, v => fmtPrefVal(v) + '地点') : sc0;
-    const n = choroplethPref(pc => vals[pc], scP, 0.8);
+    const n = choroplethPref(pc => vals[pc], scP, 0.8, m !== 'n');
     map.setPaintProperty('muni-line', 'line-opacity', 0.55);
     $('lpLongLegend').innerHTML = legendHtmlFromScale(scP, v => v + sc0.unit)
-      + '<span class="lb">都道府県表示：継続地点数で重み付けして再計算。中央値変動率は対象外で無色（0埋めなし）</span>';
+      + '<span class="lb">都道府県表示：継続地点数で重み付けして再計算。中央値変動率は対象外で無色（0埋めなし）</span>'
+      + (window.GeoFocus ? GeoFocus.legendNote() : '');
     $('msg').textContent = '長期変動（都道府県表示・再計算）: 値あり ' + np + ' 都道府県'
       + (np === 0 ? ' ※この指標は都道府県表示では対象外です' : '');
     return;
@@ -539,7 +545,9 @@ function updateLpLong(){
   map.setPaintProperty('muni-fill', 'fill-color', expr);
   map.setPaintProperty('muni-fill', 'fill-opacity', 0.8);
   map.setPaintProperty('muni-line', 'line-opacity', 0.55);
-  $('lpLongLegend').innerHTML = legendHtmlFromScale(sc, v => v + sc.unit);
+  if (window.GeoFocus) GeoFocus.setMother({ pairs: Object.keys(LPLONG.periods[$('lpLongPeriod').value] || {}).map(c => [c, lpLongValue(c)]), unit: sc.unit, fmt: null, fixed: true });
+  $('lpLongLegend').innerHTML = legendHtmlFromScale(sc, v => v + sc.unit)
+    + (window.GeoFocus ? GeoFocus.legendNote() : '');
 }
 function rosenkaRows(code){ return window.ROSENKA ? ROSENKA.byCode[code] : undefined; }
 function rosenkaValue(code){
@@ -562,10 +570,11 @@ function updateRosenka(){
     const vals = {}; let np = 0;
     for (const ft of window.PREF_GJ.features){ const v = rosenkaPrefValue(ft.properties.code); vals[ft.properties.code] = v; if (v != null) np++; }
     const scP = m === 'n' ? prefQuantileScale(Object.values(vals), ['#08306b','#2171b5','#41b6c4','#ffffcc'], v => fmtPrefVal(v) + '署') : sc0;
-    choroplethPref(pc => vals[pc], scP, 0.8);
+    choroplethPref(pc => vals[pc], scP, 0.8, m !== 'n');
     map.setPaintProperty('muni-line', 'line-opacity', 0.55);
     $('rosenkaLegend').innerHTML = legendHtmlFromScale(scP, v => (m === 'price' ? fmt(v) : v) + sc0.unit)
-      + '<span class="lb">都道府県表示：県内最大の署の値（署数は合計）。浜松西・浜松東は除外</span>';
+      + '<span class="lb">都道府県表示：県内最大の署の値（署数は合計）。浜松西・浜松東は除外</span>'
+      + (window.GeoFocus ? GeoFocus.legendNote() : '');
     $('msg').textContent = '路線価（都道府県表示）: 値あり ' + np + ' 都道府県';
     return;
   }
@@ -577,7 +586,9 @@ function updateRosenka(){
   map.setPaintProperty('muni-fill', 'fill-color', expr);
   map.setPaintProperty('muni-fill', 'fill-opacity', 0.8);
   map.setPaintProperty('muni-line', 'line-opacity', 0.55);
-  $('rosenkaLegend').innerHTML = legendHtmlFromScale(sc, v => ($('rosenkaMetric').value === 'price' ? fmt(v) : v) + sc.unit);
+  if (window.GeoFocus) GeoFocus.setMother({ pairs: Object.keys(ROSENKA.byCode).map(c => [c, rosenkaValue(c)]), unit: sc.unit, fmt: null, fixed: true });
+  $('rosenkaLegend').innerHTML = legendHtmlFromScale(sc, v => ($('rosenkaMetric').value === 'price' ? fmt(v) : v) + sc.unit)
+    + (window.GeoFocus ? GeoFocus.legendNote() : '');
 }
 function showLpLongMuni(p){
   panelTouched = true;
@@ -699,6 +710,11 @@ function lpLegendHtml(){
   h += m === 'chg' ? `<span class="lb">赤=上昇・青=下落（中心0%）。境界値は固定</span>`
     : LP_SEC_SCALES[m] ? `<span class="lb">${LP_SEC_SCALES[m].note}</span>`
     : `<span class="lb">明るいほど大きい（優劣ではなく大小）。境界値は分位数を参考にした対数的に広がる固定値</span>`;
+  if (window.GeoFocus){
+    const prs = (typeof LPAGG !== 'undefined' ? Object.keys(LPAGG) : []).map(c => { try { return [c, lpMetricValue(c)]; } catch(e){ return [c, null]; } });
+    GeoFocus.setMother({ pairs: prs, unit: unit, fmt: null, fixed: true });
+    h += GeoFocus.legendNote(prs, unit, null, true);
+  }
   return h;
 }
 
@@ -709,20 +725,26 @@ function prefAreaKm2(pc){
   if (pf && pf.properties.area_km2) return pf.properties.area_km2;
   return prefMuni(pc).reduce((a, f) => a + (f.properties.area || 0), 0);
 }
-function choroplethPref(valueOf, sc, opacity){
+function choroplethPref(valueOf, sc, opacity, fixed){
   const expr = ['match', ['get', 'code']]; let n = 0;
+  const prs = [];
   for (const feat of (window.PREF_GJ ? window.PREF_GJ.features : [])){
     const v = valueOf(feat.properties.code);
     if (v != null && !isNaN(v)) n++;
+    prs.push([feat.properties.code, v]);
     expr.push(feat.properties.code, stepped(v, sc.stops, sc.colors));
   }
+  if (window.GeoFocus) GeoFocus.setMother({ pairs: prs, unit: '', fmt: null, fixed: fixed !== false });
   expr.push(NODATA);
   map.setPaintProperty('muni-fill', 'fill-color', expr);
   map.setPaintProperty('muni-fill', 'fill-opacity', opacity == null ? 0.72 : opacity);
   return n;
 }
 function prefQuantileScale(values, colors, fmtFn){
-  const a = values.filter(v => v != null && !isNaN(v)).sort((x, y) => x - y);
+  let vs = values;
+  if (window.GeoFocus && GeoFocus.scaleActive() && window.PREF_GJ && values.length === window.PREF_GJ.features.length)
+    vs = values.filter((v, i) => GeoFocus.inScale(window.PREF_GJ.features[i].properties.code));
+  const a = vs.filter(v => v != null && !isNaN(v)).sort((x, y) => x - y);
   const stops = [];
   for (let i = 1; i < colors.length; i++) stops.push(a.length ? a[Math.min(a.length - 1, Math.floor(i / colors.length * a.length))] : i);
   return { stops: stops, colors: colors, fmt: fmtFn };
@@ -1183,6 +1205,11 @@ function updateElev(){
   }
   lh += `<span class="sw" style="background:${NODATA}"></span><span class="lb">データなし</span>`;
   lh += `<span class="lb">${({mean:'明るいほど高い（優劣ではなく大小）',max:'明るいほど高い（優劣ではなく大小）',slope:'明るいほど傾斜が小さい（優れている方を明るく）',steep:'明るいほど急傾斜が少ない（優れている方を明るく）',hab:'明るいほど可住地率が高い（優れている方を明るく）',lpi3:'明るいほど大きい（優れている方を明るく）',pp3:'明るいほど大きい（優れている方を明るく）',patch3:'明るいほどパッチ数が少ない（優れている方を明るく）'})[m] || ''}。境界値は固定</span>`;
+  if (window.GeoFocus){
+    const prs = Object.keys(unitMode === 'pref' ? (PREF_ELEV || {}) : ELEV).map(c => [c, elevValue(c)]);
+    GeoFocus.setMother({ pairs: prs, unit: '', fmt: null, fixed: true });
+    lh += GeoFocus.legendNote(prs, '', null, true);
+  }
   $('elevLegend').innerHTML = lh;
 }
 function showElevPanel(p){
@@ -1816,7 +1843,8 @@ document.getElementById('docsOverlay').addEventListener('click', closeDocs);
     var pref = prefNameOf(code);
     var inPref = valid.filter(function (p) { return prefNameOf(p.code) === pref; }).sort(function (a, b) { return b.v - a.v; });
     var prefRank = inPref.findIndex(function (p) { return p.code === code; }) + 1;
-    return '<div class="grank">' + esc(label) + '： ' + esc(pref) + '内 ' + prefRank + '位（' + inPref.length + '自治体中）／ 全国 ' + natRank + '位（' + valid.length + '自治体中）</div>';
+    var ftxt = (window.GeoFocus && GeoFocus.isActive()) ? GeoFocus.rankNoteText(valid.map(function(p){ return [p.code, p.v]; }), code, '', null) : '';
+    return '<div class="grank">' + esc(label) + '： ' + esc(pref) + '内 ' + prefRank + '位（' + inPref.length + '自治体中）／ 全国 ' + natRank + '位（' + valid.length + '自治体中）' + (ftxt ? '<br>' + esc(ftxt) : '') + '</div>';
   }
 
   /* ---------- 共通レイアウト ---------- */
@@ -2929,7 +2957,7 @@ body:not(.ctl-closed) .maplibregl-ctrl-top-left{left:312px}
 })();
 </script>
 <!-- B-LIMITED-START -->
-<script src="b_limited_viewer.js"></script>
+<script src="b_limited_viewer.js?v=20261220"></script>
 <script>
 window.map=map;window.GJ=GJ;
 (function(){var d=document.getElementById("docsDrawer");if(d)d.insertAdjacentHTML("beforeend",
@@ -2958,7 +2986,7 @@ window.BVIEWER.init({"mapType": "maplibre", "indexVar": "BIDX_landprice", "index
   setTimeout(align, 300);
 })();
 </script>
-<script src="rightpanel_ui.js"></script>
+<script src="rightpanel_ui.js?v=20261220"></script>
 <style id="tab-equal-width">
 /* タブ等幅・順序・区切り(2026-12-15修正): 大→中→小の順をCSS orderでも固定し、
    ラベルは折り返さず、各タブに境界線と背景色で区切りをつける。 */
@@ -3012,7 +3040,24 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="ui_common.js?v=20261219u"></script>
-<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261217";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
+<script src="ui_common.js?v=20261220"></script>
+<script src="geo_focus.js?v=20261220"></script>
+<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261220";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
+
+<script>
+// フォーカス母数連動（2026-12-20）: 範囲外選択は解除（Q8=A）して現在ビューを再描画
+document.addEventListener('geo-focus-change', function(){
+  try {
+    if (window.GeoFocus && GeoFocus.isActive() && typeof lastProps !== 'undefined' && lastProps && !GeoFocus.inFocus(lastProps.code)){
+      lastProps = null;
+      var pn = document.getElementById('panel');
+      if (pn) pn.innerHTML = '<div class="empty">フォーカス範囲外のため選択を解除しました。地図上の自治体をクリックすると詳細が表示されます。</div>';
+      var ms = document.getElementById('msg');
+      if (ms) ms.textContent = 'フォーカス範囲外のため選択を解除しました';
+    }
+    if (typeof mode !== 'undefined' && typeof setMode === 'function' && (typeof dataReadyFor !== 'function' || dataReadyFor(mode))) setMode(mode);
+  } catch(e){ /* 再描画失敗で他機能を止めない */ }
+});
+</script>
 </body>
 </html>

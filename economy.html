@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261219u">
+<link rel="stylesheet" href="css/common.css?v=20261220">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7;display:flex;flex-direction:column;height:100vh}
@@ -143,10 +143,10 @@ html,body{height:100dvh;overflow:hidden}
 
 
 </style>
-<script src="geo_pref_scale.js"></script>
+<script src="geo_pref_scale.js?v=20261220"></script>
 </head>
 <body>
-<nav id="tabs"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html">環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html" class="active">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a></nav>
+<nav id="tabs"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html">環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html" class="active">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a><a href="index.html">ホーム</a><a href="compare.html">比較</a><a href="ai.html">AI</a></nav>
 <nav id="subtabs"><span data-subgroup="economy">
 <a href="#economy-establishment" data-view="establishment" class="active">事業所単位</a>
 <a href="#economy-enterprise" data-view="enterprise">企業単位</a>
@@ -284,8 +284,8 @@ window.GB=(function(){
 })();
 </script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="leaflet_maplibre_shim.js?v=20261218"></script>
-<script src="pref_underlay.js"></script>
+<script src="leaflet_maplibre_shim.js?v=20261220"></script>
+<script src="pref_underlay.js?v=20261220"></script>
 <script>
 const $ = id => document.getElementById(id);
 function escS(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -491,11 +491,11 @@ async function draw(){
  const m=metricOf(data),yi=curYearIdx,year=data.years[yi],ym=yearMeta(data,yi);
  if(muniLayer){map.removeLayer(muniLayer);muniLayer=null;}
  if(cityLayer){map.removeLayer(cityLayer);cityLayer=null;}
- const vals={};const arr=[];
+ const vals={};const arr=[];const pairs=[]; /* focus v1220m */
  if(isPrefView(tab,data)){
-  for(const pc in data.pref){const v=mval(data.pref[pc],m,yi);vals[pc]=v;if(v!==null)arr.push(v);}
+  for(const pc in data.pref){const v=mval(data.pref[pc],m,yi);vals[pc]=v;if(v!==null){pairs.push([pc,v]);if(!window.GeoFocus||GeoFocus.inScale(pc))arr.push(v);}}
  }else{
-  for(const c in data.muni){const e=data.muni[c];const v=(e.st[yi]===0)?mval(e,m,yi):null;vals[c]=v;if(v!==null)arr.push(v);}
+  for(const c in data.muni){const e=data.muni[c];const v=(e.st[yi]===0)?mval(e,m,yi):null;vals[c]=v;if(v!==null){pairs.push([c,v]);if(!window.GeoFocus||GeoFocus.inScale(c))arr.push(v);}}
   const w2c=wardToCity(data);
   for(const ward in w2c){const e=data.cityAgg[w2c[ward]];vals[ward]=(e.st[yi]===0)?mval(e,m,yi):null;}
  }
@@ -539,7 +539,8 @@ async function draw(){
    lg+='<span><i class="sw" style="background:'+DIV_RAMP[i]+'"></i>'+fmt(divCenter+t*capAbs,m.dec)+'</span>';}
    lg+='<span style="flex:1 1 100%">'+(window.GeoPrefScale?GeoPrefScale.legendNote(cls,v=>fmt(v,m.dec),escS(m.unit)):'発散スケール：負（青）〜0〜正（赤）')+'</span>';}
  else lg=window.GB.legend(RAMP,gbSc,m,fmt);
- $('legend').innerHTML=lg+'<span style="margin-left:8px">'+escS(m.label)+'（'+escS(m.unit)+'）／灰色はデータなし・対象外・部分カバー・分割・秘匿'+(data.mapNote?'／'+escS(data.mapNote):'')+'</span>';
+ if(window.GeoFocus)GeoFocus.setMother({pairs:pairs,unit:m.unit,fmt:v=>fmt(v,m.dec)});
+ $('legend').innerHTML=lg+(window.GeoFocus?GeoFocus.legendNote(pairs,m.unit,v=>fmt(v,m.dec)):'')+'<span style="margin-left:8px">'+escS(m.label)+'（'+escS(m.unit)+'）／灰色はデータなし・対象外・部分カバー・分割・秘匿'+(data.mapNote?'／'+escS(data.mapNote):'')+'</span>';
  $('msg').textContent=yLab(data,year)+' '+ym.survey+' '+TABS[tab].label+'：'
   +(arr.length===0?'この指標は'+yLab(data,year)+'には公表値がありません（データなしであり、0ではありません。年次を変えてください）。':'')
   +(isPrefView(tab,data)&&!isPrefOnly(tab)?'都道府県表示（公表の県計。比率は分子・分母の合計から再計算。灰色は県計未収録・対象外で0ではありません）。値のある'+arr.length+'都道府県を表示。':data.mapNote?('値のある'+arr.length+(isPrefOnly(tab)?'都道府県':'市区町村')+'を表示。'+data.mapNote)
@@ -566,7 +567,11 @@ function rankNote(data,m,yi,code){
  let nat=0,natN=0,pr=0,prN=0;
  rankPool(data).forEach(w=>{if(w.st[yi]!==0)return;const x=mval(w,m,yi);if(x===null)return;
   natN++;if(x>v)nat++;if(w.pref===e.pref){prN++;if(x>v)pr++;}});
- return '<p class="note">表示中の指標の参考順位：県内 '+(pr+1)+'位／'+prN+'・全国 '+(nat+1)+'位／'+natN+'（'+escS(data.rankScope||'完全カバーの自治体のみ')+'）</p>';
+ const pairs=[];const addP=(cd,w)=>{if(w.st[yi]!==0)return;const x=mval(w,m,yi);if(x!==null)pairs.push([cd,x]);};
+ for(const c in data.muni)addP(c,data.muni[c]);
+ if(data.cityAgg)for(const c in data.cityAgg)addP(c,data.cityAgg[c]);
+ const fn=window.GeoFocus?GeoFocus.rankNoteText(pairs,r.code,m.unit,v2=>fmt(v2,m.dec)):'';
+ return '<p class="note">表示中の指標の参考順位：県内 '+(pr+1)+'位／'+prN+'・全国 '+(nat+1)+'位／'+natN+'（'+escS(data.rankScope||'完全カバーの自治体のみ')+'）'+(fn?'<br>'+escS(fn):'')+'</p>';
 }
 function entryNotes(data,entry,yi,isPref){
  let h='';const st=entry.st?entry.st[yi]:3;
@@ -1211,10 +1216,10 @@ if(location.hash){const v=location.hash.replace('#economy-','');if(TABS[v])curTa
  document.querySelectorAll('#subtabs a').forEach(a=>a.classList.toggle('active',a.dataset.view===curTab));}
 draw();
 </script>
-<script src="economy_c_addon.js"></script>
-<script src="economy_d_addon.js"></script>
-<script src="economy_secondary2_addon.js"></script>
-<script src="economy_addon_20261218.js"></script>
+<script src="economy_c_addon.js?v=20261220"></script>
+<script src="economy_d_addon.js?v=20261220"></script>
+<script src="economy_secondary2_addon.js?v=20261220"></script>
+<script src="economy_addon_20261218.js?v=20261220"></script>
 <!-- CMPCHART:BEGIN -->
 <script>
 // ===== 比較モードのグラフ表示 (共通スニペット) =====
@@ -1606,7 +1611,7 @@ draw();
   setTimeout(align, 300);
 })();
 </script>
-<script src="rightpanel_ui.js"></script>
+<script src="rightpanel_ui.js?v=20261220"></script>
 <style id="tab-equal-width">
 /* タブ等幅・順序・区切り(2026-12-15修正): 大→中→小の順をCSS orderでも固定し、
    ラベルは折り返さず、各タブに境界線と背景色で区切りをつける。 */
@@ -1660,7 +1665,21 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="ui_common.js?v=20261219u"></script>
-<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261217";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
+<script src="ui_common.js?v=20261220"></script>
+<script src="geo_focus.js?v=20261220"></script>
+<script>/* focus v1220m: 母数連動 (色スケール母数・順位・凡例母数) */
+document.addEventListener('geo-focus-change',function(){
+  try{
+    if(window.GeoFocus&&GeoFocus.isActive()&&typeof lastMuniCode!=='undefined'&&lastMuniCode&&!GeoFocus.inFocus(lastMuniCode)){
+      lastMuniCode=null;
+      var p=document.getElementById('panel'); if(p)p.innerHTML='<p class="note">フォーカス範囲外のため選択を解除しました。</p>';
+    }
+    if(window.GeoFocus&&GeoFocus.isActive()&&typeof lastPrefCode!=='undefined'&&lastPrefCode&&!GeoFocus.inFocus(lastPrefCode))lastPrefCode=null;
+  }catch(e){}
+  try{ if(typeof draw==='function')draw(); }catch(e){}
+});
+</script>
+
+<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261220";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </body>
 </html>

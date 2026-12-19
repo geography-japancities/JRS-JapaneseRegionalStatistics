@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script>try{var t=new URLSearchParams(location.search).get('theme');if(t==='light'||(!t&&localStorage.getItem('geo_theme')==='light'))document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<style>html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>統計から地域分析を行うAI（試作）</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/common.css?v=20261220">
+<style>
+:root{--bg:#0b1220;--surface:#0e1a29;--border:#1e3a56;--text:#d7e5f2;--muted:#9db8d2;--accent:#2ea6c8;--accent-text:#7fd4f2;--warn:#e8a33d;--tag1:#2b6cb0;--tag2:#c05621;--tagest:#6b46c1}
+html[data-theme="light"]{--bg:#f4f6fa;--surface:#fff;--border:#c3d2e2;--text:#16324a;--muted:#3d5a74;--accent:#1f7fa8;--accent-text:#14607f;--warn:#9a6206}
+html,body{height:auto;overflow:visible}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;word-break:auto-phrase;line-break:strict}
+.wrap{width:100%;min-width:0;max-width:900px;margin:0 auto;padding:24px 20px 64px;box-sizing:border-box}
+h1{font-size:22px;margin:0 0 8px}.lead{color:var(--muted);line-height:1.8;font-size:14px}
+.version{font-size:11px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;margin-top:16px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+input,select,button{min-height:44px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);padding:0 12px;font-size:15px;box-sizing:border-box;max-width:100%}
+input,select{width:100%}
+button{cursor:pointer;background:var(--surface)}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:bold;padding:0 24px;margin-top:16px}
+button:disabled{opacity:.55;cursor:wait}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:8px;margin-top:8px}
+.qgrid button{text-align:left;line-height:1.5;padding:10px 12px;height:auto;min-width:0}
+.qgrid button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:bold}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:999px;padding:4px 6px 4px 12px;font-size:13px}
+.chip button{min-height:32px;min-width:32px;border-radius:999px;padding:0 8px}
+.tag{display:inline-block;padding:1px 7px;border-radius:4px;font-size:11px;font-weight:bold;color:#fff;vertical-align:1px}
+.tag1{background:var(--tag1)}.tag2{background:var(--tag2)}.tagest{background:var(--tagest)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--border);padding:8px 6px;text-align:left;white-space:nowrap}
+td:last-child,th:last-child{text-align:right}
+.tablewrap{overflow-x:auto}
+.note{color:var(--muted);font-size:13px;line-height:1.8}
+.badge{display:inline-block;padding:2px 8px;border:1px solid var(--warn);border-radius:8px;font-size:11px;font-weight:bold;color:var(--warn)}
+a{color:var(--accent-text)}
+pre{white-space:pre-wrap;word-break:break-all;font-size:12px;line-height:1.6;color:var(--muted)}
+.answer p{line-height:1.9;font-size:15px;margin:10px 0}
+.answer h2{font-size:18px;margin:0 0 4px}
+canvas.chart{width:100%;display:block;margin-top:8px}
+details{margin-top:14px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:bold}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+textarea{width:100%;min-height:64px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);padding:10px 12px;font-size:15px;box-sizing:border-box;max-width:100%;font-family:inherit;line-height:1.6}
+.parsebox{border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:14px;line-height:1.8}
+.parsebox .cand{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.parsebox .cand button{min-height:44px}
+@media(max-width:700px){.wrap{padding:16px 12px 48px}.row2{grid-template-columns:1fr}.qgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}td,th{white-space:normal;word-break:break-word}table{font-size:13px}}
+</style>
+</head>
+<body>
+<div id="geoFocusBar"></div>
+<div class="wrap">
+<p><a href="index.html">← ホームへ戻る</a> <span class="version">ai-qa v1220a</span></p>
+<h1>統計から地域分析を行うAI <span class="badge">試作</span></h1>
+<p class="lead">自由文で聞くか、質問の型を選ぶと、地理データベースの統計をプログラムで計算し、根拠（指標・出典・時点・n・欠測）を添えた回答文を出します。数値は計算層だけで作り、文章で数値を追加しません。相関は因果関係を示すものではありません。欠測は0で埋めません。</p>
+<div id="quality" class="note">カタログを読み込んでいます。</div>
+
+<div class="card">
+<label for="freeQ">自由文で聞く（自治体名・指標名を含めてください）</label>
+<textarea id="freeQ" rows="2" placeholder="例：水戸市の老年人口割合は全国で何位？／水戸市とつくば市を比べて／水戸市に似た自治体は？"></textarea>
+<button id="freeRun" class="primary" type="button">自由文で回答する</button>
+<div id="parseResult" class="parsebox" hidden role="status"></div>
+<p class="note">振り分けはこのページ内だけで行います（外部AI APIは使っていません）。判定できない・曖昧なときは、下の質問の型・自治体・指標の選択へ誘導します。</p>
+</div>
+
+<div class="card" id="typeCard">
+<label>質問の型</label>
+<div class="qgrid" id="qtypes" role="group" aria-label="質問の型"></div>
+<p class="note" id="qdesc"></p>
+
+<div id="block-code">
+<label for="codeQ">自治体を検索</label>
+<input id="codeQ" type="search" placeholder="例：水戸、つくば、札幌">
+<label for="code">自治体</label>
+<select id="code"></select>
+</div>
+
+<div id="block-code2" hidden>
+<label for="code2Q">比べる自治体を検索</label>
+<input id="code2Q" type="search" placeholder="例：つくば">
+<label for="code2">比べる自治体</label>
+<select id="code2"></select>
+</div>
+
+<div id="block-indicator" hidden>
+<label for="indQ">指標を検索</label>
+<input id="indQ" type="search" placeholder="例：老年人口割合、人口密度、空き家率">
+<label for="ind">指標</label>
+<select id="ind"></select>
+</div>
+
+<div id="block-set" hidden>
+<label>使う指標セット（追加・削除できます）</label>
+<div class="chips" id="setChips"></div>
+<label for="setQ">指標を追加</label>
+<input id="setQ" type="search" placeholder="例：財政、農業、所得">
+<label for="setAdd">追加する指標</label>
+<select id="setAdd"></select>
+<button id="setAddBtn" type="button" style="margin-top:8px">セットに追加</button>
+<button id="setResetBtn" type="button" style="margin-top:8px">既定セットに戻す</button>
+</div>
+
+<div id="block-candidates" hidden>
+<label>候補指標（空のままなら、基準指標と同じデータセット内を自動で比べます）</label>
+<div class="chips" id="candChips"></div>
+<label for="candQ">候補を追加</label>
+<input id="candQ" type="search" placeholder="例：人口、世帯、産業">
+<label for="candAdd">追加する候補</label>
+<select id="candAdd"></select>
+<button id="candAddBtn" type="button" style="margin-top:8px">候補に追加</button>
+</div>
+
+<div id="block-cond" hidden>
+<div class="row2">
+<div>
+<label for="condAQ">条件1の指標を検索</label>
+<input id="condAQ" type="search" value="人口増減率">
+<label for="condA">条件1の指標</label>
+<select id="condA"></select>
+<label for="condADir">条件1（全国中央値と比べて）</label>
+<select id="condADir"><option value="low">小さい</option><option value="high">大きい</option></select>
+</div>
+<div>
+<label for="condBQ">条件2の指標を検索</label>
+<input id="condBQ" type="search" value="老年人口割合">
+<label for="condB">条件2の指標</label>
+<select id="condB"></select>
+<label for="condBDir">条件2（全国中央値と比べて）</label>
+<select id="condBDir"><option value="high">大きい</option><option value="low">小さい</option></select>
+</div>
+</div>
+</div>
+
+<div id="block-focus" class="note" style="margin-top:14px" hidden></div>
+
+<button id="run" class="primary" type="button">回答する</button>
+<div id="status" class="note" style="margin-top:10px" role="status"></div>
+</div>
+
+<div class="card answer" id="answerCard" hidden>
+<h2 id="ansTitle"></h2>
+<div id="ansBody"></div>
+<canvas class="chart" id="ansChart" hidden></canvas>
+<div class="tablewrap" id="ansTable"></div>
+<details>
+<summary>根拠（指標・出典・時点・n・欠測）</summary>
+<div class="tablewrap" id="ansSources"></div>
+<pre id="ansEvidence"></pre>
+</details>
+<div class="note" id="ansCautions"></div>
+</div>
+</div>
+<script src="compare_catalog.js?v=20261220"></script>
+<script src="geo_ai_core.js?v=20261220"></script>
+<script src="geo_ai_qa.js?v=20261220"></script>
+<script src="geo_ai_nlp.js?v=20261220"></script>
+<script src="geo_focus.js?v=20261220"></script>
+<script>
+'use strict';
+var catalog=GeoAI.normalizeCatalog(window.COMPARE_CATALOG);
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var $=function(id){return document.getElementById(id)};
+var params=new URLSearchParams(location.search);
+var state={
+ type:params.get('type')||'features',
+ set:GeoAIQA.DEFAULT_SET.slice(),
+ candidates:[]
+};
+if(!GeoAIQA.QUESTION_TYPES.some(function(t){return t.id===state.type}))state.type='features';
+
+$('quality').textContent=
+ '指標 '+catalog.quality.indicatorCount.toLocaleString()+'件（1次 '+catalog.quality.byTag.primary+
+ '／2次 '+catalog.quality.byTag.secondary+'／推計 '+catalog.quality.byTag.estimate+
+ '）、データセット '+catalog.quality.datasetCount+'件、市区町村 '+
+ catalog.quality.municipalityCount.toLocaleString()+'件。定義不明 '+
+ catalog.quality.definitionUnknown+'件・出典不明 '+catalog.quality.sourceUnknown+
+ '件・時点不明 '+catalog.quality.timeUnknown+'件は、不明と明記して推測で補いません。';
+
+/* 質問の型 */
+var qtypesEl=$('qtypes');
+GeoAIQA.QUESTION_TYPES.forEach(function(t){
+ var b=document.createElement('button');b.type='button';b.textContent=t.label;b.dataset.id=t.id;
+ b.addEventListener('click',function(){state.type=t.id;renderType()});
+ qtypesEl.appendChild(b);
+});
+function needsOf(id){
+ var t=GeoAIQA.QUESTION_TYPES.filter(function(x){return x.id===id})[0];
+ return t?t.needs:[];
+}
+function renderType(){
+ var needs=needsOf(state.type);
+ Array.prototype.forEach.call(qtypesEl.children,function(b){
+  b.classList.toggle('on',b.dataset.id===state.type);
+  b.setAttribute('aria-pressed',b.dataset.id===state.type?'true':'false');
+ });
+ var t=GeoAIQA.QUESTION_TYPES.filter(function(x){return x.id===state.type})[0];
+ $('qdesc').textContent=t?t.desc:'';
+ $('block-code').hidden=needs.indexOf('code')<0;
+ $('block-code2').hidden=needs.indexOf('code2')<0;
+ $('block-indicator').hidden=needs.indexOf('indicator')<0;
+ $('block-set').hidden=needs.indexOf('set')<0;
+ $('block-candidates').hidden=needs.indexOf('candidates')<0;
+ $('block-cond').hidden=needs.indexOf('condA')<0;
+ $('block-focus').hidden=state.type!=='focus';
+ if(state.type==='focus')renderFocusNote();
+}
+
+/* 自治体選択 */
+function fillMuni(qEl,selEl,keep){
+ var q=qEl.value.trim();
+ var hits=catalog.municipalities.filter(function(m){
+  return !q||(m.prefecture+m.name).indexOf(q)>=0||m.code===q;
+ }).slice(0,200);
+ if(keep&&!hits.some(function(m){return m.code===keep})){
+  var km=catalog.municipalities.filter(function(m){return m.code===keep})[0];
+  if(km)hits.unshift(km);
+ }
+ selEl.innerHTML=hits.map(function(m){
+  return '<option value="'+esc(m.code)+'">'+esc(m.prefecture+' '+m.name)+'</option>';
+ }).join('')||'<option value="">該当する自治体がありません</option>';
+ if(keep&&hits.some(function(m){return m.code===keep}))selEl.value=keep;
+}
+function bindMuni(qId,selId,defaultCode){
+ var qEl=$(qId),selEl=$(selId);
+ fillMuni(qEl,selEl,defaultCode);
+ qEl.addEventListener('input',function(){fillMuni(qEl,selEl,selEl.value)});
+}
+bindMuni('codeQ','code',params.get('code')||'08201');
+bindMuni('code2Q','code2',params.get('code2')||'08220');
+
+/* 指標選択 */
+function tagClass(ind){return ind.tag==='estimate'?'tagest':ind.tag==='secondary'?'tag2':'tag1'}
+function fillInd(qEl,selEl,keep){
+ var hits=GeoAI.searchIndicators(catalog,qEl.value,{unit:'municipality',limit:200});
+ if(keep&&!hits.some(function(i){return i.id===keep})&&catalog.indicatorById[keep]){
+  hits.unshift(catalog.indicatorById[keep]);
+ }
+ selEl.innerHTML=hits.map(function(i){
+  return '<option value="'+esc(i.id)+'">'+esc(i.field)+'｜'+esc(i.label)+'（'+esc(i.tagLabel)+
+   (i.unit?'・'+esc(i.unit):'')+'）</option>';
+ }).join('')||'<option value="">該当する指標がありません</option>';
+ if(keep&&hits.some(function(i){return i.id===keep}))selEl.value=keep;
+}
+function bindInd(qId,selId,defaultId){
+ var qEl=$(qId),selEl=$(selId);
+ fillInd(qEl,selEl,defaultId);
+ qEl.addEventListener('input',function(){fillInd(qEl,selEl,selEl.value)});
+}
+bindInd('indQ','ind',params.get('ind')||'census2020:age_65plus_share_pct');
+bindInd('setQ','setAdd',null);
+bindInd('candQ','candAdd',null);
+bindInd('condAQ','condA','census2020:population_change_rate_2015_2020_pct');
+bindInd('condBQ','condB','census2020:age_65plus_share_pct');
+
+/* 指標セット／候補チップ */
+function renderChips(el,ids,onRemove){
+ el.innerHTML='';
+ if(!ids.length){el.innerHTML='<span class="note">なし</span>';return}
+ ids.forEach(function(id){
+  var ind=catalog.indicatorById[id];if(!ind)return;
+  var span=document.createElement('span');span.className='chip';
+  span.innerHTML='<span class="tag '+tagClass(ind)+'">'+esc(ind.tagLabel)+'</span>'+esc(ind.label);
+  var b=document.createElement('button');b.type='button';b.textContent='×';
+  b.setAttribute('aria-label',ind.label+'を外す');
+  b.addEventListener('click',function(){onRemove(id)});
+  span.appendChild(b);el.appendChild(span);
+ });
+}
+function renderSet(){
+ renderChips($('setChips'),state.set,function(id){
+  state.set=state.set.filter(function(x){return x!==id});renderSet();
+ });
+ renderChips($('candChips'),state.candidates,function(id){
+  state.candidates=state.candidates.filter(function(x){return x!==id});renderSet();
+ });
+}
+$('setAddBtn').addEventListener('click',function(){
+ var id=$('setAdd').value;
+ if(id&&state.set.indexOf(id)<0&&state.set.length<12)state.set.push(id);
+ renderSet();
+});
+$('setResetBtn').addEventListener('click',function(){state.set=GeoAIQA.DEFAULT_SET.slice();renderSet()});
+$('candAddBtn').addEventListener('click',function(){
+ var id=$('candAdd').value;
+ if(id&&state.candidates.indexOf(id)<0&&state.candidates.length<20)state.candidates.push(id);
+ renderSet();
+});
+renderSet();
+
+/* フォーカス接続 */
+function focusInfo(){
+ if(!window.GeoFocus||!GeoFocus.isActive())return null;
+ var s=GeoFocus.getState();
+ return {prefs:s.prefs.slice(),label:GeoFocus.label()};
+}
+function renderFocusNote(){
+ var f=focusInfo();
+ $('block-focus').innerHTML=f
+  ? '現在のフォーカス：<b>'+esc(f.label)+'</b>。この範囲を母数にします。変更は上部のフォーカスバーからできます。'
+  : 'フォーカスが未設定のため、選んだ自治体と同県を母数にします。上部のフォーカスバーで範囲を設定できます。';
+}
+document.addEventListener('geo-focus-change',renderFocusNote);
+
+/* グラフ描画（canvas、テーマ色はCSS変数から） */
+function drawChart(chart){
+ var cv=$('ansChart');
+ if(!chart){cv.hidden=true;return}
+ cv.hidden=false;
+ var dpr=window.devicePixelRatio||1;
+ var w=cv.clientWidth||Math.min(860,window.innerWidth-40);
+ var items=chart.items||[];
+ var rowH=26;
+ var h=chart.kind==='line'||chart.kind==='hist'?280:Math.max(120,items.length*rowH+50);
+ cv.style.height=h+'px';cv.width=w*dpr;cv.height=h*dpr;
+ var ctx=cv.getContext&&cv.getContext('2d');if(!ctx){cv.hidden=true;return}ctx.scale(dpr,dpr);
+ var cs=getComputedStyle(document.documentElement);
+ var text=cs.getPropertyValue('--text').trim()||'#d7e5f2';
+ var muted=cs.getPropertyValue('--muted').trim()||'#9db8d2';
+ var accent=cs.getPropertyValue('--accent').trim()||'#2ea6c8';
+ var border=cs.getPropertyValue('--border').trim()||'#1e3a56';
+ ctx.font='12px sans-serif';ctx.fillStyle=text;
+ ctx.fillText(chart.title||'',4,16);
+ var top=28;
+ function short(s,n){s=String(s);return s.length>n?s.slice(0,n-1)+'…':s}
+ if(chart.kind==='zbar'||chart.kind==='rbar'||chart.kind==='bar'||chart.kind==='zpair'){
+  var vals=[];
+  items.forEach(function(it){
+   if(chart.kind==='zpair'){if(it.a!=null)vals.push(it.a);if(it.b!=null)vals.push(it.b)}
+   else if(it.value!=null)vals.push(it.value);
+  });
+  if(!vals.length)return;
+  var diverging=chart.kind!=='bar';
+  var lo=diverging?Math.min.apply(null,vals.concat([0])):0;
+  var hi=Math.max.apply(null,vals.concat([0]));
+  if(hi===lo)hi=lo+1;
+  var labelW=Math.min(220,Math.max(96,w*0.38));
+  var plotW=w-labelW-70;
+  function X(v){return labelW+(v-lo)/(hi-lo)*plotW}
+  ctx.strokeStyle=border;ctx.beginPath();
+  ctx.moveTo(X(0),top);ctx.lineTo(X(0),top+items.length*rowH);ctx.stroke();
+  items.forEach(function(it,i){
+   var y=top+i*rowH;
+   ctx.fillStyle=text;ctx.textAlign='right';
+   var lab=String(it.label);
+   while(lab.length>2&&ctx.measureText(lab).width>labelW-12)lab=lab.slice(0,-2)+'…';
+   ctx.fillText(lab,labelW-8,y+16);
+   ctx.textAlign='left';
+   if(chart.kind==='zpair'){
+    [['a',accent,3],['b',muted,13]].forEach(function(pair){
+     var v=it[pair[0]];if(v==null)return;
+     ctx.fillStyle=pair[1];
+     var x0=X(Math.min(0,v)),x1=X(Math.max(0,v));
+     ctx.fillRect(x0,y+pair[2],Math.max(2,x1-x0),8);
+    });
+    ctx.fillStyle=muted;
+    ctx.fillText((it.a==null?'—':it.a.toFixed(2))+' / '+(it.b==null?'—':it.b.toFixed(2)),labelW+plotW+6,y+16);
+   }else{
+    if(it.value==null){ctx.fillStyle=muted;ctx.fillText('欠測',X(0)+6,y+16);return}
+    ctx.fillStyle=accent;
+    var bx0=X(Math.min(0,it.value)),bx1=X(Math.max(0,it.value));
+    ctx.fillRect(bx0,y+5,Math.max(2,bx1-bx0),14);
+    ctx.fillStyle=muted;
+    ctx.fillText(it.value.toFixed(chart.kind==='bar'?2:2),labelW+plotW+6,y+16);
+   }
+  });
+ }else if(chart.kind==='hist'){
+  var bins=chart.bins||[];if(!bins.length)return;
+  var maxC=Math.max.apply(null,bins.map(function(b){return b.count}));
+  var plotH=h-top-36,plotW2=w-50;
+  var bw=plotW2/bins.length;
+  bins.forEach(function(b,i){
+   var bh=maxC?b.count/maxC*plotH:0;
+   ctx.fillStyle=accent;
+   ctx.fillRect(30+i*bw+1,top+plotH-bh,Math.max(2,bw-2),bh);
+  });
+  ctx.fillStyle=muted;
+  ctx.fillText(bins[0].lo.toLocaleString(),30,h-8);
+  var last=bins[bins.length-1];
+  ctx.textAlign='right';ctx.fillText(last.hi.toLocaleString(),30+plotW2,h-8);ctx.textAlign='left';
+  if(chart.marker!=null){
+   var lo2=bins[0].lo,hi2=last.hi;
+   var mx=30+(chart.marker-lo2)/(hi2-lo2)*plotW2;
+   ctx.strokeStyle='#e8a33d';ctx.lineWidth=2;ctx.beginPath();
+   ctx.moveTo(mx,top);ctx.lineTo(mx,top+plotH);ctx.stroke();ctx.lineWidth=1;
+   ctx.fillStyle=text;ctx.fillText(chart.markerLabel||'',Math.min(mx+4,w-90),top+12);
+  }
+ }else if(chart.kind==='line'){
+  var all=[];
+  chart.series.forEach(function(s){s.values.forEach(function(v){if(v!=null)all.push(v)})});
+  if(!all.length)return;
+  var lo3=Math.min.apply(null,all),hi3=Math.max.apply(null,all);
+  if(hi3===lo3)hi3=lo3+1;
+  var pad=(hi3-lo3)*0.08;lo3-=pad;hi3+=pad;
+  var plotH2=h-top-40,plotW3=w-70;
+  function LX(i){return 45+(chart.years.length<2?0:i/(chart.years.length-1)*plotW3)}
+  function LY(v){return top+plotH2-(v-lo3)/(hi3-lo3)*plotH2}
+  ctx.strokeStyle=border;ctx.strokeRect(45,top,plotW3,plotH2);
+  var colors=[accent,muted];
+  chart.series.forEach(function(s,si){
+   ctx.strokeStyle=colors[si%2];ctx.fillStyle=colors[si%2];ctx.lineWidth=2;
+   ctx.beginPath();var started=false;
+   s.values.forEach(function(v,i){
+    if(v==null){started=false;return}
+    if(!started){ctx.moveTo(LX(i),LY(v));started=true}else ctx.lineTo(LX(i),LY(v));
+   });
+   ctx.stroke();ctx.lineWidth=1;
+   s.values.forEach(function(v,i){if(v!=null){ctx.beginPath();ctx.arc(LX(i),LY(v),3,0,7);ctx.fill()}});
+   ctx.fillText(s.label,50+si*150,top+14);
+  });
+  ctx.fillStyle=muted;
+  chart.years.forEach(function(y,i){
+   if(i===0||i===chart.years.length-1||chart.years.length<=6)ctx.fillText(String(y),LX(i)-12,h-10);
+  });
+ }
+}
+
+/* 回答表示 */
+function renderAnswer(ans){
+ $('answerCard').hidden=false;
+ $('ansTitle').textContent=ans.title;
+ $('ansBody').innerHTML=ans.paragraphs.map(function(p){return '<p>'+esc(p)+'</p>'}).join('');
+ if(ans.table){
+  $('ansTable').innerHTML='<p class="note">'+esc(ans.table.caption)+'</p><table><thead><tr>'+
+   ans.table.head.map(function(h){return '<th>'+esc(h)+'</th>'}).join('')+'</tr></thead><tbody>'+
+   ans.table.rows.map(function(row){
+    return '<tr>'+row.map(function(c){return '<td>'+esc(c)+'</td>'}).join('')+'</tr>';
+   }).join('')+'</tbody></table>';
+ }else $('ansTable').innerHTML='';
+ $('ansSources').innerHTML='<table><thead><tr><th>指標</th><th>出典</th><th>時点</th><th>n</th><th>欠測</th></tr></thead><tbody>'+
+  ans.sources.map(function(s){
+   return '<tr><td>'+esc(s.label)+'（'+esc(s.tagLabel)+'）<br><span class="note">定義：'+
+    esc(s.definition)+'</span></td><td>'+esc(s.source)+'</td><td>'+esc(s.time)+
+    '</td><td>'+s.n+'件</td><td>'+s.missingCount+'件</td></tr>';
+  }).join('')+'</tbody></table>';
+ $('ansEvidence').textContent=JSON.stringify(ans.evidence,null,2);
+ $('ansCautions').innerHTML='<b>注意</b><ul>'+
+  ans.cautions.map(function(c){return '<li>'+esc(c)+'</li>'}).join('')+'</ul>';
+ drawChart(ans.chart);
+ if($('answerCard').scrollIntoView)$('answerCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+var running=false;
+function run(){
+ if(running)return;
+ running=true;
+ var btn=$('run');btn.disabled=true;
+ $('status').textContent='計算しています。選んだ指標のデータだけを読み込みます。';
+ var p={
+  code:$('code').value,code2:$('code2').value,
+  indicatorId:$('ind').value,
+  indicatorIds:state.set.slice(),
+  candidateIds:state.candidates.slice(),
+  condA:{indicatorId:$('condA').value,dir:$('condADir').value},
+  condB:{indicatorId:$('condB').value,dir:$('condBDir').value}
+ };
+ GeoAIQA.run(catalog,state.type,p,{focus:focusInfo()}).then(function(ans){
+  /* 言い換え中継: URL未設定なら完全にローカル（原文のまま、外部通信なし）。
+     設定時のみ中継し、数値検証に落ちれば原文へフォールバックする。 */
+  var relayUrl=window.GEO_AI_RELAY_URL||'';
+  return GeoAINLP.rewriteParagraphs(ans,{relayUrl:relayUrl}).then(function(rw){
+   ans.paragraphs=rw.paragraphs;
+   $('status').textContent=relayUrl?rw.reason:'';
+   renderAnswer(ans);
+  });
+ }).catch(function(e){
+  $('status').textContent='回答できませんでした：'+e.message;
+ }).then(function(){running=false;btn.disabled=false});
+}
+$('run').addEventListener('click',run);
+
+/* 自由文 → 振り分け（geo_ai_nlp.js、ローカルのみ） */
+var lastParse=null;
+function scrollToEl(el){if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'start'})}
+function setMuniSelect(qId,selId,code){
+ if(!code)return;
+ $(qId).value='';fillMuni($(qId),$(selId),code);$(selId).value=code;
+}
+function setIndSelect(qId,selId,id){
+ if(!id)return;
+ $(qId).value='';fillInd($(qId),$(selId),id);$(selId).value=id;
+}
+function applyParse(r){
+ state.type=r.type;renderType();
+ setMuniSelect('codeQ','code',r.params.code);
+ setMuniSelect('code2Q','code2',r.params.code2);
+ setIndSelect('indQ','ind',r.params.indicatorId);
+ if(r.params.indicatorIds&&r.params.indicatorIds.length){
+  state.set=r.params.indicatorIds.slice(0,12);
+ }
+ if(r.params.candidateIds)state.candidates=r.params.candidateIds.slice(0,20);
+ if(r.params.condA){
+  setIndSelect('condAQ','condA',r.params.condA.indicatorId);
+  if(r.params.condA.dir)$('condADir').value=r.params.condA.dir;
+ }
+ if(r.params.condB){
+  setIndSelect('condBQ','condB',r.params.condB.indicatorId);
+  if(r.params.condB.dir)$('condBDir').value=r.params.condB.dir;
+ }
+ renderSet();
+}
+function parseReady(r){
+ if(!r.type)return false;
+ var needs=GeoAINLP.TYPE_NEEDS[r.type]||[];
+ if(needs.indexOf('code')>=0&&!r.params.code)return false;
+ if(needs.indexOf('code2')>=0&&!r.params.code2)return false;
+ if(needs.indexOf('indicator')>=0&&!r.params.indicatorId)return false;
+ if(r.type==='condition'&&(!r.params.condA||!r.params.condB||
+    !r.params.condA.dir||!r.params.condB.dir))return false;
+ return true;
+}
+function renderParse(r){
+ var box=$('parseResult');box.hidden=false;box.innerHTML='';
+ var muniText=r.municipalities.length?r.municipalities.map(function(m){
+  return m.ambiguous?('「'+m.matchedText+'」（候補'+m.candidates.length+'件）')
+    :(m.prefecture+' '+m.name);
+ }).join('、'):'（見つかりません）';
+ var indText=r.indicators.length?r.indicators.map(function(i){return i.label}).join('、')
+  :'（見つかりません）';
+ var head=document.createElement('div');
+ head.innerHTML='<b>振り分け結果</b>：型 '+(r.typeLabel?esc(r.typeLabel):'未判定')+
+  '／自治体 '+esc(muniText)+'／指標 '+esc(indText)+
+  '／確信度 '+Math.round(r.confidence*100)+'%（'+esc(r.confidenceLabel)+'）';
+ box.appendChild(head);
+ var msg=document.createElement('div');
+ msg.className='note';
+ msg.textContent=r.ok?r.message:r.unresolved.map(function(u){return u.message}).join(' ');
+ box.appendChild(msg);
+ var cand=document.createElement('div');cand.className='cand';
+ function addBtn(label,fn){
+  var b=document.createElement('button');b.type='button';b.textContent=label;
+  b.addEventListener('click',fn);cand.appendChild(b);
+ }
+ if(!r.ok){
+  r.candidates.municipalities.forEach(function(m){
+   addBtn(m.prefecture+' '+m.name,function(){
+    if(r.type==='compare2'&&r.params.code&&r.params.code!==m.code)r.params.code2=m.code;
+    else r.params.code=m.code;
+    r.municipalities=[{code:m.code,name:m.name,prefecture:m.prefecture,
+     matchedText:m.name,ambiguous:false,candidates:[m]}];
+    r.unresolved=r.unresolved.filter(function(u){return u.field!=='code'&&u.field!=='code2'});
+    r.ok=parseReady(r)&&!r.unresolved.length;
+    renderParse(r);
+    if(r.ok){applyParse(r);run()}
+   });
+  });
+  r.candidates.types.forEach(function(t){
+   addBtn('型：'+t.label,function(){
+    state.type=t.type;renderType();
+    scrollToEl($('typeCard'));
+   });
+  });
+  r.unresolved.forEach(function(u){
+   (u.candidates||[]).forEach(function(c){
+    if(!c.dir)return;
+    addBtn((u.field==='condA'?'条件1は':'条件2は')+c.label,function(){
+     if(u.field==='condA'&&r.params.condA)r.params.condA.dir=c.dir;
+     if(u.field==='condB'&&r.params.condB)r.params.condB.dir=c.dir;
+     r.unresolved=r.unresolved.filter(function(x){return x.field!==u.field});
+     r.ok=parseReady(r)&&!r.unresolved.length;
+     renderParse(r);
+     if(r.ok){applyParse(r);run()}
+    });
+   });
+  });
+  if(!cand.children.length){
+   addBtn('質問の型を選ぶ',function(){
+    scrollToEl($('typeCard'));
+   });
+  }
+ }
+ if(cand.children.length)box.appendChild(cand);
+}
+function freeRun(){
+ var r=GeoAINLP.parse(catalog,$('freeQ').value);
+ lastParse=r;
+ renderParse(r);
+ if(r.ok){applyParse(r);run()}
+ else scrollToEl($('typeCard'));
+}
+$('freeRun').addEventListener('click',freeRun);
+$('freeQ').addEventListener('keydown',function(e){
+ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))freeRun();
+});
+renderType();
+if(params.get('q')){$('freeQ').value=params.get('q');freeRun()}
+if(params.get('run')==='1')run();
+</script>
+</body>
+</html>

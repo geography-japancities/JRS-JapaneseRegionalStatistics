@@ -184,12 +184,11 @@ async function drawExtra(){
   var feats=usePrefPolys?window.PREF_GJ.features:GJ.features;
   var mi=Math.min(curMetric, Math.max(0,m.metrics.length-1));
   var metric=m.metrics[mi];
-  var vals={}, arr=[];
+  var vals={}, arr=[], pairs=[]; /* focus v1220m */
   feats.forEach(function(f){
     var v=m.metrics.length?valueFor(key,f.properties.code,mi):null;
     vals[f.properties.code]=v;
-    if(v!=null && v>0) arr.push(v);
-    else if(v!=null && v<0) arr.push(v);
+    if(v!=null && v!==0){ pairs.push([f.properties.code, v]); if(!window.GeoFocus || GeoFocus.inScale(f.properties.code)) arr.push(v); }
   });
   arr.sort(function(a,b){return a-b;});
   var cap=arr.length?arr[Math.min(arr.length-1,Math.floor(arr.length*0.98))]:0;
@@ -214,7 +213,8 @@ async function drawExtra(){
     var lg='';
     for(var i=0;i<RAMP.length;i++){ var v=cap*Math.pow(i/(RAMP.length-1),2);
       lg+='<span><i style="background:'+RAMP[i]+'"></i>'+fmt(v,metric.dec||0)+(i===RAMP.length-1?'+':'')+'</span>'; }
-    $('legend').innerHTML=lg+'<span style="margin-left:8px">'+esc(metric.label)+'（'+esc(metric.unit||'')+'）'+(metric.estimate?'［推計］':'')+'／灰色は対象外・データなしで0ではありません／明るいほど大きい（優劣は指標による）／平方根スケール・98%ileキャップ</span>';
+    if(window.GeoFocus) GeoFocus.setMother({pairs:pairs, unit:metric.unit||'', fmt:function(x){return fmt(x,metric.dec||0);}});
+    $('legend').innerHTML=lg+(window.GeoFocus?GeoFocus.legendNote(pairs, metric.unit||'', function(x){return fmt(x,metric.dec||0);}):'')+'<span style="margin-left:8px">'+esc(metric.label)+'（'+esc(metric.unit||'')+'）'+(metric.estimate?'［推計］':'')+'／灰色は対象外・データなしで0ではありません／明るいほど大きい（優劣は指標による）／平方根スケール・98%ileキャップ</span>';
   } else {
     $('legend').innerHTML='<span>地図指標なし（全国参照値／未実施）。右パネルと「データについて」に理由・全国値を表示します。</span>';
     $('panel').innerHTML='<h2>'+esc(m.name)+'</h2><p class="note">'+esc(m.national||'')+'</p><p class="note">定義：'+esc(m.definition||'')+'<br>出典：'+esc(m.source||'')+'<br>時点：'+esc(m.date||'')+'<br>注釈：'+esc(m.notes||'')+'</p>';

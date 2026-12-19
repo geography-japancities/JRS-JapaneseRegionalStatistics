@@ -141,7 +141,12 @@ function showError(mode,err){
   var m=$('msg'); if(m) m.textContent='エラー: '+msg;
 }
 function paint(mode, metric){
-  var vals=allValues(mode,metric);
+  var feats0=isPref() ? ((window.PREF_GJ&&window.PREF_GJ.features)||[]) : ((typeof GJ!=='undefined'&&GJ.features)||[]);
+  var pairs=feats0.map(function(f){ return [f.properties.code, valueOf(mode,f.properties.code,metric)]; });
+  var vals=pairs.filter(function(p){ return p[1]!=null && !isNaN(p[1]) && (!window.GeoFocus || GeoFocus.inScale(p[0])); })
+    .map(function(p){ return Number(p[1]); }).sort(function(a,b){return a-b;});
+  if(!vals.length) vals=allValues(mode,metric);
+  if(window.GeoFocus) GeoFocus.setMother({ pairs: pairs, unit: metric.unit||'', fmt: null, fixed: false });
   var diverging = DS[mode].diverging && DS[mode].diverging.test(metric.v||metric.key||'');
   var cols=colors(diverging), breaks=[];
   if(diverging){
@@ -186,7 +191,8 @@ function renderLegend(mode,metric,breaks,cols,diverging,n){
   var h='<div class="geoDoc"><strong>'+esc(labelOf(metric))+'</strong> '+(unit?'（'+esc(unit)+'）':'')+'<br>';
   labels.forEach(function(l,i){ h+='<span style="display:inline-block;width:12px;height:12px;background:'+cols[i]+';border:1px solid #888;vertical-align:-2px"></span> '+esc(l)+'　'; });
   h+='<span style="display:inline-block;width:12px;height:12px;background:'+(isLight()?'#d9dee6':'#2a3444')+';border:1px solid #888;vertical-align:-2px"></span> データなし';
-  h+='<br>'+(isLight()?'濃いほど大きい':'明るいほど大きい')+(diverging?'。中心（100%等）を境に青⇔赤':'')+'。対象 '+n.toLocaleString()+' 件。データなしは0ではありません。 <span style="opacity:.7">'+VERSION+'</span></div>';
+  h+='<br>'+(isLight()?'濃いほど大きい':'明るいほど大きい')+(diverging?'。中心（100%等）を境に青⇔赤':'')+'。対象 '+n.toLocaleString()+' 件。データなしは0ではありません。 <span style="opacity:.7">'+VERSION+'</span>'
+    + (window.GeoFocus ? GeoFocus.legendNote() : '') + '</div>';
   el.innerHTML=h;
 }
 function explainHtml(metric,d){

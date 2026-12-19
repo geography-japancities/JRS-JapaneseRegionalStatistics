@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<style>html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>比較・相関性等確認｜地理データベース</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/common.css?v=20261220">
+<style>
+:root{--bg:#0b1220;--surface:#0e1a29;--surface2:#12253c;--border:#1e3a56;--text:#d7e5f2;--muted:#9db8d2;--faint:#7d99b5;--accent:#2ea6c8;--warn:#e8a33d;--good:#3fa7d6}
+html[data-theme="light"]{--bg:#f4f6fa;--surface:#fff;--surface2:#eef3f9;--border:#c3d2e2;--text:#16324a;--muted:#3d5a74;--faint:#5a7692;--accent:#1f7fa8;--warn:#9a6206}
+*{box-sizing:border-box}html,body{height:auto;overflow:visible}
+body{display:block;margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;word-break:auto-phrase;line-break:strict}
+.wrap{max-width:1440px;margin:0 auto;padding:14px 16px 64px}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar a{color:var(--accent);text-decoration:none;font-size:13px}
+h1{font-size:20px;margin:0}.version{font-size:11px;color:var(--faint)}
+.spacer{flex:1}
+button,select,input{font:inherit;font-size:13px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 9px;min-height:36px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:bold}
+.layout #geoFocusBar{grid-column:1/-1;border-radius:8px}
+.midtabs{display:flex;gap:4px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:thin}
+.midtabs button{flex:0 0 auto;min-height:40px;padding:6px 14px;border-radius:8px 8px 0 0}
+.midtabs button.active{background:var(--accent);color:#fff;font-weight:bold;border-color:var(--accent)}
+.layout{display:grid;grid-template-columns:320px 1fr 340px;gap:12px;align-items:start;margin-top:8px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;min-width:0}
+.panel h2{font-size:15px;margin:0 0 10px}.panel h3{font-size:13px;margin:16px 0 6px;color:var(--muted)}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+select,input[type=text],input[type=search]{width:100%}
+input[type=range]{width:100%;padding:0;border:none;background:transparent}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{flex:1;padding:5px 4px;min-height:36px}
+.seg button.active{background:var(--accent);color:#fff;font-weight:bold}
+.indlist{max-height:300px;overflow:auto;border:1px solid var(--border);border-radius:6px;margin-top:6px}
+.indlist button{display:block;width:100%;text-align:left;border:none;border-bottom:1px solid var(--border);border-radius:0;padding:7px 9px;min-height:40px;background:transparent}
+.indlist button:hover{background:var(--surface2)}.indlist button.sel{background:var(--surface2);outline:2px solid var(--accent);outline-offset:-2px}
+.indlist .meta{font-size:11px;color:var(--faint)}
+.tag{display:inline-block;padding:0 6px;border-radius:3px;font-size:10.5px;font-weight:bold;color:#fff;vertical-align:1px}
+.tag.t1{background:#1f6fb2}.tag.t2{background:#e4572e}.tag.test{background:#7d3c98}
+.note{font-size:12px;color:var(--muted);line-height:1.7}.warn{color:var(--warn);font-size:12px;line-height:1.7}
+.kv{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:12.5px}
+.kv dt{color:var(--muted);text-align:left}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{border-bottom:1px solid var(--border);padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{white-space:normal}
+th:first-child,td:first-child{text-align:left}tr.base td{background:var(--surface2);font-weight:bold}
+.tblwrap{max-height:520px;overflow:auto}
+canvas.chart{width:100%;height:auto;display:block;background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:12px}
+.chip button{border:none;background:none;min-height:0;padding:0 0 0 5px}
+details{margin-top:10px}summary{cursor:pointer;font-size:13px;color:var(--muted)}
+@media(max-width:1100px){.layout{grid-template-columns:280px 1fr}.rightcol{grid-column:1/-1}}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.wrap{padding:10px 10px 48px}button,select,input{min-height:44px;font-size:16px}.midtabs button{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="topbar">
+  <a href="index.html">← ホーム</a><h1>比較・相関性等確認</h1><span class="version">compare v1220a</span>
+  <span class="spacer"></span>
+  <span class="seg" role="group" aria-label="表示単位" style="flex:0 0 auto">
+   <button id="unitMuni" class="active" type="button">市区町村</button><button id="unitPref" type="button">都道府県</button>
+  </span>
+  <button id="themeBtn" type="button">白黒切替</button>
+ </div>
+ <p class="note" id="catalogNote">指標カタログを読み込んでいます…</p>
+ <nav class="midtabs" id="midtabs" aria-label="比較の中タブ"></nav>
+ <div class="layout">
+  <section class="panel" id="controls" aria-label="操作"></section>
+  <section class="panel" id="mainPane" aria-label="表示"><h2 id="mainTitle"></h2><div id="mainBody"></div></section>
+  <aside class="panel rightcol" id="right" aria-label="詳細と表"></aside>
+ </div>
+ <p class="note">欠測・対象外・秘匿は0で埋めず、件数と母数（n）を明記します。相関・類似度は関係の強さであり、因果関係を示すものではありません。指標の定義・出典・時点は各表示に併記します。</p>
+</div>
+<script src="compare_catalog.js?v=20261220"></script>
+<script src="geo_focus.js?v=20261220"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const CAT=window.COMPARE_CATALOG;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=(v,dec)=>v==null||!isFinite(v)?'—':Number(v).toLocaleString('ja-JP',{minimumFractionDigits:dec||0,maximumFractionDigits:dec||0});
+const PREFS=(window.GeoFocus?GeoFocus.PREFS:[]).map(p=>({code:p[0],name:p[1],region:p[2]}));
+const PREF_NAME={};PREFS.forEach(p=>PREF_NAME[p.code]=p.name);
+const MUNI=CAT.muni.map(m=>({code:m[0],name:m[1],pref:m[2],prefCode:m[0].slice(0,2)}));
+const MUNI_BY={};MUNI.forEach(m=>MUNI_BY[m.code]=m);
+const IND_BY={};CAT.indicators.forEach(i=>IND_BY[i.id]=i);
+const FIELDS=[...new Set(CAT.indicators.map(i=>CAT.datasets[i.ds].field))];
+const TABS=[['numeric','数値比較'],['corr','相関性'],['map','マップ重ね'],['dist','分布'],['similar','似た自治体'],['timeseries','時系列比較'],['profile','プロフィール比較'],['ranking','ランキング表']];
+let S={tab:'numeric',unit:'muni',base:'',ind:'census2020:population',inds:[],year:null,
+ setKind:'all',bandMode:'ratio',lo:0.5,hi:2,nearN:30,custom:[],chart:'bar',sort:'desc',log:false,
+ corrView:'auto',colorKind:'samePref',profileCodes:[],profileInds:[],simField:'人口・世帯',mapLayers:['choro','pref'],mapOpacity:0.75};
+try{const q=new URLSearchParams(location.search);
+ if(q.get('tab'))S.tab=q.get('tab'); if(q.get('unit'))S.unit=q.get('unit');
+ if(q.get('base'))S.base=q.get('base'); if(q.get('ind')&&IND_BY[q.get('ind')])S.ind=q.get('ind');
+ if(q.get('inds'))S.inds=q.get('inds').split(',').filter(id=>IND_BY[id]).slice(0,5);
+ const sv=sessionStorage.getItem('geo_compare_state'); if(sv&&!location.search)S=Object.assign(S,JSON.parse(sv));
+}catch(e){}
+if(S.base&&!MUNI_BY[S.base]&&S.base.length===5)S.base='';
+if(!S.inds.length)S.inds=['census2020:population_density_per_km2','census2020:age_65plus_share_pct'];
+function saveState(){try{sessionStorage.setItem('geo_compare_state',JSON.stringify(S));
+ const u=new URL(location.href);u.searchParams.set('tab',S.tab);u.searchParams.set('unit',S.unit);
+ u.searchParams.set('base',S.base);u.searchParams.set('ind',S.ind);u.searchParams.set('inds',S.inds.join(','));
+ history.replaceState(null,'',u.toString());}catch(e){}}
+/* ---- データ読み込み（遅延） ---- */
+const loaded={};
+function loadScript(src){return new Promise((res,rej)=>{if(loaded[src])return res();
+ const s=document.createElement('script');s.src=src;s.onload=()=>{loaded[src]=1;res()};s.onerror=()=>rej(new Error(src+' が読み込めません'));document.head.appendChild(s);});}
+async function ensureDataset(dsId){const ds=CAT.datasets[dsId];await loadScript(ds.file);return ds;}
+/* rows/col形式（2026-12-20拡張）のパス解決とcalc計算。
+   欠測はnullを返し0で埋めない。zeroAbsent指標のみ行なしを0とする。 */
+function resolvePath(obj,path){let v=obj;for(const p of (path||[])){if(v==null)return null;v=v[p];}return v==null?null:v;}
+function calcValue(ind,row,code,unit){
+ const c=ind.calc;if(!c)return resolvePath(row,ind.path);
+ const num=p=>{const v=resolvePath(row,p);return (typeof v==='number'&&isFinite(v))?v:null;};
+ const sumPaths=ps=>{let s=0;for(const p of ps){const v=num(p);if(v==null)return null;s+=v;}return s;};
+ const pop=(unit==='pref'?(CAT.popPref||{}):CAT.pop)[code];
+ const area=(unit==='pref'?(CAT.areaPref||{}):CAT.area)[code];
+ switch(c[0]){
+  case 'sum':return sumPaths(c[1]);
+  case 'ratioSum':{const n=sumPaths(c[1]),d=sumPaths(c[2]);return (n==null||!d)?null:n/d*c[3];}
+  case 'diff':{const a=num(c[1]),b=num(c[2]);return (a==null||b==null)?null:a-b;}
+  case 'diffRatio':{const a=num(c[1]),b=num(c[2]);return (a==null||b==null||!a)?null:(a-b)/a*c[3];}
+  case 'sumProduct':{let s=0;for(const pr of c[1]){const a=num(pr[0]),b=num(pr[1]);
+   if(a==null||b==null)return null;s+=a*b;}return s*c[2];}
+  case 'scale':{const v=num(c[1]);return v==null?null:v*c[2];}
+  case 'perPop':{const v=num(c[1]);return (v==null||!pop)?null:v/pop*c[2];}
+  case 'perArea':{const v=num(c[1]);return (v==null||!area)?null:v/area*c[2];}
+  case 'perPopSum':{const v=sumPaths(c[1]);return (v==null||!pop)?null:v/pop*c[2];}
+  case 'perAreaSum':{const v=sumPaths(c[1]);return (v==null||!area)?null:v/area*c[2];}
+  case 'len':return Array.isArray(row)?row.length:null;
+  case 'containsFirst':return Array.isArray(row)?(row.some(e=>Array.isArray(e)&&e[0]===c[1])?1:0):null;
+  case 'hasKey':return row==null?null:1;
+  case 'pos':{const v=num(c[1]);return v==null?null:(v>0?1:0);}
+ }
+ return null;
+}
+/* 指標値 {code:value} を返す。yearIdx=null は最新 */
+async function getValues(indId,yearIdx,unit){
+ const ind=IND_BY[indId],ds=await ensureDataset(ind.ds),u=unit||S.unit,out={};
+ const data=window[(u==='pref'&&ds.prefGlobal_)?ds.prefGlobal_:ds.global_];
+ if(!data)throw new Error('データが読み込めません: '+ds.file);
+ if(ds.kind==='std'){
+  const src=u==='pref'?(data.pref||{}):(data.muni||{});
+  for(const code in src){const r=src[code];const fv=r&&r.f?r.f[ind.key]:null;
+   if(Array.isArray(fv)){const v=fv[yearIdx==null?fv.length-1:yearIdx];if(v!=null&&isFinite(v))out[code]=v;}
+   else if(fv!=null&&isFinite(fv))out[code]=fv;}
+ }else if(ds.kind==='sform'){
+  const src=u==='pref'?(data.pref||{}):(data.muni||{});
+  for(const code in src){const r=src[code];const fv=r&&r.s?r.s[ind.key]:null;
+   if(Array.isArray(fv)){const v=fv[yearIdx==null?fv.length-1:yearIdx];if(v!=null&&isFinite(v))out[code]=v;}}
+ }else if(ds.kind==='registry'){
+  const rows=(data[ds.regKey]||{}).rows||{};
+  for(const code in rows){const v=rows[code][ind.idx];if(v!=null&&isFinite(v))out[code]=v;}
+ }else if(ds.kind==='census'){
+  for(const code in data){const v=ind.path?resolvePath(data[code],ind.path):data[code][ind.key];
+   if(typeof v==='number'&&isFinite(v))out[code]=v;}
+ }else if(ds.kind==='rows'){
+  const rows=resolvePath(data,u==='pref'?ds.rowsPref:ds.rowsMuni)||{};
+  const suffix=(u==='pref'&&ds.prefSuffix)?ds.prefSuffix:'';
+  for(const u2 of (u==='pref'?PREFS:MUNI)){const code=u2.code,row=rows[code+suffix];
+   if(row==null){if(ind.zeroAbsent)out[code]=0;continue;}
+   const v=calcValue(ind,row,code,u);
+   if(typeof v==='number'&&isFinite(v))out[code]=v;}
+ }else if(ds.kind==='col'){
+  const obj=resolvePath(data,ds.colPath)||{},metric=(obj.metrics||[])[ind.idx];
+  if(metric){
+   if(u==='pref'){const pref=metric.pref||{};
+    for(const code in pref){const v=pref[code];
+     if(typeof v==='number'&&isFinite(v))out[code]=v;}}
+   else{(obj.codes||[]).forEach((code,i)=>{const v=(metric.values||[])[i];
+     if(typeof v==='number'&&isFinite(v))out[code]=v;});}
+  }
+ }
+ return out;
+}
+async function getSeries(indId,code,unit){
+ const ind=IND_BY[indId],ds=await ensureDataset(ind.ds),data=window[ds.global_];
+ if(ds.kind==='sform'){const src=(unit||S.unit)==='pref'?(data.pref||{}):(data.muni||{});
+  const r=src[code];const fv=r&&r.s?r.s[ind.key]:null;return Array.isArray(fv)?fv:null;}
+ if(ds.kind!=='std')return null;
+ const src=(unit||S.unit)==='pref'?(data.pref||{}):(data.muni||{});
+ const r=src[code];const fv=r&&r.f?r.f[ind.key]:null;
+ return Array.isArray(fv)?fv:null;
+}
+function units(){return S.unit==='pref'?PREFS.map(p=>({code:p.code,name:p.name,pref:p.name,prefCode:p.code})):MUNI;}
+function nameOf(code){return S.unit==='pref'?(PREF_NAME[code]||code):(MUNI_BY[code]?MUNI_BY[code].name:code);}
+function focusCodes(){const all=units().map(u=>u.code);
+ if(!window.GeoFocus||!GeoFocus.isActive())return all;
+ return all.filter(c=>GeoFocus.inFocus(c));}
+function tagHtml(ind){return ind.tag==='est'?'<span class="tag test">推計</span>':ind.tag===2?'<span class="tag t2">2次</span>':'<span class="tag t1">1次</span>';}
+function indMetaHtml(ind){const ds=CAT.datasets[ind.ds];
+ const when=ds.years&&ds.years.length?('時点：'+(S.year!=null&&ds.years[S.year]!=null?ds.years[S.year]:ds.years[ds.years.length-1])+'年'):(ds.date?'時点：'+esc(ds.date):'');
+ return '<div class="note">'+tagHtml(ind)+' <b>'+esc(ind.label)+'</b>'+(ind.unit?'（'+esc(ind.unit)+'）':'')+'<br>'+when+
+  (ds.survey?'<br>出典：'+esc(ds.survey):'')+(ind.defn?'<br>定義：'+esc(ind.defn):'')+
+  (ds.note?'<br>注釈：'+esc(ds.note):'')+'</div>';}
+/* ---- 統計 ---- */
+function cleanPairs(xs,ys){const o=[];for(let i=0;i<xs.length;i++)if(xs[i]!=null&&ys[i]!=null&&isFinite(xs[i])&&isFinite(ys[i]))o.push([xs[i],ys[i]]);return o;}
+function pearson(pairs){const n=pairs.length;if(n<3)return{r:null,n};
+ const mx=pairs.reduce((a,p)=>a+p[0],0)/n,my=pairs.reduce((a,p)=>a+p[1],0)/n;
+ let sxy=0,sx=0,sy=0;pairs.forEach(p=>{sxy+=(p[0]-mx)*(p[1]-my);sx+=(p[0]-mx)**2;sy+=(p[1]-my)**2;});
+ return{r:(sx&&sy)?sxy/Math.sqrt(sx*sy):null,n};}
+function ranks(vals){const idx=vals.map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]),out=new Array(vals.length);
+ for(let i=0;i<idx.length;){let j=i;while(j+1<idx.length&&idx[j+1][0]===idx[i][0])j++;
+  const avg=(i+j)/2+1;for(let k=i;k<=j;k++)out[idx[k][1]]=avg;i=j+1;}return out;}
+function spearman(pairs){if(pairs.length<3)return{r:null,n:pairs.length};
+ const rx=ranks(pairs.map(p=>p[0])),ry=ranks(pairs.map(p=>p[1]));
+ return pearson(rx.map((v,i)=>[v,ry[i]]));}
+function statsOf(vals){const vs=vals.filter(v=>v!=null&&isFinite(v)).slice().sort((a,b)=>a-b);
+ if(!vs.length)return{n:0};const mean=vs.reduce((a,b)=>a+b,0)/vs.length;
+ const sd=Math.sqrt(vs.reduce((a,b)=>a+(b-mean)**2,0)/vs.length);
+ const q=p=>{const i=(vs.length-1)*p,l=Math.floor(i);return vs[l]+(vs[Math.min(l+1,vs.length-1)]-vs[l])*(i-l);};
+ return{n:vs.length,mean,sd,min:vs[0],max:vs[vs.length-1],q1:q(.25),median:q(.5),q3:q(.75)};}
+function rankIn(vals,v){const vs=vals.filter(x=>x!=null&&isFinite(x));
+ return v==null?{rank:null,n:vs.length}:{rank:vs.filter(x=>x>v).length+1,n:vs.length};}
+/* ---- 指標ピッカー ---- */
+function pickerHtml(prefix,selectedIds,multi){
+ return '<label>分野</label><select id="'+prefix+'Field"><option value="">すべて</option>'+
+  FIELDS.map(f=>'<option>'+esc(f)+'</option>').join('')+'</select>'+
+  '<label>指標を検索'+(multi?'（最大'+multi+'件まで選択）':'')+'</label>'+
+  '<input type="search" id="'+prefix+'Q" placeholder="指標名・グループ名で検索">'+
+  '<div class="indlist" id="'+prefix+'List" role="listbox"></div>'+
+  '<div class="note" id="'+prefix+'Count"></div>';}
+function bindPicker(prefix,getSel,onPick,multi){
+ const render=()=>{const q=($(prefix+'Q').value||'').trim(),f=$(prefix+'Field').value,sel=getSel();
+  let list=CAT.indicators.filter(i=>{const ds=CAT.datasets[i.ds];
+   if(S.unit==='pref'&&!ds.hasPref)return false; if(S.unit==='muni'&&!ds.hasMuni)return false;
+   if(i.unitLevel&&i.unitLevel!==S.unit)return false;
+   if(f&&ds.field!==f)return false;
+   return !q||i.label.includes(q)||(i.group||'').includes(q)||ds.field.includes(q);});
+  $(prefix+'Count').textContent='該当 '+list.length.toLocaleString()+' 指標（先頭80件を表示）'+(multi?'／選択中 '+sel.length+'件':'');
+  $(prefix+'List').innerHTML=list.slice(0,80).map(i=>'<button type="button" data-id="'+esc(i.id)+'" class="'+(sel.includes(i.id)?'sel':'')+'">'+
+   tagHtml(i)+' '+esc(i.label)+'<br><span class="meta">'+esc(CAT.datasets[i.ds].field)+'｜'+esc(i.group||'')+
+   (CAT.datasets[i.ds].years.length?'｜'+CAT.datasets[i.ds].years[CAT.datasets[i.ds].years.length-1]+'年':'')+'</span></button>').join('')
+   ||'<div class="note" style="padding:9px">該当する指標がありません。表示単位に合う指標だけを表示しています。</div>';
+  $(prefix+'List').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>onPick(b.dataset.id));};
+ $(prefix+'Q').addEventListener('input',render);$(prefix+'Field').addEventListener('change',render);render();
+ return render;
+}
+/* ---- 基準自治体・集合定義 ---- */
+function basePickerHtml(){
+ return '<label>基準自治体（検索して選択）</label><input type="search" id="baseQ" placeholder="自治体名で検索" value="'+esc(S.base?nameOf(S.base):'')+'">'+
+  '<div class="indlist" id="baseList" style="max-height:160px"></div>';}
+function bindBasePicker(onChange){
+ const render=()=>{const q=($('baseQ').value||'').trim();
+  const list=units().filter(u=>!q||u.name.includes(q)||(u.pref||'').includes(q)).slice(0,40);
+  $('baseList').innerHTML=list.map(u=>'<button type="button" data-code="'+u.code+'" class="'+(S.base===u.code?'sel':'')+'">'+
+   esc(u.name)+'<span class="meta"> '+esc(u.pref||'')+' '+u.code+'</span></button>').join('');
+  $('baseList').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.base=b.dataset.code;saveState();onChange();});};
+ $('baseQ').addEventListener('input',render);render();
+}
+const SET_KINDS=[['all','すべての自治体'],['samePref','同じ都道府県'],['pop','人口が同じくらい'],
+ ['resas','RESAS付加価値額が同じくらい'],['ind','選択指標の値が同じくらい'],['custom','カスタム']];
+function setControlsHtml(){
+ return '<h3>対象集合</h3><label>集合の種類</label><select id="setKind">'+
+  SET_KINDS.map(k=>'<option value="'+k[0]+'"'+(S.setKind===k[0]?' selected':'')+(S.unit==='pref'&&k[0]==='samePref'?' disabled':'')+'>'+k[1]+'</option>').join('')+'</select>'+
+  (S.unit==='pref'?'<div class="note">都道府県表示では「同じ都道府県」は使えません。</div>':'')+
+  '<label>「同じくらい」の決め方</label><div class="seg"><button type="button" id="bandRatio" class="'+(S.bandMode==='ratio'?'active':'')+'">倍率帯</button>'+
+  '<button type="button" id="bandNear" class="'+(S.bandMode==='near'?'active':'')+'">近傍N件</button></div>'+
+  '<label>倍率帯 下限 <span id="loV">'+S.lo+'</span>倍</label><input type="range" id="bandLo" min="0.1" max="1" step="0.05" value="'+S.lo+'">'+
+  '<label>倍率帯 上限 <span id="hiV">'+S.hi+'</span>倍</label><input type="range" id="bandHi" min="1" max="5" step="0.1" value="'+S.hi+'">'+
+  '<label>近傍N件</label><input type="text" id="nearN" inputmode="numeric" value="'+S.nearN+'">'+
+  '<div id="customBox"></div><div class="note" id="setDef"></div>';
+}
+function bindSetControls(onChange,indValues){
+ $('setKind').onchange=e=>{S.setKind=e.target.value;saveState();onChange();};
+ $('bandRatio').onclick=()=>{S.bandMode='ratio';saveState();onChange();};
+ $('bandNear').onclick=()=>{S.bandMode='near';saveState();onChange();};
+ $('bandLo').oninput=e=>{S.lo=+e.target.value;$('loV').textContent=S.lo;saveState();onChange();};
+ $('bandHi').oninput=e=>{S.hi=+e.target.value;$('hiV').textContent=S.hi;saveState();onChange();};
+ $('nearN').onchange=e=>{S.nearN=Math.max(1,Math.min(500,+e.target.value||30));saveState();onChange();};
+ if(S.setKind==='custom'){
+  $('customBox').innerHTML='<label>カスタム集合に追加（検索）</label><input type="search" id="customQ" placeholder="自治体名">'+
+   '<div class="indlist" id="customList" style="max-height:140px"></div><div class="chips">'+
+   S.custom.map(c=>'<span class="chip">'+esc(nameOf(c))+'<button type="button" data-del="'+c+'" aria-label="削除">×</button></span>').join('')+'</div>';
+  const render=()=>{const q=($('customQ').value||'').trim();
+   $('customList').innerHTML=units().filter(u=>!q||u.name.includes(q)).slice(0,30)
+    .map(u=>'<button type="button" data-add="'+u.code+'">'+esc(u.name)+'</button>').join('');
+   $('customList').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    if(!S.custom.includes(b.dataset.add))S.custom.push(b.dataset.add);saveState();onChange();});};
+  $('customQ').addEventListener('input',render);render();
+  $('customBox').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+   S.custom=S.custom.filter(c=>c!==b.dataset.del);saveState();onChange();});
+ }
+}
+/* 集合を解決する。indValues は「選択指標」用。戻り値 {codes, def} */
+function resolveSet(indValues,ind){
+ const focus=focusCodes(),all=units().map(u=>u.code);
+ const inF=c=>focus.includes(c);
+ if(S.setKind==='all')return{codes:focus,def:(window.GeoFocus&&GeoFocus.isActive()?'フォーカス範囲内':'すべての自治体')+'：該当 '+focus.length+'件'};
+ if(S.setKind==='custom'){const codes=S.custom.filter(c=>all.includes(c));
+  return{codes,def:'カスタム集合：該当 '+codes.length+'件'};}
+ if(!S.base||!all.includes(S.base))return{codes:[],def:'基準自治体を選んでください。'};
+ if(S.setKind==='samePref'){const pc=S.base.slice(0,2);
+  const codes=all.filter(c=>c.slice(0,2)===pc);
+  return{codes,def:'同じ都道府県（'+(PREF_NAME[pc]||pc)+'）：該当 '+codes.length+'件'};}
+ let ref=null,refLabel='',baseVal=null;
+ if(S.setKind==='pop'){ref=CAT.pop;refLabel='人口（'+CAT.popYear+'年国勢調査）';}
+ else if(S.setKind==='resas'){ref=CAT.resas;refLabel='RESAS付加価値額（'+CAT.resasYear+'年・推計）';}
+ else{ref=indValues||{};refLabel='選択指標「'+(ind?ind.label:'')+'」';}
+ baseVal=ref[S.base];
+ if(S.unit==='pref'&&(S.setKind==='pop'||S.setKind==='resas')){
+  /* 都道府県の人口・付加価値は市区町村値の合計（政令市区は区の合計、RESASは市単位収録のため区欠測に注意） */
+  const agg={};for(const c in ref){const pc=c.slice(0,2);agg[pc]=(agg[pc]||0)+ref[c];}
+  ref=agg;baseVal=ref[S.base];
+  refLabel+='（都道府県値は市区町村値の合計'+(S.setKind==='resas'?'、政令市は市単位収録のため区単位では欠測':'')+'）';
+ }
+ if(baseVal==null||!isFinite(baseVal))return{codes:[],def:'基準自治体の'+refLabel+'が欠測のため集合を作れません。'};
+ const isRate=ind&&S.setKind==='ind'&&(/%|率|割合|比率/.test(ind.unit+' '+ind.label));
+ const pool=all.filter(c=>ref[c]!=null&&isFinite(ref[c]));
+ const missing=all.length-pool.length;
+ if(S.bandMode==='near'){
+  const sorted=pool.slice().sort((a,b)=>{
+   const da=(baseVal>0&&ref[a]>0)?Math.abs(Math.log(ref[a]/baseVal)):Math.abs(ref[a]-baseVal);
+   const db=(baseVal>0&&ref[b]>0)?Math.abs(Math.log(ref[b]/baseVal)):Math.abs(ref[b]-baseVal);
+   return da-db;});
+  const codes=sorted.slice(0,S.nearN);
+  return{codes,def:refLabel+'が近い順に'+S.nearN+'件（基準 '+nameOf(S.base)+' '+fmt(baseVal,1)+'、欠測除外 '+missing+'件）'};
+ }
+ if(isRate||baseVal<=0){
+  const w=isRate?5:Math.abs(baseVal)*0.5||1;
+  const codes=pool.filter(c=>Math.abs(ref[c]-baseVal)<=w);
+  return{codes,def:refLabel+'が基準±'+fmt(w,1)+(isRate?'ポイント':'')+'（率・負値のため絶対差帯に切替、基準 '+nameOf(S.base)+' '+fmt(baseVal,1)+'、該当 '+codes.length+'件、欠測除外 '+missing+'件）'};
+ }
+ const codes=pool.filter(c=>ref[c]>=baseVal*S.lo&&ref[c]<=baseVal*S.hi);
+ return{codes,def:refLabel+'が基準の'+S.lo+'〜'+S.hi+'倍（基準 '+nameOf(S.base)+' '+fmt(baseVal,1)+'、該当 '+codes.length+'件、欠測除外 '+missing+'件）'};
+}
+/* ---- 表・出力 ---- */
+function tableHtml(rows,cols){
+ return '<div class="tblwrap"><table><thead><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+
+  rows.map(r=>'<tr'+(r.base?' class="base"':'')+'>'+r.cells.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+
+  '</tbody></table></div>';
+}
+function download(name,text,type){const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain;charset=utf-8'}));a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function exportButtons(id){return '<div class="row" style="margin-top:10px"><button type="button" id="'+id+'Csv">CSV出力</button>'+
+ '<button type="button" id="'+id+'Json">JSON出力</button></div><div class="note">出典・定義・時点・欠測理由を同梱します。</div>';}
+function bindExport(id,getData){
+ const b1=$(id+'Csv'),b2=$(id+'Json');if(!b1)return;
+ b1.onclick=()=>{const d=getData();const head=d.meta.map(m=>'# '+m).join('\n');
+  const csv=head+'\n'+d.cols.join(',')+'\n'+d.rows.map(r=>r.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  download('compare_export.csv','\ufeff'+csv,'text/csv;charset=utf-8');};
+ b2.onclick=()=>{const d=getData();download('compare_export.json',JSON.stringify(d,null,1),'application/json');};
+}
+function metaLines(ind,setDef){const ds=CAT.datasets[ind.ds];
+ return ['指標: '+ind.label+(ind.unit?' ('+ind.unit+')':''),'区分: '+(ind.tag==='est'?'推計':ind.tag+'次データ'),
+  '時点: '+(ds.years.length?ds.years[ds.years.length-1]+'年':ds.date||''),'出典: '+(ds.survey||''),
+  '定義: '+(ind.defn||''),'対象集合: '+(setDef||''),'母数: '+(window.GeoFocus?GeoFocus.label():'全国'),
+  '欠測・対象外は空欄（0で埋めていない）'];}
+/* ---- Canvas描画ヘルパー ---- */
+function setupCanvas(id,h){const c=$(id);if(!c)return null;
+ const w=c.parentElement.clientWidth||800,dpr=window.devicePixelRatio||1;
+ c.width=w*dpr;c.height=(h||460)*dpr;c.style.height=(h||460)+'px';
+ const x=c.getContext('2d');x.scale(dpr,dpr);return{ctx:x,w,h:h||460};}
+function themeColors(){const light=document.documentElement.getAttribute('data-theme')==='light';
+ return light?{text:'#16324a',muted:'#5a7692',grid:'#c3d2e2',bar:'#1f7fa8',base:'#e4572e',point:'#1f7fa8',bg:'#ffffff'}
+             :{text:'#d7e5f2',muted:'#7d99b5',grid:'#1e3a56',bar:'#3fa7d6',base:'#f39c12',point:'#8fd0ee',bg:'#0e1a29'};}
+/* ---- ①数値比較 / 分布 / ランキング 共通 ---- */
+async function numericData(){
+ const ind=IND_BY[S.ind],vals=await getValues(S.ind);
+ const set=resolveSet(vals,ind);
+ const rows=set.codes.map(c=>({code:c,name:nameOf(c),v:vals[c]==null?null:vals[c]}));
+ const valid=rows.filter(r=>r.v!=null);
+ return{ind,vals,set,rows,valid};
+}
+function sortRows(rows){
+ const r=rows.slice();
+ if(S.sort==='desc')r.sort((a,b)=>(b.v==null?-1e18:b.v)-(a.v==null?-1e18:a.v));
+ else if(S.sort==='asc')r.sort((a,b)=>(a.v==null?1e18:a.v)-(b.v==null?1e18:b.v));
+ else r.sort((a,b)=>a.code<b.code?-1:1);
+ return r;
+}
+function rightTable(d,extraCols){
+ const allVals=Object.values(d.vals),setVals=d.valid.map(r=>r.v);
+ const rows=sortRows(d.rows).map(r=>{const rk=rankIn(setVals,r.v),nr=rankIn(allVals,r.v);
+  return{base:r.code===S.base,cells:[r.name,r.v==null?'データなし':fmt(r.v,d.ind.dec),
+   rk.rank?rk.rank+' / '+rk.n:'—',nr.rank?nr.rank+' / '+nr.n:'—'].concat(extraCols?extraCols(r):[])};});
+ return '<h2>表（全件）</h2><div class="note">'+esc(d.set.def)+'<br>有効値 '+d.valid.length+'件／欠測・対象外 '+(d.rows.length-d.valid.length)+'件</div>'+
+  tableHtml(rows,['自治体',d.ind.label,'集合内順位','全体順位'].concat(extraCols?['偏差値']:[]))+
+  exportButtons('exp');
+}
+function bindRightExport(d){
+ bindExport('exp',()=>({meta:metaLines(d.ind,d.set.def),cols:['code','name','value','missing_reason'],
+  rows:sortRows(d.rows).map(r=>[r.code,r.name,r.v,r.v==null?'欠測・対象外・秘匿のいずれか（原典参照）':''])}));
+}
+function controlsNumeric(){
+ $('controls').innerHTML='<h2>数値比較</h2>'+basePickerHtml()+pickerHtml('ind',[S.ind],0)+setControlsHtml()+
+  '<h3>グラフ</h3><div class="seg">'+[['bar','棒'],['line','折れ線'],['pie','円']].map(c=>
+   '<button type="button" data-chart="'+c[0]+'" class="'+(S.chart===c[0]?'active':'')+'">'+c[1]+'</button>').join('')+'</div>'+
+  '<label>並び順</label><select id="sortSel"><option value="desc">値の降順</option><option value="asc">値の昇順</option><option value="code">コード順</option></select>'+
+  '<label><input type="checkbox" id="logChk" style="width:auto;min-height:0" '+(S.log?'checked':'')+'> 対数軸（正の値のみ）</label>';
+ $('sortSel').value=S.sort;
+ bindBasePicker(render);bindSetControls(render);
+ bindPicker('ind',()=>[S.ind],id=>{S.ind=id;S.year=null;saveState();render();},0);
+ document.querySelectorAll('[data-chart]').forEach(b=>b.onclick=()=>{S.chart=b.dataset.chart;saveState();render();});
+ $('sortSel').onchange=e=>{S.sort=e.target.value;saveState();render();};
+ $('logChk').onchange=e=>{S.log=e.target.checked;saveState();render();};
+}
+function drawBar(d){
+ const rows=sortRows(d.valid);
+ const show=rows.length>60?rows.filter((r,i)=>i<30||i>=rows.length-10||r.code===S.base):rows;
+ const cv=setupCanvas('chart',Math.max(320,Math.min(720,show.length*22+70)));if(!cv)return;
+ const{ctx,w,h}=cv,C=themeColors(),L=150,R=90,T=16,B=30;
+ const vals=show.map(r=>S.log&&r.v>0?Math.log10(r.v):r.v);
+ let mn=Math.min(0,...vals),mx=Math.max(...vals);if(mx===mn)mx=mn+1;
+ const X=v=>L+(v-mn)/(mx-mn)*(w-L-R),bh=Math.max(8,(h-T-B)/show.length-4);
+ ctx.font='12px sans-serif';
+ show.forEach((r,i)=>{const y=T+i*((h-T-B)/show.length),v=vals[i];
+  ctx.fillStyle=C.text;ctx.textAlign='right';ctx.fillText(r.name.slice(0,12),L-6,y+bh/2+4);
+  ctx.fillStyle=r.code===S.base?C.base:C.bar;
+  ctx.fillRect(Math.min(X(0),X(v)),y,Math.max(1,Math.abs(X(v)-X(0))),bh);
+  ctx.fillStyle=C.text;ctx.textAlign='left';ctx.fillText(fmt(r.v,d.ind.dec),X(v)+4,y+bh/2+4);});
+ ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(X(0),T);ctx.lineTo(X(0),h-B);ctx.stroke();
+ if(rows.length>show.length){ctx.fillStyle=C.muted;ctx.textAlign='left';
+  ctx.fillText('上位30・下位10・基準自治体を抜粋表示（全件は右の表）',L,h-8);}
+}
+function drawLine(d){
+ const rows=sortRows(d.valid),cv=setupCanvas('chart',460);if(!cv)return;
+ const{ctx,w,h}=cv,C=themeColors(),L=70,R=20,T=20,B=50;
+ const vals=rows.map(r=>S.log&&r.v>0?Math.log10(r.v):r.v);
+ let mn=Math.min(...vals),mx=Math.max(...vals);if(mx===mn)mx=mn+1;
+ const X=i=>L+i/Math.max(1,rows.length-1)*(w-L-R),Y=v=>T+(mx-v)/(mx-mn)*(h-T-B);
+ ctx.strokeStyle=C.grid;ctx.strokeRect(L,T,w-L-R,h-T-B);
+ ctx.strokeStyle=C.bar;ctx.lineWidth=2;ctx.beginPath();
+ vals.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));ctx.stroke();
+ ctx.font='12px sans-serif';ctx.fillStyle=C.muted;
+ ctx.fillText(fmt(mx,d.ind.dec),8,T+4);ctx.fillText(fmt(mn,d.ind.dec),8,h-B);
+ const bi=rows.findIndex(r=>r.code===S.base);
+ if(bi>=0){ctx.fillStyle=C.base;ctx.beginPath();ctx.arc(X(bi),Y(vals[bi]),5,0,7);ctx.fill();
+  ctx.fillStyle=C.text;ctx.fillText(rows[bi].name+' '+fmt(rows[bi].v,d.ind.dec),Math.min(X(bi)+8,w-160),Y(vals[bi])-8);}
+ ctx.fillStyle=C.muted;ctx.fillText('自治体間に連続性はありません（順位順の分布の形）',L,h-14);
+}
+function drawPie(d){
+ const rows=sortRows(d.valid),total=rows.reduce((a,r)=>a+r.v,0);
+ let items=rows.slice(0,11),rest=rows.slice(11);
+ if(rest.length&&!items.some(r=>r.code===S.base)){
+  const b=rows.find(r=>r.code===S.base);if(b){items.push(b);rest=rest.filter(r=>r.code!==S.base);}}
+ if(rest.length)items.push({code:'other',name:'その他（'+rest.length+'件）',v:rest.reduce((a,r)=>a+r.v,0)});
+ const cv=setupCanvas('chart',460);if(!cv)return;
+ const{ctx,w,h}=cv,C=themeColors(),cx=Math.min(w*0.38,300),cy=h/2,rad=Math.min(180,h/2-30);
+ const cols=['#3fa7d6','#e4572e','#2ca25f','#8856a7','#f39c12','#43a2ca','#dd3497','#66c26a','#8c6d31','#756bb1','#31a354','#969696','#bdbdbd'];
+ let a=-Math.PI/2;ctx.font='12px sans-serif';
+ items.forEach((r,i)=>{const sw=r.v/total*Math.PI*2;
+  ctx.fillStyle=r.code===S.base?C.base:cols[i%cols.length];
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,rad,a,a+sw);ctx.closePath();ctx.fill();a+=sw;
+  const ly=40+i*26;ctx.fillRect(cx+rad+24,ly-10,12,12);ctx.fillStyle=C.text;ctx.textAlign='left';
+  ctx.fillText(r.name+' '+fmt(r.v,d.ind.dec)+'（'+(r.v/total*100).toFixed(1)+'%）',cx+rad+42,ly);});
+ ctx.fillStyle=C.muted;ctx.fillText('合計 '+fmt(total,d.ind.dec)+'（有効値のみ、集合内構成比）',20,h-14);
+}
+async function renderNumeric(){
+ controlsNumeric();
+ const d=await numericData(),ind=d.ind;
+ $('mainTitle').textContent='数値比較：'+ind.label;
+ const pieOk=d.valid.length&&d.valid.every(r=>r.v>=0)&&!/%|率|割合|比率|密度|指数/.test(ind.unit+' '+ind.label);
+ let body=indMetaHtml(ind)+'<div class="note">'+esc(d.set.def)+'</div>';
+ if(S.chart==='pie'&&!pieOk)body+='<p class="warn">円グラフは使えません：率・密度・指数や負値を含む指標、または合計に意味がない場合は構成比として誤読されるためです。棒グラフで表示します。</p>';
+ if(!d.valid.length)body+='<p class="warn">有効値がありません。基準自治体・集合・表示単位を確認してください。</p>';
+ else body+='<canvas id="chart" class="chart" role="img" aria-label="グラフ"></canvas>';
+ $('mainBody').innerHTML=body;
+ if(d.valid.length){if(S.chart==='pie'&&pieOk)drawPie(d);else if(S.chart==='line')drawLine(d);else drawBar(d);}
+ $('right').innerHTML=rightTable(d);bindRightExport(d);
+ const sd=$('setDef');if(sd)sd.textContent=d.set.def;
+}
+async function renderDist(){
+ $('controls').innerHTML='<h2>分布</h2>'+basePickerHtml()+pickerHtml('ind',[S.ind],0)+setControlsHtml()+
+  '<label>階級の決め方</label><select id="binSel"><option value="equal">等幅</option><option value="quantile">分位（各階級ほぼ同数）</option></select>';
+ bindBasePicker(render);bindSetControls(render);
+ bindPicker('ind',()=>[S.ind],id=>{S.ind=id;saveState();render();},0);
+ const d=await numericData(),ind=d.ind,st=statsOf(d.valid.map(r=>r.v));
+ $('mainTitle').textContent='分布：'+ind.label;
+ $('mainBody').innerHTML=indMetaHtml(ind)+'<div class="note">'+esc(d.set.def)+'</div>'+
+  (d.valid.length?'<canvas id="chart" class="chart"></canvas>':'<p class="warn">有効値がありません。</p>');
+ if(d.valid.length){
+  const vals=d.valid.map(r=>r.v).sort((a,b)=>a-b),bins=20,cv=setupCanvas('chart',440);
+  const{ctx,w,h}=cv,C=themeColors(),L=60,R=20,T=20,B=54;
+  let edges=[];const mode=$('binSel').value;
+  if(mode==='quantile'){for(let i=0;i<=bins;i++)edges.push(vals[Math.min(vals.length-1,Math.floor(i/bins*vals.length))]);}
+  else{for(let i=0;i<=bins;i++)edges.push(st.min+(st.max-st.min)*i/bins);}
+  const counts=new Array(bins).fill(0);
+  vals.forEach(v=>{let i=edges.findIndex((e,j)=>j>0&&v<=e)-1;if(i<0)i=bins-1;counts[Math.min(bins-1,Math.max(0,i))]++;});
+  const mx=Math.max(...counts),bw=(w-L-R)/bins;ctx.font='11px sans-serif';
+  counts.forEach((c,i)=>{const bh=(h-T-B)*c/mx;ctx.fillStyle=C.bar;
+   ctx.fillRect(L+i*bw+1,h-B-bh,bw-2,bh);ctx.fillStyle=C.text;ctx.textAlign='center';
+   if(c)ctx.fillText(c,L+i*bw+bw/2,h-B-bh-4);});
+  ctx.fillStyle=C.muted;ctx.textAlign='left';
+  ctx.fillText(fmt(st.min,ind.dec),L,h-30);ctx.textAlign='right';ctx.fillText(fmt(st.max,ind.dec),w-R,h-30);
+  ctx.textAlign='left';ctx.fillText(mode==='quantile'?'分位階級（各階級ほぼ同数）':'等幅階級',L,h-12);
+  const bv=d.vals[S.base];
+  if(bv!=null){const x=L+(bv-st.min)/Math.max(1e-9,st.max-st.min)*(w-L-R);
+   ctx.strokeStyle=C.base;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,h-B);ctx.stroke();
+   ctx.fillStyle=C.base;ctx.fillText(nameOf(S.base)+' '+fmt(bv,ind.dec),Math.min(x+6,w-170),T+14);}
+  $('binSel').onchange=render;
+ }
+ $('right').innerHTML='<h2>分布の要約</h2><dl class="kv">'+
+  [['有効値 n',st.n],['欠測・対象外',d.rows.length-d.valid.length],['平均',fmt(st.mean,ind.dec)],
+   ['中央値',fmt(st.median,ind.dec)],['標準偏差',fmt(st.sd,ind.dec)],['第1四分位',fmt(st.q1,ind.dec)],
+   ['第3四分位',fmt(st.q3,ind.dec)],['最小',fmt(st.min,ind.dec)],['最大',fmt(st.max,ind.dec)]]
+   .map(k=>'<dt>'+k[0]+'</dt><dd>'+k[1]+'</dd>').join('')+'</dl>'+rightTable(d);
+ bindRightExport(d);
+}
+async function renderRanking(){
+ $('controls').innerHTML='<h2>ランキング表・偏差値表</h2>'+basePickerHtml()+pickerHtml('ind',[S.ind],0)+setControlsHtml();
+ bindBasePicker(render);bindSetControls(render);
+ bindPicker('ind',()=>[S.ind],id=>{S.ind=id;saveState();render();},0);
+ const d=await numericData(),ind=d.ind,st=statsOf(d.valid.map(r=>r.v));
+ $('mainTitle').textContent='ランキング表：'+ind.label;
+ const baseRow=d.rows.find(r=>r.code===S.base);
+ $('mainBody').innerHTML=indMetaHtml(ind)+'<div class="note">'+esc(d.set.def)+
+  '<br>順位は有効値のみ・同順位は競技順位。偏差値は集合内の平均・標準偏差から算出（n&lt;10では非表示）。</div>'+
+  (baseRow?'<p>基準自治体 <b>'+esc(baseRow.name)+'</b>：'+(baseRow.v==null?'データなし':fmt(baseRow.v,ind.dec)+' '+esc(ind.unit))+'</p>':'');
+ $('right').innerHTML=rightTable(d,r=>{
+  const dev=(st.n>=10&&st.sd&&r.v!=null)?50+10*(r.v-st.mean)/st.sd:null;
+  return[dev==null?'—':dev.toFixed(1)];});
+ bindRightExport(d);
+}
+async function renderTimeseries(){
+ $('controls').innerHTML='<h2>時系列比較</h2>'+basePickerHtml()+pickerHtml('ind',[S.ind],0)+setControlsHtml()+
+  '<label><input type="checkbox" id="idxChk" style="width:auto;min-height:0"> 指数化（最初の年=100）</label>';
+ bindBasePicker(render);bindSetControls(render);
+ bindPicker('ind',()=>[S.ind],id=>{S.ind=id;saveState();render();},0);
+ const ind=IND_BY[S.ind],ds=CAT.datasets[ind.ds];
+ $('mainTitle').textContent='時系列比較：'+ind.label;
+ if(!['std','sform'].includes(ds.kind)||!ds.years.length){
+  $('mainBody').innerHTML=indMetaHtml(ind)+'<p class="warn">この指標は年次系列を持ちません。年次を持つ指標を選んでください。</p>';
+  $('right').innerHTML='<h2>表</h2><div class="note">年次系列なし</div>';return;}
+ const vals=await getValues(S.ind),set=resolveSet(vals,ind);
+ let codes=set.codes.slice(0,30);
+ if(S.base&&!codes.includes(S.base))codes.push(S.base);
+ const series=[];
+ for(const c of codes){const s=await getSeries(S.ind,c);if(s)series.push({code:c,name:nameOf(c),vals:s});}
+ $('mainBody').innerHTML=indMetaHtml(ind)+'<div class="note">'+esc(set.def)+
+  '<br>表示は集合の先頭30件＋基準自治体。合併等で系列が切れる場合は線を接続しません（欠測区間は空白）。</div>'+
+  '<canvas id="chart" class="chart"></canvas>';
+ const idx=$('idxChk').checked,cv=setupCanvas('chart',480);
+ if(cv){const{ctx,w,h}=cv,C=themeColors(),L=70,R=130,T=20,B=44;
+  const all=[];series.forEach(s=>{const b=s.vals.find(v=>v!=null&&v!==0);
+   s.plot=s.vals.map(v=>v==null?null:(idx&&b?v/b*100:v));s.plot.forEach(v=>{if(v!=null)all.push(v);});});
+  let mn=Math.min(...all),mx=Math.max(...all);if(mx===mn)mx=mn+1;
+  const X=i=>L+i/Math.max(1,ds.years.length-1)*(w-L-R),Y=v=>T+(mx-v)/(mx-mn)*(h-T-B);
+  ctx.strokeStyle=C.grid;ctx.strokeRect(L,T,w-L-R,h-T-B);ctx.font='11px sans-serif';ctx.fillStyle=C.muted;
+  ds.years.forEach((y,i)=>{if(ds.years.length<14||i%2===0)ctx.fillText(y,X(i)-12,h-B+18);});
+  ctx.fillText(fmt(mx,idx?0:ind.dec),8,T+4);ctx.fillText(fmt(mn,idx?0:ind.dec),8,h-B);
+  const cols=['#3fa7d6','#e4572e','#2ca25f','#8856a7','#f39c12','#43a2ca','#dd3497','#66c26a'];
+  series.forEach((s,si)=>{ctx.strokeStyle=s.code===S.base?C.base:cols[si%cols.length];
+   ctx.lineWidth=s.code===S.base?3:1.4;ctx.beginPath();let pen=false;
+   s.plot.forEach((v,i)=>{if(v==null){pen=false;return;}pen?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v));pen=true;});
+   ctx.stroke();const last=s.plot.map((v,i)=>[v,i]).filter(p=>p[0]!=null).pop();
+   if(last){ctx.fillStyle=ctx.strokeStyle;ctx.fillText(s.name.slice(0,10),X(last[1])+6,Y(last[0])+4);}});
+ }
+ $('idxChk').onchange=render;
+ const rows=series.map(s=>({base:s.code===S.base,cells:[s.name].concat(s.vals.map(v=>v==null?'—':fmt(v,ind.dec)))}));
+ $('right').innerHTML='<h2>表</h2>'+tableHtml(rows,['自治体'].concat(ds.years.map(String)))+exportButtons('exp');
+ bindExport('exp',()=>({meta:metaLines(ind,set.def),cols:['code','name'].concat(ds.years.map(String)),
+  rows:series.map(s=>[s.code,s.name].concat(s.vals))}));
+}
+/* ---- ②相関性（2〜5指標） ---- */
+let corrRot={x:0.6,y:-0.7};
+async function renderCorr(){
+ $('controls').innerHTML='<h2>相関性</h2>'+basePickerHtml()+
+  '<div class="chips" id="corrChips">'+S.inds.map(id=>'<span class="chip">'+esc(IND_BY[id].label)+
+   '<button type="button" data-del="'+esc(id)+'" aria-label="外す">×</button></span>').join('')+'</div>'+
+  pickerHtml('corr',S.inds,5)+
+  '<h3>描画範囲・色付け</h3><div class="note">描画範囲はフォーカス範囲（未設定なら全国）。色付け条件に合う点を色付けし、それ以外は薄く表示します。</div>'+
+  '<label>色付け条件</label><select id="colorKind">'+
+  [['none','色付けなし'],['samePref','同じ都道府県'],['pop','人口が同じくらい'],['resas','RESAS付加価値額が同じくらい'],
+   ['ind','選択指標（1つ目）の値が同じくらい'],['custom','カスタム']]
+   .map(k=>'<option value="'+k[0]+'"'+(S.colorKind===k[0]?' selected':'')+'>'+k[1]+'</option>').join('')+'</select>'+
+  setControlsHtml().replace('<h3>対象集合</h3>','<h3>色付け集合の帯</h3>')+
+  '<label>表示方式</label><select id="corrView">'+
+  [['auto','自動（2:散布図／3:3D／4-5:相関行列）'],['scatter','散布図（2指標）'],['3d','3D散布図（3指標）'],
+   ['heatmap','相関行列ヒートマップ'],['matrix','散布図行列'],['parallel','平行座標プロット']]
+   .map(k=>'<option value="'+k[0]+'"'+(S.corrView===k[0]?' selected':'')+'>'+k[1]+'</option>').join('')+'</select>'+
+  '<label><input type="checkbox" id="logChk" style="width:auto;min-height:0" '+(S.log?'checked':'')+'> 対数軸（正の値のみ、相関は対数変換後を別計算）</label>';
+ bindBasePicker(render);
+ document.querySelectorAll('#corrChips [data-del]').forEach(b=>b.onclick=()=>{
+  S.inds=S.inds.filter(id=>id!==b.dataset.del);saveState();render();});
+ bindPicker('corr',()=>S.inds,id=>{
+  if(S.inds.includes(id))S.inds=S.inds.filter(x=>x!==id);
+  else if(S.inds.length<5)S.inds.push(id);
+  else{alert('指標は5つまでです');return;}
+  saveState();render();},5);
+ $('colorKind').onchange=e=>{S.colorKind=e.target.value;saveState();render();};
+ $('corrView').onchange=e=>{S.corrView=e.target.value;saveState();render();};
+ $('logChk').onchange=e=>{S.log=e.target.checked;saveState();render();};
+ /* 色付け集合は setKind を一時的に差し替えて解決 */
+ const savedKind=S.setKind;S.setKind=S.colorKind==='none'?'all':S.colorKind;
+ bindSetControls(()=>{S.setKind=savedKind;saveState();render();});
+ $('setKind').value=S.colorKind==='none'?'all':S.colorKind;
+ $('setKind').onchange=e=>{S.colorKind=e.target.value;S.setKind=savedKind;saveState();render();};
+
+ const inds=S.inds.map(id=>IND_BY[id]).filter(Boolean);
+ $('mainTitle').textContent='相関性（'+inds.length+'指標）';
+ if(inds.length<2){$('mainBody').innerHTML='<p class="warn">指標を2つ以上選んでください（最大5つ）。</p>';
+  $('right').innerHTML='<h2>相関係数</h2><div class="note">指標が不足しています。</div>';S.setKind=savedKind;return;}
+ const valsList=[];for(const ind of inds)valsList.push(await getValues(ind.id));
+ const range=focusCodes();
+ const colorSet=S.colorKind==='none'?{codes:[],def:'色付けなし'}:resolveSet(valsList[0],inds[0]);
+ S.setKind=savedKind;
+ const colorCodes=new Set(colorSet.codes);
+ const years=inds.map(i=>{const ds=CAT.datasets[i.ds];return ds.years.length?ds.years[ds.years.length-1]:null;});
+ const yNums=years.filter(y=>y!=null);
+ const yearWarn=yNums.length>1&&Math.max(...yNums)-Math.min(...yNums)>5
+  ?'<p class="warn">指標の時点が'+Math.min(...yNums)+'年〜'+Math.max(...yNums)+'年と5年超離れています。年代の違いに注意してください。</p>':'';
+ /* ペア相関 */
+ const pairRows=[];
+ for(let i=0;i<inds.length;i++)for(let j=i+1;j<inds.length;j++){
+  const pairs=cleanPairs(range.map(c=>valsList[i][c]),range.map(c=>valsList[j][c]));
+  const allPairs=cleanPairs(units().map(u=>u.code).map(c=>valsList[i][c]),units().map(u=>u.code).map(c=>valsList[j][c]));
+  const p=pearson(pairs),sp=spearman(pairs),pa=pearson(allPairs);
+  pairRows.push({i,j,p,sp,pa});
+ }
+ let view=S.corrView;
+ if(view==='auto')view=inds.length===2?'scatter':inds.length===3?'3d':'heatmap';
+ if(view==='scatter'&&inds.length!==2)view='matrix';
+ if(view==='3d'&&inds.length!==3)view='heatmap';
+ $('mainBody').innerHTML=inds.map(ind=>indMetaHtml(ind)).join('')+yearWarn+
+  '<div class="note">描画範囲：'+(window.GeoFocus?GeoFocus.label():'全国')+'（'+range.length+'件）／'+esc(colorSet.def)+'</div>'+
+  '<canvas id="chart" class="chart" role="img" aria-label="相関グラフ"></canvas>'+
+  (view==='3d'?'<div class="note">ドラッグで回転できます。各ペアの相関係数は右の表に併記しています（立体表示だけでは読み取らないでください）。</div>':'');
+ const pts=range.map(c=>({code:c,name:nameOf(c),v:inds.map((_,k)=>valsList[k][c]==null?null:valsList[k][c]),
+  color:colorCodes.has(c),base:c===S.base}));
+ if(view==='scatter')drawScatter(pts,0,1,inds);
+ else if(view==='3d')draw3D(pts,inds);
+ else if(view==='heatmap')drawHeatmap(pairRows,inds);
+ else if(view==='matrix')drawMatrix(pts,inds);
+ else drawParallel(pts,inds);
+ $('right').innerHTML='<h2>相関係数（ペア別）</h2><div class="note">範囲内nは両指標とも有効値のある自治体数。欠測は除外し、0で埋めていません。因果関係を示すものではありません。</div>'+
+  tableHtml(pairRows.map(r=>({cells:[inds[r.i].label+' × '+inds[r.j].label,
+   r.p.r==null?'—':r.p.r.toFixed(3),r.sp.r==null?'—':r.sp.r.toFixed(3),r.p.n,
+   r.pa.r==null?'—':r.pa.r.toFixed(3)+'（n='+r.pa.n+'）']})),
+   ['ペア','Pearson','Spearman','範囲内n','全国Pearson'])+exportButtons('exp');
+ bindExport('exp',()=>({meta:inds.flatMap(ind=>metaLines(ind,colorSet.def)),
+  cols:['code','name'].concat(inds.map(i=>i.label)),
+  rows:pts.map(p=>[p.code,p.name].concat(p.v))}));
+ const sd=$('setDef');if(sd)sd.textContent=colorSet.def;
+}
+function axisScale(vals,log){let vs=vals.filter(v=>v!=null&&(!log||v>0));
+ if(log)vs=vs.map(v=>Math.log10(v));
+ let mn=Math.min(...vs),mx=Math.max(...vs);if(mx===mn)mx=mn+1;
+ const pad=(mx-mn)*0.05;return{mn:mn-pad,mx:mx+pad};}
+function drawScatter(pts,xi,yi,inds,canvasId,rect){
+ const cv=canvasId?null:setupCanvas('chart',520);const ctx=cv?cv.ctx:rect.ctx;
+ const w=cv?cv.w:rect.w,h=cv?cv.h:rect.h,ox=cv?0:rect.x,oy=cv?0:rect.y,C=themeColors();
+ const L=ox+64,R=ox+w-16,T=oy+16,B=oy+h-44;
+ const sx=axisScale(pts.map(p=>p.v[xi]),S.log),sy=axisScale(pts.map(p=>p.v[yi]),S.log);
+ const X=v=>L+((S.log?Math.log10(v):v)-sx.mn)/(sx.mx-sx.mn)*(R-L);
+ const Y=v=>T+(sy.mx-(S.log?Math.log10(v):v))/(sy.mx-sy.mn)*(B-T);
+ ctx.strokeStyle=C.grid;ctx.strokeRect(L,T,R-L,B-T);ctx.font='11px sans-serif';ctx.fillStyle=C.muted;
+ if(!rect){ctx.fillText(inds[xi].label+(S.log?'（対数軸）':''),L,h-14);
+  ctx.save();ctx.translate(16,h/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';
+  ctx.fillText(inds[yi].label+(S.log?'（対数軸）':''),0,0);ctx.restore();}
+ const draw=p=>{if(p.v[xi]==null||p.v[yi]==null||(S.log&&(p.v[xi]<=0||p.v[yi]<=0)))return;
+  ctx.fillStyle=p.base?C.base:p.color?'#e4572e':C.point;
+  ctx.globalAlpha=p.color||p.base?0.95:0.45;
+  ctx.beginPath();ctx.arc(X(p.v[xi]),Y(p.v[yi]),p.base?6:3.2,0,7);ctx.fill();ctx.globalAlpha=1;
+  if(p.base){ctx.strokeStyle=C.text;ctx.stroke();ctx.fillStyle=C.text;
+   ctx.fillText(p.name+' ('+fmt(p.v[xi],inds[xi].dec)+', '+fmt(p.v[yi],inds[yi].dec)+')',Math.min(X(p.v[xi])+8,ox+w-190),Y(p.v[yi])-8);}};
+ pts.filter(p=>!p.color&&!p.base).forEach(draw);pts.filter(p=>p.color&&!p.base).forEach(draw);pts.filter(p=>p.base).forEach(draw);
+}
+function drawMatrix(pts,inds){
+ const n=inds.length,cv=setupCanvas('chart',Math.max(420,n*150));if(!cv)return;
+ const cellW=cv.w/n,cellH=cv.h/n,C=themeColors();cv.ctx.font='11px sans-serif';
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+  const rect={ctx:cv.ctx,x:j*cellW,y:i*cellH,w:cellW,h:cellH};
+  if(i===j){cv.ctx.fillStyle=C.text;cv.ctx.fillText(inds[i].label.slice(0,16),rect.x+10,rect.y+cellH/2);
+   cv.ctx.strokeStyle=C.grid;cv.ctx.strokeRect(rect.x+4,rect.y+4,cellW-8,cellH-8);}
+  else drawScatter(pts,j,i,inds,'chart',rect);}
+}
+function drawHeatmap(pairRows,inds){
+ const n=inds.length,cv=setupCanvas('chart',Math.max(420,n*110+80));if(!cv)return;
+ const{ctx,w,h}=cv,C=themeColors(),L=170,T=50,cell=Math.min((w-L-20)/n,(h-T-20)/n);
+ const rMap={};pairRows.forEach(r=>{rMap[r.i+'_'+r.j]=r;rMap[r.j+'_'+r.i]=r;});
+ ctx.font='12px sans-serif';
+ for(let i=0;i<n;i++){ctx.fillStyle=C.text;ctx.textAlign='right';
+  ctx.fillText(inds[i].label.slice(0,14),L-8,T+i*cell+cell/2+4);
+  ctx.textAlign='center';ctx.fillText(inds[i].label.slice(0,10),L+i*cell+cell/2,T-12);
+  for(let j=0;j<n;j++){const r=i===j?{p:{r:1,n:'—'}}:rMap[i+'_'+j];const v=r&&r.p.r;
+   ctx.fillStyle=v==null?C.grid:(v>=0?'rgba(63,167,214,'+Math.abs(v).toFixed(2)+')':'rgba(228,87,46,'+Math.abs(v).toFixed(2)+')');
+   ctx.fillRect(L+j*cell+1,T+i*cell+1,cell-2,cell-2);
+   ctx.fillStyle=C.text;ctx.textAlign='center';
+   ctx.fillText(v==null?'—':v.toFixed(2),L+j*cell+cell/2,T+i*cell+cell/2);
+   if(i!==j&&r)ctx.fillText('n='+r.p.n,L+j*cell+cell/2,T+i*cell+cell/2+16);}}
+ ctx.textAlign='left';ctx.fillStyle=C.muted;
+ ctx.fillText('青=正の相関、橙=負の相関。数値はPearson相関係数とn。',L,h-12);
+}
+function drawParallel(pts,inds){
+ const cv=setupCanvas('chart',500);if(!cv)return;
+ const{ctx,w,h}=cv,C=themeColors(),L=50,R=w-50,T=44,B=h-40;
+ const scales=inds.map((_,k)=>axisScale(pts.map(p=>p.v[k]),false));
+ const X=k=>L+k/(inds.length-1)*(R-L);
+ const Y=(k,v)=>T+(scales[k].mx-v)/(scales[k].mx-scales[k].mn)*(B-T);
+ ctx.font='11px sans-serif';
+ inds.forEach((ind,k)=>{ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(X(k),T);ctx.lineTo(X(k),B);ctx.stroke();
+  ctx.fillStyle=C.text;ctx.textAlign='center';ctx.fillText(ind.label.slice(0,12),X(k),T-16);
+  ctx.fillStyle=C.muted;ctx.fillText(fmt(scales[k].mx,ind.dec),X(k),T-4);ctx.fillText(fmt(scales[k].mn,ind.dec),X(k),B+16);});
+ const draw=p=>{if(p.v.some(v=>v==null))return;
+  ctx.strokeStyle=p.base?C.base:p.color?'rgba(228,87,46,.8)':'rgba(143,208,238,.28)';
+  ctx.lineWidth=p.base?3:1;ctx.beginPath();
+  p.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(k,v)):ctx.moveTo(X(k),Y(k,v)));ctx.stroke();};
+ pts.filter(p=>!p.color&&!p.base).forEach(draw);pts.filter(p=>p.color&&!p.base).forEach(draw);pts.filter(p=>p.base).forEach(draw);
+}
+function draw3D(pts,inds){
+ const cv=setupCanvas('chart',540);if(!cv)return;
+ const{ctx,w,h}=cv,C=themeColors();
+ const scales=[0,1,2].map(k=>axisScale(pts.map(p=>p.v[k]),false));
+ const norm=(k,v)=>(v-scales[k].mn)/(scales[k].mx-scales[k].mn)*2-1;
+ const project=p=>{let[x,y,z]=[norm(0,p.v[0]),norm(1,p.v[1]),norm(2,p.v[2])];
+  const cy=Math.cos(corrRot.y),sy=Math.sin(corrRot.y),cx=Math.cos(corrRot.x),sx=Math.sin(corrRot.x);
+  let x1=x*cy-z*sy,z1=x*sy+z*cy,y1=y*cx-z1*sx,z2=y*sx+z1*cx;
+  const s=Math.min(w,h)*0.34;return[w/2+x1*s,h/2-y1*s,z2];};
+ /* 軸 */
+ ctx.font='12px sans-serif';
+ [[1,-1,-1,'X: '+inds[0].label],[-1,1,-1,'Y: '+inds[1].label],[-1,-1,1,'Z: '+inds[2].label]].forEach(a=>{
+  const o=project({v:[scales[0].mn,scales[1].mn,scales[2].mn]});
+  const e=project({v:[a[0]>0?scales[0].mx:scales[0].mn,a[1]>0?scales[1].mx:scales[1].mn,a[2]>0?scales[2].mx:scales[2].mn]});
+  ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(o[0],o[1]);ctx.lineTo(e[0],e[1]);ctx.stroke();
+  ctx.fillStyle=C.text;ctx.fillText(a[3].slice(0,22),e[0]+6,e[1]);});
+ const valid=pts.filter(p=>p.v.every(v=>v!=null)).map(p=>({p,pr:project(p)})).sort((a,b)=>a.pr[2]-b.pr[2]);
+ valid.forEach(({p,pr})=>{ctx.fillStyle=p.base?C.base:p.color?'#e4572e':C.point;
+  ctx.globalAlpha=p.color||p.base?0.95:0.5;
+  ctx.beginPath();ctx.arc(pr[0],pr[1],p.base?6:3.4,0,7);ctx.fill();ctx.globalAlpha=1;
+  if(p.base){ctx.fillStyle=C.text;ctx.fillText(p.name,pr[0]+8,pr[1]-8);}});
+ const c=$('chart');let drag=null;
+ c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId);};
+ c.onpointermove=e=>{if(!drag)return;corrRot.y+=(e.clientX-drag[0])*0.01;corrRot.x+=(e.clientY-drag[1])*0.01;
+  drag=[e.clientX,e.clientY];draw3D(pts,inds);};
+ c.onpointerup=()=>drag=null;
+}
+/* ---- 似た自治体 ---- */
+async function renderSimilar(){
+ $('controls').innerHTML='<h2>似た自治体</h2>'+basePickerHtml()+
+  '<label>分野（構成指標の集合）</label><select id="simField">'+FIELDS.map(f=>'<option'+(S.simField===f?' selected':'')+'>'+esc(f)+'</option>').join('')+'</select>'+
+  '<div class="note">分野内の指標を標準化したベクトルの距離（等重み）で近い順に提示します。構成指標・欠測ルールは右に常時表示します。複合得点は作りません。</div>';
+ bindBasePicker(render);
+ $('simField').onchange=e=>{S.simField=e.target.value;saveState();render();};
+ $('mainTitle').textContent='似た自治体：'+(S.base?nameOf(S.base):'基準未選択');
+ if(!S.base){$('mainBody').innerHTML='<p class="warn">基準自治体を選んでください。</p>';$('right').innerHTML='';return;}
+ const cand=CAT.indicators.filter(i=>CAT.datasets[i.ds].field===S.simField&&
+   (S.unit==='pref'?CAT.datasets[i.ds].hasPref:CAT.datasets[i.ds].hasMuni)).slice(0,40);
+ $('mainBody').innerHTML='<div class="note">計算中…（構成指標 '+cand.length+'件を遅延読み込み）</div>';
+ const valsList=[];for(const ind of cand)valsList.push(await getValues(ind.id));
+ const codes=focusCodes();
+ const z=valsList.map(vals=>{const st=statsOf(codes.map(c=>vals[c]));
+  return{codes,mean:st.mean,sd:st.sd,vals};});
+ const baseZ=z.map(o=>{const v=o.vals[S.base];return(v==null||!o.sd)?null:(v-o.mean)/o.sd;});
+ const usable=baseZ.filter(v=>v!=null).length;
+ const results=codes.filter(c=>c!==S.base).map(c=>{
+  let sum=0,n=0;z.forEach((o,k)=>{const v=o.vals[c];
+   if(v!=null&&o.sd&&baseZ[k]!=null){const d=(v-o.mean)/o.sd-baseZ[k];sum+=d*d;n++;}});
+  return{code:c,name:nameOf(c),dist:n?Math.sqrt(sum/n):null,n};})
+  .filter(r=>r.dist!=null&&r.n>=Math.ceil(usable*0.5)).sort((a,b)=>a.dist-b.dist).slice(0,30);
+ $('mainBody').innerHTML='<div class="note">母数：'+(window.GeoFocus?GeoFocus.label():'全国')+
+  '／基準自治体で有効な構成指標 '+usable+'/'+cand.length+'件。距離は標準化後の平均二乗距離の平方根（小さいほど似ている）。'+
+  '構成指標の半分未満しか揃わない自治体は除外しました。</div>'+
+  tableHtml(results.map((r,i)=>({cells:[i+1,r.name,r.dist.toFixed(3),r.n+' / '+usable]})),
+   ['順位','自治体','距離','使えた指標数']);
+ $('right').innerHTML='<h2>構成指標（常時表示）</h2><div class="note">等重み・標準化（母数内の平均・標準偏差）。向きの反転はしていません。</div>'+
+  tableHtml(cand.map((ind,k)=>({cells:[ind.label,baseZ[k]==null?'基準欠測':'有効']})),
+   ['指標','基準自治体'])+exportButtons('exp');
+ bindExport('exp',()=>({meta:['似た自治体: 基準 '+nameOf(S.base),'分野: '+S.simField,
+   '構成指標: '+cand.map(i=>i.label).join(' / '),'等重み・標準化・欠測はペアごとに除外、半分未満は除外'],
+  cols:['rank','code','name','distance','used_indicators'],
+  rows:results.map((r,i)=>[i+1,r.code,r.name,r.dist,r.n])}));
+}
+/* ---- プロフィール比較 ---- */
+async function renderProfile(){
+ $('controls').innerHTML='<h2>プロフィール比較</h2>'+basePickerHtml()+
+  '<label>比較自治体を追加（検索、最大5件）</label><input type="search" id="profQ" placeholder="自治体名">'+
+  '<div class="indlist" id="profList" style="max-height:140px"></div><div class="chips" id="profChips"></div>'+
+  '<div class="chips" id="profIndChips">'+S.profileInds.map(id=>'<span class="chip">'+esc(IND_BY[id].label)+
+   '<button type="button" data-del="'+esc(id)+'">×</button></span>').join('')+'</div>'+
+  pickerHtml('prof',S.profileInds,8);
+ bindBasePicker(render);
+ const codes=[S.base,...S.profileCodes.filter(c=>c!==S.base)].filter(Boolean).slice(0,5);
+ $('profChips').innerHTML=codes.map(c=>'<span class="chip">'+esc(nameOf(c))+
+  (c!==S.base?'<button type="button" data-delcode="'+c+'">×</button>':'（基準）')+'</span>').join('');
+ document.querySelectorAll('[data-delcode]').forEach(b=>b.onclick=()=>{
+  S.profileCodes=S.profileCodes.filter(c=>c!==b.dataset.delcode);saveState();render();});
+ document.querySelectorAll('#profIndChips [data-del]').forEach(b=>b.onclick=()=>{
+  S.profileInds=S.profileInds.filter(id=>id!==b.dataset.del);saveState();render();});
+ const renderProfList=()=>{const q=($('profQ').value||'').trim();
+  $('profList').innerHTML=units().filter(u=>!q||u.name.includes(q)).slice(0,30)
+   .map(u=>'<button type="button" data-add="'+u.code+'">'+esc(u.name)+'</button>').join('');
+  $('profList').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+   if(!S.profileCodes.includes(b.dataset.add)&&S.profileCodes.length<4)S.profileCodes.push(b.dataset.add);
+   saveState();render();});};
+ $('profQ').addEventListener('input',renderProfList);renderProfList();
+ bindPicker('prof',()=>S.profileInds,id=>{
+  if(S.profileInds.includes(id))S.profileInds=S.profileInds.filter(x=>x!==id);
+  else if(S.profileInds.length<8)S.profileInds.push(id);saveState();render();},8);
+ $('mainTitle').textContent='プロフィール比較';
+ if(S.profileInds.length<3){$('mainBody').innerHTML='<p class="warn">指標を3つ以上選んでください（最大8つ）。</p>';
+  $('right').innerHTML='<h2>表</h2><div class="note">指標が不足しています。</div>';return;}
+ const inds=S.profileInds.map(id=>IND_BY[id]),range=focusCodes(),valsList=[];
+ for(const ind of inds)valsList.push(await getValues(ind.id));
+ const devs=inds.map((ind,k)=>{const st=statsOf(range.map(c=>valsList[k][c]));
+  return codes.map(c=>{const v=valsList[k][c];
+   return(v==null||st.n<10||!st.sd)?null:50+10*(v-st.mean)/st.sd;});});
+ $('mainBody').innerHTML='<div class="note">偏差値の母数：'+(window.GeoFocus?GeoFocus.label():'全国')+
+  '。指標の向きは反転していません（高いほど良いとは限りません）。レーダーの面積で優劣は語れません。複合得点は作りません。</div>'+
+  '<canvas id="chart" class="chart"></canvas>';
+ const cv=setupCanvas('chart',520);
+ if(cv){const{ctx,w,h}=cv,C=themeColors(),cx=w/2,cy=h/2,rad=Math.min(w,h)/2-90;
+  ctx.font='12px sans-serif';
+  [20,35,50,65,80].forEach(dv=>{ctx.strokeStyle=C.grid;ctx.beginPath();
+   inds.forEach((_,k)=>{const a=-Math.PI/2+k/inds.length*Math.PI*2,r=rad*(dv-5)/75;
+    const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;k?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+   ctx.closePath();ctx.stroke();ctx.fillStyle=C.muted;ctx.fillText(dv,cx+4,cy-rad*(dv-5)/75);});
+  inds.forEach((ind,k)=>{const a=-Math.PI/2+k/inds.length*Math.PI*2;
+   ctx.fillStyle=C.text;ctx.textAlign='center';
+   ctx.fillText(ind.label.slice(0,12),cx+Math.cos(a)*(rad+34),cy+Math.sin(a)*(rad+24));});
+  const cols=['#f39c12','#3fa7d6','#e4572e','#2ca25f','#8856a7'];
+  codes.forEach((c,ci)=>{ctx.strokeStyle=cols[ci];ctx.lineWidth=2.4;ctx.beginPath();let pen=false;
+   inds.forEach((_,k)=>{const dv=devs[k][ci];if(dv==null){pen=false;return;}
+    const a=-Math.PI/2+k/inds.length*Math.PI*2,r=rad*(Math.max(5,Math.min(80,dv))-5)/75;
+    const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;pen?ctx.lineTo(x,y):ctx.moveTo(x,y);pen=true;});
+   ctx.stroke();ctx.fillStyle=cols[ci];ctx.textAlign='left';
+   ctx.fillText(nameOf(c),20,30+ci*22);});
+ }
+ $('right').innerHTML='<h2>表（実値／偏差値）</h2>'+
+  tableHtml(inds.map((ind,k)=>({cells:[ind.label].concat(codes.map((c,ci)=>{
+   const v=valsList[k][c];return v==null?'—':fmt(v,ind.dec)+' / '+(devs[k][ci]==null?'—':devs[k][ci].toFixed(1));}))})),
+   ['指標'].concat(codes.map(c=>nameOf(c))))+exportButtons('exp');
+ bindExport('exp',()=>({meta:inds.flatMap(ind=>metaLines(ind,'プロフィール比較')),
+  cols:['indicator'].concat(codes.map(c=>nameOf(c))),
+  rows:inds.map((ind,k)=>[ind.label].concat(codes.map(c=>valsList[k][c]==null?null:valsList[k][c])))}));
+}
+/* ---- ③マップ重ね ---- */
+const MAP_LAYERS=[
+ ['choro','指標コロプレス（土台）','compare_catalog.js','選択指標'],
+ ['muni','市区町村境界','compare_geo.js','自治体境界2020年時点（簡略化）'],
+ ['pref','都道府県境界','pref_geo.js','都道府県境界'],
+ ['basins','流域','terrain_data_basins.js','流域メッシュ（水系で色分け）'],
+ ['rivers','河川・湖沼','terrain_data_water_rivers.js','河川・湖沼（8MB、ON時のみ読込）'],
+ ['rail','鉄道路線','traffic_lines_rail.js','鉄道路線'],
+ ['stations','駅','traffic_points_rail.js','駅'],
+ ['highlight','基準・集合ハイライト','-','基準自治体と対象集合']];
+let mapView={cx:137.8,cy:37.6,scale:22};
+async function renderMap(){
+ $('controls').innerHTML='<h2>マップ重ね</h2>'+basePickerHtml()+pickerHtml('ind',[S.ind],0)+setControlsHtml()+
+  '<h3>レイヤー（上から描画順）</h3><div id="layerBox">'+
+  MAP_LAYERS.map(l=>'<label style="display:flex;gap:8px;align-items:center;color:var(--text)">'+
+   '<input type="checkbox" data-layer="'+l[0]+'" style="width:auto;min-height:0" '+(S.mapLayers.includes(l[0])?'checked':'')+'> '+
+   esc(l[1])+'<span class="note">'+esc(l[3])+'</span></label>').join('')+'</div>'+
+  '<label>コロプレス不透明度</label><input type="range" id="mapOp" min="0.1" max="1" step="0.05" value="'+S.mapOpacity+'">'+
+  '<div class="row"><button type="button" id="zoomIn">拡大</button><button type="button" id="zoomOut">縮小</button>'+
+  '<button type="button" id="zoomReset">全国</button></div>'+
+  '<div class="note">ドラッグで移動、ボタンで拡大縮小。レイヤーはONのときだけ遅延読み込みします。同時表示に上限はありませんが、重い組合せでは警告を表示します。</div><div id="mapWarn"></div>';
+ bindBasePicker(render);bindSetControls(render);
+ bindPicker('ind',()=>[S.ind],id=>{S.ind=id;saveState();render();},0);
+ document.querySelectorAll('[data-layer]').forEach(cb=>cb.onchange=()=>{
+  S.mapLayers=[...document.querySelectorAll('[data-layer]:checked')].map(x=>x.dataset.layer);
+  saveState();render();});
+ $('mapOp').oninput=e=>{S.mapOpacity=+e.target.value;saveState();render();};
+ $('zoomIn').onclick=()=>{mapView.scale*=1.4;render();};
+ $('zoomOut').onclick=()=>{mapView.scale/=1.4;render();};
+ $('zoomReset').onclick=()=>{mapView={cx:137.8,cy:37.6,scale:22};render();};
+ const ind=IND_BY[S.ind],vals=await getValues(S.ind),set=resolveSet(vals,ind);
+ $('mainTitle').textContent='マップ重ね：'+ind.label;
+ $('mainBody').innerHTML=indMetaHtml(ind)+'<div class="note">'+esc(set.def)+
+  '<br>フォーカス範囲外は薄く表示します。欠測・対象外は無色です。</div><canvas id="chart" class="chart"></canvas>';
+ const heavy=S.mapLayers.filter(l=>['rivers','basins'].includes(l)).length;
+ if(heavy>=2)$('mapWarn').innerHTML='<p class="warn">重いレイヤーを複数表示しています。スマホでは表示が遅くなる場合があります。</p>';
+ /* レイヤーデータ遅延読込 */
+ if(S.mapLayers.some(l=>['choro','muni','highlight'].includes(l)))await loadScript('compare_geo.js');
+ if(S.mapLayers.includes('pref'))await loadScript('pref_geo.js');
+ if(S.mapLayers.includes('basins'))await loadScript('terrain_data_basins.js');
+ if(S.mapLayers.includes('rivers'))await loadScript('terrain_data_water_rivers.js');
+ if(S.mapLayers.includes('rail'))await loadScript('traffic_lines_rail.js');
+ if(S.mapLayers.includes('stations'))await loadScript('traffic_points_rail.js');
+ drawMap(ind,vals,set);
+ const c=$('chart');let drag=null;
+ c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId);};
+ c.onpointermove=e=>{if(!drag)return;
+  mapView.cx-=(e.clientX-drag[0])/mapView.scale;mapView.cy+=(e.clientY-drag[1])/mapView.scale;
+  drag=[e.clientX,e.clientY];drawMap(ind,vals,set);};
+ c.onpointerup=()=>drag=null;
+ const d={ind,vals,set,rows:set.codes.map(code=>({code,name:nameOf(code),v:vals[code]==null?null:vals[code]})),
+  valid:set.codes.filter(code=>vals[code]!=null).map(code=>({code,name:nameOf(code),v:vals[code]}))};
+ $('right').innerHTML=rightTable(d);bindRightExport(d);
+}
+function drawMap(ind,vals,set){
+ const cv=setupCanvas('chart',600);if(!cv)return;
+ const{ctx,w,h}=cv,C=themeColors();
+ const X=lon=>w/2+(lon-mapView.cx)*mapView.scale;
+ const Y=lat=>h/2-(lat-mapView.cy)*mapView.scale*1.25;
+ ctx.fillStyle=C.bg;ctx.fillRect(0,0,w,h);
+ const pathGeom=g=>{ctx.beginPath();
+  const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
+  polys.forEach(poly=>poly.forEach(ring=>{ring.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.closePath();}));};
+ const pathRings=rings=>{ctx.beginPath();
+  rings.forEach(poly=>poly.forEach(ring=>{ring.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.closePath();}));};
+ const geo=window.COMPARE_GEO||[];
+ const validVals=Object.values(vals).filter(v=>v!=null&&isFinite(v)).sort((a,b)=>a-b);
+ const q=p=>validVals.length?validVals[Math.min(validVals.length-1,Math.floor(p*validVals.length))]:0;
+ const breaks=[q(.2),q(.4),q(.6),q(.8)];
+ const ramp=['#0b2a4a','#14508c','#1f7fc1','#3fa7d6','#8fd0ee'];
+ const inSet=new Set(set.codes);
+ for(const layer of MAP_LAYERS.map(l=>l[0])){
+  if(!S.mapLayers.includes(layer))continue;
+  if(layer==='choro'||layer==='muni'||layer==='highlight'){
+   geo.forEach(f=>{pathRings(f.g);
+    const focusOk=!window.GeoFocus||GeoFocus.inFocus(f.c);
+    if(layer==='choro'){const v=S.unit==='pref'?vals[f.c.slice(0,2)]:vals[f.c];
+     if(v==null){ctx.fillStyle='rgba(128,128,128,.18)';}
+     else{let i=breaks.filter(b=>v>b).length;ctx.fillStyle=ramp[Math.min(4,i)];}
+     ctx.globalAlpha=(focusOk?S.mapOpacity:S.mapOpacity*0.25);ctx.fill();ctx.globalAlpha=1;}
+    else if(layer==='muni'){ctx.strokeStyle=C.grid;ctx.lineWidth=0.4;ctx.stroke();}
+    else if(layer==='highlight'){
+     if(f.c===S.base){ctx.strokeStyle=C.base;ctx.lineWidth=2.6;ctx.stroke();}
+     else if(inSet.has(S.unit==='pref'?f.c.slice(0,2):f.c)&&S.setKind!=='all'){
+      ctx.strokeStyle='rgba(228,87,46,.75)';ctx.lineWidth=1.2;ctx.stroke();}}});
+  }
+  else if(layer==='pref'&&window.PREF_GJ){
+   window.PREF_GJ.features.forEach(f=>{pathGeom(f.geometry);
+    ctx.strokeStyle=C.text;ctx.lineWidth=1.1;ctx.globalAlpha=.75;ctx.stroke();ctx.globalAlpha=1;});
+  }
+  else if(layer==='basins'&&window.BASINS){
+   window.BASINS.features.forEach(f=>{pathGeom(f.geometry);
+    ctx.fillStyle=f.properties.color||'#1f77b4';ctx.globalAlpha=.28;ctx.fill();ctx.globalAlpha=1;});
+  }
+  else if(layer==='rivers'&&window.RIVERS){
+   ctx.strokeStyle='#2ea6c8';ctx.lineWidth=0.8;
+   (window.RIVERS.features||[]).forEach(f=>{const g=f.geometry;if(!g)return;
+    const lines=g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[];
+    lines.forEach(line=>{ctx.beginPath();line.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.stroke();});
+    if(g.type==='Polygon'||g.type==='MultiPolygon'){pathGeom(g);ctx.fillStyle='rgba(46,166,200,.5)';ctx.fill();}});
+  }
+  else if(layer==='rail'&&window.TRAFFIC_LINES){
+   ctx.strokeStyle=C.text;ctx.lineWidth=0.9;ctx.globalAlpha=.8;
+   (window.TRAFFIC_LINES.rail||[]).forEach(line=>{ctx.beginPath();
+    line.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.stroke();});
+   ctx.globalAlpha=1;
+  }
+  else if(layer==='stations'&&window.TRAFFIC_POINTS){
+   ctx.fillStyle=C.base;
+   (window.TRAFFIC_POINTS.rail||[]).forEach(p=>{ctx.fillRect(X(p[1])-1.4,Y(p[2])-1.4,2.8,2.8);});
+  }
+ }
+ ctx.fillStyle=C.muted;ctx.font='11px sans-serif';
+ ctx.fillText('凡例（分位数）: '+breaks.map(b=>fmt(b,ind.dec)).join(' / ')+' '+ind.unit+'　欠測は灰色',12,h-12);
+}
+/* ---- メイン ---- */
+const RENDER={numeric:renderNumeric,corr:renderCorr,map:renderMap,dist:renderDist,
+ similar:renderSimilar,timeseries:renderTimeseries,profile:renderProfile,ranking:renderRanking};
+let renderSeq=0;
+async function render(){
+ const seq=++renderSeq;saveState();
+ document.querySelectorAll('#midtabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===S.tab));
+ $('unitMuni').classList.toggle('active',S.unit==='muni');
+ $('unitPref').classList.toggle('active',S.unit==='pref');
+ try{await RENDER[S.tab]();}catch(e){if(seq===renderSeq){
+  $('mainBody').innerHTML='<p class="warn">読み込みエラー：'+esc(e.message)+'</p>';}}
+}
+function init(){
+ $('catalogNote').textContent='収録指標 '+CAT.indicators.length.toLocaleString()+'件（'+Object.keys(CAT.datasets).length+
+  'データセット）。分類組合せ型の巨大表・限定表は初期対象外です。列データは選んだ指標のデータセットだけ遅延読み込みします。'+
+  '人口は'+CAT.popYear+'年国勢調査、RESAS付加価値額は'+CAT.resasYear+'年（推計）を集合定義に使います。';
+ $('midtabs').innerHTML=TABS.map(t=>'<button type="button" data-tab="'+t[0]+'">'+t[1]+'</button>').join('');
+ document.querySelectorAll('#midtabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;render();});
+ $('unitMuni').onclick=()=>{S.unit='muni';render();};
+ $('unitPref').onclick=()=>{S.unit='pref';if(S.base&&S.base.length===5)S.base=S.base.slice(0,2);render();};
+ $('themeBtn').onclick=()=>{const el=document.documentElement;
+  const light=el.getAttribute('data-theme')==='light';
+  if(light)el.removeAttribute('data-theme');else el.setAttribute('data-theme','light');
+  try{localStorage.setItem('geo_theme',light?'dark':'light');}catch(e){}render();};
+ document.addEventListener('geo-focus-change',()=>render());
+ window.addEventListener('resize',()=>{clearTimeout(window.__cmpRz);window.__cmpRz=setTimeout(render,250);});
+ render();
+}
+init();
+</script>
+</body>
+</html>
