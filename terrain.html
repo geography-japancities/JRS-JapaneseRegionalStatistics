@@ -10,8 +10,31 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261219m">
+<link rel="stylesheet" href="css/common.css?v=20261219u">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
+<style id="terrain-check-20261219">
+  /* 河川・湖沼リスト: 表示ボタン右揃え＋基本情報と同じ細い区切り線 */
+  #panel .water-row{display:flex;align-items:center;gap:8px;border-bottom:1px solid #1b2a44;padding:3px 0;font-size:13px}
+  #panel .water-row .wn{flex:1;min-width:0}
+  #panel .water-row .fb{margin-left:auto;flex:none}
+  #panel h3.water-sys{display:flex;align-items:center;gap:8px}
+  #panel h3.water-sys .fb{margin-left:auto;flex:none}
+  /* 選択中（地域区分と同じ方式: 橙の薄地＋黄文字＋●表示中） */
+  #panel .water-sel{background:rgba(243,156,18,.20)}
+  #panel .water-sel .wn{color:#ffd97a;font-weight:bold}
+  #panel .water-sel-note{background:rgba(243,156,18,.20);color:#ffd97a;font-weight:bold;border:1px solid #f39c12;border-radius:6px;padding:5px 9px;margin:8px 0;font-size:13px}
+  html[data-theme="light"] #panel .water-row{border-bottom-color:#d5deeb}
+  html[data-theme="light"] #panel .water-sel .wn,html[data-theme="light"] #panel .water-sel-note{color:#8a5a00}
+  .graph-link-btn{background:#35507a;color:#fff;border:1px solid #5b7cae;border-radius:4px;padding:3px 10px;font-size:12px;cursor:pointer;margin:6px 0}
+  .graph-link-btn:hover{background:#f39c12;color:#0b1220}
+  #graphView .slope-toggle button{background:#1d2f45;color:#cfe3f5;border:1px solid #3a5a80;padding:3px 12px;cursor:pointer;font-size:12px}
+  #graphView .slope-toggle button:first-child{border-radius:6px 0 0 6px}
+  #graphView .slope-toggle button:last-child{border-radius:0 6px 6px 0}
+  #graphView .slope-toggle button.gact{background:#f39c12;color:#0b1220;font-weight:bold}
+  #graphView .bar-row .bl{width:110px}
+  @media (max-width:700px){body #graphView{padding-top:64px!important}}
+  #graphView select{padding:4px 8px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px;max-width:100%}
+</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7}
   #tabs{display:flex;gap:4px;background:#0d1626;padding:8px 10px 0}
@@ -125,12 +148,14 @@ html,body{height:100dvh;overflow:hidden}
 <body>
 <nav id="tabs"><a href="region_map.html" class="active">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html">環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a></nav>
 <nav id="midtabs"><a href="region_map.html">地域区分</a><a href="terrain.html" class="active">自然・地形</a><a href="landuse.html">土地利用</a><a href="landprice.html">地価</a></nav>
-<nav id="subtabs"><span data-subgroup="nature"><a href="#nature-water" data-view="water" class="active">湖沼・河川・流域</a><a href="#nature-elev" data-view="elev">標高</a><a href="#nature-conservation" data-view="cons">保護保全</a><a href="#nature-climate" data-view="climate">気候</a><a href="#nature-geology" data-view="geo">地質・土壌</a><a href="#nature-terrain65" data-view="terrain65">地形詳細</a></span></nav>
+<nav id="subtabs"><span data-subgroup="nature"><a href="#nature-water" data-view="water" class="active">湖沼・河川・流域</a><a href="#nature-elev" data-view="elev">標高</a><a href="#nature-elevgraph" data-view="elevgraph">標高グラフ</a><a href="#nature-conservation" data-view="cons">保護保全</a><a href="#nature-climate" data-view="climate">気候</a><a href="#nature-geology" data-view="geo">地質・土壌</a><a href="#nature-terrain65" data-view="terrain65">地形詳細</a></span></nav>
 <div id="bar"><span class="ctl" id="unitWrap">表示単位 <select id="unitSel"><option value="muni">市区町村</option><option value="pref">都道府県</option></select></span>
   <span class="ctl" id="ctlWater">
     <label><input type="checkbox" id="showRivers" checked> 河川（水系で色分け）</label>
     <label><input type="checkbox" id="showLakes" checked> 湖沼</label>
     <label><input type="checkbox" id="showShade" checked> 傾斜（陰影）</label>
+    <label><input type="checkbox" id="showTerrainWater"> 標高（3D地形）</label>
+    <span>標高の誇張 <input type="range" id="waterExagg" min="0" max="2.5" step="0.1" value="1.2"> <b id="waterExaggVal">1.2</b>倍</span>
     <label><input type="checkbox" id="showBasins"> 流域メッシュ（水系で色分け・初期オフ）</label>
     <button id="pitchResetBtn" type="button" style="display:none">真上から見る（傾きを0°に戻す）</button>
     <span>指標 <select id="waterMetric"><option value="none">塗り分けなし</option><option value="wsys">水系数</option><option value="wriver">河川名数</option></select></span>
@@ -155,9 +180,12 @@ html,body{height:100dvh;overflow:hidden}
       <option value="pp3">低傾斜(≤3°)の形状指標</option>
       <option value="patch3">低傾斜(≤3°)のパッチ数</option>
       </optgroup><option value="none">塗り分けなし</option>
-    </select>
-      <button id="elevTableBtn" type="button">低傾斜地の固まり・形（表）</button></span>
+    </select></span>
     <span class="legend" id="elevLegend"></span>
+  </span>
+  <span class="ctl" id="ctlElevGraph" style="display:none">
+    <span>傾斜区分 <select id="slopeGraphMode"><option value="six">現在の6区分</option><option value="one">1度ごとの詳細区分</option></select></span>
+    <span class="legend"><span class="lb">対象はグラフ内の都道府県・市区町村セレクト、または地図で選んだ自治体。傾斜・標高帯人口・地形分類のグラフをここに集約</span></span>
   </span>
   <span class="ctl" id="ctlCons" style="display:none">
     <span>保護保全 <select id="cons"><option value="park">自然公園地域</option><option value="nature">自然保全地域</option><option value="bird">鳥獣保護区</option><option value="eco">ユネスコエコパーク所在</option><option value="geopark">ジオパーク所在</option></select></span>
@@ -224,18 +252,18 @@ html,body{height:100dvh;overflow:hidden}
     <span class="legend" id="lpLegend"></span>
   </span>
   <span class="ctl" id="ctlGraph" style="display:none"><span>表示 <button id="gvMapBtn" type="button">地図</button><button id="gvGraphBtn" type="button">グラフ・表</button></span></span>
-  <button id="docsBtn" type="button">データについて</button>
+  <button id="docsBtn" type="button">データについて</button><span id="terrainVer" style="font-size:11px;color:#9db8d2">terrain v1219t</span>
   <span id="msg">自治体をクリックすると水系一覧を表示します</span>
 </div>
 <div id="docsOverlay"></div>
-<aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><div class="ksj-source-block" style="border:1px solid #888;border-radius:6px;padding:8px 12px;margin:8px 0"><strong>国土数値情報の出典</strong><br>出典：国土交通省国土数値情報ダウンロードサイト（<a href="https://nlftp.mlit.go.jp/ksj/index.html" target="_blank" rel="noopener">https://nlftp.mlit.go.jp/ksj/index.html</a>）<br>本ページの集計・地図は「国土数値情報（各データ）」（国土交通省）（各データの個別ページURL）を加工して作成しています。使用データセット・使用版・使用許諾条件（非商用データを含む）の一覧は<a href="sources.html">出典一覧（国土数値情報）</a>にまとめています。非商用データは非商用目的のみの利用です。</div><p class="note">出典・ライセンス・計算式・抽出方法・指標の注意点をまとめています。</p><h3>共通</h3><dl><dt>自治体</dt><dd>2020年国勢調査時点の市区町村1,896件（政令指定都市は行政区単位）。境界は国土数値情報の行政区域データに基づく。</dd><dt>データ</dt><dd>特記なきものは国土交通省「国土数値情報ダウンロードサービス」のデータセットを利用。</dd></dl><h3>保護保全</h3><dl><dt>出典</dt><dd>国土数値情報の自然公園地域（A10・2015年度版、CC BY 4.0（一部制限）、岡山県のみ非商用）／自然保全地域（A11・2015年度版、同）／鳥獣保護区（A15・2015年度版、非商用）。</dd><dt>集計方法</dt><dd>区域ポリゴンと2020年自治体境界の交差面積（EPSG:6933等積投影）。自然公園は区域レイヤーのみ（特別地域・特別保護地区の下位区分は除く）、自然保全は国指定＋都道府県指定の合算（特別地区は除く）、鳥獣保護区は保護区分1・2のみ（休猟区・特例休猟区は除く）。</dd><dt>注意</dt><dd>鳥獣保護区（A15-15）は鳥取県・宮崎県のファイル自体が原典で配布されていないため、この2県は表示できない。自然公園地域の名称は原典で一部の県のみ収録されている。</dd></dl><h3>2次指標（保護保全）</h3><dl><dt>保護保全の延べ被覆率 <span class="dtag t2">2次</span></dt><dd>自然公園地域（A10）＋自然保全地域（A11）＋鳥獣保護区（A15）の被覆率合計（いずれも2015年度版）。区域同士の重なり分は二重計上する延べ値で、100%を超える自治体がある。鳥獣保護区は鳥取県・宮崎県のファイルが原典で配布されていないため、この2県は2種合計で代用せずデータなしとする。</dd></dl><h3>河川・湖沼・流域</h3><dl><dt>出典</dt><dd>国土数値情報 W05 河川データ（一級・二級河川）／W09 湖沼データ／W07 流域メッシュ。</dd><dt>方法</dt><dd>流域はW07の3次メッシュを水系コードごとに結合してポリゴン化。自治体との交差で「自治体内を流れる・面する水系」と流域被覆を算出。水系名は同一水系コード内で最長の河川名を採用。</dd><dt>河川の表示範囲</dt><dd>河川は自治体境界で切断せず、河川単位の全線を表示する（市町村を跨ぐ河川も全体が見える）。</dd><dt>カメラ</dt><dd>水系表示は平面（真上）ビューが基本。標高ビューで付けた傾きが残っている場合に限り、水系ビューへ切り替えた時点で傾きを0°（真上）に戻す。水系表示中に自分で大きく傾けた場合はカメラを自動で動かさず、「真上から見る」ボタンを表示するだけにとどめる。標高ビューの傾き操作には影響しない。</dd></dl><h3>標高・傾斜</h3><dl><dt>出典</dt><dd>国土数値情報 G04-a 標高・傾斜度3次メッシュ（2011年度版、原典は基盤地図情報DEM・2009年時点）。</dd><dt>計算式</dt><dd>メッシュと自治体ポリゴンを等積投影（EPSG:6933）で交差し、交差面積で加重平均（平均標高・平均傾斜）。傾斜区分はメッシュの平均傾斜角度で6区分（〜3°／3〜8°／8〜15°／15〜20°／20〜30°／30°〜）に分類した面積割合。</dd><dt>可住地</dt><dd>土地利用細分メッシュ（L03-b、2021年）の合計から森林・水域・海浜を除いた近似値。建物用地は同データの「建物用地」、DID面積はA16（2020年）。</dd></dl><h3>低傾斜地の固まり・形の指標</h3><dl><dt>対象</dt><dd>平均傾斜 ≤3°（および ≤8°）の3次メッシュの集合。</dd><dt>計算式</dt><dd>自治体所属はメッシュ中心点で判定（上の面積加重集計とは別系統の近似）。連結はメッシュの8近傍。最大パッチ率LPI＝最大の塊の面積÷低傾斜総面積。形状指標は最大パッチの Polsby-Popper 値＝4πA/P²（A=面積、P=外周の実長。格子セル集合のため上限は約0.785で、1に近いほど丸い）。アスペクト比は最大パッチの外接矩形の長辺÷短辺。</dd><dt>注意</dt><dd>中心点所属のため、面積割合は面積加重の傾斜区分と数%ずれる場合がある（例: 千代田区は加重では≤3°が100%、中心点方式では90.7%）。</dd><h3>地価</h3><dl><dt>出典</dt><dd>国土数値情報 L01 地価公示／L02 都道府県地価調査。2025年版に加え、年次セレクタで2020年・2015年・2010年・2005年・2000年版も表示できる。</dd><dt>注意</dt><dd>過去年版には対前年変動率が収録されていないため、平均変動率は2025年のみ表示される。2005年・2000年は合併前の自治体コードで収録され、現行コードと一致しない地点は自治体別集計に含まれない（地点表示では表示される）。詳細は地価ページの「データについて」を参照。</dd></dl><h3>グラフ・表表示（土地利用／DID／地価）</h3><dl><dt>方針</dt><dd>各データセットには「地図 ⇔ グラフ・表」の表示切替がある。グラフ・表の主役は選択した自治体自身の時系列・構成比・増減の内訳で、全自治体のランキング表は作らない。順位は選択自治体の脇に「県内○位／全国○位」と小さく添えるだけの参考指標。グラフ用データは地図側と同じ検証済み集計を整形したもので、値の再計算や推測補完はしていない。</dd><dt>土地利用</dt><dd>原典の分類コード体系は1976年版／1987年版／1991〜2006年版／2009年版以降で異なり、統一カテゴリへ読み替えて集計している。グラフでは体系の切替点（1976→1987、1987→1991、2006→2009）に黄色の破線を引き、切替をまたぐ区間は破線で表示する。全国値は収録1,838自治体の合計（沖縄県は原典に全市町村のデータが無く、鹿児島県は一部欠け）。</dd><dt>DID</dt><dd>DIDが設定されていない調査年は0ではなく欠測として線を切る。集計は2020年自治体境界への重ね合わせ＋面積按分のため、当時の自治体単位の公表値とは一致しない場合がある。全国値（収録自治体の合計）はDID人口・面積・地区数のみで、密度・割合の全国値は分母が集計に含まれないため算出しない。形状指標（PP／LPI）は都道府県集計がないため自治体のみ。</dd><dt>地価</dt><dd>グラフは地価公示（各年1月1日時点）と都道府県地価調査（各年7月1日時点）を合わせた集計。対前年変動率は過去年版の原典にフィールドが無いため2025年のみ（地図側）で、自前計算はしない。2000年・2005年は旧自治体コードの地点が多く、現行コードで割り当てられた地点のみの集計（集計外の地点は2000年で約26%、2005年で約16%）。都道府県・全国の地価集計は存在しないため、グラフは自治体単位のみ。</dd></dl><h3>表示方法の注記（2026-12-11）</h3><p class="note">色の向きは背景黒に合わせ、優れている方を明るくしています（可住地率・低傾斜地の固まりは高い方が明るい、傾斜・急傾斜割合・パッチ数は小さい方が明るい）。優劣が自明でない指標（標高・土地利用シェア・DID規模・地価など）は明るいほど大きいとし、各凡例に明記しています。境界値は固定で、地価・DID・土地利用シェアは都市部の突出で地方の差が読めなくならないよう分位数を参考に低値側を細分した対数的な境界にしています。水系タブで日本全体に被る色付きメッシュは流域（水系で色分けした格子ポリゴン）で、初期表示はオフにし、チェックを入れた時だけ遅延読み込みします。</p><h3>2次指標（2026-12-14追加）</h3><dl><dt>平坦地率（傾斜≤3°／≤8°） <span class="dtag t2">2次</span></dt><dd>傾斜6区分（国土数値情報G04-a 2011年度版）の面積割合で、≤3°は区分「〜3°」、≤8°は「〜3°」＋「3〜8°」の合計。分類は1kmメッシュごとの平均傾斜角度によるもので、土地利用由来の可住地率とは別の、地形そのものの平坦さ。</dd><dt>急傾斜地率（傾斜15°以上） <span class="dtag t2">2次</span></dt><dd>傾斜区分「15〜20°」「20〜30°」「30°〜」の面積割合の合計（G04-a 2011年度版）。既存の「傾斜30°以上の割合」と併存させる。</dd><dt>標高差 <span class="dtag t2">2次</span></dt><dd>最高標高−最低標高（G04-a 2011年度版の自治体集計）。最低標高はメッシュ値のため海岸部は0付近に寄る。</dd><dt>可住地人口密度 <span class="dtag t2">2次</span></dt><dd>2020年国勢調査総人口（総務省統計局「都道府県・市区町村別の主な結果」、pop2020.js）÷可住地面積（土地利用細分メッシュL03-b 2021年から森林・水域・海浜を除いた近似）。人口（2020年）と可住地（2021年由来）で時点が1年ずれる。可住地は近似であり、可住地面積が極小の自治体では値が大きく跳ねる。人口が原典「-」の双葉町、可住地面積の集計が無い自治体（沖縄県全域・鹿児島県の離島等58自治体）は0で埋めずデータなし。都道府県表示では県内人口合計÷県可住地面積で、双葉町を含む福島県は算出しない。</dd><dt>水系数・河川名数 <span class="dtag t2">2次</span></dt><dd>自治体内を流れる・面する水系の数と、水系ごとの河川名リストの延べ件数（国土数値情報W05河川データ／W07流域メッシュ。一級・二級河川のみで普通河川は含まない）。同一の河川名が複数水系に現れる場合は水系ごとに数える延べ値。一級・二級河川の無い自治体は0。</dd></dl><h3>気候（2026-12-15追加）</h3><dl><dt>出典</dt><dd>国土数値情報G02平年値メッシュデータ2022年版（原典は気象庁メッシュ平年値2020、統計期間1991〜2020年）。利用条件は非商用。1km（3次）メッシュの年平均気温・年降水量・年日照時間・年最深積雪と月平均気温・月降水量。</dd><dt>集計方法</dt><dd>メッシュ矩形と2020年自治体境界を等積投影（EPSG:6933）で交差し、交差面積で加重平均した2次データ。分母は有効値のあるメッシュとの交差面積で、湖面など有効メッシュが無い部分は分母から除く（琵琶湖・霞ヶ浦沿岸の自治体は被覆率が下がる）。</dd><dt>積雪の注意</dt><dd>年最深積雪の平年値は少雪地域（沖縄・奄美、九州、四国、山陽、近畿中南部など）では作成されておらず、該当自治体は0ではなくデータなしとする。被覆率50%未満の自治体もデータなしとし、パネルに被覆率を表示する。</dd></dl><h3>地質・土壌（2026-12-15追加）</h3><dl><dt>地質の出典</dt><dd>産総研地質調査総合センター「20万分の1日本シームレス地質図V2」（地質図更新日2026年5月10日、政府標準利用規約第2.0版）。凡例の大区分（堆積岩・火成岩・付加体・変成岩・その他）と、凡例記号による第四紀かどうかで7区分に集約した面積割合。分母は地質ポリゴンと自治体境界の交差面積（湖面等は除く）で、被覆率をパネルに表示する。</dd><dt>土壌の出典</dt><dd>国土交通省国土調査「20万分の1土地分類基本調査」土壌分類（都道府県別GIS）。調査は昭和40〜50年代（1965〜84年頃）に国が全国実施したもので、現況と異なる場合がある。属性の大区分12区分の面積割合で、分母は土壌ポリゴンとの交差面積。市街地等で土壌図の被覆率が20%未満の自治体は、割合が実態を表さないため0埋めせずデータなしとする。</dd><dt>集計方法</dt><dd>いずれもポリゴンと自治体境界を等積投影（EPSG:6933）で交差した面積による2次データ。</dd></dl><h3 id="geoExplainHead">地質・土壌の区分ごとの説明（2026-12-16追加）</h3><div id="geoExplainDocs"></div><h3>地形詳細（2026-12-15追加）</h3><dl>
+<aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><div class="ksj-source-block" style="border:1px solid #888;border-radius:6px;padding:8px 12px;margin:8px 0"><strong>国土数値情報の出典</strong><br>出典：国土交通省国土数値情報ダウンロードサイト（<a href="https://nlftp.mlit.go.jp/ksj/index.html" target="_blank" rel="noopener">https://nlftp.mlit.go.jp/ksj/index.html</a>）<br>本ページの集計・地図は「国土数値情報（各データ）」（国土交通省）（各データの個別ページURL）を加工して作成しています。使用データセット・使用版・使用許諾条件（非商用データを含む）の一覧は<a href="sources.html">出典一覧（国土数値情報）</a>にまとめています。非商用データは非商用目的のみの利用です。</div><p class="note">出典・ライセンス・計算式・抽出方法・指標の注意点をまとめています。</p><h3>共通</h3><dl><dt>自治体</dt><dd>2020年国勢調査時点の市区町村1,896件（政令指定都市は行政区単位）。境界は国土数値情報の行政区域データに基づく。</dd><dt>データ</dt><dd>特記なきものは国土交通省「国土数値情報ダウンロードサービス」のデータセットを利用。</dd></dl><h3>保護保全</h3><dl><dt>出典</dt><dd>国土数値情報の自然公園地域（A10・2015年度版、CC BY 4.0（一部制限）、岡山県のみ非商用）／自然保全地域（A11・2015年度版、同）／鳥獣保護区（A15・2015年度版、非商用）。</dd><dt>集計方法</dt><dd>区域ポリゴンと2020年自治体境界の交差面積（EPSG:6933等積投影）。自然公園は区域レイヤーのみ（特別地域・特別保護地区の下位区分は除く）、自然保全は国指定＋都道府県指定の合算（特別地区は除く）、鳥獣保護区は保護区分1・2のみ（休猟区・特例休猟区は除く）。</dd><dt>注意</dt><dd>鳥獣保護区（A15-15）は鳥取県・宮崎県のファイル自体が原典で配布されていないため、この2県は表示できない。自然公園地域の名称は原典で一部の県のみ収録されている。</dd></dl><h3>2次指標（保護保全）</h3><dl><dt>保護保全の延べ被覆率 <span class="dtag t2">2次</span></dt><dd>自然公園地域（A10）＋自然保全地域（A11）＋鳥獣保護区（A15）の被覆率合計（いずれも2015年度版）。区域同士の重なり分は二重計上する延べ値で、100%を超える自治体がある。鳥獣保護区は鳥取県・宮崎県のファイルが原典で配布されていないため、この2県は2種合計で代用せずデータなしとする。</dd></dl><h3>河川・湖沼・流域</h3><dl><dt>出典</dt><dd>国土数値情報 W05 河川データ（一級・二級河川）／W09 湖沼データ／W07 流域メッシュ。</dd><dt>方法</dt><dd>流域はW07の3次メッシュを水系コードごとに結合してポリゴン化。自治体との交差で「自治体内を流れる・面する水系」と流域被覆を算出。水系名は同一水系コード内で最長の河川名を採用。</dd><dt>河川の表示範囲</dt><dd>河川は自治体境界で切断せず、河川単位の全線を表示する（市町村を跨ぐ河川も全体が見える）。</dd><dt>カメラ</dt><dd>水系表示は平面（真上）ビューが基本。標高ビューで付けた傾きが残っている場合に限り、水系ビューへ切り替えた時点で傾きを0°（真上）に戻す。水系表示中に自分で大きく傾けた場合はカメラを自動で動かさず、「真上から見る」ボタンを表示するだけにとどめる。標高ビューの傾き操作には影響しない。</dd></dl><h3>標高・傾斜</h3><dl><dt>出典</dt><dd>国土数値情報 G04-a 標高・傾斜度3次メッシュ（2011年度版、原典は基盤地図情報DEM・2009年時点）。</dd><dt>計算式</dt><dd>メッシュと自治体ポリゴンを等積投影（EPSG:6933）で交差し、交差面積で加重平均（平均標高・平均傾斜）。傾斜区分はメッシュの平均傾斜角度で6区分（〜3°／3〜8°／8〜15°／15〜20°／20〜30°／30°〜）に分類した面積割合。</dd><dt>可住地</dt><dd>土地利用細分メッシュ（L03-b、2021年）の合計から森林・水域・海浜を除いた近似値。建物用地は同データの「建物用地」、DID面積はA16（2020年）。</dd></dl><h3>低傾斜地の固まり・形の指標</h3><dl><dt>対象</dt><dd>平均傾斜 ≤3°（および ≤8°）の3次メッシュの集合。</dd><dt>計算式</dt><dd>自治体所属はメッシュ中心点で判定（上の面積加重集計とは別系統の近似）。連結はメッシュの8近傍。最大パッチ率LPI＝最大の塊の面積÷低傾斜総面積。形状指標は最大パッチの Polsby-Popper 値＝4πA/P²（A=面積、P=外周の実長。格子セル集合のため上限は約0.785で、1に近いほど丸い）。アスペクト比は最大パッチの外接矩形の長辺÷短辺。</dd><dt>注意</dt><dd>中心点所属のため、面積割合は面積加重の傾斜区分と数%ずれる場合がある（例: 千代田区は加重では≤3°が100%、中心点方式では90.7%）。</dd><h3>標高グラフ（2026-12-19新設）</h3><dl><dt>集約</dt><dd>傾斜区分ごとの面積割合・平坦地率／急傾斜地率（標高小タブから移行）と、標高帯別人口割合・地形分類の面積割合（地形詳細小タブから移行）を、小タブ「標高グラフ」に集約した。数値の定義・出典・時点は各元の小タブと同じで、再計算や推測補完はしていない（1度刻みのみ下記の再集計）。</dd><dt>傾斜1度刻み</dt><dd>既存の6区分集計からは1度刻みを復元できないため、原メッシュ（G04-a 2011年度版、原典DEM 2009年時点、388,254メッシュ）から既存集計と同一方式（メッシュ矩形×2020年自治体境界、EPSG:6933等積投影の交差面積で加重、分類はメッシュ平均傾斜角度）で再集計した（0〜1°から38〜39°の39区分、分母は有効メッシュとの交差面積）。6区分へ合算した値は既存集計と自治体で最大0.06ポイント、都道府県で最大0.08ポイントの差で、丸めの範囲で一致する。都道府県値は自治体ビン面積の合計から再計算した。</dd><dt>都道府県の標高帯・地形分類</dt><dd>標高帯別人口はメッシュ人口で重み付け、地形分類は面積×被覆率で重み付けした近似値。地形分類は被覆率20%未満の自治体を分子・分母とも除く。</dd></dl><h3>河川線の滑らかさ・湖沼の黄色表示（2026-12-19）</h3><dl><dt>河川線</dt><dd>河川ジオメトリ（W05由来）は座標が小数3桁（約100m）で、区間長は中央値約0.5kmに簡略化済みのデータである。曲線補間（スプライン等）で見た目を滑らかにすると線が原典の流路からずれ、存在しない蛇行を作るため行わない。描画側で線の接続・端部を丸める（line-join／line-cap: round）処理のみ適用し、頂点・形状は変えていない。より滑らかな線が必要な場合はW05原典から高精度で再生成する必要がある。</dd><dt>湖沼の黄色</dt><dd>湖沼の「表示」ボタンおよび地図上の湖沼クリックで、その湖沼を黄色（#ffd94d）で表示する。強調レイヤーは自治体塗りの上層に置き、湖沼表示チェックが外れていても表示時に自動で戻す。</dd><dt>標高表示</dt><dd>湖沼・河川・流域小タブにも標高（3D地形）と誇張倍率を追加した（既定オフ。河川が見えにくくなるため）。誇張倍率は標高小タブと共通で、どちらを動かしても同期する。</dd></dl><h3>地価</h3><dl><dt>出典</dt><dd>国土数値情報 L01 地価公示／L02 都道府県地価調査。2025年版に加え、年次セレクタで2020年・2015年・2010年・2005年・2000年版も表示できる。</dd><dt>注意</dt><dd>過去年版には対前年変動率が収録されていないため、平均変動率は2025年のみ表示される。2005年・2000年は合併前の自治体コードで収録され、現行コードと一致しない地点は自治体別集計に含まれない（地点表示では表示される）。詳細は地価ページの「データについて」を参照。</dd></dl><h3>グラフ・表表示（土地利用／DID／地価）</h3><dl><dt>方針</dt><dd>各データセットには「地図 ⇔ グラフ・表」の表示切替がある。グラフ・表の主役は選択した自治体自身の時系列・構成比・増減の内訳で、全自治体のランキング表は作らない。順位は選択自治体の脇に「県内○位／全国○位」と小さく添えるだけの参考指標。グラフ用データは地図側と同じ検証済み集計を整形したもので、値の再計算や推測補完はしていない。</dd><dt>土地利用</dt><dd>原典の分類コード体系は1976年版／1987年版／1991〜2006年版／2009年版以降で異なり、統一カテゴリへ読み替えて集計している。グラフでは体系の切替点（1976→1987、1987→1991、2006→2009）に黄色の破線を引き、切替をまたぐ区間は破線で表示する。全国値は収録1,838自治体の合計（沖縄県は原典に全市町村のデータが無く、鹿児島県は一部欠け）。</dd><dt>DID</dt><dd>DIDが設定されていない調査年は0ではなく欠測として線を切る。集計は2020年自治体境界への重ね合わせ＋面積按分のため、当時の自治体単位の公表値とは一致しない場合がある。全国値（収録自治体の合計）はDID人口・面積・地区数のみで、密度・割合の全国値は分母が集計に含まれないため算出しない。形状指標（PP／LPI）は都道府県集計がないため自治体のみ。</dd><dt>地価</dt><dd>グラフは地価公示（各年1月1日時点）と都道府県地価調査（各年7月1日時点）を合わせた集計。対前年変動率は過去年版の原典にフィールドが無いため2025年のみ（地図側）で、自前計算はしない。2000年・2005年は旧自治体コードの地点が多く、現行コードで割り当てられた地点のみの集計（集計外の地点は2000年で約26%、2005年で約16%）。都道府県・全国の地価集計は存在しないため、グラフは自治体単位のみ。</dd></dl><h3>表示方法の注記（2026-12-11）</h3><p class="note">色の向きは背景黒に合わせ、優れている方を明るくしています（可住地率・低傾斜地の固まりは高い方が明るい、傾斜・急傾斜割合・パッチ数は小さい方が明るい）。優劣が自明でない指標（標高・土地利用シェア・DID規模・地価など）は明るいほど大きいとし、各凡例に明記しています。境界値は固定で、地価・DID・土地利用シェアは都市部の突出で地方の差が読めなくならないよう分位数を参考に低値側を細分した対数的な境界にしています。水系タブで日本全体に被る色付きメッシュは流域（水系で色分けした格子ポリゴン）で、初期表示はオフにし、チェックを入れた時だけ遅延読み込みします。</p><h3>2次指標（2026-12-14追加）</h3><dl><dt>平坦地率（傾斜≤3°／≤8°） <span class="dtag t2">2次</span></dt><dd>傾斜6区分（国土数値情報G04-a 2011年度版）の面積割合で、≤3°は区分「〜3°」、≤8°は「〜3°」＋「3〜8°」の合計。分類は1kmメッシュごとの平均傾斜角度によるもので、土地利用由来の可住地率とは別の、地形そのものの平坦さ。</dd><dt>急傾斜地率（傾斜15°以上） <span class="dtag t2">2次</span></dt><dd>傾斜区分「15〜20°」「20〜30°」「30°〜」の面積割合の合計（G04-a 2011年度版）。既存の「傾斜30°以上の割合」と併存させる。</dd><dt>標高差 <span class="dtag t2">2次</span></dt><dd>最高標高−最低標高（G04-a 2011年度版の自治体集計）。最低標高はメッシュ値のため海岸部は0付近に寄る。</dd><dt>可住地人口密度 <span class="dtag t2">2次</span></dt><dd>2020年国勢調査総人口（総務省統計局「都道府県・市区町村別の主な結果」、pop2020.js）÷可住地面積（土地利用細分メッシュL03-b 2021年から森林・水域・海浜を除いた近似）。人口（2020年）と可住地（2021年由来）で時点が1年ずれる。可住地は近似であり、可住地面積が極小の自治体では値が大きく跳ねる。人口が原典「-」の双葉町、可住地面積の集計が無い自治体（沖縄県全域・鹿児島県の離島等58自治体）は0で埋めずデータなし。都道府県表示では県内人口合計÷県可住地面積で、双葉町を含む福島県は算出しない。</dd><dt>水系数・河川名数 <span class="dtag t2">2次</span></dt><dd>自治体内を流れる・面する水系の数と、水系ごとの河川名リストの延べ件数（国土数値情報W05河川データ／W07流域メッシュ。一級・二級河川のみで普通河川は含まない）。同一の河川名が複数水系に現れる場合は水系ごとに数える延べ値。一級・二級河川の無い自治体は0。</dd></dl><h3>気候（2026-12-15追加）</h3><dl><dt>出典</dt><dd>国土数値情報G02平年値メッシュデータ2022年版（原典は気象庁メッシュ平年値2020、統計期間1991〜2020年）。利用条件は非商用。1km（3次）メッシュの年平均気温・年降水量・年日照時間・年最深積雪と月平均気温・月降水量。</dd><dt>集計方法</dt><dd>メッシュ矩形と2020年自治体境界を等積投影（EPSG:6933）で交差し、交差面積で加重平均した2次データ。分母は有効値のあるメッシュとの交差面積で、湖面など有効メッシュが無い部分は分母から除く（琵琶湖・霞ヶ浦沿岸の自治体は被覆率が下がる）。</dd><dt>積雪の注意</dt><dd>年最深積雪の平年値は少雪地域（沖縄・奄美、九州、四国、山陽、近畿中南部など）では作成されておらず、該当自治体は0ではなくデータなしとする。被覆率50%未満の自治体もデータなしとし、パネルに被覆率を表示する。</dd></dl><h3>地質・土壌（2026-12-15追加）</h3><dl><dt>地質の出典</dt><dd>産総研地質調査総合センター「20万分の1日本シームレス地質図V2」（地質図更新日2026年5月10日、政府標準利用規約第2.0版）。凡例の大区分（堆積岩・火成岩・付加体・変成岩・その他）と、凡例記号による第四紀かどうかで7区分に集約した面積割合。分母は地質ポリゴンと自治体境界の交差面積（湖面等は除く）で、被覆率をパネルに表示する。</dd><dt>土壌の出典</dt><dd>国土交通省国土調査「20万分の1土地分類基本調査」土壌分類（都道府県別GIS）。調査は昭和40〜50年代（1965〜84年頃）に国が全国実施したもので、現況と異なる場合がある。属性の大区分12区分の面積割合で、分母は土壌ポリゴンとの交差面積。市街地等で土壌図の被覆率が20%未満の自治体は、割合が実態を表さないため0埋めせずデータなしとする。</dd><dt>集計方法</dt><dd>いずれもポリゴンと自治体境界を等積投影（EPSG:6933）で交差した面積による2次データ。</dd></dl><h3 id="geoExplainHead">地質・土壌の区分ごとの説明（2026-12-16追加）</h3><div id="geoExplainDocs"></div><h3>地形詳細（2026-12-15追加）</h3><dl>
 <dt>居住地形（標高帯別人口・傾斜地居住率）</dt><dd>2020年国勢調査の1kmメッシュ人口（総務省統計局・e-Stat統計GIS、JGD2011、全国合計126,146,099人で公表値と一致）と、国土数値情報G04-a標高・傾斜度3次メッシュ（2011年度版、原典DEMは2009年時点）の平均標高・平均傾斜をメッシュコードで結合した2次データ。時点が約11年ずれる。メッシュ人口は自治体境界との交差面積（EPSG:6933等積投影）で按分し、海域分は除いて正規化したため、按分合計は国勢調査の自治体人口と一致しない場合がある（全国の未配分は1,004人）。標高帯はメッシュ平均標高、傾斜地居住率はメッシュ平均傾斜8°／15°以上の人口割合で、個々の住居の標高・傾斜ではない。</dd>
 <dt>地形分類</dt><dd>国土交通省国土調査「20万分の1土地分類基本調査」地形区分（都道府県別GIS）。調査は昭和40〜50年代（1965〜84年頃）で現況と異なる場合がある。属性の大区分を山地／丘陵地／台地・段丘（台地段丘・ローム台地・砂礫台地を集約）／低地（扇状地性・三角州性低地、谷底平野等を含む）／火山地／その他（付加記号・不明等）の6区分に集約した面積割合。分母は分類ポリゴンと自治体境界の交差面積で、被覆率をパネルに表示する。被覆率20%未満はデータなし。</dd>
 <dt>特定植物群落</dt><dd>環境省自然環境保全基礎調査・特定植物群落調査の第2回調査（1978年度）GIS（生物多様性センター配布tk2、ポリゴン5,031片＋ポイント875点）。同一群落が分割ポリゴン・多数点で繰り返し現れるため、県コードと対象番号で一意化して数えた（自治体別件数の合計3,701件は、複数自治体にまたがる群落を自治体ごとに数えた延べ値）。重心・点が自治体内にあるものを件数とし、面積はポリゴン交差面積。秘区分は原典で非公表のため含まれず、0件は「選定なし（公表分）」を意味する。1978年度の選定であり現況ではない。</dd>
 
 
 
-<dt>未収録（理由）</dt><dd>植生自然度は現存植生図2024の全国GeoPackageが計約8.8GB、環境ジオポータルの統計クエリも1自治体で60秒超となり取得できなかったため未収録。地下水位・地盤沈下量は全国一括GISがなく、環境省「全国地盤環境情報ディレクトリ」は地域別のExcel・PDF（観測井約240本）で形式・位置情報が統一されていないため未収録。</dd></dl>
+<dt>特定植物群落の方針（2026-12-19）</dt><dd>特定植物群落は地形詳細小タブに残す。今後、植生自然度等の植生指標が収録できた時点で、それらと合わせて表示する予定（今回は残すのみで、植生指標との統合は未実施）。</dd><dt>未収録（理由）</dt><dd>植生自然度は現存植生図2024の全国GeoPackageが計約8.8GB、環境ジオポータルの統計クエリも1自治体で60秒超となり取得できなかったため未収録。地下水位・地盤沈下量は全国一括GISがなく、環境省「全国地盤環境情報ディレクトリ」は地域別のExcel・PDF（観測井約240本）で形式・位置情報が統一されていないため未収録。</dd></dl>
 <h3>1次データ／2次データの区別（項目8で追加）</h3><p><span class="dtag t1">1次データ</span> 出典の公表値・原典の属性値をそのまま用いたデータ。<span class="dtag t2">2次データ</span> 1次データをサイト側で計算・集計・按分・再構成して算出したデータ。指標セレクトの選択肢とページ上部の凡例に［1次］／［2次］を付記している。</p><p style="margin:6px 0 2px"><b>このページの2次データの定義</b></p><dl><dt style="float:none;width:auto">平均標高 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">国土数値情報G04-a（標高・傾斜度3次メッシュ）を等積投影の重なり面積で自治体へ按分集計</dd><dt style="float:none;width:auto">最高標高 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">国土数値情報G04-a（標高・傾斜度3次メッシュ）を等積投影の重なり面積で自治体へ按分集計</dd><dt style="float:none;width:auto">平均傾斜角度 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">国土数値情報G04-a（標高・傾斜度3次メッシュ）を等積投影の重なり面積で自治体へ按分集計</dd><dt style="float:none;width:auto">傾斜30°以上の割合 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">国土数値情報G04-a（標高・傾斜度3次メッシュ）を等積投影の重なり面積で自治体へ按分集計</dd><dt style="float:none;width:auto">可住地率 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">国土数値情報G04-a（標高・傾斜度3次メッシュ）を等積投影の重なり面積で自治体へ按分集計</dd><dt style="float:none;width:auto">低傾斜(≤3°)の最大パッチ率 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">国土数値情報G04-a（標高・傾斜度3次メッシュ）を等積投影の重なり面積で自治体へ按分集計</dd><dt style="float:none;width:auto">低傾斜(≤3°)の形状指標 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">国土数値情報G04-a（標高・傾斜度3次メッシュ）を等積投影の重なり面積で自治体へ按分集計</dd><dt style="float:none;width:auto">低傾斜(≤3°)のパッチ数 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">国土数値情報G04-a（標高・傾斜度3次メッシュ）を等積投影の重なり面積で自治体へ按分集計</dd><dt style="float:none;width:auto">用途別シェア：田 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">土地利用細分メッシュの面積按分集計によるシェア（分母は海水域を除いた面積）</dd><dt style="float:none;width:auto">用途別シェア：農用地 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">土地利用細分メッシュの面積按分集計によるシェア（分母は海水域を除いた面積）</dd><dt style="float:none;width:auto">用途別シェア：森林 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">土地利用細分メッシュの面積按分集計によるシェア（分母は海水域を除いた面積）</dd><dt style="float:none;width:auto">用途別シェア：荒地 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">土地利用細分メッシュの面積按分集計によるシェア（分母は海水域を除いた面積）</dd><dt style="float:none;width:auto">用途別シェア：建物用地 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">土地利用細分メッシュの面積按分集計によるシェア（分母は海水域を除いた面積）</dd><dt style="float:none;width:auto">用途別シェア：交通用地 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">土地利用細分メッシュの面積按分集計によるシェア（分母は海水域を除いた面積）</dd><dt style="float:none;width:auto">用途別シェア：その他用地 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">土地利用細分メッシュの面積按分集計によるシェア（分母は海水域を除いた面積）</dd><dt style="float:none;width:auto">用途別シェア：水域 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">土地利用細分メッシュの面積按分集計によるシェア（分母は海水域を除いた面積）</dd><dt style="float:none;width:auto">建物用地の集塊度 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">土地利用メッシュから算出した景観指標</dd><dt style="float:none;width:auto">建物用地の最大パッチ率 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">土地利用メッシュから算出した景観指標</dd><dt style="float:none;width:auto">建物用地の拡大率（対1976年・倍率） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">対象年の建物用地面積÷1976年の建物用地面積</dd><dt style="float:none;width:auto">用途多様性 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">土地利用メッシュの用途構成から算出した多様性指標</dd><dt style="float:none;width:auto">DID人口拡大率（対1960年・倍率） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">対象年のDID人口÷1960年のDID人口</dd><dt style="float:none;width:auto">最大DID率 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">最大のDID地区人口÷総人口等から算出した指標</dd><dt style="float:none;width:auto">人口集中率（参考値） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">DID人口÷総人口×100（参考値）</dd><dt style="float:none;width:auto">人口集中率（%） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">DID人口÷総人口×100（参考値）</dd><dt style="float:none;width:auto">DID面積率（%） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">DID面積÷自治体面積×100</dd><dt style="float:none;width:auto">形状指標PP（最大地区） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">DIDポリゴンの形状から算出</dd><dt style="float:none;width:auto">形状指標PP（面積加重平均） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">DIDポリゴンの形状から算出</dd><dt style="float:none;width:auto">最大パッチ率LPI（%） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">DIDポリゴンの形状から算出</dd><dt style="float:none;width:auto">平均価格 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計</dd><dt style="float:none;width:auto">中央値 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計</dd><dt style="float:none;width:auto">最高価格 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計</dd><dt style="float:none;width:auto">平均変動率 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計</dd><dt style="float:none;width:auto">地点数 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計</dd><dt style="float:none;width:auto">平均価格（全体） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計</dd><dt style="float:none;width:auto">中央値（全体） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計</dd><dt style="float:none;width:auto">用途別平均（住宅） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計</dd><dt style="float:none;width:auto">用途別平均（商業） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計</dd><dt style="float:none;width:auto">用途別平均（工業） <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計</dd><dt style="float:none;width:auto">用途別平均：住宅 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計</dd><dt style="float:none;width:auto">用途別平均：商業 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計</dd><dt style="float:none;width:auto">用途別平均：工業 <span class="dtag t2">2次</span></dt><dd style="margin:0 0 4px">地点（公示地価・都道府県地価調査の公表価格＝1次データ）の自治体集計</dd></dl><p class="note">湖沼・河川の自治体別面積・延長は原典ポリゴンとの重なり集計のため2次データ。地価の地点ごとの価格そのものは原典の公表価格（1次データ）で、自治体単位の平均・中央値等が2次データ。</p></aside>
 <div id="main">
   <div id="map"></div>
@@ -488,6 +516,7 @@ function dataReadyFor(m){
   if (m === 'geo') return typeof window.GEOLOGY !== 'undefined' && typeof window.SOIL !== 'undefined';
   if (m === 'quake') return typeof window.QUAKE !== 'undefined';
   if (m === 'terrain65') return typeof window.TERRAIN65 !== 'undefined';
+  if (m === 'elevgraph') return typeof window.SLOPE1DEG !== 'undefined' && typeof window.TERRAIN65 !== 'undefined';
   return true;
 }
 async function ensureWater(){ await loadData('water'); }
@@ -554,10 +583,13 @@ async function ensureWaterGeo(){
     // クリップ／フィルタは行わないため、市町村を跨ぐ河川も境界で切断されず全線が見える。
     map.addSource('rivers', { type: 'geojson', data: window.RIVERS });
     map.addSource('lakes', { type: 'geojson', data: window.LAKES });
-    map.addLayer({ id: 'rivers', type: 'line', source: 'rivers', paint: { 'line-color': ['get','color'], 'line-width': ['interpolate',['linear'],['zoom'],5,0.5,10,1.6], 'line-opacity': 0.9 } }, 'muni-fill');
-    map.addLayer({ id: 'river-hl', type: 'line', source: 'rivers', filter: ['==',['get','sys'],'__none__'], paint: { 'line-color': '#ffd94d', 'line-width': 3, 'line-opacity': 1 } }, 'muni-fill');
+    // 河川線は座標3桁・区間中央値約0.5kmに簡略化済み。形状を変える補間は原典流路から
+    // ずれるため行わず、描画の接続・端部を丸めるだけにする（2026-12-19確認）。
+    map.addLayer({ id: 'rivers', type: 'line', source: 'rivers', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['get','color'], 'line-width': ['interpolate',['linear'],['zoom'],5,0.5,10,1.6], 'line-opacity': 0.9 } }, 'muni-fill');
     map.addLayer({ id: 'lakes', type: 'fill', source: 'lakes', paint: { 'fill-color': '#2f6fb4', 'fill-opacity': 0.85, 'fill-outline-color': '#9cc3ee' } }, 'muni-fill');
-    map.addLayer({ id: 'lake-hl', type: 'fill', source: 'lakes', filter: ['==',['get','name'],'__none__'], paint: { 'fill-color': '#ffd94d', 'fill-opacity': 0.9, 'fill-outline-color': '#ffd94d' } }, 'muni-fill');
+    // 強調（黄色）は自治体塗りの上層に置く。下層だと塗り分け時に色が洗われて見えなくなる。
+    map.addLayer({ id: 'river-hl', type: 'line', source: 'rivers', layout: { 'line-join': 'round', 'line-cap': 'round' }, filter: ['==',['get','sys'],'__none__'], paint: { 'line-color': '#ffd94d', 'line-width': 3, 'line-opacity': 1 } }, 'sel-line');
+    map.addLayer({ id: 'lake-hl', type: 'fill', source: 'lakes', filter: ['==',['get','name'],'__none__'], paint: { 'fill-color': '#ffd94d', 'fill-opacity': 0.9, 'fill-outline-color': '#ffd94d' } }, 'sel-line');
   }
   waterGeoAdded = true;
   if (mode === 'water') applyModeToMap('water');
@@ -605,10 +637,13 @@ async function ensurePoints(){
 function applyTerrain(){
   const ex = parseFloat($('exagg').value);
   $('exaggVal').textContent = ex.toFixed(1);
+  const we = $('waterExagg'); if (we && parseFloat(we.value) !== ex){ we.value = ex; $('waterExaggVal').textContent = ex.toFixed(1); }
   map.setTerrain(ex > 0 ? { source: 'dem', exaggeration: ex } : null);
   if (map.getLayer('shade')) map.setPaintProperty('shade', 'hillshade-exaggeration', Math.min(1, 0.25 + ex * 0.3));
 }
 $('exagg').addEventListener('input', applyTerrain);
+$('waterExagg').addEventListener('input', e => { $('exagg').value = e.target.value; $('waterExaggVal').textContent = parseFloat(e.target.value).toFixed(1); if (mode === 'water' && $('showTerrainWater').checked) applyTerrain(); else { $('exaggVal').textContent = parseFloat(e.target.value).toFixed(1); } });
+$('showTerrainWater').addEventListener('change', e => { if (mode !== 'water') return; if (e.target.checked) applyTerrain(); else map.setTerrain(null); });
 $('pitch').addEventListener('input', e => { $('pitchVal').textContent = e.target.value; map.setPitch(parseFloat(e.target.value)); });
 // ---------- 水系ビューのカメラ（条件付き90度化＝真上・pitch 0） ----------
 // 【設計】河川・湖沼・流域レイヤーは平面（2D）レイヤーで、水系ビューでは地形（3D）も
@@ -649,9 +684,23 @@ $('showLakes').addEventListener('change', e => { setVis('lakes', e.target.checke
 $('showShade').addEventListener('change', e => setVis('shade', e.target.checked ? 'visible' : 'none'));
 $('showBasins').addEventListener('change', e => { if (e.target.checked) ensureBasins(); else { setVis('basins', 'none'); setVis('basin-hl', 'none'); } });
 function flyBounds(b){ if(b) map.fitBounds([[b[0],b[1]],[b[2],b[3]]], { padding: 50, duration: 1200 }); }
-window.flySys = (code, sys) => { if (map.getLayer('river-hl')) map.setFilter('river-hl', ['==',['get','sys'],sys]); $('showBasins').checked = true; ensureBasins().then(() => { if (map.getLayer('basin-hl')) map.setFilter('basin-hl', ['==',['get','sys'],sys]); }); if (map.getLayer('lake-hl')) map.setFilter('lake-hl', ['==',['get','name'],'__none__']); flyBounds((SYS_B[code]||{})[sys]); };
-window.flyRiver = (code, river, sys) => { if (map.getLayer('river-hl')) map.setFilter('river-hl', ['==',['get','sys'],sys]); $('showBasins').checked = true; ensureBasins().then(() => { if (map.getLayer('basin-hl')) map.setFilter('basin-hl', ['==',['get','sys'],sys]); }); if (map.getLayer('lake-hl')) map.setFilter('lake-hl', ['==',['get','name'],'__none__']); flyBounds((RIVER_B[code]||{})[river]); };
-window.flyLake = (code, name) => { if (map.getLayer('lake-hl')) map.setFilter('lake-hl', ['==',['get','name'],name]); if (map.getLayer('river-hl')) map.setFilter('river-hl', ['==',['get','sys'],'__none__']); if (map.getLayer('basin-hl')) map.setFilter('basin-hl', ['==',['get','sys'],'__none__']); flyBounds(((MUNI_LAKES[code]||{})[name]||{}).bounds); };
+// 河川・湖沼の選択状態。右パネルでは地域区分と同じ方式（橙の薄地＋黄文字＋●表示中）で示す。
+let waterSel = null; // {code, sys, river} または {code, lake}
+function markWaterSel(scroll){
+  const el = document.querySelector('#panel .water-sel');
+  if (scroll && el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+}
+function refreshWaterPanel(code){
+  if (lastProps && lastProps.code === code && mode === 'water' && unitMode !== 'pref') showTerrainPanel(lastProps);
+  markWaterSel(true);
+}
+function ensureWaterLayerVisible(kind){
+  if (kind === 'river'){ $('showRivers').checked = true; setVis('rivers', 'visible'); setVis('river-hl', 'visible'); }
+  if (kind === 'lake'){ $('showLakes').checked = true; setVis('lakes', 'visible'); setVis('lake-hl', 'visible'); }
+}
+window.flySys = (code, sys) => { waterSel = { code, sys, river: null }; ensureWaterLayerVisible('river'); if (map.getLayer('river-hl')) map.setFilter('river-hl', ['==',['get','sys'],sys]); $('showBasins').checked = true; ensureBasins().then(() => { if (map.getLayer('basin-hl')) map.setFilter('basin-hl', ['==',['get','sys'],sys]); }); if (map.getLayer('lake-hl')) map.setFilter('lake-hl', ['==',['get','name'],'__none__']); refreshWaterPanel(code); flyBounds((SYS_B[code]||{})[sys]); };
+window.flyRiver = (code, river, sys) => { waterSel = { code, sys, river }; ensureWaterLayerVisible('river'); if (map.getLayer('river-hl')) map.setFilter('river-hl', ['all',['==',['get','sys'],sys],['==',['get','name'],river]]); $('showBasins').checked = true; ensureBasins().then(() => { if (map.getLayer('basin-hl')) map.setFilter('basin-hl', ['==',['get','sys'],sys]); }); if (map.getLayer('lake-hl')) map.setFilter('lake-hl', ['==',['get','name'],'__none__']); refreshWaterPanel(code); flyBounds((RIVER_B[code]||{})[river]); };
+window.flyLake = (code, name) => { waterSel = { code, lake: name }; ensureWaterLayerVisible('lake'); if (map.getLayer('lake-hl')) map.setFilter('lake-hl', ['==',['get','name'],name]); if (map.getLayer('river-hl')) map.setFilter('river-hl', ['==',['get','sys'],'__none__']); if (map.getLayer('basin-hl')) map.setFilter('basin-hl', ['==',['get','sys'],'__none__']); refreshWaterPanel(code); flyBounds(((MUNI_LAKES[code]||{})[name]||{}).bounds); };
 
 // ---------- 右パネル ----------
 function basicInfoRows(p){
@@ -810,21 +859,6 @@ function updateElev(){
   lh += `<span class="lb">${({mean:'明るいほど高い（優劣ではなく大小）',max:'明るいほど高い（優劣ではなく大小）',slope:'明るいほど傾斜が小さい（優れている方を明るく）',steep:'明るいほど急傾斜が少ない（優れている方を明るく）',hab:'明るいほど可住地率が高い（優れている方を明るく）',lpi3:'明るいほど大きい（優れている方を明るく）',pp3:'明るいほど大きい（優れている方を明るく）',patch3:'明るいほどパッチ数が少ない（優れている方を明るく）',relief:'明るいほど標高差が大きい（優劣ではなく大小）',flat3:'明るいほど平坦地率が高い（優れている方を明るく）',flat8:'明るいほど平坦地率が高い（優れている方を明るく）',steep15:'明るいほど急傾斜地が少ない（優れている方を明るく）',habdens:'明るいほど可住地人口密度が高い（優劣ではなく大小）。2020年国勢調査人口÷可住地面積（2021年由来）'})[m] || ''}。境界値は固定</span>`;
   $('elevLegend').innerHTML = lh;
 }
-function clusterHtml(code){
-  const C = window.ELEV_CLUSTER;
-  if (!C) return '<h3>低傾斜地の固まり・形</h3><p class="empty">指標データを読み込んでいます…</p>';
-  const c = C[code];
-  if (!c) return '';
-  const row = (lab, a, s, pa, lpi, pp, asp) => {
-    if (a == null || a === 0) return `<tr><td class="k">${lab}</td><td>なし</td></tr>`;
-    return `<tr><td class="k">${lab}</td><td>${a} km²（${s}%）／ ${pa}パッチ ／ 最大パッチ率 ${lpi}% ／ 形状 ${pp} ／ 矩形比 ${asp}</td></tr>`;
-  };
-  return '<h3>低傾斜地の固まり・形</h3><table>' +
-    row('傾斜 ≤3°', c[0], c[1], c[2], c[3], c[4], c[5]) +
-    row('傾斜 ≤8°', c[6], c[7], c[8], c[9], c[10], c[11]) +
-    '</table><p class="empty note">形状は最大パッチの Polsby-Popper 値（1=円、格子セルのため上限は約0.785）。矩形比は外接矩形の長辺÷短辺。算出方法の詳細は「データについて」を参照。</p>';
-}
-
 function showElevPanel(p){
   panelTouched = true;
   const e = ELEV[p.code];
@@ -838,19 +872,13 @@ function showElevPanel(p){
       `<tr><td class="k">最高標高</td><td>${fmt(e[1])} m</td></tr>` +
       `<tr><td class="k">最低標高</td><td>${e[2]} m</td></tr>` +
       `<tr><td class="k">平均傾斜角度</td><td>${e[3]}°</td></tr></table>`;
-    const labels = ['〜3°', '3〜8°', '8〜15°', '15〜20°', '20〜30°', '30°〜'];
-    const cols = ['#a6d854', '#e5e06a', '#fee08b', '#fdae61', '#f46d43', '#d73027'];
-    h += `<h3>傾斜区分ごとの面積割合</h3>`;
-    for (let i = 0; i < 6; i++){
-      h += `<div class="bar-row"><span class="bl">${labels[i]}</span><span class="bt"><span class="bf" style="width:${Math.max(0, Math.min(100, e[4 + i]))}%;background:${cols[i]}"></span></span><span class="bv">${e[4 + i]}%</span></div>`;
-    }
+    h += `<button class="graph-link-btn" type="button" onclick="setMode('elevgraph')">傾斜区分・平坦地率／急傾斜地率のグラフ（標高グラフ）</button>`;
     h += `<h3>土地の広さ</h3><table>` +
       `<tr><td class="k">可住地面積</td><td>${e[10] != null ? e[10] + ' km²（全体の ' + e[11] + '%）' : '-'}</td></tr>` +
       `<tr><td class="k">建物用地面積（市街地）</td><td>${e[12] != null ? e[12] + ' km²' : '-'}</td></tr>` +
       `<tr><td class="k">人口集中地区（DID）面積</td><td>${e[13] != null ? e[13] + ' km²' : 'なし'}</td></tr>` +
       `<tr><td class="k">DID人口</td><td>${e[14] != null ? fmt(e[14]) + ' 人' : '-'}</td></tr></table>` +
       elevSec2Html(e, p.code, false) +
-      clusterHtml(p.code) +
       `<p class="empty note" style="margin-top:10px">出典：国土数値情報 標高・傾斜度3次メッシュ（G04-a、基盤地図情報DEM・2009年時点）／土地利用細分メッシュ（L03-b、2021年）／人口集中地区（A16、2020年国勢調査）。傾斜区分は1kmメッシュごとの平均傾斜角度で面積を分類した割合。可住地は土地利用から森林・水域・海浜を除いた近似値です。</p>`;
   }
   $('panel').innerHTML = h;
@@ -940,14 +968,26 @@ function showTerrainPanel(p){
   panelTouched = true;
   const w = WS[p.code] || {};
   const systems = Object.keys(w);
+  const sel = (waterSel && waterSel.code === p.code) ? waterSel : null;
   const wsHtml = systems.length
-    ? systems.map(s => `<h3>${esc(s)} <button class="fb" onclick="flySys('${p.code}','${escQ(s)}')">表示</button></h3><ul>${w[s].map(r=>`<li>${esc(r)} <button class="fb" onclick="flyRiver('${p.code}','${escQ(r)}','${escQ(s)}')">表示</button></li>`).join('')}</ul>`).join('')
+    ? systems.map(s => {
+        const sysSel = sel && sel.sys === s && !sel.river;
+        return `<h3 class="water-sys${sysSel ? ' water-sel' : ''}"><span class="wn">${esc(s)}${sysSel ? ' ●表示中' : ''}</span><button class="fb" onclick="flySys('${p.code}','${escQ(s)}')">表示</button></h3>` +
+          w[s].map(r => {
+            const rSel = sel && sel.sys === s && sel.river === r;
+            return `<div class="water-row${rSel ? ' water-sel' : ''}"><span class="wn">${esc(r)}${rSel ? ' ●表示中' : ''}</span><button class="fb" onclick="flyRiver('${p.code}','${escQ(r)}','${escQ(s)}')">表示</button></div>`;
+          }).join('');
+      }).join('')
     : '<p class="empty">一級・二級河川が流れる水系はありません（普通河川のみ、または河川なし）。</p>';
   const lk = MUNI_LAKES[p.code] || {};
   const lakeNames = Object.keys(lk).sort((a,b)=> (lk[b].area||0)-(lk[a].area||0));
   const lakeHtml = lakeNames.length
-    ? `<h3>湖沼（${lakeNames.length}）</h3><ul>` + lakeNames.map(n=>`<li>${esc(n)}（${lk[n].area} km²） <button class="fb" onclick="flyLake('${p.code}','${escQ(n)}')">表示</button></li>`).join('') + '</ul>'
+    ? `<h3>湖沼（${lakeNames.length}）</h3>` + lakeNames.map(n => {
+        const lSel = sel && sel.lake === n;
+        return `<div class="water-row${lSel ? ' water-sel' : ''}"><span class="wn">${esc(n)}（${lk[n].area} km²）${lSel ? ' ●表示中' : ''}</span><button class="fb" onclick="flyLake('${p.code}','${escQ(n)}')">表示</button></div>`;
+      }).join('')
     : '<h3>湖沼</h3><p class="empty">大きな湖沼はありません（0.05km²未満は除く）。</p>';
+  const selNote = sel ? `<div class="water-sel-note">選択中：${esc(sel.lake ? '湖沼 ' + sel.lake : (sel.river ? sel.sys + '／' + sel.river : sel.sys))} ●表示中</div>` : '';
   $('panel').innerHTML =
     `<h2>${esc(p.name)}</h2><div class="sub">${esc(p.pref)}</div>` +
     `<h3>基本情報</h3><table>${basicInfoRows(p)}</table>` +
@@ -955,7 +995,7 @@ function showTerrainPanel(p){
     `<tr><td class="k">水系数</td><td>${systems.length} 水系</td></tr>` +
     `<tr><td class="k">河川名数</td><td>${waterCounts(p.code).rivers} 名（延べ）</td></tr></table>` +
     `<div class="sub" style="margin-top:4px">※自治体内を流れる・面する一級・二級河川のみ（普通河川は含まない）。河川名数は水系ごとの河川名リストの延べ件数で、同一名が複数水系に現れる場合は水系ごとに数える。</div>` +
-    `<h3>水系（${systems.length}）</h3>${wsHtml}` + lakeHtml +
+    selNote + `<h3>水系（${systems.length}）</h3>${wsHtml}` + lakeHtml +
     `<p class="empty" style="margin-top:10px">出典: 国土数値情報 河川データ（W05、一級・二級河川）・湖沼データ（W09、湖ごとに1ポリゴンの全国版）をもとに市区町村ポリゴンとの交差で算出。水系名は同一水系コード内で最長の河川名を採用。</p>`;
 }
 function showLandusePanel(p, part){
@@ -1431,47 +1471,203 @@ function showTerrain65Panel(p){
     `<h3>基本情報</h3><table>${basicInfoRows(p)}</table>`;
   if(!d){ h+='<p class="empty">この自治体のデータがありません。</p>'; $('panel').innerHTML=h; return; }
   const ep=d[0],lf=d[1],tk=d[2],sn=d[3],qh=d[4],vo=d[5];
-  if(ep){
-    h+=t65Bars('標高帯別人口割合（2020年国勢調査メッシュ人口）',
-      ['〜10m','10〜50m','50〜100m','100〜300m','300〜500m','500〜1000m','1000m〜'],ep.bands,
-      ['#1f7fc1','#a6d854','#d9e021','#f6d743','#fdae61','#f46d43','#ffffff']);
-    h+=`<table><tr><td class="k">標高100m以上に住む割合</td><td>${ep.p100}%</td></tr>`+
-      `<tr><td class="k">標高500m以上／1000m以上</td><td>${ep.p500}% ／ ${ep.p1000}%</td></tr>`+
-      `<tr><td class="k">傾斜地居住率（平均傾斜8°以上／15°以上）</td><td>${ep.s8}% ／ ${ep.s15}%</td></tr>`+
-      `<tr><td class="k">メッシュ人口（按分合計）</td><td>${fmt(ep.pop_mesh)} 人</td></tr></table>`+
-      '<div class="sub">1kmメッシュの平均標高（G04-a、2009年時点DEM）で分類。メッシュ人口は自治体交差面積で按分するため、国勢調査の自治体人口とは一致しない場合がある</div>';
-  }
-  if(lf){
-    h+=t65Bars('地形分類の面積割合',['山地','丘陵地','台地・段丘','低地','火山地','その他'],lf.shares,
-      ['#2e8b57','#a6d854','#f6d743','#41b6c4','#d95f4b','#8a8a8a']);
-    h+=`<div class="sub">被覆率 ${lf.cov}%（分母は地形分類ポリゴン交差面積）。国土調査20万分の1土地分類基本調査（昭和40〜50年代調査）の地形区分大区分で、台地段丘・ローム台地等を「台地・段丘」に集約。低地には扇状地性・三角州性低地や谷底平野を含む</div>`;
-  }
+  h+=`<button class="graph-link-btn" type="button" onclick="setMode('elevgraph')">標高帯別人口・地形分類の面積のグラフ（標高グラフ）</button>`;
   h+=`<h3>特定植物群落 <span class="dtag t2">2次</span></h3><table>`+
     `<tr><td class="k">件数（第2回基礎調査・1978年度）</td><td>${tk.count} 件</td></tr>`+
     `<tr><td class="k">ポリゴン交差面積</td><td>${fmt(tk.area_ha)} ha</td></tr></table>`+
-    '<div class="sub">環境省自然環境保全基礎調査の特定植物群落。分割ポリゴン・多数点は対象番号で一意化し、重心・点が自治体内にあるものを数えた。秘区分は原典で非公表のため含まれない。0件は選定なし</div>';
+    '<div class="sub">環境省自然環境保全基礎調査の特定植物群落。分割ポリゴン・多数点は対象番号で一意化し、重心・点が自治体内にあるものを数えた。秘区分は原典で非公表のため含まれない。0件は選定なし。今後、植生自然度等の植生指標と合わせて表示する予定で、今回はここに残している</div>';
   h+='<p class="empty" style="margin-top:10px">出典・時点は指標ごとに異なる（居住地形2020年×2009年DEM／地形分類・特定植物群落は昭和40〜50年代）。詳細は「データについて」を参照。</p>';
   $('panel').innerHTML=h;
 }
 $('terrain65Metric').addEventListener('change', () => { if (mode === 'terrain65'){ updateTerrain65(); if (lastProps) showTerrain65Panel(lastProps); } });
 
+// ---------- 標高グラフ（2026-12-19新設: 標高・地形詳細のグラフを集約） ----------
+let elevGraphTarget = null; // {kind:'muni'|'pref', code}
+function egBars(labels, values, colors, fmtV){
+  const lw = Math.min(215, Math.max(76, Math.max(...labels.map(x => x.length)) * 13));
+  return labels.map((lb, i) => {
+    const v = values[i];
+    return `<div class="bar-row"><span class="bl" style="width:${lw}px">${esc(lb)}</span><span class="bt"><span class="bf" style="width:${v == null ? 0 : Math.max(0, Math.min(100, v))}%;background:${colors[i]}"></span></span><span class="bv" style="width:90px">${v == null ? 'データなし' : fmtV(v)}</span></div>`;
+  }).join('');
+}
+function egSlopeColor(bin){
+  // 0度=緑 → 15度=黄 → 30度以上=赤（6区分の色並びに合わせた連続色）
+  const stops = [[0, '#a6d854'], [8, '#e5e06a'], [15, '#fee08b'], [20, '#fdae61'], [30, '#d73027']];
+  const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  for (let i = 0; i < stops.length - 1; i++){
+    const [a, ca] = stops[i], [b, cb] = stops[i + 1];
+    if (bin <= b){
+      const t = (bin - a) / (b - a), A = hex(ca), B = hex(cb);
+      return '#' + A.map((v, k) => Math.round(v + (B[k] - v) * t).toString(16).padStart(2, '0')).join('');
+    }
+  }
+  return '#d73027';
+}
+function egPrefList(){
+  const seen = new Map();
+  for (const f of GJ.features){
+    const pc = f.properties.code.slice(0, 2);
+    if (!seen.has(pc)) seen.set(pc, f.properties.pref);
+  }
+  return [...seen.entries()];
+}
+function egAggregatePref(pc){
+  // 標高帯人口: メッシュ人口で重み付け / 地形分類: 面積×被覆率で重み付け（被覆率20%未満は除外）
+  let pop = 0; const bands = [0,0,0,0,0,0,0]; const epw = { p100: 0, p500: 0, p1000: 0, s8: 0, s15: 0 };
+  let lfDen = 0; const lfShares = [0,0,0,0,0,0]; let lfExcluded = 0, lfCovNum = 0;
+  for (const f of GJ.features){
+    if (f.properties.code.slice(0, 2) !== pc) continue;
+    const d = (window.TERRAIN65 || {})[f.properties.code];
+    if (!d) continue;
+    const ep = d[0], lf = d[1], area = f.properties.area || 0;
+    if (ep && ep.pop_mesh){
+      pop += ep.pop_mesh;
+      ep.bands.forEach((v, i) => bands[i] += v * ep.pop_mesh);
+      for (const k of Object.keys(epw)) epw[k] += (ep[k] || 0) * ep.pop_mesh;
+    }
+    if (lf){
+      if (lf.cov < 20){ lfExcluded++; }
+      else {
+        const w = area * lf.cov / 100;
+        lfDen += w; lfCovNum += lf.cov * area;
+        lf.shares.forEach((v, i) => lfShares[i] += v * w);
+      }
+    }
+  }
+  const r1 = v => Math.round(v * 10) / 10;
+  return {
+    ep: pop ? { bands: bands.map(v => r1(v / pop)), pop_mesh: Math.round(pop),
+      p100: r1(epw.p100 / pop), p500: r1(epw.p500 / pop), p1000: r1(epw.p1000 / pop),
+      s8: r1(epw.s8 / pop), s15: r1(epw.s15 / pop) } : null,
+    lf: lfDen ? { shares: lfShares.map(v => r1(v / lfDen)), cov: null, excluded: lfExcluded } : null,
+  };
+}
+function renderElevGraph(){
+  const gv = $('graphView');
+  if (!gv) return;
+  if (typeof window.SLOPE1DEG === 'undefined' || typeof window.TERRAIN65 === 'undefined'){
+    gv.innerHTML = '<p class="gnote">データを読み込んでいます…</p>';
+    return;
+  }
+  if (!elevGraphTarget){
+    if (lastProps && lastProps.code && lastProps.code.length === 5) elevGraphTarget = { kind: 'muni', code: lastProps.code };
+    else if (lastProps && lastProps.code && lastProps.code.length === 2) elevGraphTarget = { kind: 'pref', code: lastProps.code };
+    else elevGraphTarget = { kind: 'pref', code: '13' };
+  }
+  const t = elevGraphTarget;
+  const pc = t.kind === 'pref' ? t.code : t.code.slice(0, 2);
+  const prefs = egPrefList();
+  const prefName = (prefs.find(([c]) => c === pc) || [])[1] || pc;
+  const muniFeat = t.kind === 'muni' ? GJ.features.find(f => f.properties.code === t.code) : null;
+  const targetName = t.kind === 'pref' ? prefName : (prefName + ' ' + (muniFeat ? muniFeat.properties.name : t.code));
+  const slopeMode = $('slopeGraphMode') ? $('slopeGraphMode').value : 'six';
+  const bins = (t.kind === 'muni' ? window.SLOPE1DEG.muni[t.code] : window.SLOPE1DEG.pref[t.code]) || null;
+  const sum = (a, i, j) => a.slice(i, j).reduce((x, y) => x + y, 0);
+  const r2 = v => Math.round(v * 100) / 100;
+  let h = `<h2 style="margin:0 0 2px;font-size:18px">標高グラフ</h2>` +
+    `<div class="sub" style="color:#9db4d0;font-size:13px;margin-bottom:8px">対象：${esc(targetName)}${t.kind === 'pref' ? '（都道府県集計）' : ''}</div>` +
+    `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">` +
+    `<label>都道府県 <select id="egPref">${prefs.map(([c, n]) => `<option value="${c}"${c === pc ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` +
+    `<label>市区町村 <select id="egMuni"><option value="">（県全体）</option>` +
+    GJ.features.filter(f => f.properties.code.slice(0, 2) === pc)
+      .map(f => `<option value="${f.properties.code}"${t.kind === 'muni' && f.properties.code === t.code ? ' selected' : ''}>${esc(f.properties.name)}</option>`).join('') +
+    `</select></label></div>` +
+    `<p class="gnote">傾斜区分・平坦地率／急傾斜地率は標高小タブから、標高帯別人口・地形分類の面積は地形詳細小タブから移行したグラフ。定義・出典・時点は各グラフの注記参照。</p>`;
+  // 傾斜区分
+  h += `<div class="gh">傾斜区分ごとの面積割合 <span class="dtag t2">2次</span></div>` +
+    `<div class="slope-toggle" style="margin:6px 0"><button type="button" data-slope-mode="six" class="${slopeMode === 'six' ? 'gact' : ''}">現在の6区分</button><button type="button" data-slope-mode="one" class="${slopeMode === 'one' ? 'gact' : ''}">1度ごとの詳細区分</button></div>`;
+  if (!bins){
+    h += '<p class="gnote">この対象の傾斜データがありません（データなし。0では埋めていません）。</p>';
+  } else if (slopeMode === 'six'){
+    const six = [sum(bins, 0, 3), sum(bins, 3, 8), sum(bins, 8, 15), sum(bins, 15, 20), sum(bins, 20, 30), sum(bins, 30, 39)].map(r2);
+    h += egBars(['〜3°', '3〜8°', '8〜15°', '15〜20°', '20〜30°', '30°〜'], six,
+      ['#a6d854', '#e5e06a', '#fee08b', '#fdae61', '#f46d43', '#d73027'], v => v + '%');
+  } else {
+    const labels = bins.map((_, i) => i + '〜' + (i + 1) + '°');
+    h += egBars(labels, bins, bins.map((_, i) => egSlopeColor(i)), v => v + '%');
+  }
+  h += `<p class="gnote">出典：国土数値情報 標高・傾斜度3次メッシュ（G04-a、2011年度版、原典DEM 2009年時点）。1kmメッシュの平均傾斜角度で分類し、メッシュ矩形と2020年自治体境界の交差面積（EPSG:6933等積投影）で加重した面積割合。分母は有効メッシュとの交差面積。1度刻みは既存6区分集計からは復元できないため原メッシュから同一方式で再集計した（6区分へ合算すると既存集計と最大0.06ポイント差＝丸め範囲）。都道府県値は自治体ビン面積の合計から再計算。</p>`;
+  // 平坦地率・急傾斜地率
+  h += `<div class="gh">平坦地率・急傾斜地率 <span class="dtag t2">2次</span></div>`;
+  if (bins){
+    const flat3 = r2(sum(bins, 0, 3)), flat8 = r2(sum(bins, 0, 8));
+    const steep15 = r2(sum(bins, 15, 39)), steep30 = r2(sum(bins, 30, 39));
+    h += egBars(['平坦地率（傾斜≤3°）', '平坦地率（傾斜≤8°）', '急傾斜地率（傾斜15°以上）', '傾斜30°以上の割合'],
+      [flat3, flat8, steep15, steep30], ['#35a852', '#6fce7e', '#f46d43', '#d73027'], v => v + '%') +
+      `<p class="gnote">傾斜区分の面積割合の合計（G04-a 2011年度版、メッシュの平均傾斜角度で分類）。平坦地率は土地利用由来の可住地率とは別の、地形そのものの平坦さ。</p>`;
+  } else {
+    h += '<p class="gnote">データがありません。</p>';
+  }
+  // 標高帯別人口・地形分類
+  let ep = null, lf = null, lfNote = '';
+  if (t.kind === 'muni'){
+    const d = (window.TERRAIN65 || {})[t.code];
+    if (d){ ep = d[0]; lf = (d[1] && d[1].cov >= 20) ? d[1] : null;
+      if (d[1] && d[1].cov < 20) lfNote = `被覆率 ${d[1].cov}%（20%未満のためデータなし。0では埋めていません）`;
+      else if (d[1]) lfNote = `被覆率 ${d[1].cov}%（分母は地形分類ポリゴン交差面積）`;
+    }
+  } else {
+    const agg = egAggregatePref(pc);
+    ep = agg.ep; lf = agg.lf;
+    lfNote = '都道府県値は面積×被覆率で重み付けした近似値（被覆率20%未満の自治体' + (agg.lf ? agg.lf.excluded : 0) + '件を分子・分母とも除外）';
+  }
+  h += `<div class="gh">標高帯別人口割合（2020年国勢調査メッシュ人口） <span class="dtag t2">2次</span></div>`;
+  if (ep){
+    h += egBars(['〜10m', '10〜50m', '50〜100m', '100〜300m', '300〜500m', '500〜1000m', '1000m〜'], ep.bands,
+      ['#1f7fc1', '#a6d854', '#d9e021', '#f6d743', '#fdae61', '#f46d43', '#ffffff'], v => v + '%') +
+      `<table class="gt"><tr><td>標高100m以上に住む割合</td><td>${ep.p100}%</td></tr>` +
+      `<tr><td>標高500m以上／1000m以上</td><td>${ep.p500}% ／ ${ep.p1000}%</td></tr>` +
+      `<tr><td>傾斜地居住率（平均傾斜8°以上／15°以上）</td><td>${ep.s8}% ／ ${ep.s15}%</td></tr>` +
+      `<tr><td>メッシュ人口（按分合計）</td><td>${fmt(ep.pop_mesh)} 人</td></tr></table>`;
+  } else {
+    h += '<p class="gnote">この対象の標高帯別人口データがありません（データなし）。</p>';
+  }
+  h += `<p class="gnote">2020年国勢調査の1kmメッシュ人口を、メッシュ平均標高（G04-a、2009年時点DEM）で分類。時点が約11年ずれる。メッシュ人口は自治体交差面積で按分するため、国勢調査の自治体人口とは一致しない場合がある。個々の住居の標高・傾斜ではない。${t.kind === 'pref' ? '都道府県値はメッシュ人口で重み付けした近似値。' : ''}</p>`;
+  h += `<div class="gh">地形分類の面積割合 <span class="dtag t2">2次</span></div>`;
+  if (lf){
+    h += egBars(['山地', '丘陵地', '台地・段丘', '低地', '火山地', 'その他'], lf.shares,
+      ['#2e8b57', '#a6d854', '#f6d743', '#41b6c4', '#d95f4b', '#8a8a8a'], v => v + '%');
+  } else {
+    h += '<p class="gnote">この対象の地形分類データがありません（データなし）。</p>';
+  }
+  h += `<p class="gnote">${esc(lfNote)}。国土調査20万分の1土地分類基本調査（昭和40〜50年代調査）の地形区分大区分で、台地段丘・ローム台地等を「台地・段丘」に集約。低地には扇状地性・三角州性低地や谷底平野を含む。調査時点が古く現況と異なる場合がある。</p>`;
+  gv.innerHTML = h;
+  gv.querySelectorAll('[data-slope-mode]').forEach(b => b.addEventListener('click', () => {
+    if ($('slopeGraphMode')) $('slopeGraphMode').value = b.dataset.slopeMode;
+    renderElevGraph();
+  }));
+  const prefSel = gv.querySelector('#egPref'), muniSel = gv.querySelector('#egMuni');
+  if (prefSel) prefSel.addEventListener('change', () => { elevGraphTarget = { kind: 'pref', code: prefSel.value }; renderElevGraph(); });
+  if (muniSel) muniSel.addEventListener('change', () => {
+    if (!muniSel.value){ elevGraphTarget = { kind: 'pref', code: pc }; }
+    else {
+      elevGraphTarget = { kind: 'muni', code: muniSel.value };
+      const f = GJ.features.find(x => x.properties.code === muniSel.value);
+      if (f && unitMode !== 'pref'){ lastProps = f.properties; showElevPanel(f.properties); }
+    }
+    renderElevGraph();
+  });
+}
+$('slopeGraphMode').addEventListener('change', () => { if (mode === 'elevgraph') renderElevGraph(); });
+
 // ---------- ビュー切替（大タブ／小タブ） ----------
 const TERRAIN_LAYERS = ['shade','basins','basin-hl','rivers','river-hl','lakes','lake-hl','fault-lines'];
-const VIEW_MAJOR = { water:'nature', elev:'nature', cons:'nature', climate:'nature', geo:'nature', terrain65:'nature', use:'landuse', did:'landuse', koji:'landprice', chosa:'landprice' };
-const VIEW_HASH = { water:'nature-water', elev:'nature-elev', cons:'nature-conservation', climate:'nature-climate', geo:'nature-geology', terrain65:'nature-terrain65' };
-const HASH_VIEW = { 'nature-water':'water', 'nature-elev':'elev', 'nature-conservation':'cons', 'nature-climate':'climate', 'nature-geology':'geo', 'nature-terrain65':'terrain65', 'region-conservation':'cons', terrain:'water' };
+const VIEW_MAJOR = { water:'nature', elev:'nature', elevgraph:'nature', cons:'nature', climate:'nature', geo:'nature', terrain65:'nature', use:'landuse', did:'landuse', koji:'landprice', chosa:'landprice' };
+const VIEW_HASH = { water:'nature-water', elev:'nature-elev', elevgraph:'nature-elevgraph', cons:'nature-conservation', climate:'nature-climate', geo:'nature-geology', terrain65:'nature-terrain65' };
+const HASH_VIEW = { 'nature-water':'water', 'nature-elev':'elev', 'nature-elevgraph':'elevgraph', 'nature-conservation':'cons', 'nature-climate':'climate', 'nature-geology':'geo', 'nature-terrain65':'terrain65', 'region-conservation':'cons', terrain:'water' };
 let mode = 'water';
 let pendingMode = null;
 let panelTouched = false;
 let lastProps = null;
 const PANEL_PLACEHOLDER = {
   water: '地図上の自治体をクリックすると、ここに基本情報と、その自治体内を流れる・面する水系の一覧が表示されます。',
-  elev: '地図上の自治体をクリックすると、ここに基本情報と、標高・傾斜の集計（平均標高、傾斜区分ごとの面積割合、可住地面積など）が表示されます。',
+  elev: '地図上の自治体をクリックすると、ここに基本情報と、標高・傾斜の集計（平均標高、可住地面積など）が表示されます。傾斜区分のグラフは小タブ「標高グラフ」にあります。',
   cons: '地図上の自治体をクリックすると、ここに基本情報と、保護保全（自然公園地域・自然保全地域・鳥獣保護区）の被覆状況が表示されます。',
   climate: '地図上の自治体をクリックすると、ここに基本情報と、気候の平年値（年平均気温・年降水量・年日照時間・年最深積雪）と月別グラフが表示されます。',
   geo: '地図上の自治体をクリックすると、ここに基本情報と、地質・土壌の面積割合の構成比が表示されます。',
   quake: '地図上の自治体をクリックすると、ここに基本情報と、30年震度6弱以上確率（推定）と最寄り活断層までの距離が表示されます。',
-  terrain65: '地図上の自治体をクリックすると、ここに基本情報と、標高帯別人口・地形分類・特定植物群落の内訳が表示されます。',
+  terrain65: '地図上の自治体をクリックすると、ここに基本情報と、特定植物群落の内訳が表示されます。標高帯別人口・地形分類のグラフは小タブ「標高グラフ」にあります。',
+  elevgraph: 'グラフの対象はグラフ内のセレクトで選べます。地図で自治体を選んでから開くと、その自治体が対象になります。',
   use: '地図上の自治体をクリックすると、ここに基本情報と、土地利用の用途構成・指標が表示されます。',
   did: '地図上の自治体をクリックすると、ここに基本情報と、DID（人口集中地区）の内訳が表示されます。',
   koji: '地図上の自治体をクリックすると、ここに地価公示の集計と地点一覧が表示されます。ズーム10以上にすると個々の地点が表示され、地点をクリックすると詳細が出ます。',
@@ -1479,7 +1675,7 @@ const PANEL_PLACEHOLDER = {
 };
 function showPanelFor(p){
   if (mode === 'water') showTerrainPanel(p);
-  else if (mode === 'elev') showElevPanel(p);
+  else if (mode === 'elev' || mode === 'elevgraph') showElevPanel(p);
   else if (mode === 'cons') showConsPanel(p);
   else if (mode === 'climate') showClimatePanel(p);
   else if (mode === 'geo') showGeoPanel(p);
@@ -1511,12 +1707,16 @@ function rebuildLuMetricOptions(){
 function setMode(m){
   if (!VIEW_MAJOR[m]) m = 'water';
   mode = m;
-  if (unitMode === 'pref' && !['water','elev','cons','climate','geo','terrain65'].includes(m)) restoreUnit();
+  if (unitMode === 'pref' && !['water','elev','elevgraph','cons','climate','geo','terrain65'].includes(m)) restoreUnit();
   document.querySelectorAll('#tabs a[data-major]').forEach(a => a.classList.toggle('active', a.dataset.major === VIEW_MAJOR[m]));
   document.querySelectorAll('#subtabs [data-subgroup]').forEach(g => g.style.display = g.dataset.subgroup === VIEW_MAJOR[m] ? '' : 'none');
   document.querySelectorAll('#subtabs a[data-view]').forEach(a => a.classList.toggle('active', a.dataset.view === m));
   $('ctlWater').style.display = m === 'water' ? '' : 'none';
   $('ctlElev').style.display = m === 'elev' ? '' : 'none';
+  $('ctlElevGraph').style.display = m === 'elevgraph' ? '' : 'none';
+  $('map').style.display = m === 'elevgraph' ? 'none' : '';
+  $('graphView').style.display = m === 'elevgraph' ? 'block' : 'none';
+  if (m !== 'elevgraph' && map.resize) setTimeout(() => map.resize(), 60);
   $('ctlCons').style.display = m === 'cons' ? '' : 'none';
   $('ctlClimate').style.display = m === 'climate' ? '' : 'none';
   $('ctlGeo').style.display = m === 'geo' ? '' : 'none';
@@ -1532,7 +1732,7 @@ function setMode(m){
   else if (!lastProps && !panelTouched) $('panel').innerHTML = `<div class="empty">${PANEL_PLACEHOLDER[m]}</div>`;
   if (!map.isStyleLoaded()){ pendingMode = m; return; }
   pendingMode = null;
-  const ensure = m === 'water' ? ensureWater() : (m === 'use' || m === 'did') ? ensureLanduse() : (m === 'koji' || m === 'chosa') ? ensureLpYear(lpYear, false) : m === 'elev' ? ensureElevCluster() : m === 'cons' ? loadData('conservation') : m === 'climate' ? loadData('climate') : m === 'geo' ? Promise.all([loadData('geology'), loadData('soil')]) : m === 'quake' ? loadData('quake') : m === 'terrain65' ? loadData('terrain65') : Promise.resolve();
+  const ensure = m === 'water' ? ensureWater() : (m === 'use' || m === 'did') ? ensureLanduse() : (m === 'koji' || m === 'chosa') ? ensureLpYear(lpYear, false) : m === 'elev' ? ensureElevCluster() : m === 'cons' ? loadData('conservation') : m === 'climate' ? loadData('climate') : m === 'geo' ? Promise.all([loadData('geology'), loadData('soil')]) : m === 'quake' ? loadData('quake') : m === 'terrain65' ? loadData('terrain65') : m === 'elevgraph' ? Promise.all([loadData('slope1deg'), loadData('terrain65')]) : Promise.resolve();
   if (!dataReadyFor(m)) $('msg').textContent = 'データを読み込んでいます…';
   ensure.then(() => {
     if (mode !== m) return;
@@ -1551,7 +1751,7 @@ function applyModeToMap(m){
   setVis('gsi', 'none');
   setVis('points', isLp ? 'visible' : 'none');
   if (m === 'water'){
-    map.setTerrain(null);
+    if ($('showTerrainWater').checked) applyTerrain(); else map.setTerrain(null);
     // 水系ビューは平面ビュー：標高ビューから持ち越された傾きだけを、この切替時に限り真上へ戻す
     // （それ以外でカメラを動かさない。詳細は「水系ビューのカメラ」コメント参照）
     resetPitchOnWaterEntry();
@@ -1583,6 +1783,10 @@ function applyModeToMap(m){
     else if (m === 'geo') updateGeo();
     else if (m === 'quake') updateQuake();
     else updateTerrain65();
+  } else if (m === 'elevgraph'){
+    map.setTerrain(null);
+    renderElevGraph();
+    $('msg').textContent = '標高グラフ: 傾斜区分・平坦地率／急傾斜地率・標高帯別人口・地形分類';
   } else if (m === 'elev'){
     setVis('shade', 'visible');
     map.setPaintProperty('muni-line', 'line-opacity', 0.55);
@@ -1658,14 +1862,42 @@ map.on('click', 'muni-fill', e => {
   if (unitMode === 'pref'){ lastProps = p; map.setFilter('sel-line', ['==', ['get','code'], p.code]); showPrefPanel(p); return; }
   lastProps = p;
   map.setFilter('sel-line', ['==', ['get','code'], p.code]);
-  if (map.getLayer('river-hl')) map.setFilter('river-hl', ['==',['get','sys'],'__none__']);
-  if (map.getLayer('lake-hl')) map.setFilter('lake-hl', ['==',['get','name'],'__none__']);
-  if (map.getLayer('basin-hl')) map.setFilter('basin-hl', ['==',['get','sys'],'__none__']);
+  // 湖沼・河川・流域では、クリック地点の湖沼／河川も選択し右パネルに色付けする
+  let picked = null;
+  if (mode === 'water'){
+    const bbox = [[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]];
+    const layers = ['lakes', 'rivers'].filter(id => map.getLayer(id) && (!map.getLayoutProperty || map.getLayoutProperty(id, 'visibility') !== 'none'));
+    if (layers.length){
+      const feats = map.queryRenderedFeatures(bbox, { layers });
+      const lakeF = feats.find(f => f.layer.id === 'lakes');
+      const riverF = feats.find(f => f.layer.id === 'rivers');
+      if (lakeF) picked = { code: p.code, lake: lakeF.properties.name };
+      else if (riverF) picked = { code: p.code, sys: riverF.properties.sys, river: riverF.properties.name };
+    }
+  }
+  waterSel = picked;
+  if (picked && picked.lake){
+    ensureWaterLayerVisible('lake');
+    if (map.getLayer('lake-hl')) map.setFilter('lake-hl', ['==',['get','name'],picked.lake]);
+    if (map.getLayer('river-hl')) map.setFilter('river-hl', ['==',['get','sys'],'__none__']);
+    if (map.getLayer('basin-hl')) map.setFilter('basin-hl', ['==',['get','sys'],'__none__']);
+  } else if (picked){
+    ensureWaterLayerVisible('river');
+    if (map.getLayer('river-hl')) map.setFilter('river-hl', ['all',['==',['get','sys'],picked.sys],['==',['get','name'],picked.river]]);
+    if (map.getLayer('lake-hl')) map.setFilter('lake-hl', ['==',['get','name'],'__none__']);
+    $('showBasins').checked = true;
+    ensureBasins().then(() => { if (map.getLayer('basin-hl')) map.setFilter('basin-hl', ['==',['get','sys'],picked.sys]); });
+  } else {
+    if (map.getLayer('river-hl')) map.setFilter('river-hl', ['==',['get','sys'],'__none__']);
+    if (map.getLayer('lake-hl')) map.setFilter('lake-hl', ['==',['get','name'],'__none__']);
+    if (map.getLayer('basin-hl')) map.setFilter('basin-hl', ['==',['get','sys'],'__none__']);
+  }
   if ((mode === 'koji' || mode === 'chosa') && map.getLayer('points')){
     const under = map.queryRenderedFeatures(e.point, { layers: ['points'] });
     if (under.length) return;
   }
   showPanelFor(p);
+  if (waterSel) markWaterSel(true);
 });
 map.on('mouseenter', 'muni-fill', () => map.getCanvas().style.cursor = 'pointer');
 map.on('mouseleave', 'muni-fill', () => map.getCanvas().style.cursor = '');
@@ -1696,6 +1928,7 @@ function buildPrefData(){
 }
 function refreshAfterUnit(){
   if (mode === 'elev') updateElev();
+  else if (mode === 'elevgraph') renderElevGraph();
   else if (mode === 'water') updateWaterMetric();
   else if (mode === 'cons') updateCons();
   else if (mode === 'climate') updateClimate();
@@ -1913,17 +2146,14 @@ function showPrefPanel(p){
       `<tr><td class="k">最高標高</td><td>${fmt(e[1])} m</td></tr>` +
       `<tr><td class="k">最低標高</td><td>${e[2]} m</td></tr>` +
       `<tr><td class="k">平均傾斜角度</td><td>${e[3]}°</td></tr></table>`;
-    const labels = ['〜3°', '3〜8°', '8〜15°', '15〜20°', '20〜30°', '30°〜'];
-    const cols = ['#a6d854', '#e5e06a', '#fee08b', '#fdae61', '#f46d43', '#d73027'];
-    h += '<h3>傾斜区分ごとの面積割合</h3>';
-    for (let i = 0; i < 6; i++) h += `<div class="bar-row"><span class="bl">${labels[i]}</span><span class="bt"><span class="bf" style="width:${Math.max(0, Math.min(100, e[4 + i]))}%;background:${cols[i]}"></span></span><span class="bv">${e[4 + i]}%</span></div>`;
+    h += `<button class="graph-link-btn" type="button" onclick="setMode('elevgraph')">傾斜区分・平坦地率／急傾斜地率のグラフ（標高グラフ）</button>`;
     h += `<h3>土地の広さ</h3><table>` +
       `<tr><td class="k">可住地面積</td><td>${e[10]} km²（全体の ${e[11]}%）</td></tr>` +
       `<tr><td class="k">建物用地面積</td><td>${e[12]} km²</td></tr>` +
       `<tr><td class="k">DID面積（2020年）</td><td>${e[13]} km²</td></tr>` +
       `<tr><td class="k">DID人口（2020年）</td><td>${fmt(e[14])} 人</td></tr></table>` +
       elevSec2Html(e, p.code, true) +
-      '<p class="empty note" style="margin-top:10px">都道府県集計：平均標高・平均傾斜は自治体の公式面積による重み付き平均、その他は合計・再計算。低傾斜地の固まり・形の指標は都道府県集計がないため、市区町村表示でのみ利用できます。</p>';
+      '<p class="empty note" style="margin-top:10px">都道府県集計：平均標高・平均傾斜は自治体の公式面積による重み付き平均、その他は合計・再計算。傾斜区分のグラフは小タブ「標高グラフ」にあります。</p>';
   }
   $('panel').innerHTML = h;
 }
@@ -1992,75 +2222,7 @@ document.getElementById('docsOverlay').addEventListener('click', closeDocs);
 })();
 </script>
 
-<div id="elevTableOverlay" style="display:none">
-  <div id="elevTableBox">
-    <div id="elevTableHead"><b>低傾斜地の固まり・形（全1,896自治体）</b><span class="sub">列名をクリックすると並び替えできます</span><button id="elevTableClose" type="button">閉じる</button></div>
-    <div id="elevTableWrap"><table id="elevTable"></table></div>
-    <p class="sub" style="margin:8px 2px 0">※低傾斜地＝平均傾斜 ≤3°／≤8° の3次メッシュ（所属はメッシュ中心点の判定）。最大パッチ率（LPI）＝最大の固まりが低傾斜地全体に占める割合。形状＝最大パッチの Polsby-Popper 値（1に近いほど円に近い）。矩形比＝外接矩形の長辺÷短辺。割合が100%を超える自治体は、中心点判定と公式面積の差による近似誤差です。</p>
-  </div>
-</div>
-<style>
-#elevTableOverlay{position:fixed;inset:0;background:rgba(4,10,20,.82);z-index:1300}
-#elevTableBox{margin:4vh auto;width:min(1150px,95vw);max-height:92vh;background:#0d1626;border:1px solid #35507a;border-radius:10px;padding:14px;box-sizing:border-box;display:flex;flex-direction:column}
-#elevTableHead{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-#elevTableHead b{font-size:15px}
-#elevTableHead .sub{color:#9db8d2;font-size:12px}
-#elevTableClose{margin-left:auto;background:#1d3a5f;color:#e8eef7;border:1px solid #35507a;border-radius:6px;padding:5px 14px;cursor:pointer}
-#elevTableWrap{overflow:auto}
-#elevTable{border-collapse:collapse;font-size:12px;white-space:nowrap}
-#elevTable th,#elevTable td{border-bottom:1px solid #22364f;padding:4px 8px;text-align:right}
-#elevTable th{position:sticky;top:0;background:#132238;cursor:pointer;user-select:none}
-#elevTable td:first-child,#elevTable th:first-child,#elevTable td:nth-child(2),#elevTable th:nth-child(2){text-align:left}
-#elevTable tbody tr:hover{background:#16283f}
-</style>
-<script>
-(function(){
-  const COLS = [
-    ['自治体', f => f.properties.name, 's'], ['都道府県', f => f.properties.pref, 's'],
-    ['≤3°面積km²', (f, c) => c ? c[0] : null, 'n'], ['≤3°割合%', (f, c) => c ? c[1] : null, 'n'],
-    ['≤3°パッチ数', (f, c) => c ? c[2] : null, 'n'], ['≤3°最大パッチ率%', (f, c) => c ? c[3] : null, 'n'],
-    ['≤3°形状', (f, c) => c ? c[4] : null, 'n'], ['≤3°矩形比', (f, c) => c ? c[5] : null, 'n'],
-    ['≤8°面積km²', (f, c) => c ? c[6] : null, 'n'], ['≤8°割合%', (f, c) => c ? c[7] : null, 'n'],
-    ['≤8°パッチ数', (f, c) => c ? c[8] : null, 'n'], ['≤8°最大パッチ率%', (f, c) => c ? c[9] : null, 'n'],
-    ['≤8°形状', (f, c) => c ? c[10] : null, 'n'], ['≤8°矩形比', (f, c) => c ? c[11] : null, 'n']
-  ];
-  let sortIdx = 3, sortDir = -1, built = false;
-  function fmt(v, ci){
-    if (v == null) return '—';
-    if (ci <= 1) return v;
-    if (Number.isInteger(v)) return v.toLocaleString();
-    return v.toLocaleString(undefined, { maximumFractionDigits: 3 });
-  }
-  function build(){
-    const tbl = document.getElementById('elevTable');
-    const rows = GJ.features.map(f => ({ f, c: (window.ELEV_CLUSTER || {})[f.properties.code] || null }));
-    rows.sort((a, b) => {
-      const g = COLS[sortIdx][1];
-      const va = g(a.f, a.c), vb = g(b.f, b.c);
-      if (va == null && vb == null) return 0;
-      if (va == null) return 1;
-      if (vb == null) return -1;
-      const r = (typeof va === 'string') ? va.localeCompare(vb, 'ja') : va - vb;
-      return r * sortDir;
-    });
-    tbl.innerHTML = '<thead><tr>' + COLS.map((c, i) => `<th data-i="${i}">${c[0]}${i === sortIdx ? (sortDir < 0 ? ' ▼' : ' ▲') : ''}</th>`).join('') + '</tr></thead>' +
-      '<tbody>' + rows.map(({ f, c }) => '<tr>' + COLS.map((col, ci) => `<td>${fmt(col[1](f, c), ci)}</td>`).join('') + '</tr>').join('') + '</tbody>';
-    tbl.querySelectorAll('th').forEach(th => th.addEventListener('click', () => {
-      const i = parseInt(th.dataset.i, 10);
-      if (i === sortIdx) sortDir = -sortDir; else { sortIdx = i; sortDir = COLS[i][2] === 's' ? 1 : -1; }
-      build();
-    }));
-    built = true;
-  }
-  const ov = document.getElementById('elevTableOverlay');
-  document.getElementById('elevTableBtn').addEventListener('click', () => {
-    ensureElevCluster().then(() => { build(); ov.style.display = 'block'; })
-      .catch(err => { document.querySelector('#msg').textContent = err.message; });
-  });
-  document.getElementById('elevTableClose').addEventListener('click', () => { ov.style.display = 'none'; });
-  ov.addEventListener('click', e => { if (e.target === ov) ov.style.display = 'none'; });
-})();
-</script>
+<!-- 低傾斜地の固まり・形（表）は2026-12-19に画面から撤去。素材は work/terrain_hold_20261219/ に保持（別ページで実装予定） -->
 <script>
 /* GRAPHUI:BEGIN */
 /* グラフ・表表示モジュール（土地利用 / DID / 地価）。
@@ -3332,7 +3494,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="ui_common.js?v=20261219m"></script>
+<script src="ui_common.js?v=20261219u"></script>
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261217";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </body>
 </html>

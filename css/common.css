@@ -528,3 +528,134 @@ body.ctl-closed .maplibregl-ctrl-top-left{left:0!important}
   body #bar.geo-bar-tabs .geoBarCtl{order:4}
   body #bar.geo-bar-tabs #themeBtn{margin-left:0!important}
 }
+
+/* UI-FIX-20261219 BEGIN ui v1219u
+   保留修正: 大タブ切れ / 右タブ見切れ / 地図白黒 / 文節改行 / 左右重複 / 上部ボタン列
+   既存のスマホ(<=700px)規則は後段の @media で維持し、ここでは主に701px以上と共通部を扱う。 */
+
+/* --- 文節単位改行: 文字単位で割らない。禁則(line-break:strict)＋
+       長い語だけ overflow-wrap:break-word で救済する。anywhere は使わない --- */
+#panel,#graphPanel,#ctlPanel,#docsDrawer,#legend,#msg,.geoDoc,.note,.sub,.empty,
+#dtagBar,#geoMetricExplain,#bar{
+  word-break:normal;overflow-wrap:break-word;line-break:strict}
+#panel p,#panel li,#panel dd,#graphPanel p,#docsDrawer p,#docsDrawer li,#docsDrawer dd,
+#ctlPanel p,#legend,.geoDoc dd,#geoMetricExplain dd,#msg,.note{
+  overflow-wrap:break-word!important;word-break:normal}
+#tabs a,#midtabs a,#subtabs a,#panel td.k,#graphPanel td.k,#docsDrawer dt,
+#panel h2,#panel h3,#graphPanel h3,#docsDrawer h2,#docsDrawer h3,button,.dtag{
+  word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+
+/* --- 大・中・小タブ: 1行横スクロール（desktop含む）。14件でも折り返さず切れない。
+       少ない時は flex-grow で全幅に伸び、多い時だけスクロールする --- */
+@media (min-width:701px){
+  body #tabs,body #midtabs,body #subtabs{
+    display:flex!important;flex-wrap:nowrap!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    max-height:none!important;gap:4px!important;
+    scrollbar-width:thin;overscroll-behavior-x:contain}
+  body #tabs a{flex:1 0 auto!important;min-width:82px;padding:4px 6px!important;
+    white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+  body #midtabs a{flex:1 0 auto!important;min-width:120px;padding:3px 10px!important;
+    white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+  body #subtabs a{flex:1 0 auto!important;min-width:104px;padding:2px 10px!important;
+    white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+  body #subtabs>span{display:contents!important}
+  body #subtabs>span[style*="display:none"],body #subtabs>span[style*="display: none"]{display:none!important}
+  body #tabs a[style*="display:none"],body #tabs a[style*="display: none"],
+  body #midtabs a[style*="display:none"],body #midtabs a[style*="display: none"],
+  body #subtabs a[style*="display:none"],body #subtabs a[style*="display: none"]{display:none!important}
+  /* 上部ボタン列（テーマ・傾き・版表示）: タブ行の下に1行で収め、右端で切れない */
+  body #bar .geoBarCtl{
+    display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:6px;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    padding:4px 10px;scrollbar-width:thin;box-sizing:border-box;max-width:100%}
+  body #bar .geoBarCtl>*{flex:0 0 auto!important}
+  body #bar .geoBarCtl #themeBtn{margin-left:0!important}
+  #geoUiVer{flex:0 0 auto;white-space:nowrap}
+  #tiltCtl{flex:0 0 auto;white-space:nowrap}
+}
+
+/* --- 右タブ見切れ: 項目=左揃え / 結果=右揃え。列幅固定で表がパネル外へ出ない。
+       衝突する行は ui_common.js が .geo-stack-row を付け、項目と結果を別行にする --- */
+#panel,#graphPanel{overflow-x:hidden!important;box-sizing:border-box}
+#panel table,#graphPanel table{width:100%!important;max-width:100%;table-layout:fixed;border-collapse:collapse}
+#panel td,#panel th,#graphPanel td,#graphPanel th{
+  white-space:normal!important;overflow-wrap:break-word;vertical-align:top;box-sizing:border-box}
+#panel td.k,#graphPanel td.k{width:44%;text-align:left!important;white-space:normal!important}
+#panel td.k+td,#graphPanel td.k+td{text-align:right}
+#panel tr.grpHead td,#graphPanel tr.grpHead td,#panel td[colspan],#graphPanel td[colspan]{
+  text-align:left!important;width:auto}
+#panel tr.geo-stack-row,#graphPanel tr.geo-stack-row{display:block}
+#panel tr.geo-stack-row td,#graphPanel tr.geo-stack-row td{display:block;width:auto!important}
+#panel tr.geo-stack-row td.k,#graphPanel tr.geo-stack-row td.k{
+  text-align:left!important;padding-bottom:0;border-bottom:none!important}
+#panel tr.geo-stack-row td.k+td,#graphPanel tr.geo-stack-row td.k+td{
+  text-align:right;padding-left:2.2em;padding-top:1px}
+/* 絞り込みバー・ボタン列の右端切れ防止（rightpanel_ui.js 注入CSSより強く） */
+#panel .rpBar{box-sizing:border-box;max-width:100%}
+#panel .rpBar .rpRow{display:flex!important;flex-wrap:wrap!important;gap:4px;align-items:center;max-width:100%}
+#panel .rpSearch{flex:1 1 120px!important;min-width:0!important;box-sizing:border-box}
+#panel .rpCount{flex:0 0 auto;margin-left:auto;white-space:nowrap}
+#panel .rpBtn{flex:0 0 auto;white-space:nowrap}
+#panel .rpShareRow .rpShareLab{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+/* 左パネル内の検索・セレクトが右へはみ出さない */
+#ctlPanel{overflow-x:hidden!important}
+#ctlPanelBody>*{min-width:0;max-width:100%;box-sizing:border-box}
+#ctlPanelBody .selSearch{width:100%!important;max-width:100%;box-sizing:border-box}
+#ctlPanelBody select{width:100%;max-width:100%;box-sizing:border-box}
+
+/* --- 地図も白黒切替: タイルは両テーマで低彩度（白黒基調）、明暗だけ反転する。
+       塗り分け色の明度反転は ui_common.js の MapLibre/Leaflet 変換が担う --- */
+.leaflet-tile-pane{filter:grayscale(0.85) invert(0.92) hue-rotate(185deg) brightness(0.92) contrast(0.95)}
+html[data-theme="light"] .leaflet-tile-pane{filter:grayscale(0.85)!important}
+#map{background:#0b1220}
+html[data-theme="light"] #map{background:#eef3fa!important}
+html[data-theme="light"] .region-label-inner{color:#16233a!important}
+
+/* --- 「データについて」ジャンプ先ハイライト --- */
+#docsDrawer .geoDocsHit{
+  outline:2px solid #f39c12;outline-offset:2px;border-radius:4px;
+  background:rgba(243,156,18,.16);transition:background .4s}
+html[data-theme="light"] #docsDrawer .geoDocsHit{background:rgba(243,156,18,.22)}
+
+/* 方式セレクト本体はピッカーに置き換えるが、指標説明の追随判定のため
+   display:none にはせず視覚的にだけ隠す */
+.geoSchemeNativeHidden{position:absolute!important;opacity:0!important;width:1px!important;
+  height:1px!important;min-height:0!important;padding:0!important;margin:0!important;
+  pointer-events:none!important;border:0!important}
+/* --- 方式ピッカー（地域区分・左パネル）: 検索＋カテゴリ折りたたみ --- */
+.geoSchemePicker{width:100%;box-sizing:border-box}
+.geoSchemePicker .geoSchemeSearch{
+  width:100%;box-sizing:border-box;padding:5px 8px;margin:2px 0 6px;
+  background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:6px;font-size:13px}
+.geoSchemePicker details{border:1px solid #22385c;border-radius:6px;margin:0 0 4px;background:#101c30}
+.geoSchemePicker summary{
+  cursor:pointer;padding:5px 8px;font-size:12.5px;font-weight:bold;color:#cfe0f4;
+  list-style:none;word-break:keep-all}
+.geoSchemePicker summary::-webkit-details-marker{display:none}
+.geoSchemePicker summary .geoSchemeCount{color:#9db4d0;font-weight:normal;font-size:11px;margin-left:6px}
+.geoSchemePicker .geoSchemeList{display:flex;flex-direction:column;gap:2px;padding:2px 6px 6px;
+  max-height:240px;overflow-y:auto;overscroll-behavior:contain}
+.geoSchemePicker .geoSchemeBtn{
+  text-align:left;background:transparent;color:#d7e5f2;border:1px solid transparent;
+  border-radius:5px;padding:4px 8px;font-size:12.5px;cursor:pointer;min-height:28px;
+  word-break:keep-all;overflow-wrap:break-word}
+.geoSchemePicker .geoSchemeBtn:hover{background:#1b2f52}
+.geoSchemePicker .geoSchemeBtn.active{background:#35507a;color:#fff;font-weight:bold;border-color:#5b83b8}
+.geoSchemePicker .geoSchemeNone{font-size:12px;color:#9db4d0;padding:4px 8px}
+html[data-theme="light"] .geoSchemePicker .geoSchemeSearch{background:#fff;color:#16233a;border-color:#8fb4d6}
+html[data-theme="light"] .geoSchemePicker details{background:#f4f6fa;border-color:#b9c9de}
+html[data-theme="light"] .geoSchemePicker summary{color:#24405f}
+html[data-theme="light"] .geoSchemePicker summary .geoSchemeCount{color:#4a6484}
+html[data-theme="light"] .geoSchemePicker .geoSchemeBtn{color:#24405f}
+html[data-theme="light"] .geoSchemePicker .geoSchemeBtn:hover{background:#dbe7f5}
+html[data-theme="light"] .geoSchemePicker .geoSchemeBtn.active{background:#35507a;color:#fff}
+html[data-theme="light"] .geoSchemePicker .geoSchemeNone{color:#4a6484}
+@media (max-width:700px){
+  /* fixed配置の操作パネルは地図領域の上端に合わせる（タブ行への重なり防止） */
+  body #ctlPanel.geo-ctl-fixed{top:var(--geo-ctl-top,8px)!important}
+  .geoSchemePicker .geoSchemeBtn{min-height:40px;font-size:13px}
+  .geoSchemePicker .geoSchemeSearch{font-size:16px;min-height:44px}
+  .geoSchemePicker summary{padding:9px 8px}
+}
+/* UI-FIX-20261219 END */
