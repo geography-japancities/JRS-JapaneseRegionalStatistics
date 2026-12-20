@@ -1,4 +1,4 @@
-// 観光タブ強化 汎用ビューア（2026-12-17）
+// 観光タブ強化 汎用ビューア（2026-12-17、collect2000 v1220でJNTO市区町村別を追加）
 // 需要側（宿泊・入込・インバウンド）／資源側（国指定文化財・日本遺産・温泉・自然公園・祭り・水浴場・道の駅更新）／
 // 供給・受入側（旅館業・JNTO案内所・観光圏・DMO・スキー場未実施）。
 // データ本体 tourism_extra_data.js は追加データセットを開いたときだけ遅延読込する。
@@ -17,7 +17,7 @@ var VIEWS = {
   onsen:{mid:'resource', label:'温泉', ds:['onsen_pref','kokumin_hoyo_onsen_muni']},
   park:{mid:'resource', label:'自然公園・祭り・水浴場', ds:['natural_park_visitors_pref','natural_park_membership_muni','matsuri_unesco_muni','matsuri_folk_pref','suiyoku_national']},
   capacity:{mid:'supply', label:'宿泊容量', ds:['stay_mesh','ryokan_pref','ryokan_city']},
-  michi:{mid:'supply', label:'道の駅・案内所', ds:['michi_no_eki_muni','roadside_station','jnto_tic_pref']},
+  michi:{mid:'supply', label:'道の駅・案内所', ds:['michi_no_eki_muni','roadside_station','jnto_tic_pref','jnto_tic_muni']},
   designation:{mid:'resource', label:'景観・重伝建・国際会議観光都市', ds:['keikan_admin_muni','judenken_muni','kokusai_kaigi_muni','japan_heritage_muni']},
   dmo:{mid:'supply', label:'観光圏・DMO', ds:['kankoken_muni','dmo_muni','dmo_pref','ski_area']}
 };
@@ -35,7 +35,9 @@ function loadData(){
   dataPromise = new Promise(function(res,rej){
     var s=document.createElement('script');
     s.src='tourism_extra_data.js?v=20261217';
-    s.onload=res;
+    s.onload=function(){ var s2=document.createElement('script'); s2.src='tourism_collect2000_data.js?v=20261220';
+      s2.onload=function(){ if(window.TOURISM_COLLECT2000_DATA){ Object.keys(window.TOURISM_COLLECT2000_DATA).forEach(function(k){ window.TOURISM_EXTRA_DATA[k]=window.TOURISM_COLLECT2000_DATA[k]; }); } res(); };
+      s2.onerror=function(){ res(); }; document.head.appendChild(s2); };
     s.onerror=function(){ dataPromise=null; rej(new Error('データファイル tourism_extra_data.js が見つかりません。HTMLと同じフォルダに置いてください。')); };
     document.head.appendChild(s);
   });

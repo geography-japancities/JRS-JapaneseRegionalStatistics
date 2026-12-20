@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>サイト内検索｜地理データベース</title>
+<meta name="description" content="地理データベースの指標3,527件・用語集204語・全21ページの説明文を横断検索できます。">
+<script>/*2026-12-16 FOUC対策:描画前にテーマ確定*/try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="css/common.css?v=20261220l3">
+<link href="pagefind/pagefind-ui.css" rel="stylesheet">
+<style>
+body{margin:0;padding:16px;max-width:900px}
+h1{font-size:22px}
+a{color:#7db3e8}
+html[data-theme="light"] a{color:#1b5fae}
+.note{opacity:.8;font-size:13px;line-height:1.7}
+:root{
+  --pagefind-ui-scale:1;
+  --pagefind-ui-primary:#1b5fae;
+  --pagefind-ui-text:#16233a;
+  --pagefind-ui-background:#ffffff;
+  --pagefind-ui-border:#b9c9de;
+  --pagefind-ui-tag:#e6ecf5;
+  --pagefind-ui-border-width:1px;
+  --pagefind-ui-border-radius:8px;
+  --pagefind-ui-font:inherit;
+}
+html[data-theme="dark"]{
+  --pagefind-ui-primary:#7db3e8;
+  --pagefind-ui-text:#e8eef7;
+  --pagefind-ui-background:#12203a;
+  --pagefind-ui-border:#2a3d5c;
+  --pagefind-ui-tag:#1d2f45;
+}
+</style>
+</head>
+<body>
+<main id="geoMain">
+<p><a href="index.html">← ホームへ戻る</a></p>
+<h1>サイト内検索</h1>
+<p class="note">指標3,527件（比較カタログ収録分）・用語集204語・全21ページの説明文を横断検索できます。
+検索はPagefindによる静的索引で、入力した語句がサーバーへ送信されることはありません。
+平仮名の読みでも検索できます。指標の検索結果は分野別の一覧ページへ、用語は用語集へ、ページ案内は各ページへのリンクを含みます。
+<span style="opacity:.6">search v1220s2</span></p>
+<div id="search"></div>
+<p class="note"><a href="search/index.html">検索用索引の一覧（分野別指標・用語集・ページ案内）</a></p>
+</main>
+<script src="pagefind/pagefind-ui.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded', function () {
+  new PagefindUI({
+    element: '#search',
+    showSubResults: true,
+    showImages: false,
+    translations: {
+      placeholder: '指標名・用語・キーワードで検索',
+      clear_search: '消去',
+      load_more: 'さらに表示',
+      search_label: 'サイト内検索',
+      filters_label: '絞り込み',
+      zero_results: '「[SEARCH_TERM]」の検索結果はありません',
+      many_results: '「[SEARCH_TERM]」の検索結果 [COUNT] 件',
+      one_result: '「[SEARCH_TERM]」の検索結果 [COUNT] 件',
+      alt_search: '「[SEARCH_TERM]」の検索結果はありません。代わりに「[DIFFERENT_TERM]」の結果を表示します',
+      search_suggestion: '「[SEARCH_TERM]」の検索結果はありません。次の語句を試してください:',
+      searching: '「[SEARCH_TERM]」を検索中…'
+    }
+  });
+});
+</script>
+</body>
+</html>

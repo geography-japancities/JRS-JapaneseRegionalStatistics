@@ -18,7 +18,7 @@ function loadScript(src){ return new Promise(function(res,rej){ var s=document.c
 function loadData(){
   if(window.ENVIRONMENT_EXTRA_DATA) return Promise.resolve();
   if(dataPromise) return dataPromise;
-  dataPromise = loadScript('environment_extra_data.js?v=20261218').catch(function(e){ dataPromise=null; throw e; });
+  dataPromise = loadScript('environment_extra_data.js?v=20261218').then(function(){ return loadScript('environment_collect2000_data.js?v=20261220').then(function(){ if(window.ENVIRONMENT_COLLECT2000_DATA){ Object.keys(window.ENVIRONMENT_COLLECT2000_DATA).forEach(function(k){ window.ENVIRONMENT_EXTRA_DATA[k]=window.ENVIRONMENT_COLLECT2000_DATA[k]; }); } }).catch(function(){}); }).catch(function(e){ dataPromise=null; throw e; });
   return dataPromise;
 }
 function ensurePref(){ return window.PREF_GJ ? Promise.resolve() : loadScript('pref_geo.js'); }

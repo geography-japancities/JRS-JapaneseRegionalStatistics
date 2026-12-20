@@ -18,7 +18,7 @@
 #docsClose{position:absolute;top:12px;right:14px;background:none;border:none;color:#cfe3f5;font-size:20px;cursor:pointer}
 .dtag{display:inline-block;padding:0 6px;border-radius:3px;font-size:10.5px;font-weight:bold;margin:0 2px;vertical-align:1px;color:#fff;white-space:nowrap}
 .dtag.t1{background:#1f6fb2}
-.dtag.t2{background:#e4572e}
+.dtag.t2{background:#c2410c}
 #dtagCurrent{color:#ffd97a}
 #dtagCurrent .dtagDef{color:#9db4d0}
 body{display:flex;flex-direction:column}
@@ -432,10 +432,10 @@ body.ctl-closed .maplibregl-ctrl-top-left{left:0!important}
   body #themeBtn,#tiltCtl button,body #docsBtn,body #bar button{
     min-height:44px!important;max-height:44px!important;padding:4px 12px!important}
   #tiltCtl{display:inline-flex!important;gap:4px;align-items:center;white-space:nowrap}
-  body>#legend,body>#dtagBar{
+  body>#legend,body>#dtagBar,#geoMain>#legend,#geoMain>#dtagBar{
     display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;
     max-height:46px;padding:4px 8px!important;scrollbar-width:none;flex:none!important;box-sizing:border-box}
-  body>#legend::-webkit-scrollbar,body>#dtagBar::-webkit-scrollbar{display:none}
+  body>#legend::-webkit-scrollbar,body>#dtagBar::-webkit-scrollbar,#geoMain>#legend::-webkit-scrollbar,#geoMain>#dtagBar::-webkit-scrollbar{display:none}
   /* --- 地図領域を最大化 --- */
   body #main{position:relative!important;flex:1 1 auto!important;min-height:0!important;
     display:block!important;overflow:hidden!important}
@@ -508,25 +508,25 @@ body.ctl-closed .maplibregl-ctrl-top-left{left:0!important}
 @media (max-width:700px){
   /* タブが#bar内へ移動されるページ（地域区分・災害・エネルギー等）は
      バーを縦積みにして各タブ行を全幅の横スクロール行にする */
-  body #bar.geo-bar-tabs{
+  body #bar.geo-bar-tabs,body #bar:has(>#tabs){
     flex-direction:column!important;align-items:stretch!important;
     max-height:none!important;overflow:visible!important;padding:0!important;gap:0!important}
-  body #bar.geo-bar-tabs>*{width:100%!important;max-width:100vw;box-sizing:border-box}
+  body #bar.geo-bar-tabs>*,body #bar:has(>#tabs)>*{width:100%!important;max-width:100vw;box-sizing:border-box}
   body #tabs,body #midtabs,body #subtabs{width:100%!important;max-width:100vw;box-sizing:border-box}
 }
 @media (max-width:700px){
   body #map .leaflet-top.leaflet-left,body #map .maplibregl-ctrl-top-left{
     top:8px!important;right:8px!important;left:auto!important;bottom:auto!important;margin:0!important}
   body.ctl-closed #ctlPanelBody{display:none!important}
-  body #bar.geo-bar-tabs .geoBarCtl{
+  body #bar.geo-bar-tabs .geoBarCtl,body #bar:has(>#tabs) .geoBarCtl{
     display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;
     gap:6px;align-items:center;padding:4px 6px;scrollbar-width:none;width:100%!important;box-sizing:border-box}
-  body #bar.geo-bar-tabs .geoBarCtl::-webkit-scrollbar{display:none}
-  body #bar.geo-bar-tabs .geoBarCtl>*{flex:0 0 auto!important;width:auto!important}
+  body #bar.geo-bar-tabs .geoBarCtl::-webkit-scrollbar,body #bar:has(>#tabs) .geoBarCtl::-webkit-scrollbar{display:none}
+  body #bar.geo-bar-tabs .geoBarCtl>*,body #bar:has(>#tabs) .geoBarCtl>*{flex:0 0 auto!important;width:auto!important}
 }
 @media (max-width:700px){
-  body #bar.geo-bar-tabs .geoBarCtl{order:4}
-  body #bar.geo-bar-tabs #themeBtn{margin-left:0!important}
+  body #bar.geo-bar-tabs .geoBarCtl,body #bar:has(>#tabs) .geoBarCtl{order:4}
+  body #bar.geo-bar-tabs #themeBtn,body #bar:has(>#tabs) #themeBtn{margin-left:0!important}
 }
 
 /* UI-FIX-20261219 BEGIN ui v1219u
@@ -659,3 +659,33 @@ html[data-theme="light"] .geoSchemePicker .geoSchemeNone{color:#4a6484}
   .geoSchemePicker summary{padding:9px 8px}
 }
 /* UI-FIX-20261219 END */
+
+/* ===== 2026-12-20 P0共通UI修正 (ui v1220p0) ===== */
+#geoMain{display:flex;flex-direction:column;flex:1;min-height:0}
+.geoVisuallyHidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.maplibregl-ctrl-attrib a{text-decoration:underline}
+html[data-theme="light"] .dtag.t2{background:#c2410c}
+
+/* ===== 2026-12-20 CLS対策 (light v1220l3) =====
+   タブ類はJSで構築されるため、構築前から最終高さを確保して
+   地図本体が下へずれるレイアウトシフトを防ぐ。 */
+#tabs{min-height:50px}
+#midtabs{min-height:44px}
+#subtabs{min-height:38px}
+@media (max-width:720px){
+  #tabs{min-height:52px}
+  #midtabs{min-height:50px}
+  #subtabs{min-height:50px}
+}
+
+/* CLS対策: タブを内包する#barは最初から縦積みにし、JS再構成前後で
+   ヘッダー高さが変わらないようにする。 */
+body #bar:has(>#tabs){flex-direction:column;align-items:stretch}
+
+/* CLS対策: フォーカスバーと操作ボタン行の最終高さを先に確保する */
+#geoFocusBar{min-height:34px;box-sizing:border-box;order:5;flex:none}
+body #bar:has(>#tabs){min-height:168px}
+@media (max-width:720px){
+  #geoFocusBar{min-height:70px}
+  body #bar:has(>#tabs){min-height:204px}
+}

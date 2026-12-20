@@ -261,6 +261,7 @@
   });
   return data;
  }
+ window.__finSec2Reinject=function(tab,data){if(!SPECS[tab])return;if(tab==='furusato')injectFurusato(data);else injectGeneric(tab,data);};
  var origEnsure=ensureData;
  ensureData=function(tab){
   var p=origEnsure(tab);

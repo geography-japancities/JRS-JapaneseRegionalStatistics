@@ -6,11 +6,12 @@
 <style>/*critical:タブ左詰め・背景ちらつき防止*/html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}#tabs,#midtabs,#subtabs{display:grid;gap:4px}#tabs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}#midtabs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#subtabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}@media(max-width:700px){#tabs,#midtabs,#subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto}#tabs a,#midtabs a,#subtabs a{flex:0 0 auto;white-space:nowrap}}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>経済 | 地理データベース</title>
+<meta name="description" content="経済センサス等による事業所・従業者、産業、所得・雇用などの経済統計を市区町村単位で地図表示する地理データベース。">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261220">
+<link rel="stylesheet" href="css/common.css?v=20261220l3">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7;display:flex;flex-direction:column;height:100vh}
@@ -146,8 +147,10 @@ html,body{height:100dvh;overflow:hidden}
 <script src="geo_pref_scale.js?v=20261220"></script>
 </head>
 <body>
-<nav id="tabs"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html">環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html" class="active">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a><a href="index.html">ホーム</a><a href="compare.html">比較</a><a href="ai.html">AI</a></nav>
-<nav id="subtabs"><span data-subgroup="economy">
+<main id="geoMain">
+<h1 class="geoVisuallyHidden">経済｜地理データベース</h1>
+<nav id="tabs" aria-label="大タブ"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html">環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html" class="active">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a><a href="index.html">ホーム</a><a href="compare.html">比較</a><a href="ai.html">AI</a></nav>
+<nav id="subtabs" aria-label="小タブ"><span data-subgroup="economy">
 <a href="#economy-establishment" data-view="establishment" class="active">事業所単位</a>
 <a href="#economy-enterprise" data-view="enterprise">企業単位</a>
 <a href="#economy-commerce" data-view="commerce">商業</a>
@@ -172,7 +175,7 @@ html,body{height:100dvh;overflow:hidden}
 <div id="dtagBar"><span><span class="dtag t1">1次データ</span>公表値そのまま</span><span><span class="dtag t2">2次データ</span>サイト側計算（定義は指標名の横）</span><span id="dtagCurrent"></span></div>
 <div id="legend"></div>
 <div id="docsOverlay"></div>
-<aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><div class="ksj-source-block" style="border:1px solid #888;border-radius:6px;padding:8px 12px;margin:8px 0"><strong>国土数値情報の出典</strong><br>出典：国土交通省国土数値情報ダウンロードサイト（<a href="https://nlftp.mlit.go.jp/ksj/index.html" target="_blank" rel="noopener">https://nlftp.mlit.go.jp/ksj/index.html</a>）<br>本ページの集計・地図は「国土数値情報（各データ）」（国土交通省）（各データの個別ページURL）を加工して作成しています。使用データセット・使用版・使用許諾条件（非商用データを含む）の一覧は<a href="sources.html">出典一覧（国土数値情報）</a>にまとめています。非商用データは非商用目的のみの利用です。</div><p class="note">出典・定義・注意点をまとめています。</p>
+<aside id="docsDrawer" aria-label="データについて"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><div class="ksj-source-block" style="border:1px solid #888;border-radius:6px;padding:8px 12px;margin:8px 0"><strong>国土数値情報の出典</strong><br>出典：国土交通省国土数値情報ダウンロードサイト（<a href="https://nlftp.mlit.go.jp/ksj/index.html" target="_blank" rel="noopener">国土数値情報ダウンロードサイト</a>）<br>本ページの集計・地図は「国土数値情報（各データ）」（国土交通省）（各データの個別ページURL）を加工して作成しています。使用データセット・使用版・使用許諾条件（非商用データを含む）の一覧は<a href="sources.html">出典一覧（国土数値情報）</a>にまとめています。非商用データは非商用目的のみの利用です。</div><p class="note">出典・定義・注意点をまとめています。</p>
 
 <h3>出典</h3><dl>
 <dt>事業所・企業統計調査</dt><dd>総務省統計局。2001年・2006年本調査の産業大分類別・全事業所の市区町村表（e-Stat）。民営のみの集計はない。</dd>
@@ -235,7 +238,8 @@ html,body{height:100dvh;overflow:hidden}
 <p><span class="dtag t1">1次データ</span> 出典の公表値をそのまま用いたデータ（公表されている参考表・試算値を含む）。<span class="dtag t2">2次データ</span> 1次データをサイト側で計算・集計・再構成したデータ（割合・構成比・1人当たり・1事業所当たり・合併した旧自治体の合計・都道府県の市区町村合計・設備投資額の内訳合計など）。指標セレクトの選択肢に［1次］／［2次］を付記し、表示中の指標の定義を上部バーに示す。合併合計系列は、元の公表値が1次でも再構成値としては2次データである。</p>
 <h3>商業集積地区（商業小タブ・2021年のみ）</h3><dl><dt>出典</dt><dd>令和3年経済センサス‐活動調査「立地環境特性編」第2表（e-Stat statInfId=000040186981、2024-06-25公開、調査時点2021年6月1日）。市区町村計・都道府県計・全国計の公表値をそのまま収録した（1次データ。金額は百万円単位を億円に、売場面積は㎡を万㎡に換算する単位換算のみ）。</dd><dt>定義</dt><dd>商業集積地区は、主に都市計画法の商業地域・近隣商業地域であって商店街を形成している地区。一つの商店街は小売業・飲食店・サービス業の事業所が近接して30店舗以上集積しているものとし、概ね一つの商店街を一つの商業集積地区とする。集計対象は小売業・飲食サービス業・生活関連サービス業（リネンサプライ業・火葬・墓地管理業を除く）で、管理・補助的経済活動のみの事業所と格付不能は含まない。売場面積は法人組織の小売業のみ。</dd><dt>行なし・秘匿</dt><dd>原典に市区町村計の行がない市区町村（387件）は商店街が存在しないため商店街数等を0として表示する（地区が存在しないことの表示であり、市区町村全体の事業所数が0という意味ではない）。秘匿（x）は欠測とし0で埋めない。境界未定地域（13199、商店街3地区）は自治体ではないため地図には表示しない。</dd><dt>突合</dt><dd>全国計は商店街12,535地区・小売事業所259,039・飲食188,254・生活関連93,803。都道府県計の合計は商店街数・事業所数・従業者数が全国計と完全一致（売上は秘匿等により全国計より小売1百万円・飲食3百万円・生活関連1百万円小さい）。市区町村計（政令市の区計含む、市計・特別区部計を除く）の合計も商店街数・事業所数・従業者数が全国計と完全一致し、売上・売場面積は市区町村計の秘匿分だけ全国計より小さい（小売売上2,617百万円等）。市区町村を跨ぐ地区があるため原典注記では市区町村計と都道府県計が一致しない場合があるとされている。</dd><dt>2次指標</dt><dd>1商店街当たり事業所数＝（小売＋飲食＋生活関連の地区内事業所数）÷商店街数。商業集積地区内事業所に占める小売業割合＝小売事業所数÷3業種合計×100。いずれも2021年のみ。</dd></dl><h3>新規2次指標（2026-12-11追加）</h3><dl><dt>定義</dt><dd>各指標の分子・分母は指標選択時の定義表示（操作・凡例パネル）に明記した。事業所単位：付加価値率（付加価値額÷売上高試算値）、常用雇用者割合。企業単位：純付加価値率、設備投資率（対売上高）、常用雇用者割合。商業：商品回転率（年間商品販売額÷商品手持額）、小売業従業者構成比、小売業1事業所当たり売場面積。製造業：人件費率（現金給与／人件費等÷粗付加価値額等）。県民計算：就業者1人当たり県内総生産、雇用者報酬分配率（対県内純生産・要素費用）、県民所得対県内総生産比。市町村民計算：雇用者報酬対市町村民所得比、家計可処分所得率、企業所得対市町村民所得比。RESAS：付加価値率、労働分配率、移輸出入収支率、民間消費の地域内支出率。分子・分母のどちらかが欠測・秘匿の年は値を出さない。</dd></dl>
 </aside>
-<div id="main"><div id="map"></div><aside id="panel"><p class="note">自治体をクリックすると、選択中の小タブの全指標を表示します。</p></aside></div>
+<div id="geoFocusBar" class="gfPad" aria-label="フォーカス"></div>
+<div id="main"><div id="map"></div><aside id="panel" tabindex="0" aria-label="詳細パネル"><p class="note">自治体をクリックすると、選択中の小タブの全指標を表示します。</p></aside></div>
 <div id="graphMain">
 <div id="graphArea">
 <div id="graphChartWrap"><div id="chartCtl"><span style="font-size:12px;color:#9db4d0">グラフ形式</span><button class="viewBtn gTypeBtn active" data-gtype="line" type="button">折れ線</button><button class="viewBtn gTypeBtn" data-gtype="bar" type="button">棒グラフ</button></div>
@@ -1665,8 +1669,8 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="ui_common.js?v=20261220"></script>
-<script src="geo_focus.js?v=20261220"></script>
+<script src="ui_common.js?v=20261220l3"></script>
+<script src="geo_focus.js?v=20261220p0"></script>
 <script>/* focus v1220m: 母数連動 (色スケール母数・順位・凡例母数) */
 document.addEventListener('geo-focus-change',function(){
   try{
@@ -1681,5 +1685,6 @@ document.addEventListener('geo-focus-change',function(){
 </script>
 
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261220";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
+</main>
 </body>
 </html>

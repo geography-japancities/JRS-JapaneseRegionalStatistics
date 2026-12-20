@@ -755,7 +755,7 @@
       var bar = document.getElementById('bar');
       if (bar && !document.getElementById('geoUiVer')) {
         var ver = document.createElement('span');
-        ver.id = 'geoUiVer'; ver.textContent = 'ui v1219u';
+        ver.id = 'geoUiVer'; ver.textContent = 'ui v1220p0';
         ver.title = '共通UI版（大タブ横スクロール・右タブ見切れ・文節改行・選択保持）';
         ver.style.cssText = 'font-size:11px;opacity:.65;white-space:nowrap';
         bar.appendChild(ver);

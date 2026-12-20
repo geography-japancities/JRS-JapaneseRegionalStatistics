@@ -6,10 +6,11 @@
 <style>html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>地理データベース</title>
+<meta name="description" content="全国1,896市区町村・行政区を対象に、国土数値情報や政府統計などの公的データを自治体単位で集計し、地図・グラフ・表で比較できる地理データベース。">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="css/common.css?v=20261220">
+<link rel="stylesheet" href="css/common.css?v=20261220l3">
 <style>
   :root{
     --bg:#0b1220; --surface:#0e1a29; --surface2:#12253c; --border:#1e3a56;
@@ -51,6 +52,7 @@
   .card .t{font-size:15px;font-weight:bold;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .card .d{font-size:13px;color:var(--muted);line-height:1.7}
   .card .d a{color:var(--accent-text)}
+  .card>a{color:var(--accent-text);text-decoration:underline}
   .badge{display:inline-block;padding:2px 8px;border:1px solid var(--warn);border-radius:8px;
     font-size:11px;font-weight:bold;color:var(--warn)}
   .focus-box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px}
@@ -70,7 +72,7 @@
   .legend{margin-top:40px;background:var(--surface);border:1px solid var(--border);
     border-radius:8px;padding:16px;font-size:13px;line-height:1.9}
   .tag{display:inline-block;padding:0 6px;border-radius:8px;font-size:11px;font-weight:bold;color:#fff}
-  .tag1{background:#1f6fb2}.tag2{background:#e4572e}
+  .tag1{background:#1f6fb2}.tag2{background:#c2410c}
   footer{margin-top:32px;font-size:12px;color:var(--faint);line-height:1.8}
   footer a{color:var(--accent-text)}
 
@@ -133,6 +135,7 @@
 </style>
 </head>
 <body>
+<main id="geoMain">
 <div class="wrap">
   <div id="bar">
     <span class="version">home v1219i</span>
@@ -225,7 +228,7 @@
     <span class="tag tag2">2次データ</span> 1次データをサイト側で計算・集計・按分して算出したデータ（割合、密度、カバー率、平均値など。定義は各ページの「データについて」に明記）
   </div>
 
-  <footer>データ出典：国土交通省国土数値情報ダウンロードサイト（https://nlftp.mlit.go.jp/ksj/index.html）の各データを加工して作成。使用データセット・使用許諾条件（非商用データを含む）は<a href="sources.html">出典一覧（国土数値情報）</a>にまとめています。自治体境界は2020年時点の1,896市区町村。</footer>
+  <footer>データ出典：国土交通省国土数値情報ダウンロードサイト（https://nlftp.mlit.go.jp/ksj/index.html）の各データを加工して作成。使用データセット・使用許諾条件（非商用データを含む）は<a href="search.html">サイト内検索（指標・用語・ページ）</a>／<a href="sources.html">出典一覧（国土数値情報）</a>にまとめています。自治体境界は2020年時点の1,896市区町村。</footer>
 </div>
 <script>
 (function(){
@@ -344,8 +347,8 @@
   window.addEventListener('scroll',place,{passive:true});
 })();
 </script>
-<script src="ui_common.js?v=20261220"></script>
-<script src="geo_focus.js?v=20261220"></script>
+<script src="ui_common.js?v=20261220l3"></script>
+<script src="geo_focus.js?v=20261220p0"></script>
 <script>/* focus v1219f: ホーム入口同期 (Q12) */
 (function(){
   var sel=document.getElementById('prefSelect'), saved=document.getElementById('prefSaved');
@@ -363,5 +366,6 @@
   reflect();
 })();
 </script>
+</main>
 </body>
 </html>

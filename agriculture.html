@@ -6,11 +6,12 @@
 <style>/*critical:タブ左詰め・背景ちらつき防止*/html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}#tabs,#midtabs,#subtabs{display:grid;gap:4px}#tabs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}#midtabs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#subtabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}@media(max-width:700px){#tabs,#midtabs,#subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto}#tabs a,#midtabs a,#subtabs a{flex:0 0 auto;white-space:nowrap}}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>農林漁業 | 地理データベース</title>
+<meta name="description" content="農林業センサス等による農業・林業・漁業の統計を市区町村単位で地図表示する地理データベース。">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261220">
+<link rel="stylesheet" href="css/common.css?v=20261220l3">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7;display:flex;flex-direction:column;height:100vh}
@@ -146,8 +147,10 @@ html,body{height:100dvh;overflow:hidden}
 <script src="geo_pref_scale.js?v=20261220"></script>
 </head>
 <body>
-<nav id="tabs"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html">環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html" class="active">農林漁業</a><a href="finance.html">財政</a><a href="index.html">ホーム</a><a href="compare.html">比較</a><a href="ai.html">AI</a></nav>
-<nav id="subtabs"><span data-subgroup="agriculture">
+<main id="geoMain">
+<h1 class="geoVisuallyHidden">農林漁業｜地理データベース</h1>
+<nav id="tabs" aria-label="大タブ"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html">環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html" class="active">農林漁業</a><a href="finance.html">財政</a><a href="index.html">ホーム</a><a href="compare.html">比較</a><a href="ai.html">AI</a></nav>
+<nav id="subtabs" aria-label="小タブ"><span data-subgroup="agriculture">
 <a href="#agriculture-farming" data-view="farming" class="active">農業</a>
 <a href="#agriculture-forestry" data-view="forestry">林業</a>
 <a href="#agriculture-fisheries" data-view="fisheries">漁業（海面・湖沼）</a>
@@ -176,7 +179,7 @@ html,body{height:100dvh;overflow:hidden}
 <div id="dtagBar"><span><span class="dtag t1">1次データ</span>公表値そのまま</span><span><span class="dtag t2">2次データ</span>サイト側計算（定義は指標名の横）</span><span id="dtagCurrent"></span></div>
 <div id="legend"></div>
 <div id="docsOverlay"></div>
-<aside id="docsDrawer"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><div class="ksj-source-block" style="border:1px solid #888;border-radius:6px;padding:8px 12px;margin:8px 0"><strong>国土数値情報の出典</strong><br>出典：国土交通省国土数値情報ダウンロードサイト（<a href="https://nlftp.mlit.go.jp/ksj/index.html" target="_blank" rel="noopener">https://nlftp.mlit.go.jp/ksj/index.html</a>）<br>本ページの集計・地図は「国土数値情報（各データ）」（国土交通省）（各データの個別ページURL）を加工して作成しています。使用データセット・使用版・使用許諾条件（非商用データを含む）の一覧は<a href="sources.html">出典一覧（国土数値情報）</a>にまとめています。非商用データは非商用目的のみの利用です。</div><p class="note">出典・定義・注意点をまとめています。</p>
+<aside id="docsDrawer" aria-label="データについて"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><div class="ksj-source-block" style="border:1px solid #888;border-radius:6px;padding:8px 12px;margin:8px 0"><strong>国土数値情報の出典</strong><br>出典：国土交通省国土数値情報ダウンロードサイト（<a href="https://nlftp.mlit.go.jp/ksj/index.html" target="_blank" rel="noopener">国土数値情報ダウンロードサイト</a>）<br>本ページの集計・地図は「国土数値情報（各データ）」（国土交通省）（各データの個別ページURL）を加工して作成しています。使用データセット・使用版・使用許諾条件（非商用データを含む）の一覧は<a href="sources.html">出典一覧（国土数値情報）</a>にまとめています。非商用データは非商用目的のみの利用です。</div><p class="note">出典・定義・注意点をまとめています。</p>
 <h3>出典</h3><dl>
 <dt>農林業センサス</dt><dd>農林水産省。2010年・2015年・2020年調査（各年2月1日現在）の第1巻都道府県別統計書・市区町村表（e-Stat、政府統計コード00500209）。農業・林業の小タブは同じ調査の表を分野別に分けたもので、調査年・基準日は共通。2025年調査は2026-12-12時点で総括編（全国・都道府県）のみ公表され、市区町村表が未公表のため収録していない（農業集落単位のファイルは秘匿セルを含み市区町村公表値と一致しないため代用していない）。</dd>
 <dt>漁業センサス</dt><dd>農林水産省。2013年・2018年・2023年調査（各年11月1日現在、政府統計コード00500210）。2013・2018年は第3巻海面漁業に関する統計（市区町村編）、2023年は海面漁業調査（漁業経営体調査）地域等別統計表の市区町村ファイル。内水面（湖沼）は2023年内水面漁業調査の湖沼・市区町村表のみ収録（2013・2018年は市区町村単位の湖沼表を確認できなかった）。漁獲量は漁業センサスの市区町村表にはない。海面漁業生産統計調査は都道府県単位のため「漁業生産（都道府県）」小タブに収録した。</dd>
@@ -209,7 +212,8 @@ html,body{height:100dvh;overflow:hidden}
 <h3>1次データ／2次データの区別</h3>
 <p><span class="dtag t1">1次データ</span> 出典の公表値をそのまま用いたデータ。<span class="dtag t2">2次データ</span> 1次データをサイト側で計算・集計・再構成したデータ（割合・1経営体当たり・販売金額階層の合算・合併した旧自治体の合計・海区別／湖沼別公表値の合計など）。指標セレクトの選択肢に［1次］／［2次］を付記し、表示中の指標の定義を操作パネルに示す。合併合計系列は、元の公表値が1次でも再構成値としては2次データである。色スケールは分位数で、優れている方が自明な指標は明るい方を優れた方とし、自明でない指標は凡例にその旨を明記する。</p>
 <h3>ため池（2026-12-17追加）</h3><dl><dt>出典・時点</dt><dd>農林水産省「農業用ため池一覧（令和8年3月末時点）」。ため池防災支援システムに登録された農業用ため池161,846か所。</dd><dt>防災重点</dt><dd>この一覧には防災重点農業用ため池の指定フラグ列がないため、防災重点の市区町村別・都道府県別数は出せない（部分実施）。全国の防災重点農業用ため池は52,380か所（2025年3月末、農林水産省の点検・検証資料）で、登録数161,846か所（2026年3月末）とは時点・母集団が異なるため、割合の算出もしない。</dd><dt>集計</dt><dd>原典記載の市区町村（郡名除去・ヶ→ケ正規化）で集計し、政令指定都市は市名のみのため座標で行政区へ割当てた（3,903件、2次）。旧町名等の注記付き記載は座標で割当てた。全161,846件割当済み・未割当0件、1,314自治体に所在。0は登録がないことを示し、ため池の不存在の証明ではない。</dd><dt>使わない列</dt><dd>原典の総貯水量・満水面積は都道府県間で単位不整合と思われる異常値があるため、集計指標には使っていない。</dd></dl></aside>
-<div id="main"><div id="map"></div><aside id="panel"><p class="note">自治体をクリックすると、選択中の小タブの全指標を表示します。</p></aside></div>
+<div id="geoFocusBar" class="gfPad" aria-label="フォーカス"></div>
+<div id="main"><div id="map"></div><aside id="panel" tabindex="0" aria-label="詳細パネル"><p class="note">自治体をクリックすると、選択中の小タブの全指標を表示します。</p></aside></div>
 <div id="graphMain">
 <div id="graphArea">
 <div id="graphChartWrap"><div id="chartCtl"><span style="font-size:12px;color:#9db4d0">グラフ形式</span><button class="viewBtn gTypeBtn active" data-gtype="line" type="button">折れ線</button><button class="viewBtn gTypeBtn" data-gtype="bar" type="button">棒グラフ</button></div>
@@ -1445,8 +1449,8 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="ui_common.js?v=20261220"></script>
-<script src="geo_focus.js?v=20261220"></script>
+<script src="ui_common.js?v=20261220l3"></script>
+<script src="geo_focus.js?v=20261220p0"></script>
 <script>/* focus v1220m: 母数連動 (色スケール母数・順位・凡例母数) */
 document.addEventListener('geo-focus-change',function(){
   try{
@@ -1461,5 +1465,6 @@ document.addEventListener('geo-focus-change',function(){
 </script>
 
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261220";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
+</main>
 </body>
 </html>

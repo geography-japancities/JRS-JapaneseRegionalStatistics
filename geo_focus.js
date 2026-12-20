@@ -459,7 +459,7 @@
       html += '<button type="button" id="gfClear">解除</button>';
     }
     html += '<button type="button" id="gfOpen">フォーカス変更</button>' +
-      '<span style="opacity:.6">focus v1220m</span>';
+      '<span style="opacity:.6">focus v1220m / ui v1220p0</span>';
     bar.innerHTML = html;
     var open = document.getElementById('gfOpen');
     if (open) open.addEventListener('click', openSheet);
@@ -617,9 +617,73 @@
     applyMap: applyMap, openSheet: openSheet, version: 'focus v1220m'
   };
 
+
+  /* ---- P0共通UI修正 (2026-12-20 ui v1220p0): フォーム部品へのラベル付与 ----
+     静的HTML・動的生成のどちらでも、ラベルの無いselect/inputに
+     直前の見出し文またはid辞書からaria-labelを付ける。titleのみの部品も対象。 */
+  var LABEL_BY_ID = {
+    yearSel:'年次', metric:'指標', unitSel:'表示単位', valSel:'値の種類', ds:'データセット',
+    dmode:'表示方法', facMode:'表示方法', hazMode:'表示方法', schemeMetric:'表示項目',
+    areaDefSel:'医療圏の定義年', bandLo:'似た自治体の下限倍率', bandHi:'似た自治体の上限倍率',
+    nearN:'表示件数', waterExagg:'水面の誇張倍率', waterMetric:'水系の表示項目',
+    indField:'指標の分野', setKind:'対象自治体', sortSel:'並び順', haz:'ハザード種別',
+    fac:'施設種別', facMetric:'施設指標', schoolMetric:'学校指標', limGroup:'調査', limTable:'表',
+    prefSel:'都道府県', muniSel:'市区町村', searchInput:'検索', q:'検索'
+  };
+  function labelTextFor(el) {
+    if (el.id && LABEL_BY_ID[el.id]) return LABEL_BY_ID[el.id];
+    var node = el;
+    for (var depth = 0; depth < 3 && node; depth++) {
+      var sib = node.previousSibling;
+      while (sib) {
+        var t = (sib.textContent || '').replace(/\s+/g, ' ').trim();
+        if (t) {
+          t = t.replace(/[：:]\s*$/, '');
+          if (t.length > 30) t = t.slice(-30);
+          return t;
+        }
+        sib = sib.previousSibling;
+      }
+      node = node.parentElement;
+      if (node && /^(BODY|MAIN|NAV|ASIDE)$/.test(node.tagName)) break;
+    }
+    if (el.getAttribute('placeholder')) return el.getAttribute('placeholder');
+    if (el.title) return el.title.split('。')[0].slice(0, 40);
+    return el.id || '入力欄';
+  }
+  function labelize(root) {
+    var scope = root && root.querySelectorAll ? root : document;
+    scope.querySelectorAll('select, input, textarea').forEach(function (el) {
+      var type = (el.getAttribute('type') || '').toLowerCase();
+      if (type === 'hidden' || type === 'button' || type === 'submit' || type === 'reset') return;
+      if (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby')) return;
+      if (el.id && document.querySelector('label[for="' + el.id + '"]')) return;
+      if (el.closest && el.closest('label')) return;
+      el.setAttribute('aria-label', labelTextFor(el));
+    });
+    scope.querySelectorAll('#ctlPanel, #geoFocusBar').forEach(function (el) {
+      if (!el.getAttribute('role')) el.setAttribute('role', 'region');
+      if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', el.id === 'ctlPanel' ? '操作・凡例' : 'フォーカス');
+    });
+    scope.querySelectorAll('.tblwrap, .indlist').forEach(function (el) {
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    });
+  }
+  var labelizeTimer = null;
+  function watchLabels() {
+    labelize(document);
+    if (!window.MutationObserver) return;
+    var mo = new MutationObserver(function () {
+      if (labelizeTimer) return;
+      labelizeTimer = setTimeout(function () { labelizeTimer = null; labelize(document); }, 300);
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+  }
+
   var source = load();
   function boot() {
     initUi();
+    watchLabels();
     applyMap(true);
     /* ページ側の再描画で新しいレイヤーが来たら薄表示を再適用する */
     setInterval(function () { applyMap(isActive() && (state.type + ':' + state.prefs.join(',')) !== lastFitKey); }, 900);
