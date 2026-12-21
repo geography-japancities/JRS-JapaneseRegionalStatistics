@@ -24,7 +24,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="css/common.css?v=20261220l3">
+<link rel="stylesheet" href="css/common.css?v=20261221m1">
 <style>
   :root{
     --bg:#0b1220; --surface:#0e1a29; --surface2:#12253c; --border:#1e3a56;
@@ -146,6 +146,25 @@
     #tabPop::before{display:none}
   }
 
+
+  /* サイトマップ階層展開（2026-12-21 sitemap v1221s2） */
+  #tabPop{width:min(440px,calc(100vw - 24px));max-height:min(78vh,720px);overflow:auto}
+  .pop-mid{display:flex;flex-direction:column;gap:8px}
+  .pop-mid-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;
+    padding:8px 16px;box-sizing:border-box;border:1px solid var(--border);border-radius:8px;
+    background:var(--bg);color:var(--text);font-size:14px;font-weight:bold;cursor:pointer;
+    font-family:inherit;text-align:left;width:100%}
+  .pop-mid-btn:hover{border-color:var(--accent)}
+  .pop-mid-btn[aria-expanded="true"]{border-color:var(--accent);background:var(--surface2)}
+  .pop-mid-btn .chev{color:var(--muted);font-size:12px;flex:0 0 auto}
+  .pop-subs[hidden]{display:none}
+  .pop-subs{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 8px}
+  .pop-subs a{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;box-sizing:border-box;
+    border:1px solid var(--border);border-radius:8px;color:var(--accent-text);
+    text-decoration:none;font-size:13px;background:var(--surface)}
+  .pop-subs a:hover{border-color:var(--accent)}
+  @media(max-width:700px){#tabPop{width:auto}}
+  .pop-open{display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:var(--muted)}
   /* ホーム見せ場強化（2026-12-21 design v1221d1） */
   @view-transition{navigation:auto}
   ::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
@@ -169,13 +188,64 @@
     @view-transition{navigation:none}
     *{transition:none!important;animation:none!important}
   }
+
+  /* 背景輪郭（2026-12-21 bg v1221b1）: 日本・都道府県の輪郭を一番後ろに薄く敷く */
+  .bg-outline{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .bg-outline svg{width:100%;height:100%;display:block}
+  .bg-outline path{fill:none;stroke:var(--accent);stroke-width:1;opacity:.10}
+  .bg-outline .bg-pref.on path{stroke:var(--warn);stroke-width:1.6;opacity:.38}
+  html[data-theme="light"] .bg-outline path{opacity:.14}
+  html[data-theme="light"] .bg-outline .bg-pref.on path{opacity:.45}
+  .wrap{position:relative;z-index:1}
+
+  /* フォーカス地図選択（2026-12-21 focusmap v1221f1） */
+  .fm-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
+  .fm-seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+  .fm-seg button{min-height:44px;padding:0 16px;border:none;background:var(--bg);color:var(--muted);
+    font-size:14px;font-weight:bold;cursor:pointer;font-family:inherit}
+  .fm-seg button+button{border-left:1px solid var(--border)}
+  .fm-seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .fm-seg button:focus-visible,.fm-cand button:focus-visible,.fm-clear:focus-visible,
+  .fm-search:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .fm-search{flex:1 1 180px;min-height:44px;padding:0 12px;border:1px solid var(--border);
+    border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;box-sizing:border-box}
+  .fm-clear{min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:8px;
+    background:var(--bg);color:var(--accent-text);font-size:13px;cursor:pointer;font-family:inherit}
+  .fm-clear:hover{border-color:var(--accent)}
+  .fm-status{font-size:13px;color:var(--muted);margin:0 0 12px}
+  .fm-status strong{color:var(--text)}
+  .fm-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+  .fm-map{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px;box-sizing:border-box}
+  .fm-map svg{width:100%;height:auto;max-height:560px;display:block}
+  .fm-map .bg-pref{cursor:pointer}
+  .fm-map .bg-pref path{fill:var(--surface2);stroke:var(--border);stroke-width:1.2;opacity:1}
+  .fm-map .bg-pref:hover path,.fm-map .bg-pref:focus path{fill:var(--accent);opacity:.45}
+  .fm-map .bg-pref:focus{outline:none}
+  .fm-map .bg-pref.on path{fill:var(--accent);opacity:.75;stroke:var(--accent-text)}
+  .fm-map .bg-pref.dim path{opacity:.25}
+  .fm-map .fm-loading{font-size:13px;color:var(--muted);padding:24px;text-align:center}
+  .fm-cand{display:flex;flex-wrap:wrap;gap:8px;max-height:560px;overflow:auto;align-content:flex-start}
+  .fm-cand button{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;box-sizing:border-box;
+    border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);
+    font-size:14px;cursor:pointer;font-family:inherit;text-align:left}
+  .fm-cand button:hover{border-color:var(--accent)}
+  .fm-cand button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:bold}
+  .fm-cand button .sub{font-size:11px;color:var(--faint);margin-left:6px}
+  .fm-cand button[aria-pressed="true"] .sub{color:#e6f4fa}
+  .fm-cand .fm-empty{font-size:13px;color:var(--muted)}
+  @media(max-width:700px){
+    .fm-body{grid-template-columns:1fr}
+    .fm-map svg{max-height:420px}
+    .fm-cand{max-height:320px}
+    .fm-seg button{padding:0 12px}
+  }
 </style>
 </head>
 <body>
 <main id="geoMain">
 <div class="wrap">
   <div id="bar">
-    <span class="version">home v1221d1</span>
+    <span class="version">home v1221d1 / sitemap v1221s2 / bg v1221b1 / focusmap v1221f1</span>
     <span class="spacer"></span>
   </div>
 
@@ -186,13 +256,13 @@
       <div class="stat"><div class="n" data-count="1896" data-format="comma">1,896</div><div class="l">市区町村・行政区（2020年時点の境界）</div></div>
       <div class="stat"><div class="n" data-count="47">47</div><div class="l">都道府県（都道府県単位の統計も収録）</div></div>
       <div class="stat"><div class="n" data-count="14">14</div><div class="l">大タブ（テーマ別の入口）</div></div>
-      <div class="stat"><div class="n" data-count="8.4" data-decimals="1" data-prefix="約" data-suffix="万">約8.4万</div><div class="l">選択できる指標ラベル（分類の組合せを含む）</div></div>
+      <div class="stat"><div class="n" data-count="3203" data-format="comma">3,203</div><div class="l">比較できる指標（1次1,698・2次1,110・推計395。年度・男女・年齢・分類の切り口はまとめた数で、年度・分類で分けて数えると12,914）</div></div>
     </div>
   </div>
 
   <section aria-labelledby="h-tabs">
     <h2 id="h-tabs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>大タブの一覧</h2>
-    <p class="sec-lead">テーマごとに地図と統計をまとめています。丸いボタンを選ぶと詳細と入口が吹き出しで開きます。各ページの「データについて」に出典、時点、計算方法、注釈を記載しています。</p>
+    <p class="sec-lead">テーマごとに地図と統計をまとめています。丸いボタンを選ぶと中タブが開き、さらに小タブへ展開できます。各ページの「データについて」に出典、時点、計算方法、注釈を記載しています。</p>
     <div class="orbit" id="tabOrbit">
       <div class="orbit-hub" aria-hidden="true"><div class="hn">大タブ 14</div><div class="hl">丸いボタンを選ぶと、詳細と入口が吹き出しで開きます</div></div>
       <button type="button" class="orbit-btn" data-tab="region" aria-expanded="false" aria-haspopup="dialog" style="left:50.0%;top:8.0%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span class="bl">地域・地形・土地</span></button>
@@ -220,21 +290,32 @@
 
   <section aria-labelledby="h-focus">
     <h2 id="h-focus"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>地域・都道府県フォーカス</h2>
-    <p class="sec-lead">見たい都道府県を選んでから、各テーマへ入るための入口です。選択はこのブラウザに保存されます。</p>
-    <div class="focus-box">
-      <div class="focus-row">
-        <label for="prefSelect">都道府県</label>
-        <select id="prefSelect"></select>
-        <span id="prefSaved" class="note" style="margin-top:0" role="status"></span>
+    <p class="sec-lead">地図か候補ボタンから、地方・小地方・都道府県の単位で見たい範囲を選んでから、各テーマへ入るための入口です。複数選択もできます。</p>
+    <div class="focus-box" id="focusMap">
+      <div class="fm-controls">
+        <div class="fm-seg" role="group" aria-label="選択の単位">
+          <button type="button" data-fm-unit="region" aria-pressed="false">地方</button>
+          <button type="button" data-fm-unit="small" aria-pressed="false">小地方</button>
+          <button type="button" data-fm-unit="pref" aria-pressed="true">都道府県</button>
+        </div>
+        <div class="fm-seg" role="group" aria-label="単体か複数か">
+          <button type="button" data-fm-mode="single" aria-pressed="true">単体</button>
+          <button type="button" data-fm-mode="multi" aria-pressed="false">複数</button>
+        </div>
+        <input type="search" class="fm-search" id="fmSearch" placeholder="県名・地方名で絞る（平仮名可）" aria-label="県名・地方名で絞る">
+        <button type="button" class="fm-clear" id="fmClear">全国に戻す</button>
+      </div>
+      <p class="fm-status" id="fmStatus" role="status"></p>
+      <div class="fm-body">
+        <div class="fm-map" id="fmMap"><div class="fm-loading">日本地図を読み込んでいます…</div></div>
+        <div class="fm-cand" id="fmCand" role="group" aria-label="候補"></div>
       </div>
       <div class="focus-links">
-        <a href="region_map.html">地域区分で見る</a>
+        <a href="region_map.html">地域・地形・土地で見る</a>
         <a href="census.html">人口・世帯で見る</a>
-        <a href="terrain.html">自然・地形で見る</a>
-        <a href="landuse.html">土地利用で見る</a>
         <a href="facility.html">施設で見る</a>
       </div>
-      <p class="note">フォーカスは都道府県単体・地方（標準8地方＋細分プリセット）・カスタム（任意の複数県）の3種です。上の「フォーカス変更」から3種すべて選べ、選んだ範囲と母数は全ページに引き継がれます（このタブ内・再読み込みでも保持、タブを閉じると全国に戻ります）。下の都道府県選択は単体フォーカスの簡易入口です。</p>
+      <p class="note">地方は標準8地方、小地方は細分プリセット（北東北・北関東・北陸・東海など）で、構成県は候補ボタンに表示します。複数選択した範囲はカスタムフォーカスとして扱います。選んだ範囲と母数は全ページに引き継がれます（このタブ内・再読み込みでも保持、タブを閉じると全国に戻ります）。</p>
     </div>
   </section>
 
@@ -267,32 +348,6 @@
 
   <footer>データ出典：国土交通省国土数値情報ダウンロードサイト（https://nlftp.mlit.go.jp/ksj/index.html）の各データを加工して作成。使用データセット・使用許諾条件（非商用データを含む）は<a href="search.html">サイト内検索（指標・用語・ページ）</a>／<a href="sources.html">出典一覧（国土数値情報）</a>にまとめています。自治体境界は2020年時点の1,896市区町村。</footer>
 </div>
-<script>
-(function(){
-  var prefs=["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
-  var sel=document.getElementById('prefSelect');
-  var saved=document.getElementById('prefSaved');
-  var opt=document.createElement('option');
-  opt.value=''; opt.textContent='全国（未選択）'; sel.appendChild(opt);
-  prefs.forEach(function(name,i){
-    var o=document.createElement('option');
-    o.value=String(i+1).padStart(2,'0');
-    o.textContent=name;
-    sel.appendChild(o);
-  });
-  try{
-    var v=localStorage.getItem('geo_pref_focus')||'';
-    if(v){ sel.value=v; if(sel.value===v) saved.textContent='保存済み：'+sel.options[sel.selectedIndex].textContent; }
-  }catch(e){}
-  sel.addEventListener('change',function(){
-    try{
-      if(sel.value) localStorage.setItem('geo_pref_focus',sel.value);
-      else localStorage.removeItem('geo_pref_focus');
-    }catch(e){}
-    saved.textContent=sel.value?('保存済み：'+sel.options[sel.selectedIndex].textContent):'';
-  });
-})();
-</script>
 
 <script>
 (function(){
@@ -313,24 +368,72 @@
     agriculture:{t:"農林漁業",d:"農林業センサス、農業産出額・作物、林業、漁業などをまとめた大タブです。",links:[["agriculture.html","農林漁業を開く",""]]},
     finance:{t:"財政",d:"歳入・歳出、税、財務書類、財政指標、ふるさと納税などをまとめた大タブです。",links:[["finance.html","財政を開く",""]]}
   };
+  var HIER={"region":[["地域区分","region_map.html",[["地域区分","#region-scheme"],["都市圏区分","#region-metro"],["条件不利地域","#region-desig"],["指定都市一覧","#region-citydesig"],["自治体の変遷","#region-transition"]]],["自然・地形","terrain.html",[["湖沼・河川・流域","#nature-water"],["標高","#nature-elev"],["標高グラフ","#nature-elevgraph"],["保護保全","#nature-conservation"],["気候","#nature-climate"],["地質・土壌","#nature-geology"],["地形詳細","#nature-terrain65"]]],["土地利用","landuse.html",[["用途地域","#landuse-use"],["人口集中地区","#landuse-did"],["農地・森林詳細","#landuse-ff"],["都市計画・空き地","#landuse-urbvac"],["用途地域A29・DID詳細・土地利用原分類","#bl-ksj"],["土地所有・利用概況（圏域・都道府県）","#bl-landov"]]],["地価","landprice.html",[["公示地価","#landprice-koji"],["都道府県地価調査","#landprice-chosa"],["長期変動率（継続地点）","#landprice-long"],["路線価（最高）","#landprice-rosenka"],["公式集計表（変動率・限定都市）","#bl-landprice-official"]]]],"disaster":[["危険・被災","disaster.html",[["災害地域","#disaster-hazard"],["活断層・地震","#disaster-quake"],["地震・火山・降雪詳細","#disaster-detail"],["人口曝露","#disaster-exposure"],["被災履歴（水害）","#disaster-suigai"]]],["備え・インフラ","disaster.html",[["避難施設","#disaster-shelter"],["緊急輸送・盛土","#disaster-infra"]]]],"energy":[["発電・導入","energy.html",[["太陽光発電","#energy-sol"],["再エネ導入（FIT/FIP）","#energy-fit"],["発電施設（バイオマス）","#energy-power"],["発電施設・全種別","#energy-p03"],["発電・需要実績","#energy-demand"],["再エネ比率・自給率","#energy-self"],["導入ポテンシャル","#energy-repos"]]],["消費・CO2・インフラ","energy.html",[["CO2排出量・部門別","#energy-co2"],["家庭CO2","#energy-hhco2"],["エネルギー消費・推計","#energy-consumption"],["小水力・地熱","#energy-smallhydro"],["2次指標","#energy-secondary"],["送配電・電力エリア","#energy-grid"]]]],"environment":[["犯罪・治安","environment.html",[["刑法犯（都道府県）","#environment-keiji"],["特殊詐欺・SNS型詐欺","#environment-sagi"],["少年検挙・補導","#environment-shonen"],["刑法犯・火災（市区町村）","#environment-keiji_muni"]]],["人身安全・相談","environment.html",[["相談・通告・届出","#environment-sodan"]]],["公害・大気・水","environment.html",[["大気常時監視","#environment-taiki"],["PRTR排出・移動","#environment-prtr"],["公共用水域水質","#environment-suisitsu"],["公害苦情","#environment-kogai"],["自動車騒音","#environment-soon"],["水浴場水質","#environment-suiyoku"],["地下水・土壌・ダイオキシン","#environment-sonota_kogai"]]],["ごみ・資源・緑","environment.html",[["一般廃棄物フロー","#environment-ippan"],["産業廃棄物（都道府県）","#environment-sanpai"],["都市公園供用面積","#environment-koen"],["緑被率・生産緑地等","#environment-ryoku"]]],["自然・気候・暑熱","environment.html",[["国際登録地・里地里山","#environment-kokusai"],["気温・降水平年値","#environment-heinen"],["猛暑日・熱帯夜","#environment-mousho"],["熱中症搬送","#environment-necchu"],["ゼロカーボン表明","#environment-zerocarbon"]]],["生活環境・福祉","environment.html",[["生活保護","#environment-seihogo"],["社会生活基本調査","#environment-seikatsu"],["上下水道・浄化槽・し尿","#environment-jogesuido"],["生活衛生施設","#environment-eisei"],["火災","#environment-kasai"],["自主防犯・空家法措置","#environment-bohan_akiya"]]]],"tourism":[["来訪・宿泊","tourism.html",[["宿泊者数","#tourism-stay"],["観光入込客・観光消費","#tourism-irikomi"],["インバウンド","#tourism-inbound"]]],["観光資源・文化財","tourism.html",[["文化財","#tourism-culture"],["世界遺産・日本遺産","#tourism-heritage"],["観光資源・地域資源","#tourism-resource"],["温泉","#tourism-onsen"],["自然公園・祭り・水浴場","#tourism-park"],["景観・重伝建・国際会議","#tourism-designation"]]],["宿泊容量・受入","tourism.html",[["宿泊容量","#tourism-capacity"],["道の駅・案内所","#tourism-michi"],["観光圏・DMO","#tourism-dmo"]]]],"facility":[["施設統計","facility.html",[["一般行政機関","#facility-admin"],["公共利用施設","#facility-public"],["その他の施設","#facility-other"],["社会教育施設","#facility-social"],["生活・商業施設","#facility-life"],["都市公園","#facility-park"],["廃棄物処理詳細","#facility-waste"]]],["行政機関組織図","facility.html",[["都道府県","#facility-org-ibaraki"],["消防・救急・自主防災","#facility-fire"]]]],"education":[["学区・学校配置","education.html",[["小学校区","#school-elem"],["中学校区","#school-jun"],["学校地点・カバー率","#edu-points"]]],["学校・児童生徒","education.html",[["学校種別数","#edu-schools"],["学校詳細","#edu-detail"],["卒業・進路","#edu-grad"],["課題・支援","#edu-issue"],["学力・学習状況","#edu-achieve"]]],["保育・子育て","education.html",[["保育・子育て","#edu-childcare"],["保育拡張","#edu-childcare-ext"]]],["高等教育・生涯学習","education.html",[["大学・短大・高専","#edu-higher"],["社会教育・生涯学習","#edu-lifelong"]]],["教育環境・財政","education.html",[["ICT・施設耐震","#edu-env"],["給食・教育費","#edu-lunch-fin"],["教育行政・保健・教員","#edu-admin-health"]]]],"medical":[["医療圏・施設","medical.html",[["二次医療圏","#medical-2nd"],["老人福祉圏域","#med-elderly-area"],["障害福祉圏域","#med-disability-area"],["医療施設・病床","#med-facility"],["医療施設・静態詳細","#med-static"],["医療施設・静態詳細補完","#med-facility-supp"]]],["医療施設・都道府県詳細","medical.html",[["医療施設・都道府県詳細（病院・開廃止）","#med-facility-pref"],["医療施設・都道府県詳細（病院詳細）","#med-facility-pref2"],["医療施設・都道府県詳細（診療所・歯科）","#med-facility-pref3"]]],["医師・歯科医師・薬剤師","medical.html",[["医師・歯科医師・薬剤師","#med-doctors"],["医師等・都道府県詳細","#med-doctors-pref"],["医師等・市区町村詳細","#med-doctors-muni"],["歯科医師・薬剤師・市区町村詳細","#med-doctors-muni2"],["歯科医師・薬剤師・都道府県詳細","#med-doctors-pref2"],["医師・専門性等市区町村","#med-doctors-muni3"],["薬剤師・都道府県詳細","#med-doctors-pref3"]]],["介護","medical.html",[["介護保険（保険者）","#med-kaigo-hoken"],["介護施設・事業所","#med-kaigo-facility"],["介護施設・詳細","#med-kaigo-detail"]]],["患者調査","medical.html",[["患者調査（都道府県編）","#med-patient"],["患者調査（二次医療圏編）","#med-patient-area"],["患者調査（受療率・退院）","#med-patient2"],["患者調査（受療率）","#med-patient-rate"],["患者調査（外来）","#med-patient-out"],["患者調査（圏域間流動）","#med-patient-matrix"]]],["患者調査・傷病分類","medical.html",[["患者調査（傷病中分類）","#med-patient-disease"],["患者調査（傷病小分類・総数）","#med-patient-disease2"],["患者調査（傷病小分類・入院）","#med-patient-disease3"],["患者調査（傷病小分類・外来）","#med-patient-disease4"],["患者調査（総患者数・傷病小分類）","#med-patient-disease5"]]],["健康・費用・予防","medical.html",[["平均寿命・健康寿命","#med-life"],["標準化死亡比・自殺","#med-smr"],["国民健康保険（保険者）","#med-kokuho"],["がん検診・健康診査","#med-screening"],["地域保健・母子保健","#med-chiiki"],["介護保険料基準額","#med-kaigo-premium"],["薬局・医薬品販売","#med-pharmacy"]]]],"economy":[["事業所・企業","economy.html",[["事業所単位","#economy-establishment"],["企業単位","#economy-enterprise"],["商業","#economy-commerce"],["製造業","#economy-manufacturing"],["工場立地","#economy-factory"]]],["地域経済計算","economy.html",[["県民計算","#economy-kenmin"],["市町村民計算","#economy-municipal"],["地域経済循環（RESAS）","#economy-resas"]]],["家計・物価・労働・生活","economy.html",[["家計調査（調査市町村）","#economy-kakei"],["物価（県庁所在市等）","#economy-cpi"],["労働・賃金（都道府県）","#economy-roudou"],["生活・健康（都道府県・21大都市）","#economy-seikatsu"]]],["経済センサス詳細","economy.html",[["事業所詳細（都道府県・大都市）","#economy-cestab"],["企業詳細（都道府県・大都市）","#economy-cent"],["サービス・医療等詳細（都道府県）","#economy-cserv"],["商業詳細（都道府県・政令市）","#economy-ccomm"],["製造業詳細（都道府県・政令市）","#economy-cmfg"],["工場立地詳細（都道府県）","#economy-cfact"]]]],"agriculture":[["農業・林業・漁業","agriculture.html",[["農業","#agriculture-farming"],["林業","#agriculture-forestry"],["漁業（海面・湖沼）","#agriculture-fisheries"],["農業産出額（推計）","#agriculture-sansyutu"],["作物統計（市町村別）","#agriculture-sakumotsu"],["漁港（所在地集計）","#agriculture-gyoko"],["鳥獣被害（市町村別）","#agriculture-wildlife"]]],["農業・林業詳細","agriculture.html",[["ため池","#agriculture-tameike"],["森林・林業産出・6次産業化（都道府県）","#agriculture-agrprefdetail"],["農業（都道府県詳細）","#agriculture-agripref"],["林業・総農家・認定・集落等（都道府県）","#agriculture-agripref2"],["農業分類編・相関（地域／都道府県）","#agriculture-agrclass"],["農業部門別（全国農業地域）","#agriculture-agrdept"]]],["漁業（都道府県詳細）","agriculture.html",[["漁業詳細（都道府県）","#agriculture-fishpref"],["内水面・流通加工（都道府県）","#agriculture-fishdist"],["漁業生産（都道府県）","#agriculture-fishprod"]]]],"finance":[["市区町村財政","finance.html",[["決算（歳入・歳出）","#finance-kessan"],["財政指標","#finance-shihyo"],["ふるさと納税","#finance-furusato"],["目的×性質×財源（代表）","#finance-cross"],["税・徴収／課税状況","#finance-tax"],["財務書類（ストック）","#finance-zaimu"],["公営企業個別","#finance-koueiindiv"]]],["都道府県・大都市財政","finance.html",[["職員数（市区町村）","#finance-staffmuni"],["予算・決算対比","#finance-budget"],["都道府県財政","#finance-pref"],["大都市財政（政令市・中核市等）","#finance-bigcity"],["公営企業・収益事業","#finance-kouei"],["職員・給与（都道府県）","#finance-staff"]]]],"census":[["人口・世帯の構成","census.html",[["人口・世帯","#census-pop"],["年齢構成","#census-age"],["世帯構成","#census-household"],["外国人","#census-foreigner"]]],["就業・移動","census.html",[["就業・産業","#census-work"],["通勤・通学","#census-commute"],["社会増減（人口移動報告）","#census-migration"],["自然増減（人口動態統計）","#census-vital"]]],["推計・限定分類","census.html",[["将来推計（社人研2023年推計）","#census-projection"],["限定分類（対象地域限定）","#census-limited"]]],["住基・出生・在留外国人","census.html",[["住民基本台帳人口","#census-juki"],["合計特殊出生率","#census-tfr"],["在留外国人","#census-zairyu"]]],["その他","census.html",[["1980年以前（確定分）","#census-pre1980"]]]],"housing":[["住宅ストック・世帯","housing.html",[["住宅・空き家","#housing-dwell"],["建て方・構造・建築時期","#housing-type"],["規模・設備","#housing-scale"],["世帯・家賃","#housing-household"],["住環境・リフォーム・耐震","#housing-living"]]],["土地・着工・限定表","housing.html",[["細分類（都道府県・大都市・市区）","#bl-housing-detail"],["土地所有・空家対策・固定資産","#bl-housing-land"],["法人土地・建物（都道府県・政令市）","#bl-corp"],["住宅着工・建築着工・工事受注","#bl-constr"]]]],"traffic":[["交通","traffic.html",[["道路","#traffic-road"],["バス","#traffic-bus"],["鉄道","#traffic-rail"],["空港・航空","#traffic-air"],["港湾・海運","#traffic-sea"],["安全・自動車","#traffic-safety"],["アクセス・分担","#traffic-access"]]]]};
+  function renderMids(key){
+    var mids=HIER[key]||[];
+    popLinks.className='pop-mid';
+    mids.forEach(function(m){
+      var label=m[0],page=m[1],subs=m[2];
+      if(mids.length===1){
+        var head=document.createElement('div');head.className='pop-open';
+        head.textContent='小タブ';popLinks.appendChild(head);
+        popLinks.appendChild(subLinks(page,subs));
+        return;
+      }
+      var b=document.createElement('button');b.type='button';b.className='pop-mid-btn';
+      b.setAttribute('aria-expanded','false');
+      var t=document.createElement('span');t.textContent=label;b.appendChild(t);
+      var ch=document.createElement('span');ch.className='chev';ch.textContent='小タブ '+subs.length+'件 ▾';b.appendChild(ch);
+      var box=subLinks(page,subs);box.hidden=true;
+      b.addEventListener('click',function(){
+        var open=box.hidden;
+        popLinks.querySelectorAll('.pop-subs').forEach(function(x){x.hidden=true;});
+        popLinks.querySelectorAll('.pop-mid-btn').forEach(function(x){x.setAttribute('aria-expanded','false');});
+        box.hidden=!open;
+        b.setAttribute('aria-expanded',open?'true':'false');
+        place();
+      });
+      popLinks.appendChild(b);
+      popLinks.appendChild(box);
+    });
+  }
+  function subLinks(page,subs){
+    var box=document.createElement('div');box.className='pop-subs';
+    subs.forEach(function(su){
+      var a=document.createElement('a');a.href=page+su[1];a.textContent=su[0];
+      box.appendChild(a);
+    });
+    return box;
+  }
   var btns=[].slice.call(document.querySelectorAll('.orbit-btn'));
   var pop=document.getElementById('tabPop');
+  /* sitemap v1221s2: GSAPの出現アニメーションがsectionにtransformを残すと、
+     position:fixedの基準が画面ではなくsectionになり吹き出しがずれるため、body直下へ移す */
+  document.body.appendChild(pop);
   var popTitle=document.getElementById('popTitle');
   var popDesc=document.getElementById('popDesc');
   var popLinks=document.getElementById('popLinks');
   var current=null;
   function place(){
     if(!current||pop.hidden) return;
-    if(window.innerWidth<=700) return; /* スマホは下部固定（CSS） */
+    if(window.innerWidth<=700){pop.style.maxHeight='';return;} /* スマホは下部固定（CSS） */
     var r=current.getBoundingClientRect();
-    var pw=pop.offsetWidth, ph=pop.offsetHeight;
+    var pw=pop.offsetWidth;
+    pop.style.maxHeight='';
+    var ph=pop.offsetHeight;
     var left=Math.min(Math.max(12,r.left+r.width/2-pw/2),window.innerWidth-pw-12);
-    var below=r.bottom+12;
-    var above=r.top-ph-12;
-    var top,cls;
-    if(below+ph<=window.innerHeight-12||above<12){top=Math.min(below,window.innerHeight-ph-12);cls='below';}
-    else{top=above;cls='above';}
-    top=Math.max(12,top);
+    /* sitemap v1221s2: 上下どちらにも収まらない高さ（小タブ展開時）でも
+       ボタンから離れたり覆ったりしないよう、広い側を選び高さをその空きに合わせる（内部スクロール） */
+    var spaceBelow=window.innerHeight-r.bottom-24;
+    var spaceAbove=r.top-24;
+    var cls;
+    if(ph<=spaceBelow) cls='below';
+    else if(ph<=spaceAbove) cls='above';
+    else cls=spaceBelow>=spaceAbove?'below':'above';
+    var space=cls==='below'?spaceBelow:spaceAbove;
+    if(ph>space){pop.style.maxHeight=Math.max(160,space)+'px';ph=pop.offsetHeight;}
+    var top=cls==='below'?r.bottom+12:r.top-ph-12;
+    top=Math.min(Math.max(12,top),Math.max(12,window.innerHeight-ph-12));
     pop.style.left=left+'px'; pop.style.top=top+'px';
     pop.className=cls;
     var ax=r.left+r.width/2-left;
@@ -353,15 +456,10 @@
     popTitle.textContent=info.t;
     popDesc.textContent=info.d;
     popLinks.innerHTML='';
-    info.links.forEach(function(l){
-      var a=document.createElement('a'); a.href=l[0];
-      a.textContent=l[1];
-      if(l[2]){var sp=document.createElement('span');sp.className='sub';sp.textContent=l[2];a.appendChild(sp);}
-      popLinks.appendChild(a);
-    });
+    renderMids(btn.getAttribute('data-tab'));
     pop.hidden=false;
     place();
-    pop.focus();
+    pop.focus({preventScroll:true}); /* sitemap v1221s2: フォーカスで画面が跳ばないように */
   }
   btns.forEach(function(btn,i){
     btn.addEventListener('click',function(){open(btn);});
@@ -386,21 +484,211 @@
 </script>
 <script src="ui_common.js?v=20261220l3"></script>
 <script src="geo_focus.js?v=20261220p0"></script>
-<script>/* focus v1219f: ホーム入口同期 (Q12) */
+<script>/* focusmap v1221f1: ホームのフォーカス地図選択（地方/小地方/都道府県×単体/複数＋検索） */
 (function(){
-  var sel=document.getElementById('prefSelect'), saved=document.getElementById('prefSaved');
-  if(!sel||!window.GeoFocus)return;
-  function reflect(){
-    var st=GeoFocus.getState();
-    sel.value=(st.type==='pref')?st.prefs[0]:'';
-    if(saved)saved.textContent=GeoFocus.isActive()?('フォーカス中：'+GeoFocus.label()):'';
+  if(!window.GeoFocus)return;
+  var PREFS=GeoFocus.PREFS, REGIONS=GeoFocus.REGIONS;
+  var NAME={}; PREFS.forEach(function(p){NAME[p[0]]=p[1];});
+  var READ={'01':'ほっかいどう','02':'あおもり','03':'いわて','04':'みやぎ','05':'あきた','06':'やまがた','07':'ふくしま','08':'いばらき','09':'とちぎ','10':'ぐんま','11':'さいたま','12':'ちば','13':'とうきょう','14':'かながわ','15':'にいがた','16':'とやま','17':'いしかわ','18':'ふくい','19':'やまなし','20':'ながの','21':'ぎふ','22':'しずおか','23':'あいち','24':'みえ','25':'しが','26':'きょうと','27':'おおさか','28':'ひょうご','29':'なら','30':'わかやま','31':'とっとり','32':'しまね','33':'おかやま','34':'ひろしま','35':'やまぐち','36':'とくしま','37':'かがわ','38':'えひめ','39':'こうち','40':'ふくおか','41':'さが','42':'ながさき','43':'くまもと','44':'おおいた','45':'みやざき','46':'かごしま','47':'おきなわ',
+    hokkaido:'ほっかいどう',tohoku:'とうほく',kanto:'かんとう',chubu:'ちゅうぶ',kinki:'きんき',chugoku:'ちゅうごく',shikoku:'しこく',kyushu_okinawa:'きゅうしゅう おきなわ',
+    kitatohoku:'きたとうほく',minamitohoku:'みなみとうほく',kitakanto:'きたかんとう',minamikanto:'みなみかんとう',hokuriku:'ほくりく',koshinetsu:'こうしんえつ',tokai:'とうかい',keihanshin:'けいはんしん',sanin:'さんいん',sanyo:'さんよう',minamikyushu:'みなみきゅうしゅう',okinawa:'おきなわ'};
+  function unitsFor(unit){
+    if(unit==='pref')return PREFS.map(function(p){return{id:p[0],name:p[1],prefs:[p[0]],sub:p[2]};});
+    return REGIONS.filter(function(r){
+      return unit==='region' ? r.def==='標準8地方区分' : r.def.indexOf('細分')===0;
+    }).map(function(r){
+      return{id:r.id,name:r.name,prefs:r.prefs.slice(),def:r.def,
+        sub:r.prefs.map(function(c){return NAME[c].replace(/[県府都]$/,'');}).join('・')};
+    });
   }
-  sel.addEventListener('change',function(){
-    if(sel.value)GeoFocus.setFocus({type:'pref',prefs:[sel.value]});
-    else GeoFocus.clear();
+  var unit='pref', mode='single', sel={}; /* sel: unitId -> true（複数選択時の選択集合） */
+  var applying=false;
+  var candEl=document.getElementById('fmCand'), mapEl=document.getElementById('fmMap'),
+      statusEl=document.getElementById('fmStatus'), searchEl=document.getElementById('fmSearch');
+  if(!candEl||!mapEl)return;
+
+  function norm(s){return (s||'').toLowerCase().replace(/[ァ-ヶ]/g,function(c){
+    return String.fromCharCode(c.charCodeAt(0)-0x60);}).replace(/[\s　]/g,'');}
+  function matches(u,q){
+    if(!q)return true;
+    var subRead={'北海道':'ほっかいどう','東北':'とうほく','関東':'かんとう','中部':'ちゅうぶ','近畿':'きんき','中国':'ちゅうごく','四国':'しこく','九州・沖縄':'きゅうしゅう おきなわ'}[u.sub]||'';
+    var hay=norm(u.name)+' '+norm(READ[u.id]||'')+' '+norm(u.sub||'')+' '+norm(subRead)+' '+
+      u.prefs.map(function(c){return norm(NAME[c])+' '+norm(READ[c]||'');}).join(' ');
+    return hay.indexOf(q)>=0;
+  }
+  function selectedPrefs(){
+    var set={},out=[];
+    unitsFor(unit).forEach(function(u){if(sel[u.id])u.prefs.forEach(function(c){set[c]=1;});});
+    Object.keys(set).sort().forEach(function(c){out.push(c);});
+    return out;
+  }
+  function apply(){
+    applying=true;
+    try{
+      if(mode==='single'){
+        var ids=Object.keys(sel);
+        if(!ids.length){GeoFocus.clear();}
+        else{
+          var u=unitsFor(unit).filter(function(x){return x.id===ids[0];})[0];
+          if(unit==='pref')GeoFocus.setFocus({type:'pref',prefs:u.prefs});
+          else GeoFocus.setFocus({type:'region',prefs:u.prefs,regionId:u.id,regionName:u.name,regionDef:u.def});
+        }
+      }else{
+        var prefs=selectedPrefs();
+        if(!prefs.length)GeoFocus.clear();
+        else{
+          var names=unitsFor(unit).filter(function(u){return sel[u.id];})
+            .map(function(u){return u.name;});
+          GeoFocus.setFocus({type:'custom',prefs:prefs,
+            customName:(unit!=='pref'&&names.length<=4)?names.join('・'):null});
+        }
+      }
+    }finally{applying=false;}
+    render();
+  }
+  function toggle(id){
+    if(mode==='single'){
+      var was=!!sel[id]; sel={}; if(!was)sel[id]=1;
+    }else{
+      if(sel[id])delete sel[id]; else sel[id]=1;
+    }
+    apply();
+  }
+  function render(){
+    document.querySelectorAll('[data-fm-unit]').forEach(function(b){
+      b.setAttribute('aria-pressed',b.getAttribute('data-fm-unit')===unit?'true':'false');});
+    document.querySelectorAll('[data-fm-mode]').forEach(function(b){
+      b.setAttribute('aria-pressed',b.getAttribute('data-fm-mode')===mode?'true':'false');});
+    var q=norm(searchEl.value);
+    var units=unitsFor(unit), shown=units.filter(function(u){return matches(u,q);});
+    candEl.innerHTML='';
+    if(!shown.length){
+      var e=document.createElement('span');e.className='fm-empty';
+      e.textContent='候補がありません';candEl.appendChild(e);
+    }
+    shown.forEach(function(u){
+      var b=document.createElement('button');b.type='button';
+      b.setAttribute('aria-pressed',sel[u.id]?'true':'false');
+      b.textContent=u.name;
+      if(unit!=='pref'){var s=document.createElement('span');s.className='sub';
+        s.textContent=u.sub;b.appendChild(s);}
+      b.addEventListener('click',function(){toggle(u.id);});
+      b.addEventListener('mouseenter',function(){hoverPrefs(u.prefs);});
+      b.addEventListener('mouseleave',function(){hoverPrefs(null);});
+      b.addEventListener('focus',function(){hoverPrefs(u.prefs);});
+      b.addEventListener('blur',function(){hoverPrefs(null);});
+      candEl.appendChild(b);
+    });
+    /* 地図の塗り: 選択範囲を濃く、検索で外れた県を薄く */
+    var on={},dim={};
+    selectedPrefs().forEach(function(c){on[c]=1;});
+    if(q){var keep={};shown.forEach(function(u){u.prefs.forEach(function(c){keep[c]=1;});});
+      PREFS.forEach(function(p){if(!keep[p[0]])dim[p[0]]=1;});}
+    mapEl.querySelectorAll('.bg-pref').forEach(function(g){
+      var c=g.getAttribute('data-pref');
+      g.classList.toggle('on',!!on[c]);
+      g.classList.toggle('dim',!!dim[c]);
+      g.setAttribute('aria-pressed',on[c]?'true':'false');
+    });
+    statusEl.innerHTML=GeoFocus.isActive()
+      ? 'フォーカス中：<strong></strong>（全ページに引き継がれます）'
+      : 'フォーカス：<strong>全国</strong>';
+    if(GeoFocus.isActive())statusEl.querySelector('strong').textContent=GeoFocus.label();
+  }
+  function hoverPrefs(prefs){
+    mapEl.querySelectorAll('.bg-pref').forEach(function(g){
+      var c=g.getAttribute('data-pref');
+      g.style.opacity=(!prefs||prefs.indexOf(c)>=0)?'':'0.35';
+    });
+  }
+  /* 地図クリック: 県から現在の単位の候補へ変換する */
+  function mapPick(code){
+    var cands=unitsFor(unit).filter(function(u){return u.prefs.indexOf(code)>=0;});
+    if(!cands.length)return;
+    if(cands.length===1){toggle(cands[0].id);return;}
+    /* 小地方では県が複数の小地方に属することがある（新潟県など）。候補を絞って選んでもらう */
+    searchEl.value=NAME[code];
+    render();
+    statusEl.innerHTML='<strong></strong>は複数の小地方に属します。右の候補から選んでください。';
+    statusEl.querySelector('strong').textContent=NAME[code];
+    var first=candEl.querySelector('button');if(first)first.focus();
+  }
+  function buildMap(){
+    if(!window.BG_OUTLINE_SVG)return false;
+    mapEl.innerHTML=window.BG_OUTLINE_SVG;
+    var svg=mapEl.querySelector('svg');
+    if(svg){svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+      svg.setAttribute('role','group');svg.setAttribute('aria-label','日本地図（都道府県を選べます）');
+      svg.removeAttribute('aria-hidden');}
+    mapEl.querySelectorAll('.bg-pref').forEach(function(g){
+      var code=g.getAttribute('data-pref');
+      g.setAttribute('tabindex','0');g.setAttribute('role','button');
+      g.setAttribute('aria-label',NAME[code]+'を選ぶ');
+      g.addEventListener('click',function(){mapPick(code);});
+      g.addEventListener('keydown',function(e){
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();mapPick(code);}});
+    });
+    render();
+    return true;
+  }
+  if(!buildMap()){
+    var el=document.createElement('script');el.src='bg_outline.js?v=20261221b1';
+    el.onload=function(){if(!buildMap())mapEl.innerHTML='<div class="fm-loading">地図を読み込めませんでした。候補ボタンから選んでください。</div>';};
+    el.onerror=function(){mapEl.innerHTML='<div class="fm-loading">地図を読み込めませんでした。候補ボタンから選んでください。</div>';};
+    document.head.appendChild(el);
+  }
+  document.querySelectorAll('[data-fm-unit]').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(unit===b.getAttribute('data-fm-unit'))return;
+      unit=b.getAttribute('data-fm-unit');sel={};searchEl.value='';
+      /* 単位を替えたら選択は引き継がず、フォーカスも全国に戻して食い違いを防ぐ */
+      applying=true;try{GeoFocus.clear();}finally{applying=false;}
+      render();
+    });});
+  document.querySelectorAll('[data-fm-mode]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var next=b.getAttribute('data-fm-mode');
+      if(mode===next)return;
+      mode=next;
+      if(mode==='single'){
+        var ids=Object.keys(sel);
+        sel=ids.length?{[ids[0]]:1}:{};
+        apply();
+      }else render();
+    });});
+  searchEl.addEventListener('input',render);
+  document.getElementById('fmClear').addEventListener('click',function(){
+    sel={};searchEl.value='';apply();
   });
-  document.addEventListener('geo-focus-change',reflect);
-  reflect();
+  /* 外部（フォーカスバー等）で変わったら表示を合わせる */
+  document.addEventListener('geo-focus-change',function(){
+    if(applying)return;
+    var st=GeoFocus.getState();
+    sel={};
+    if(st.type==='pref'&&unit==='pref')sel[st.prefs[0]]=1;
+    else if(st.type==='region'&&st.regionId){
+      var inUnit=unitsFor(unit).some(function(u){return u.id===st.regionId;});
+      if(inUnit)sel[st.regionId]=1;
+      else{
+        unit=REGIONS.some(function(r){return r.id===st.regionId&&r.def==='標準8地方区分';})?'region':'small';
+        sel[st.regionId]=1;
+      }
+    }
+    render();
+  });
+  /* 初期状態を現在のフォーカスに合わせる */
+  (function init(){
+    var st=GeoFocus.getState();
+    if(st.type==='pref'){unit='pref';sel[st.prefs[0]]=1;}
+    else if(st.type==='region'&&st.regionId){
+      unit=REGIONS.some(function(r){return r.id===st.regionId&&r.def==='標準8地方区分';})?'region':'small';
+      sel[st.regionId]=1;
+    }else if(st.type==='custom'){
+      unit='pref';mode='multi';
+      st.prefs.forEach(function(c){sel[c]=1;});
+    }
+    render();
+  })();
 })();
 </script>
 </main>
@@ -455,5 +743,28 @@
 </script>
 <script src="guide_data.js?v=20261221g1"></script>
 <script src="guide.js?v=20261221g1"></script>
+
+<script>/* bg v1221b1: 背景輪郭（遅延読み込み、フォーカス県を強調） */
+(function(){
+  function load(){var el=document.createElement('script');el.src='bg_outline.js?v=20261221b1';
+    el.onload=function(){
+      if(!window.BG_OUTLINE_SVG)return;
+      var d=document.createElement('div');d.className='bg-outline';d.setAttribute('aria-hidden','true');
+      d.innerHTML=window.BG_OUTLINE_SVG;document.body.insertBefore(d,document.body.firstChild);
+      function mark(){
+        var codes=[];
+        try{var st=window.GeoFocus&&GeoFocus.getState();
+          if(st&&st.prefs)codes=st.prefs;}catch(e){}
+        d.querySelectorAll('.bg-pref').forEach(function(g){
+          g.classList.toggle('on',codes.indexOf(g.getAttribute('data-pref'))>=0);});
+      }
+      document.addEventListener('geo-focus-change',mark);
+      mark();
+    };
+    document.head.appendChild(el);}
+  if('requestIdleCallback' in window)requestIdleCallback(load,{timeout:2000});
+  else setTimeout(load,300);
+})();
+</script>
 </body>
 </html>

@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="市区町村の統計指標を数値比較・相関・分布・似た自治体・時系列・ランキングで比較し、CSV・JSON出力もできる地理データベースの比較ページ。">
 <meta name="twitter:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="css/common.css?v=20261220l3">
+<link rel="stylesheet" href="css/common.css?v=20261221m1">
 <style>
 :root{--bg:#0b1220;--surface:#0e1a29;--surface2:#12253c;--border:#1e3a56;--text:#d7e5f2;--muted:#9db8d2;--faint:#7d99b5;--accent:#1b7f9e;--warn:#e8a33d;--good:#3fa7d6}
 html[data-theme="light"]{--bg:#f4f6fa;--surface:#fff;--surface2:#eef3f9;--border:#c3d2e2;--text:#16324a;--muted:#3d5a74;--faint:#5a7692;--accent:#1f7fa8;--warn:#9a6206}
@@ -77,7 +77,7 @@ details{margin-top:10px}summary{cursor:pointer;font-size:13px;color:var(--muted)
 <main id="geoMain">
 <div class="wrap">
  <div class="topbar">
-  <a href="index.html">← ホーム</a><h1>比較・相関性等確認</h1><span class="version">compare v1220a / echarts v1221e3 / katex v1221k2 / export v1221x1</span>
+  <a href="index.html">← ホーム</a><h1>比較・相関性等確認</h1><span class="version">compare v1220a / echarts v1221e3 / katex v1221k2 / export v1221x1 / fix v1221c1</span>
   <span class="spacer"></span>
   <span class="seg" role="group" aria-label="表示単位" style="flex:0 0 auto">
    <button id="unitMuni" class="active" type="button">市区町村</button><button id="unitPref" type="button">都道府県</button>
@@ -110,7 +110,7 @@ const FIELDS=[...new Set(CAT.indicators.map(i=>CAT.datasets[i.ds].field))];
 const TABS=[['numeric','数値比較'],['corr','相関性'],['map','マップ重ね'],['dist','分布'],['similar','似た自治体'],['timeseries','時系列比較'],['profile','プロフィール比較'],['ranking','ランキング表']];
 let S={tab:'numeric',unit:'muni',base:'',ind:'census2020:population',inds:[],year:null,
  setKind:'all',bandMode:'ratio',lo:0.5,hi:2,nearN:30,custom:[],chart:'bar',sort:'desc',log:false,
- distChart:'hist',corrView:'auto',colorKind:'samePref',profileCodes:[],profileInds:[],simField:'人口・世帯',mapLayers:['choro','pref'],mapOpacity:0.75};
+ distChart:'hist',corrView:'auto',axisOrigin:'zero',hideMissingInd:false,loNone:false,hiNone:false,bandWidth:2,mapTilt:0,colorKind:'samePref',profileCodes:[],profileInds:[],simField:'人口・世帯',mapLayers:['choro','pref'],mapOpacity:0.75};
 try{const q=new URLSearchParams(location.search);
  if(q.get('tab'))S.tab=q.get('tab'); if(q.get('unit'))S.unit=q.get('unit');
  if(q.get('base'))S.base=q.get('base'); if(q.get('ind')&&IND_BY[q.get('ind')])S.ind=q.get('ind');
@@ -164,12 +164,12 @@ async function getValues(indId,yearIdx,unit){
  if(ds.kind==='std'){
   const src=u==='pref'?(data.pref||{}):(data.muni||{});
   for(const code in src){const r=src[code];const fv=r&&r.f?r.f[ind.key]:null;
-   if(Array.isArray(fv)){const v=fv[yearIdx==null?fv.length-1:yearIdx];if(v!=null&&isFinite(v))out[code]=v;}
+   if(Array.isArray(fv)){let v=null;if(yearIdx!=null)v=fv[yearIdx];else{for(let i=fv.length-1;i>=0;i--){if(fv[i]!=null&&isFinite(fv[i])){v=fv[i];(window.__valYear=window.__valYear||{})[indId]=Math.max(window.__valYear[indId]??-1,i);break;}}}if(v!=null&&isFinite(v))out[code]=v;}
    else if(fv!=null&&isFinite(fv))out[code]=fv;}
  }else if(ds.kind==='sform'){
   const src=u==='pref'?(data.pref||{}):(data.muni||{});
   for(const code in src){const r=src[code];const fv=r&&r.s?r.s[ind.key]:null;
-   if(Array.isArray(fv)){const v=fv[yearIdx==null?fv.length-1:yearIdx];if(v!=null&&isFinite(v))out[code]=v;}}
+   if(Array.isArray(fv)){let v=null;if(yearIdx!=null)v=fv[yearIdx];else{for(let i=fv.length-1;i>=0;i--){if(fv[i]!=null&&isFinite(fv[i])){v=fv[i];break;}}}if(v!=null&&isFinite(v))out[code]=v;}}
  }else if(ds.kind==='registry'){
   const rows=(data[ds.regKey]||{}).rows||{};
   for(const code in rows){const v=rows[code][ind.idx];if(v!=null&&isFinite(v))out[code]=v;}
@@ -266,8 +266,14 @@ function formulaHtml(ind){
  return '<br>計算式：<span class="geoFormula" data-tex="'+esc(tex)+'">'+esc(ind.label)+'の計算式</span>';
 }
 
+function baseBannerHtml(vals,ind){if(!S.base)return '<div class="note" style="border:2px solid var(--warn);border-radius:8px;padding:8px">基準自治体が未選択です。左の検索から選ぶと、グラフ上に印が付きます。</div>';
+ const v=vals?vals[S.base]:null;
+ return '<div style="border:2px solid #f39c12;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:15px">基準自治体：<b style="font-size:18px">'+esc(nameOf(S.base))+'</b>'+
+  (ind&&v!=null?'　'+esc(ind.label)+' <b>'+fmt(v,ind.dec)+' '+esc(ind.unit)+'</b>':'')+
+  (ind&&v==null?'　<span class="warn">この指標は基準自治体で欠測です</span>':'')+'</div>';}
 function indMetaHtml(ind){const ds=CAT.datasets[ind.ds];
- const when=ds.years&&ds.years.length?('時点：'+(S.year!=null&&ds.years[S.year]!=null?ds.years[S.year]:ds.years[ds.years.length-1])+'年'):(ds.date?'時点：'+esc(ds.date):'');
+ const actualYi=(window.__valYear||{})[ind.id];
+ const when=ds.years&&ds.years.length?('時点：'+(actualYi!=null&&ds.years[actualYi]!=null?ds.years[actualYi]+'年（最新で値のある年）':ds.years[ds.years.length-1]+'年')):(ds.date?'時点：'+esc(ds.date):'');
  return '<div class="note">'+tagHtml(ind)+' <b>'+esc(ind.label)+'</b>'+(ind.unit?'（'+esc(ind.unit)+'）':'')+'<br>'+when+
   (ds.survey?'<br>出典：'+esc(ds.survey):'')+(ind.defn?'<br>定義：'+esc(ind.defn):'')+formulaHtml(ind)+
   (ds.note?'<br>注釈：'+esc(ds.note):'')+'</div>';}
@@ -290,37 +296,67 @@ function statsOf(vals){const vs=vals.filter(v=>v!=null&&isFinite(v)).slice().sor
  return{n:vs.length,mean,sd,min:vs[0],max:vs[vs.length-1],q1:q(.25),median:q(.5),q3:q(.75)};}
 function rankIn(vals,v){const vs=vals.filter(x=>x!=null&&isFinite(x));
  return v==null?{rank:null,n:vs.length}:{rank:vs.filter(x=>x>v).length+1,n:vs.length};}
+/* ---- 平仮名検索 (2026-12-21 fix v1221c1) ---- */
+const kanaNorm=s=>(s||'').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\s　]/g,'');
+let _readP=null,_muniRead=null;
+function ensureReadings(){if(window.COMPARE_READINGS)return Promise.resolve();
+ if(!_readP)_readP=loadScript('compare_readings.js?v=20261221c1').catch(()=>{});
+ return _readP;}
+function ensureMuniReadings(){if(_muniRead)return Promise.resolve(_muniRead);
+ return loadScript('muni_search_data.js?v=20261221s1').then(()=>{
+  _muniRead={};(window.MUNI_SEARCH||[]).forEach(r=>_muniRead[r[0]]=r[3]);return _muniRead;}).catch(()=>({}));}
+function muniMatch(u,q){const nq=kanaNorm(q);if(!nq)return true;
+ return kanaNorm(u.name).includes(nq)||kanaNorm(u.pref||'').includes(nq)||
+  (_muniRead&&(_muniRead[u.code]||'').includes(nq));}
 /* ---- 指標ピッカー ---- */
 function pickerHtml(prefix,selectedIds,multi){
- return '<label>分野</label><select id="'+prefix+'Field"><option value="">すべて</option>'+
-  FIELDS.map(f=>'<option>'+esc(f)+'</option>').join('')+'</select>'+
+ const fc={};CAT.indicators.forEach(i=>{const f=CAT.datasets[i.ds].field;fc[f]=(fc[f]||0)+1;});
+ return '<label>分野（全'+CAT.indicators.length.toLocaleString()+'指標）</label><select id="'+prefix+'Field"><option value="">すべて（'+CAT.indicators.length.toLocaleString()+'件）</option>'+
+  FIELDS.map(f=>'<option value="'+esc(f)+'">'+esc(f)+'（'+fc[f]+'件）</option>').join('')+'</select>'+
+  '<label>区分</label><select id="'+prefix+'Tag"><option value="">すべて</option><option value="1">1次データ</option><option value="2">2次データ</option><option value="est">推計</option></select>'+
   '<label>指標を検索'+(multi?'（最大'+multi+'件まで選択）':'')+'</label>'+
-  '<input type="search" id="'+prefix+'Q" placeholder="指標名・グループ名で検索">'+
+  '<input type="search" id="'+prefix+'Q" placeholder="指標名・グループ名（平仮名でも可）">'+
+  '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="'+prefix+'HideMissing" style="width:auto;min-height:0" '+(S.hideMissingInd?'checked':'')+'> 欠損している指標（有効値なし）は表示しない</label>'+
   '<div class="indlist" id="'+prefix+'List" tabindex="0" aria-label="指標一覧"></div>'+
   '<div class="note" id="'+prefix+'Count"></div>';}
+const _validCache={};
+async function indHasValid(id){if(id in _validCache)return _validCache[id];
+ try{const v=await getValues(id);_validCache[id]=Object.keys(v).length>0;}
+ catch(e){_validCache[id]=false;}return _validCache[id];}
 function bindPicker(prefix,getSel,onPick,multi){
- const render=()=>{const q=($(prefix+'Q').value||'').trim(),f=$(prefix+'Field').value,sel=getSel();
+ const render=async()=>{const q=($(prefix+'Q').value||'').trim(),f=$(prefix+'Field').value,sel=getSel();
+  const tag=$(prefix+'Tag')?$(prefix+'Tag').value:'';
+  if(/[ぁ-ん]/.test(q))await ensureReadings();
+  const nq=kanaNorm(q),readings=window.COMPARE_READINGS||{};
   let list=CAT.indicators.filter(i=>{const ds=CAT.datasets[i.ds];
    if(S.unit==='pref'&&!ds.hasPref)return false; if(S.unit==='muni'&&!ds.hasMuni)return false;
    if(i.unitLevel&&i.unitLevel!==S.unit)return false;
    if(f&&ds.field!==f)return false;
-   return !q||i.label.includes(q)||(i.group||'').includes(q)||ds.field.includes(q);});
+   if(tag&&String(i.tag)!==tag)return false;
+   return !q||i.label.includes(q)||(i.group||'').includes(q)||ds.field.includes(q)||
+    (nq&&(readings[i.id]||'').includes(nq));});
+  if(S.hideMissingInd){
+   const cand=list.slice(0,200),keep=[];
+   for(const i of cand){if(await indHasValid(i.id))keep.push(i);}
+   list=keep;
+   $(prefix+'Count').textContent='欠損指標を除外して該当 '+list.length.toLocaleString()+' 指標（先頭200件を点検）'+(multi?'／選択中 '+sel.length+'件':'');
+  }else
   $(prefix+'Count').textContent='該当 '+list.length.toLocaleString()+' 指標（先頭80件を表示）'+(multi?'／選択中 '+sel.length+'件':'');
   $(prefix+'List').innerHTML=list.slice(0,80).map(i=>'<button type="button" data-id="'+esc(i.id)+'" class="'+(sel.includes(i.id)?'sel':'')+'">'+
    tagHtml(i)+' '+esc(i.label)+'<br><span class="meta">'+esc(CAT.datasets[i.ds].field)+'｜'+esc(i.group||'')+
    (CAT.datasets[i.ds].years.length?'｜'+CAT.datasets[i.ds].years[CAT.datasets[i.ds].years.length-1]+'年':'')+'</span></button>').join('')
    ||'<div class="note" style="padding:9px">該当する指標がありません。表示単位に合う指標だけを表示しています。</div>';
   $(prefix+'List').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>onPick(b.dataset.id));};
- $(prefix+'Q').addEventListener('input',render);$(prefix+'Field').addEventListener('change',render);render();
+ $(prefix+'Q').addEventListener('input',render);$(prefix+'Field').addEventListener('change',render);if($(prefix+'Tag'))$(prefix+'Tag').addEventListener('change',render);if($(prefix+'HideMissing'))$(prefix+'HideMissing').onchange=e=>{S.hideMissingInd=e.target.checked;saveState();render();};render();
  return render;
 }
 /* ---- 基準自治体・集合定義 ---- */
 function basePickerHtml(){
- return '<label>基準自治体（検索して選択）</label><input type="search" id="baseQ" placeholder="自治体名で検索" value="'+esc(S.base?nameOf(S.base):'')+'">'+
+ return '<label>基準自治体（検索して選択）</label><input type="search" id="baseQ" placeholder="自治体名で検索（平仮名でも可）" value="'+esc(S.base?nameOf(S.base):'')+'">'+
   '<div class="indlist" id="baseList" style="max-height:160px"></div>';}
 function bindBasePicker(onChange){
- const render=()=>{const q=($('baseQ').value||'').trim();
-  const list=units().filter(u=>!q||u.name.includes(q)||(u.pref||'').includes(q)).slice(0,40);
+ const render=async()=>{const q=($('baseQ').value||'').trim();if(/[ぁ-ん]/.test(q))await ensureMuniReadings();
+  const list=units().filter(u=>muniMatch(u,q)).slice(0,40);
   $('baseList').innerHTML=list.map(u=>'<button type="button" data-code="'+u.code+'" class="'+(S.base===u.code?'sel':'')+'">'+
    esc(u.name)+'<span class="meta"> '+esc(u.pref||'')+' '+u.code+'</span></button>').join('');
   $('baseList').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.base=b.dataset.code;saveState();onChange();});};
@@ -334,28 +370,33 @@ function setControlsHtml(){
   (S.unit==='pref'?'<div class="note">都道府県表示では「同じ都道府県」は使えません。</div>':'')+
   '<label>「同じくらい」の決め方</label><div class="seg"><button type="button" id="bandRatio" class="'+(S.bandMode==='ratio'?'active':'')+'">倍率帯</button>'+
   '<button type="button" id="bandNear" class="'+(S.bandMode==='near'?'active':'')+'">近傍N件</button></div>'+
-  '<label>倍率帯 下限 <span id="loV">'+S.lo+'</span>倍</label><input type="range" id="bandLo" min="0.1" max="1" step="0.05" value="'+S.lo+'">'+
-  '<label>倍率帯 上限 <span id="hiV">'+S.hi+'</span>倍</label><input type="range" id="bandHi" min="1" max="5" step="0.1" value="'+S.hi+'">'+
-  '<label>近傍N件</label><input type="text" id="nearN" inputmode="numeric" value="'+S.nearN+'">'+
+  (S.bandMode==='ratio'
+   ?'<label>倍率帯の幅 <span id="bandV">'+(S.loNone?'下限なし':(1/S.bandWidth).toFixed(2)+'倍')+'〜'+(S.hiNone?'上限なし':S.bandWidth+'倍')+'</span></label>'+
+    '<input type="range" id="bandWidth" min="1.1" max="5" step="0.1" value="'+S.bandWidth+'">'+
+    '<div class="row"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="loNone" style="width:auto;min-height:0" '+(S.loNone?'checked':'')+'> 下限なし</label>'+
+    '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="hiNone" style="width:auto;min-height:0" '+(S.hiNone?'checked':'')+'> 上限なし</label></div>'
+   :'<label>近傍 <span id="nearV">'+S.nearN+'</span>件</label><input type="range" id="nearN" min="5" max="200" step="5" value="'+S.nearN+'">')+
   '<div id="customBox"></div><div class="note" id="setDef"></div>';
 }
 function bindSetControls(onChange,indValues){
  $('setKind').onchange=e=>{S.setKind=e.target.value;saveState();onChange();};
  $('bandRatio').onclick=()=>{S.bandMode='ratio';saveState();onChange();};
  $('bandNear').onclick=()=>{S.bandMode='near';saveState();onChange();};
- $('bandLo').oninput=e=>{S.lo=+e.target.value;$('loV').textContent=S.lo;saveState();onChange();};
- $('bandHi').oninput=e=>{S.hi=+e.target.value;$('hiV').textContent=S.hi;saveState();onChange();};
- $('nearN').onchange=e=>{S.nearN=Math.max(1,Math.min(500,+e.target.value||30));saveState();onChange();};
+ if($('bandWidth'))$('bandWidth').oninput=e=>{S.bandWidth=+e.target.value;S.lo=1/S.bandWidth;S.hi=S.bandWidth;saveState();onChange();};
+ if($('loNone'))$('loNone').onchange=e=>{S.loNone=e.target.checked;saveState();onChange();};
+ if($('hiNone'))$('hiNone').onchange=e=>{S.hiNone=e.target.checked;saveState();onChange();};
+ if($('nearN'))$('nearN').oninput=e=>{S.nearN=+e.target.value;saveState();onChange();};
  if(S.setKind==='custom'){
   $('customBox').innerHTML='<label>カスタム集合に追加（検索）</label><input type="search" id="customQ" placeholder="自治体名">'+
    '<div class="indlist" id="customList" style="max-height:140px"></div><div class="chips">'+
-   S.custom.map(c=>'<span class="chip">'+esc(nameOf(c))+'<button type="button" data-del="'+c+'" aria-label="削除">×</button></span>').join('')+'</div>';
-  const render=()=>{const q=($('customQ').value||'').trim();
-   $('customList').innerHTML=units().filter(u=>!q||u.name.includes(q)).slice(0,30)
+   (S.custom.length?'<button type="button" id="customClear">カスタム集合を一括削除</button>':'')+S.custom.map(c=>'<span class="chip">'+esc(nameOf(c))+'<button type="button" data-del="'+c+'" aria-label="削除">×</button></span>').join('')+'</div>';
+  const render=async()=>{const q=($('customQ').value||'').trim();if(/[ぁ-ん]/.test(q))await ensureMuniReadings();
+   $('customList').innerHTML=units().filter(u=>muniMatch(u,q)).slice(0,30)
     .map(u=>'<button type="button" data-add="'+u.code+'">'+esc(u.name)+'</button>').join('');
    $('customList').querySelectorAll('button').forEach(b=>b.onclick=()=>{
     if(!S.custom.includes(b.dataset.add))S.custom.push(b.dataset.add);saveState();onChange();});};
   $('customQ').addEventListener('input',render);render();
+  if($('customClear'))$('customClear').onclick=()=>{S.custom=[];saveState();onChange();};
   $('customBox').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
    S.custom=S.custom.filter(c=>c!==b.dataset.del);saveState();onChange();});
  }
@@ -399,8 +440,9 @@ function resolveSet(indValues,ind){
   const codes=pool.filter(c=>Math.abs(ref[c]-baseVal)<=w);
   return{codes,def:refLabel+'が基準±'+fmt(w,1)+(isRate?'ポイント':'')+'（率・負値のため絶対差帯に切替、基準 '+nameOf(S.base)+' '+fmt(baseVal,1)+'、該当 '+codes.length+'件、欠測除外 '+missing+'件）'};
  }
- const codes=pool.filter(c=>ref[c]>=baseVal*S.lo&&ref[c]<=baseVal*S.hi);
- return{codes,def:refLabel+'が基準の'+S.lo+'〜'+S.hi+'倍（基準 '+nameOf(S.base)+' '+fmt(baseVal,1)+'、該当 '+codes.length+'件、欠測除外 '+missing+'件）'};
+ const lo=S.loNone?-Infinity:baseVal*(S.lo||1/(S.bandWidth||2)),hi=S.hiNone?Infinity:baseVal*(S.hi||S.bandWidth||2);
+ const codes=pool.filter(c=>ref[c]>=lo&&ref[c]<=hi);
+ return{codes,def:refLabel+'が基準の'+(S.loNone?'下限なし':(S.lo||0.5).toFixed(2)+'倍')+'〜'+(S.hiNone?'上限なし':(S.hi||2)+'倍')+'（基準 '+nameOf(S.base)+' '+fmt(baseVal,1)+'、該当 '+codes.length+'件、欠測除外 '+missing+'件）'};
 }
 /* ---- 表・出力 ---- */
 function tableHtml(rows,cols){
@@ -489,12 +531,15 @@ function sortRows(rows){
  else r.sort((a,b)=>a.code<b.code?-1:1);
  return r;
 }
+function rankMap(vals){const sorted=vals.filter(v=>v!=null&&isFinite(v)).slice().sort((a,b)=>b-a);
+ const m=new Map();sorted.forEach((v,i)=>{if(!m.has(v))m.set(v,i+1);});return{m,n:sorted.length};}
 function rightTable(d,extraCols){
- const allVals=Object.values(d.vals),setVals=d.valid.map(r=>r.v);
- const rows=sortRows(d.rows).map(r=>{const rk=rankIn(setVals,r.v),nr=rankIn(allVals,r.v);
+ const allR=rankMap(Object.values(d.vals)),setR=rankMap(d.valid.map(r=>r.v));
+ const sortedRows=sortRows(d.rows),showRows=sortedRows.slice(0,300);
+ const rows=showRows.map(r=>{const rk={rank:r.v==null?null:setR.m.get(r.v),n:setR.n},nr={rank:r.v==null?null:allR.m.get(r.v),n:allR.n};
   return{base:r.code===S.base,cells:[r.name,r.v==null?'データなし':fmt(r.v,d.ind.dec),
    rk.rank?rk.rank+' / '+rk.n:'—',nr.rank?nr.rank+' / '+nr.n:'—'].concat(extraCols?extraCols(r):[])};});
- return '<h2>表（全件）</h2><div class="note">'+esc(d.set.def)+'<br>有効値 '+d.valid.length+'件／欠測・対象外 '+(d.rows.length-d.valid.length)+'件</div>'+
+ return '<h2>表（全件）</h2><div class="note">'+esc(d.set.def)+'<br>有効値 '+d.valid.length+'件／欠測・対象外 '+(d.rows.length-d.valid.length)+'件'+(sortedRows.length>showRows.length?'／表示は先頭300件（全件は書き出しで取得）':'')+'</div>'+
   tableHtml(rows,['自治体',d.ind.label,'集合内順位','全体順位'].concat(extraCols?['偏差値']:[]))+
   exportButtons('exp');
 }
@@ -537,7 +582,7 @@ function echartMount(height){
 }
 function echartBase(){
  const C=themeColors();
- return {backgroundColor:'transparent',textStyle:{color:C.text},
+ return {animation:false,backgroundColor:'transparent',textStyle:{color:C.text},
   tooltip:{trigger:'item',confine:true},
   toolbox:{feature:{saveAsImage:{title:'画像保存'}},iconStyle:{borderColor:C.muted}}};
 }
@@ -556,12 +601,15 @@ async function drawBarE(d){
  opt.grid={left:8,right:70,top:30,bottom:50,containLabel:true};
  opt.xAxis=Object.assign({type:S.log?'log':'value'},axisStyle(d.ind.unit));
  opt.yAxis=Object.assign({type:'category',inverse:true,data:rows.map(r=>r.name)},axisStyle(''));
- opt.dataZoom=[{type:'slider',yAxisIndex:0,filterMode:'none',right:6,width:14},
+ opt.dataZoom=[{type:'slider',yAxisIndex:0,filterMode:'none',right:6,width:14,startValue:0,endValue:Math.min(rows.length-1,59)},
                {type:'inside',yAxisIndex:0,filterMode:'none'}];
- opt.series=[{type:'bar',data:rows.map(r=>({value:r.v,
+ opt.series=[{type:'bar',large:true,progressive:400,data:rows.map(r=>({value:r.v,
    itemStyle:{color:r.code===S.base?C.base:C.bar}})),
   label:{show:rows.length<=60,position:'right',color:C.text,
-   formatter:p=>fmt(p.value,d.ind.dec)}}];
+   formatter:p=>fmt(p.value,d.ind.dec)},
+  markLine:S.base&&d.vals[S.base]!=null?{symbol:'none',lineStyle:{color:C.base,width:2,type:'dashed'},
+   label:{color:C.base,formatter:nameOf(S.base)+' '+fmt(d.vals[S.base],d.ind.dec)},
+   data:[{xAxis:d.vals[S.base]}]}:undefined}];
  inst.setOption(opt);
 }
 async function drawDistE(d,edges,counts,mode,st){
@@ -587,8 +635,8 @@ async function drawTimeseriesE(ind,ds,series,idx){
  if(!await loadEcharts())return;
  const C=themeColors(),inst=echartMount(480);if(!inst)return;
  const opt=echartBase();opt.tooltip={trigger:'axis',confine:true};
- opt.legend={type:'scroll',textStyle:{color:C.text},top:0};
- opt.grid={left:8,right:20,top:44,bottom:50,containLabel:true};
+ opt.legend={type:'scroll',textStyle:{color:C.text},top:0,data:S.base?[nameOf(S.base)]:[]};
+ opt.grid={left:8,right:90,top:44,bottom:50,containLabel:true};
  opt.xAxis=Object.assign({type:'category',boundaryGap:false,data:ds.years.map(String)},axisStyle('年'));
  opt.yAxis=Object.assign({type:'value',scale:true},axisStyle(idx?'指数（最初=100）':ind.unit));
  opt.dataZoom=[{type:'inside'},{type:'slider',height:16,bottom:8}];
@@ -596,7 +644,7 @@ async function drawTimeseriesE(ind,ds,series,idx){
   showSymbol:false,smooth:false,
   lineStyle:{width:s.code===S.base?3:1.4,color:s.code===S.base?C.base:undefined},
   itemStyle:{color:s.code===S.base?C.base:undefined},
-  emphasis:{focus:'series'},data:s.plot}));
+  emphasis:{focus:'series'},endLabel:{show:true,color:C.text,formatter:s.name},data:s.plot}));
  inst.setOption(opt);
 }
 async function drawScatterE(pts,xi,yi,inds){
@@ -608,12 +656,20 @@ async function drawScatterE(pts,xi,yi,inds){
  opt.tooltip.formatter=p=>esc(p.name)+'<br>'+esc(inds[xi].label)+': '+fmt(p.value[0],inds[xi].dec)+
   '<br>'+esc(inds[yi].label)+': '+fmt(p.value[1],inds[yi].dec);
  opt.grid={left:34,right:24,top:30,bottom:56,containLabel:true};
- opt.xAxis=Object.assign({type:S.log?'log':'value',scale:true},axisStyle(inds[xi].label+(S.log?'（対数軸）':'')));
- opt.yAxis=Object.assign({type:S.log?'log':'value',scale:true},axisStyle(inds[yi].label+(S.log?'（対数軸）':'')));
+ const originOf=k=>{const vs=valid.map(p=>p.v[k]),st=statsOf(vs);
+   if(S.axisOrigin==='mean')return st.mean;if(S.axisOrigin==='median')return st.median;
+   if(S.axisOrigin==='base'){const b=valid.find(p=>p.base);return b?b.v[k]:0;}return 0;};
+ const centered=k=>{if(S.log)return{};const vs=valid.map(p=>p.v[k]),o=originOf(k);
+   const span=Math.max(...vs.map(v=>Math.abs(v-o)),1e-9)*1.05;return{min:o-span,max:o+span};};
+ opt.xAxis=Object.assign({type:S.log?'log':'value',scale:true},centered(xi),axisStyle(inds[xi].label+(S.log?'（対数軸）':'')));
+ opt.yAxis=Object.assign({type:S.log?'log':'value',scale:true},centered(yi),axisStyle(inds[yi].label+(S.log?'（対数軸）':'')));
  opt.dataZoom=[{type:'inside',xAxisIndex:0},{type:'inside',yAxisIndex:0}];
  opt.series=[
-  {name:'その他',type:'scatter',symbolSize:6,data:mk(valid.filter(p=>!p.color&&!p.base)),
-   itemStyle:{color:C.point,opacity:0.45}},
+  {name:'その他',type:'scatter',large:true,progressive:1000,symbolSize:6,data:mk(valid.filter(p=>!p.color&&!p.base)),
+   itemStyle:{color:C.point,opacity:0.45},
+   markLine:S.log?undefined:{symbol:'none',silent:true,lineStyle:{color:C.muted,type:'dashed'},
+    label:{color:C.muted,formatter:p=>p.name},
+    data:[{name:'中心',xAxis:originOf(xi)},{name:'中心',yAxis:originOf(yi)}]}},
   {name:'色付け集合',type:'scatter',symbolSize:7,data:mk(valid.filter(p=>p.color&&!p.base)),
    itemStyle:{color:'#e4572e',opacity:0.9}},
   {name:'基準自治体',type:'scatter',symbolSize:13,data:mk(valid.filter(p=>p.base)),
@@ -659,7 +715,7 @@ async function drawLineE(d){
  opt.yAxis=Object.assign({type:S.log?'log':'value',scale:true},axisStyle(d.ind.unit+(S.log?'（対数軸）':'')));
  opt.dataZoom=[{type:'inside'},{type:'slider',height:16,bottom:8}];
  const bi=rows.findIndex(r=>r.code===S.base);
- opt.series=[{type:'line',showSymbol:false,smooth:false,data:rows.map(r=>r.v),
+ opt.series=[{type:'line',showSymbol:false,smooth:false,sampling:'lttb',data:rows.map(r=>r.v),
   lineStyle:{width:2,color:C.bar},itemStyle:{color:C.bar},
   markPoint:bi<0?undefined:{symbolSize:44,itemStyle:{color:C.base},
    label:{color:C.text,formatter:rows[bi].name},
@@ -922,11 +978,14 @@ async function renderNumeric(){
  const d=await numericData(),ind=d.ind;
  $('mainTitle').textContent='数値比較：'+ind.label;
  const pieOk=d.valid.length&&d.valid.every(r=>r.v>=0)&&!/%|率|割合|比率|密度|指数/.test(ind.unit+' '+ind.label);
- let body=indMetaHtml(ind)+'<div class="note">'+esc(d.set.def)+'</div>';
+ let body=baseBannerHtml(d.vals,ind)+indMetaHtml(ind)+'<div class="note">'+esc(d.set.def)+'</div>';
  if(['pie','treemap','sankey','stack'].includes(S.chart)&&!pieOk)body+='<p class="warn">このグラフは使えません：率・密度・指数や負値を含む指標、または合計に意味がない場合は構成比として誤読されるためです。棒グラフで表示します。</p>';
  if(!d.valid.length)body+='<p class="warn">有効値がありません。基準自治体・集合・表示単位を確認してください。</p>';
  else body+='<canvas id="chart" class="chart" role="img" aria-label="グラフ"></canvas>';
  $('mainBody').innerHTML=body;
+ document.querySelectorAll('[data-chart]').forEach(b=>{
+   const share=['pie','treemap','sankey','stack'].includes(b.dataset.chart);
+   b.disabled=share&&!pieOk;b.title=b.disabled?'率・密度・指数・負値を含む指標では構成比として誤読されるため使えません':'';});
  if(d.valid.length){const shareOk=pieOk;if(S.chart==='pie'&&shareOk)drawPieE(d);else if(S.chart==='treemap'&&shareOk)drawTreemapE(d);else if(S.chart==='sankey'&&shareOk)drawSankeyE(d);else if(S.chart==='stack'&&shareOk)drawStackE(d);else if(S.chart==='line')drawLineE(d);else drawBarE(d);}
  $('right').innerHTML=rightTable(d);bindRightExport(d);
  const sd=$('setDef');if(sd)sd.textContent=d.set.def;
@@ -941,7 +1000,7 @@ async function renderDist(){
  document.querySelectorAll('[data-distchart]').forEach(b=>b.onclick=()=>{S.distChart=b.dataset.distchart;saveState();render();});
  const d=await numericData(),ind=d.ind,st=statsOf(d.valid.map(r=>r.v));
  $('mainTitle').textContent='分布：'+ind.label;
- $('mainBody').innerHTML=indMetaHtml(ind)+'<div class="note">'+esc(d.set.def)+'</div>'+
+ $('mainBody').innerHTML=baseBannerHtml(d.vals,ind)+indMetaHtml(ind)+'<div class="note">'+esc(d.set.def)+'</div>'+
   (d.valid.length?'<canvas id="chart" class="chart"></canvas>':'<p class="warn">有効値がありません。</p>');
  if(d.valid.length&&S.distChart==='box'){
   drawBoxE(d,st);
@@ -1035,7 +1094,7 @@ async function renderTimeseries(){
 let corrRot={x:0.6,y:-0.7};
 async function renderCorr(){
  $('controls').innerHTML='<h2>相関性</h2>'+basePickerHtml()+
-  '<div class="chips" id="corrChips">'+S.inds.map(id=>'<span class="chip">'+esc(IND_BY[id].label)+
+  '<div class="row"><button type="button" id="corrClear">選択指標を一括削除</button></div><div class="chips" id="corrChips">'+S.inds.map(id=>'<span class="chip">'+esc(IND_BY[id].label)+
    '<button type="button" data-del="'+esc(id)+'" aria-label="外す">×</button></span>').join('')+'</div>'+
   pickerHtml('corr',S.inds,5)+
   '<h3>描画範囲・色付け</h3><div class="note">描画範囲はフォーカス範囲（未設定なら全国）。色付け条件に合う点を色付けし、それ以外は薄く表示します。</div>'+
@@ -1044,12 +1103,13 @@ async function renderCorr(){
    ['ind','選択指標（1つ目）の値が同じくらい'],['custom','カスタム']]
    .map(k=>'<option value="'+k[0]+'"'+(S.colorKind===k[0]?' selected':'')+'>'+k[1]+'</option>').join('')+'</select>'+
   setControlsHtml().replace('<h3>対象集合</h3>','<h3>色付け集合の帯</h3>')+
-  '<label>表示方式</label><select id="corrView">'+
+  '<label>軸の中心（0地点）</label><select id="axisOrigin">'+[['zero','指標数値0'],['mean','平均値'],['median','中央値'],['base','基準自治体']].map(k=>'<option value="'+k[0]+'"'+(S.axisOrigin===k[0]?' selected':'')+'>'+k[1]+'</option>').join('')+'</select>'+'<label>表示方式</label><select id="corrView">'+
   [['auto','自動（2:散布図／3:3D／4-5:相関行列）'],['scatter','散布図（2指標）'],['3d','3D散布図（3指標）'],
    ['heatmap','相関行列ヒートマップ'],['matrix','散布図行列'],['parallel','平行座標プロット']]
    .map(k=>'<option value="'+k[0]+'"'+(S.corrView===k[0]?' selected':'')+'>'+k[1]+'</option>').join('')+'</select>'+
   '<label><input type="checkbox" id="logChk" style="width:auto;min-height:0" '+(S.log?'checked':'')+'> 対数軸（正の値のみ、相関は対数変換後を別計算）</label>';
  bindBasePicker(render);
+ $('corrClear').onclick=()=>{S.inds=[];saveState();render();};
  document.querySelectorAll('#corrChips [data-del]').forEach(b=>b.onclick=()=>{
   S.inds=S.inds.filter(id=>id!==b.dataset.del);saveState();render();});
  bindPicker('corr',()=>S.inds,id=>{
@@ -1059,6 +1119,7 @@ async function renderCorr(){
   saveState();render();},5);
  $('colorKind').onchange=e=>{S.colorKind=e.target.value;saveState();render();};
  $('corrView').onchange=e=>{S.corrView=e.target.value;saveState();render();};
+ $('axisOrigin').onchange=e=>{S.axisOrigin=e.target.value;saveState();render();};
  $('logChk').onchange=e=>{S.log=e.target.checked;saveState();render();};
  /* 色付け集合は setKind を一時的に差し替えて解決 */
  const savedKind=S.setKind;S.setKind=S.colorKind==='none'?'all':S.colorKind;
@@ -1245,7 +1306,7 @@ async function renderProfile(){
  $('controls').innerHTML='<h2>プロフィール比較</h2>'+basePickerHtml()+
   '<label>比較自治体を追加（検索、最大5件）</label><input type="search" id="profQ" placeholder="自治体名">'+
   '<div class="indlist" id="profList" style="max-height:140px"></div><div class="chips" id="profChips"></div>'+
-  '<div class="chips" id="profIndChips">'+S.profileInds.map(id=>'<span class="chip">'+esc(IND_BY[id].label)+
+  '<div class="row"><button type="button" id="profClearCodes">比較自治体を一括削除</button><button type="button" id="profClearInds">選択指標を一括削除</button></div><div class="chips" id="profIndChips">'+S.profileInds.map(id=>'<span class="chip">'+esc(IND_BY[id].label)+
    '<button type="button" data-del="'+esc(id)+'">×</button></span>').join('')+'</div>'+
   pickerHtml('prof',S.profileInds,8);
  bindBasePicker(render);
@@ -1254,10 +1315,12 @@ async function renderProfile(){
   (c!==S.base?'<button type="button" data-delcode="'+c+'">×</button>':'（基準）')+'</span>').join('');
  document.querySelectorAll('[data-delcode]').forEach(b=>b.onclick=()=>{
   S.profileCodes=S.profileCodes.filter(c=>c!==b.dataset.delcode);saveState();render();});
+ $('profClearCodes').onclick=()=>{S.profileCodes=[];saveState();render();};
+ $('profClearInds').onclick=()=>{S.profileInds=[];saveState();render();};
  document.querySelectorAll('#profIndChips [data-del]').forEach(b=>b.onclick=()=>{
   S.profileInds=S.profileInds.filter(id=>id!==b.dataset.del);saveState();render();});
- const renderProfList=()=>{const q=($('profQ').value||'').trim();
-  $('profList').innerHTML=units().filter(u=>!q||u.name.includes(q)).slice(0,30)
+ const renderProfList=async()=>{const q=($('profQ').value||'').trim();if(/[ぁ-ん]/.test(q))await ensureMuniReadings();
+  $('profList').innerHTML=units().filter(u=>muniMatch(u,q)).slice(0,30)
    .map(u=>'<button type="button" data-add="'+u.code+'">'+esc(u.name)+'</button>').join('');
   $('profList').querySelectorAll('button').forEach(b=>b.onclick=()=>{
    if(!S.profileCodes.includes(b.dataset.add)&&S.profileCodes.length<4)S.profileCodes.push(b.dataset.add);
@@ -1321,7 +1384,7 @@ async function renderMap(){
    '<input type="checkbox" data-layer="'+l[0]+'" style="width:auto;min-height:0" '+(S.mapLayers.includes(l[0])?'checked':'')+'> '+
    esc(l[1])+'<span class="note">'+esc(l[3])+'</span></label>').join('')+'</div>'+
   '<label>コロプレス不透明度</label><input type="range" id="mapOp" min="0.1" max="1" step="0.05" value="'+S.mapOpacity+'">'+
-  '<div class="row"><button type="button" id="zoomIn">拡大</button><button type="button" id="zoomOut">縮小</button>'+
+  '<label>傾斜</label><input type="range" id="mapTilt" min="0" max="0.7" step="0.05" value="'+S.mapTilt+'">'+'<div class="row"><button type="button" id="zoomIn">拡大</button><button type="button" id="zoomOut">縮小</button>'+
   '<button type="button" id="zoomReset">全国</button></div>'+
   '<div class="note">ドラッグで移動、ボタンで拡大縮小。レイヤーはONのときだけ遅延読み込みします。同時表示に上限はありませんが、重い組合せでは警告を表示します。</div><div id="mapWarn"></div>';
  bindBasePicker(render);bindSetControls(render);
@@ -1333,10 +1396,12 @@ async function renderMap(){
  $('zoomIn').onclick=()=>{mapView.scale*=1.4;render();};
  $('zoomOut').onclick=()=>{mapView.scale/=1.4;render();};
  $('zoomReset').onclick=()=>{mapView={cx:137.8,cy:37.6,scale:22};render();};
+ $('mapTilt').oninput=e=>{S.mapTilt=+e.target.value;saveState();drawMap(IND_BY[S.ind],window.__mapVals||{},window.__mapSet||{codes:[]});};
  const ind=IND_BY[S.ind],vals=await getValues(S.ind),set=resolveSet(vals,ind);
  $('mainTitle').textContent='マップ重ね：'+ind.label;
- $('mainBody').innerHTML=indMetaHtml(ind)+'<div class="note">'+esc(set.def)+
-  '<br>フォーカス範囲外は薄く表示します。欠測・対象外は無色です。</div><canvas id="chart" class="chart"></canvas>';
+ $('mainBody').innerHTML=baseBannerHtml(vals,ind)+indMetaHtml(ind)+'<div class="note">'+esc(set.def)+
+  '<br>フォーカス範囲外は薄く表示します。欠測・対象外は無色です。ホイールで拡大縮小、ドラッグで移動できます。</div><canvas id="chart" class="chart"></canvas>';
+ window.__mapVals=vals;window.__mapSet=set;
  const heavy=S.mapLayers.filter(l=>['rivers','basins'].includes(l)).length;
  if(heavy>=2)$('mapWarn').innerHTML='<p class="warn">重いレイヤーを複数表示しています。スマホでは表示が遅くなる場合があります。</p>';
  /* レイヤーデータ遅延読込 */
@@ -1353,15 +1418,14 @@ async function renderMap(){
   mapView.cx-=(e.clientX-drag[0])/mapView.scale;mapView.cy+=(e.clientY-drag[1])/mapView.scale;
   drag=[e.clientX,e.clientY];drawMap(ind,vals,set);};
  c.onpointerup=()=>drag=null;
- const d={ind,vals,set,rows:set.codes.map(code=>({code,name:nameOf(code),v:vals[code]==null?null:vals[code]})),
-  valid:set.codes.filter(code=>vals[code]!=null).map(code=>({code,name:nameOf(code),v:vals[code]}))};
- $('right').innerHTML=rightTable(d);bindRightExport(d);
+ c.onwheel=e=>{e.preventDefault();mapView.scale*=e.deltaY<0?1.15:1/1.15;drawMap(ind,vals,set);};
+ $('right').innerHTML='<h2>マップ重ね</h2><div class="note">表は撤去しました。数値は数値比較・ランキング表タブで確認してください。</div>';
 }
 function drawMap(ind,vals,set){
- const cv=setupCanvas('chart',600);if(!cv)return;
+ const cv=setupCanvas('chart',Math.max(560,Math.floor(window.innerHeight*0.72)));if(!cv)return;
  const{ctx,w,h}=cv,C=themeColors();
  const X=lon=>w/2+(lon-mapView.cx)*mapView.scale;
- const Y=lat=>h/2-(lat-mapView.cy)*mapView.scale*1.25;
+ const Y=lat=>h/2-(lat-mapView.cy)*mapView.scale*1.25*(1-(S.mapTilt||0));
  ctx.fillStyle=C.bg;ctx.fillRect(0,0,w,h);
  const pathGeom=g=>{ctx.beginPath();
   const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
