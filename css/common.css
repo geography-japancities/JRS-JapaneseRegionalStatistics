@@ -785,14 +785,56 @@ h1,h2,h3{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","MS PM
 #ctlPanel label{display:block;margin:8px 0 3px}
 #ctlPanel select,#ctlPanel input[type="search"],#ctlPanel input[type="text"]{
   max-width:100%;box-sizing:border-box}
-/* 固定ボタン（お気に入り／自治体を探す）が本文末尾に重ならないよう余白を確保 */
+/* 固定ボタン（お気に入り／自治体を探す）は本文の上に浮かせず、
+   画面下に確保した専用の帯（ドック）の中に収める (fixedbtn v1221b1)。
+   真因は position:fixed のボタンがスクロールする本文の上に常時重なること。
+   帯は不透明にして本文と視覚的に分け、本文側にも帯の高さ分の余白を確保する。
+   ボタンが無いページ（検索等）には帯を出さない。 */
 @media (max-width:820px){
-  body{padding-bottom:72px}
-  #muniSearchBtn,#geoFavBtn{bottom:calc(12px + env(safe-area-inset-bottom))!important}
+  body:has(>#geoFavBtn){
+    box-sizing:border-box;
+    padding-bottom:calc(68px + env(safe-area-inset-bottom));
+    scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom));
+  }
+  body:has(>#geoFavBtn)::after{
+    content:"";position:fixed;left:0;right:0;bottom:0;z-index:9997;
+    height:calc(60px + env(safe-area-inset-bottom));
+    background:#0d1626;border-top:1px solid #2a3d5c;
+    box-shadow:0 -4px 16px rgba(0,0,0,.35);pointer-events:none;
+  }
+  html[data-theme="light"] body:has(>#geoFavBtn)::after{
+    background:#e6ecf5;border-top-color:#b9c9de;box-shadow:0 -4px 16px rgba(22,35,58,.15);
+  }
+  #geoFavBtn,#muniSearchBtn{
+    bottom:calc(8px + env(safe-area-inset-bottom))!important;
+    width:calc(50vw - 14px);min-height:44px;padding:0 8px!important;
+    border-radius:12px!important;box-shadow:none!important;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  #geoFavBtn{left:8px!important}
+  #muniSearchBtn{right:8px!important}
+  /* 開いたパネルは帯の上に出す */
+  #geoFavPanel,#muniSearchPanel{bottom:calc(68px + env(safe-area-inset-bottom))!important}
+  /* 地図領域は帯の分だけ縮む。出典表示が操作ボタンに隠れないよう前面に出す */
+  .maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right,.leaflet-bottom{z-index:10002!important}
+  .maplibregl-ctrl-attrib,.leaflet-control-attribution{font-size:10px!important;padding:1px 4px!important}
 }
+@media print{body::after{display:none!important}}
 
 /* スマホの下部シート・操作パネルは固定ボタンより前面に出す */
 @media (max-width:820px){
   body #panel{z-index:10000!important}
   body #ctlPanel{z-index:10001!important}
+}
+
+/* 2026-12-21 中タブ点検E: 凡例を操作パネル先頭へ（初期表示で色の意味が見えるように） */
+#ctlPanelBody #legend{order:-1}
+/* 2026-12-21 残り中タブ点検: orderはflex親でしか効かないため全ページで縦flex化（block親のページで凡例がパネル最下部に埋もれていた） */
+#ctlPanelBody{display:flex;flex-direction:column}
+/* 2026-12-21 中タブ点検E: スマホ閉パネルの見出し切れ防止 */
+@media (max-width:700px){
+  body.geo-panel-closed #panel h2,
+  body.geo-panel-closed #panel .note{
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    padding-right:96px;margin:0}
 }

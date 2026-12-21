@@ -526,7 +526,7 @@
     html += '<button type="button" id="gfOpen">フォーカス変更</button>' +
       '<button type="button" id="gfSaveImg" title="今の画面をPNG画像で保存">画像保存</button>' +
       '<button type="button" id="gfShareImg" title="今の画面を画像で共有（X等）">共有</button>' +
-      '<span style="opacity:.6">focus v1220m / ui v1220p0 / share v1221s1</span>';
+      '<details class="geoVer"><summary>版</summary><span>focus v1220m / ui v1220p0 / share v1221s1</span></details>';
     bar.innerHTML = html;
     var open = document.getElementById('gfOpen');
     if (open) open.addEventListener('click', openSheet);
@@ -777,3 +777,49 @@
 
 /* アクセス解析の準備 (2026-12-21、トークン未設定なら何もしない) */
 (function(){var s=document.createElement('script');s.src='geo_analytics.js?v=20261221a1';document.head.appendChild(s);})();
+
+/* 地図タイル切り替え (2026-12-21) */
+(function(){var s=document.createElement('script');s.src='geo_tiles.js?v=20261221t1';document.head.appendChild(s);})();
+
+/* コメント欄 (2026-12-21、未設定なら案内表示のみ) */
+(function(){var s=document.createElement('script');s.src='geo_comments.js?v=20261221cm1';document.head.appendChild(s);})();
+
+/* plugins3 v1221p3 */
+
+/* 版情報の折りたたみ (2026-12-21 uifix3): 目印文字列はそのまま、通常は小さく畳む */
+(function () {
+  var css = document.createElement('style');
+  css.textContent =
+    'details.geoVer{display:inline-block;vertical-align:middle;font-size:11px;opacity:.75}' +
+    'details.geoVer>summary{display:inline-block;cursor:pointer;list-style:none;border:1px solid currentColor;border-radius:999px;padding:0 7px;line-height:1.7;opacity:.8}' +
+    'details.geoVer>summary::-webkit-details-marker{display:none}' +
+    'details.geoVer[open]>summary{opacity:1}' +
+    'details.geoVer>span{margin-left:6px;white-space:normal;word-break:break-all}';
+  document.head.appendChild(css);
+  function fold(el) {
+    if (!el || el.dataset.geoVerFolded) return;
+    var text = el.textContent.trim();
+    if (!text) return;
+    el.dataset.geoVerFolded = '1';
+    var d = document.createElement('details');
+    d.className = 'geoVer';
+    var sum = document.createElement('summary');
+    sum.textContent = '版';
+    sum.title = '適用確認用の版情報（タップで展開）';
+    var span = document.createElement('span');
+    span.textContent = text;
+    d.appendChild(sum); d.appendChild(span);
+    el.textContent = '';
+    el.appendChild(d);
+    el.removeAttribute('title');
+  }
+  function scan() {
+    document.querySelectorAll('.version').forEach(fold);
+    fold(document.getElementById('geoUiVer'));
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan);
+  else scan();
+  /* ui_common.js が後から版表示を足す場合に備えて短時間だけ見張る */
+  var tries = 0;
+  var timer = setInterval(function () { scan(); if (++tries > 20) clearInterval(timer); }, 300);
+})();

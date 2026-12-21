@@ -25,7 +25,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261221m1">
+<link rel="stylesheet" href="css/common.css?v=20261221t1">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7}
@@ -178,7 +178,7 @@ html,body{height:100dvh;overflow:hidden}
 <div id="docsOverlay"></div>
 <aside id="docsDrawer" aria-label="データについて"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><div class="ksj-source-block" style="border:1px solid #888;border-radius:6px;padding:8px 12px;margin:8px 0"><strong>国土数値情報の出典</strong><br>出典：国土交通省国土数値情報ダウンロードサイト（<a href="https://nlftp.mlit.go.jp/ksj/index.html" target="_blank" rel="noopener">国土数値情報ダウンロードサイト</a>）<br>本ページの集計・地図は「国土数値情報（各データ）」（国土交通省）（各データの個別ページURL）を加工して作成しています。使用データセット・使用版・使用許諾条件（非商用データを含む）の一覧は<a href="sources.html">出典一覧（国土数値情報）</a>にまとめています。非商用データは非商用目的のみの利用です。</div><p class="note">出典・定義・注意点をまとめています。</p>
 <h3>出典</h3><dl><dt>2020年国勢調査</dt><dd>総務省統計局「都道府県・市区町村別の主な結果」（e-Stat statInfId=000032143614、2020年調査・2022-07-22公開）の第1面・第2面。2015年の公表値の照合には「都道府県・市区町村別主要統計表（平成27年）」（statInfId=000031594311）を用いた。調査時点は2020年10月1日。自治体は2020年境界の1,896市区町村。</dd>
-<dt>2015年国勢調査（年次切替）</dt><dd>2020年ファイルに収録された「2015年（平成27年）の人口（組替）」および「2015年（平成27年）の世帯数（組替）」、すなわち2015年調査（調査時点2015年10月1日）の結果を2020年境界に組み替えた値のみを用いる。2015年ファイルの公表値（2015年境界）は表示に使用していない。</dd></dl>
+<dt>2015年国勢調査（年次切替）</dt><dd>2020年ファイルに収録された「2015年（平成27年）の人口（組替）」および「2015年（平成27年）の世帯数（組替）」、すなわち2015年調査（調査時点2015年10月1日）の結果を2020年境界に組み替えた値のみを用いる。2015年ファイルの公表値（2015年境界）は表示に使用していない。</dd><p class="note">2026-12-21追加: 世帯・外国人・就業の1980〜1995年は各年国勢調査基本集計（市区町村別）を2020年自治体単位へ組み替えた値（グラフ・表）。世帯は1980年が普通世帯、1985年以降が一般世帯のため1980-1985間は破線。高齢単独・高齢夫婦世帯は1995年以前分なし。日本人人口は総人口−外国人人口（2次）。産業3部門は各年次の産業分類によるため分類改定を跨ぐ区間（1980-1985・1990-1995）は破線。旧自治体が分割された自治体は値を出していない（按分なし）。通勤1980・1985年は市区町村表が公表されていないため未収録。</p></dl>
 <h3>定義</h3><dl>
 <dt>人口増減率</dt><dd>原典の値。分母は2015年人口を2020年境界に組み替えた「組替値」。</dd>
 <dt>人口密度</dt><dd>総人口 ÷ 自治体マスター（municipalities_2020）の面積で自前計算した値。原典ファイル自身の人口密度（参考面積ベース）とは分母が異なるため、原典値とは一致しない場合がある。</dd>
@@ -625,7 +625,7 @@ function buildRows(f){
   if(curTab==='census-juki')h+='<p class="note">※住民基本台帳に登録された住民の人口で、国勢調査の常住人口とは定義が異なります（同一系列として接続しないでください）。浜松市は2024年の区再編のため旧7区は2024年以降欠測です。外国人住民人口は2026年のみ収録しています。</p>';
   if(curTab==='census-tfr')h+='<p class="note">※2018〜2022年の5年間のベイズ推定値です（単年値・子ども女性比ではありません）。福島県双葉郡8町村・球磨村は対象外で欠測です。全国は1.33です。</p>';
   if(curTab==='census-zairyu')h+='<p class="note">※中長期在留者＋特別永住者の数で、短期滞在者は含みません。国勢調査の外国人人口とは定義が異なります。国籍・在留資格の構成は都道府県のみ収録しています（市区町村別内訳は原典ファイルのデータモデル形式のため未収録。総数10人以下の市区町村は原典で内訳が秘匿されます）。</p>';
-  if(curTab==='census-commute')h+='<p class="note">※自市区町村内完結率は、自市区町村内で就業・通学する人数÷（自市区町村内＋他市区町村へ流出）×100の2次指標です。勤務地・通学地不詳と外国は原典で常住地と同一市区町村に含まれるため完結率に含まれます。政令指定都市の区間移動は流出に含まれます。通勤圏・生活圏そのものの圏域設定は定義の決定待ちのため未実施です（勝手な閾値で圏域を作っていません）。</p>';
+  if(curTab==='census-commute')h+='<p class="note">※自市区町村内完結率は、自市区町村内で就業・通学する人数÷（自市区町村内＋他市区町村へ流出）×100の2次指標です。勤務地・通学地不詳と外国は原典で常住地と同一市区町村に含まれるため完結率に含まれます。政令指定都市の区間移動は流出に含まれます。通勤圏・生活圏そのものの圏域設定は定義の決定待ちのため未実施です（勝手な閾値で圏域を作っていません）。グラフの1990・1995年は時系列データ従業地・通学地第1表（市区町村別）を2020年自治体単位へ組み替えた値で、1980・1985年は市区町村表が無いため未収録、自宅外通勤者数・通学者数の分離は1990・1995年分なし。</p>';
   if(curTab==='census-migration'&&(curYear==='2024'||curYear==='2025'))h+='<p class="note">※浜松市は2024年1月の区再編のため、旧7区は2023年まで、新3区（中央区・浜名区・天竜区）は2024年以降のみ値があります。</p>';
   if(p.code==='07546'&&curTab==='census-pop'&&curYear==='2020'){h+='<p class="note">※双葉町は第1面の全項目が原典で「-」表記です（2020年国勢調査で常住人口は0人として扱われました）。推測で0を入れず、データなしとして保持しています。</p>';}
   if(row.source_note)h+='<p class="note">※'+escS(row.source_note)+'</p>';
@@ -671,7 +671,7 @@ $('docsBtn').addEventListener('click',()=>{$('docsDrawer').classList.add('open')
 const closeDocs=()=>{$('docsDrawer').classList.remove('open');$('docsOverlay').classList.remove('open');};
 $('docsClose').addEventListener('click',closeDocs);
 $('docsOverlay').addEventListener('click',closeDocs);
-if(location.hash){const v='census-'+location.hash.replace('#census-','');if(TABS[v]){curTab=v;document.querySelectorAll('#subtabs a').forEach(a=>a.classList.toggle('active',a.dataset.view===v));}}
+if(location.hash){const v='census-'+location.hash.replace('#census-','');if(TABS[v]){curTab=v;document.querySelectorAll('#subtabs a').forEach(a=>a.classList.toggle('active',a.dataset.view===v));if(TAB_YEARS[v]){curYear=TAB_YEARS[v][0];$('yearSel').innerHTML=TAB_YEARS[v].map(y=>'<option value="'+y+'">'+y+'年</option>').join('');$('yearSel').value=curYear;$('valSel').disabled=true;}}}
 buildMetricSelect();
 draw();
 </script>
@@ -693,7 +693,7 @@ if(tab==='census-work'){add('employed_per_labour_force_pct','就業者割合（�
 if(tab==='census-migration'){add('net_abroad','国外純移動数（国外転入−国外転出）［2次］','人',0,(e,i)=>{const a=(e.s.in_abroad||[])[i],b=(e.s.out_abroad||[])[i];return (a==null||b==null)?null:a-b;},[]);}
 if(tab==='census-projection'){add('late_early_elderly_ratio','後期÷前期高齢比（75歳以上÷65〜74歳）（推計）［2次］','',2,(e,i)=>{const a=(e.s.age_75plus||[])[i],b=(e.s.age_65_74||[])[i];return (a==null||!b)?null:Math.round(a/b*1000)/1000;},[[2020,2025],[2025,2030],[2030,2035],[2035,2040],[2040,2045],[2045,2050]]);}
 return data;}
-function ensureGraph(){if(NEW_TABS.has(curTab))return ensureCensusNew().then(()=>window.CENSUS_NEW[curTab]);if(curTab==='census-limited')return ensureLimited().then(()=>limGraphData());const f=GTAB[curTab][0],v=GTAB[curTab][1];if(window[v])return Promise.resolve(injectGraphDerived(window[v],curTab));if(!graphPromises[v])graphPromises[v]=loadScript('census_graph_'+f+'.js').then(()=>{if((f==='population'||f==='age')&&!window[v]._histApplied)return loadScript('census_graph_'+f+'_hist.js').catch(()=>{});}).then(()=>injectGraphDerived(window[v],curTab));return graphPromises[v];}
+function ensureGraph(){if(NEW_TABS.has(curTab))return ensureCensusNew().then(()=>window.CENSUS_NEW[curTab]);if(curTab==='census-limited')return ensureLimited().then(()=>limGraphData());const f=GTAB[curTab][0],v=GTAB[curTab][1];if(window[v])return Promise.resolve(injectGraphDerived(window[v],curTab));if(!graphPromises[v])graphPromises[v]=loadScript('census_graph_'+f+'.js').then(()=>{if((f==='population'||f==='age'||f==='commute'||f==='household'||f==='foreign'||f==='work')&&!window[v]._histApplied)return loadScript('census_graph_'+f+'_hist.js').catch(()=>{});}).then(()=>injectGraphDerived(window[v],curTab));return graphPromises[v];}
 function onTabOrMetric(){if(viewMode==='map')draw();else renderGraph();}
 function setView(mode){
   viewMode=mode;curMetric=0;
@@ -2201,7 +2201,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
 })();
 </script>
 <script src="ui_common.js?v=20261220l3"></script>
-<script src="geo_focus.js?v=20261220p0"></script>
+<script src="geo_focus.js?v=20261221m2"></script>
 <script>/* focus v1219f: census接続 */
 document.addEventListener('geo-focus-change',function(){
   try{
@@ -2216,7 +2216,7 @@ document.addEventListener('geo-focus-change',function(){
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261220";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </main>
 
-<script>/* census pre1980 v1221c */
+<script>/* census pre1980 v1221 */
 (function(){
  var link=document.querySelector('#subtabs a[data-view="census-pre1980"]'); if(!link)return;
  var panel=null;
@@ -2239,12 +2239,12 @@ document.addEventListener('geo-focus-change',function(){
   if(!panel){
    panel=document.createElement('div'); panel.id='pre1980Panel';
    panel.style.cssText='position:fixed;inset:110px 12px 12px 12px;z-index:2000;overflow:auto;padding:16px;background:var(--panel-bg,#0d1626);color:inherit;border:1px solid #888;border-radius:8px';
-   panel.innerHTML='<button id="pre1980Close" style="float:right">閉じる</button><h2>国勢調査 1980年以前（確定分のみ） census pre1980 v1221c</h2>'
-    +'<p>市区町村合計と県計が完全一致した223県年度・20,930行のみ収録しています。1970年・1975年は全47都道府県をe-Stat表（1970年第17表・1975年第16表）OCR＋小計検証で確定し、自治体同定まで実施済みです。1970年は東京都区部の境界未定調整763人・岩手県二戸郡6人・新潟県佐渡郡-1人を残差として明示し、沖縄県は琉球政府実施調査の値です。確認できない県・年度は表示しません。</p>'
+   panel.innerHTML='<button id="pre1980Close" style="float:right">閉じる</button><h2>国勢調査 1980年以前（確定分のみ） census pre1980 v1221</h2>'
+    +'<p>市区町村合計と県計が完全一致した161県年度・16,492行のみ収録しています。確認できない県・年度は表示しません。</p>'
     +'<label>都道府県 <select id="pre1980Pref"></select></label> <label>年度 <select id="pre1980Year"></select></label><div id="pre1980Body">読み込み中…</div>';
    document.body.appendChild(panel);
    panel.querySelector('#pre1980Close').addEventListener('click',close);
-   var sc=document.createElement('script'); sc.src='census_pre1980_data.js?v=20261221c';
+   var sc=document.createElement('script'); sc.src='census_pre1980_data.js?v=20261221';
    sc.onload=init; if(window.CENSUS_PRE1980){init();}else{document.head.appendChild(sc);}
    function init(){
     var data=window.CENSUS_PRE1980||[], prefs=[...new Set(data.map(function(x){return x.pref;}))];

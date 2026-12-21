@@ -25,7 +25,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261221m1">
+<link rel="stylesheet" href="css/common.css?v=20261221t1">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7;display:flex;flex-direction:column;height:100vh}
@@ -185,18 +185,18 @@ html,body{height:100dvh;overflow:hidden}
 <span class="ctl"><span class="ctlLabel">表示単位</span><select id="unitSel"><option value="muni">市区町村</option><option value="pref">都道府県</option></select></span>
 <span class="ctl"><span class="ctlLabel">表示</span><span class="seg"><button class="viewBtn active" data-view="map" type="button">地図</button><button class="viewBtn" data-view="graph" type="button">グラフ</button><button class="viewBtn" data-view="table" type="button">表</button></span></span>
 <button id="docsBtn" type="button">データについて</button>
-<span id="msg">読み込み中…</span> <span style="opacity:.6">light v1220l2</span>
+<span id="msg">読み込み中…</span> <span style="opacity:.6">light v1220l2 / finance1989 v1221m1</span>
 </div>
 <div id="dtagBar"><span><span class="dtag t1">1次データ</span>公表値そのまま</span><span><span class="dtag t2">2次データ</span>サイト側計算（定義は指標名の横）</span><span id="dtagCurrent"></span></div>
 <div id="legend"></div>
 <div id="docsOverlay"></div>
 <aside id="docsDrawer" aria-label="データについて"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><div class="ksj-source-block" style="border:1px solid #888;border-radius:6px;padding:8px 12px;margin:8px 0"><strong>国土数値情報の出典</strong><br>出典：国土交通省国土数値情報ダウンロードサイト（<a href="https://nlftp.mlit.go.jp/ksj/index.html" target="_blank" rel="noopener">国土数値情報ダウンロードサイト</a>）<br>本ページの集計・地図は「国土数値情報（各データ）」（国土交通省）（各データの個別ページURL）を加工して作成しています。使用データセット・使用版・使用許諾条件（非商用データを含む）の一覧は<a href="sources.html">出典一覧（国土数値情報）</a>にまとめています。非商用データは非商用目的のみの利用です。</div><p class="note">出典・定義・注意点をまとめています。</p>
 <h3>出典</h3><dl>
-<dt>市町村別決算状況調</dt><dd>総務省「地方財政状況調査関係資料」の市町村別決算状況調（都市別・町村別、各5表：概況／歳入内訳／目的別歳出内訳／性質別歳出内訳／地方債現在高等）。2008〜2024年度（平成20〜令和6年度）の17年度、普通会計決算。金額は千円単位の公表値を億円に換算して表示する（換算は単位表示のみ）。2025年度決算は未公表のため収録していない。2007年度以前は概況表の分割・健全化判断比率（将来負担比率等）の未整備・平成の大合併直後で検証負荷が大きいため未収録。</dd>
+<dt>市町村別決算状況調</dt><dd>総務省「地方財政状況調査関係資料」の市町村別決算状況調（都市別・町村別、各5表：概況／歳入内訳／目的別歳出内訳／性質別歳出内訳／地方債現在高等）。1989〜2024年度（平成元〜令和6年度）の36年度（1989〜2001年度はe-Stat地方財政状況調査・調査表から再構成。都道府県計・全国計は欠測。交付金計は全交付金合計で2002〜2006年度の既存値と定義が異なり破線。公債費負担比率は既存値との一致率が低く原因未特定のため1989〜2001年度は欠測（要判断）。財政力指数等は調査表にないため欠測）、普通会計決算。金額は千円単位の公表値を億円に換算して表示する（換算は単位表示のみ）。2025年度決算は未公表のため収録していない。2002〜2006年度は町村別が簡略表のため、税内訳・目的別歳出等の詳細項目は町村分が欠測（0ではない。県・全国計も詳細項目は欠測）。2007年度から町村別も詳細表になるため、詳細項目の時系列は2007年度への区間を破線で示す。実質公債費比率は2005年度から、健全化判断比率（実質赤字・連結実質赤字・将来負担）と臨時財政対策債発行可能額は2007年度から概況表に登場し、それ以前は項目なしのため欠測。ラスパイレス指数は2008年度以降のみ収録。</dd>
 <dt>主要財政指標一覧</dt><dd>総務省「主要財政指標一覧」（全市町村・全都道府県）。ラスパイレス指数はここから収録し、財政力指数・経常収支比率・実質公債費比率・将来負担比率は決算状況調「概況」と照合した（東京都特別区の財政力指数は概況では「―」のため、2009年度以降は主要財政指標一覧の値を収録。2008年度は両資料とも公表なし）。</dd>
 <dt>都道府県決算状況調</dt><dd>総務省「都道府県決算状況調」の第1表（決算状況・実質収支比率等）、第3表歳入内訳、第5表目的別歳出内訳、第6表性質別歳出内訳、第13表基金、第17表（年度により第18表）地方債現在高の都道府県別内訳。2008〜2024年度、普通会計。</dd>
 <dt>ふるさと納税</dt><dd>総務省「ふるさと納税に関する現況調査」。受入額・受入件数は「各自治体のふるさと納税受入額及び受入件数（平成20年度〜令和7年度）」パネル（2008〜2025年度、現行市区町村単位）。住民税控除額・適用者数は「ふるさと納税に係る寄附金税額控除の適用状況」の市区町村別ファイル（2015年寄附分＝2016年度課税〜2025年寄附分＝2026年度課税、控除額は推計値含む）。それ以前の控除額は市区町村別ファイルが確認できず未収録。募集費用の内訳は未収録。</dd>
-<dt>検証</dt><dd>市町村決算は全17年度で、加算項目すべてについて市区町村合計＝都道府県別合計（都市合計＋町村合計）＝全国計（都市全国計＋町村全国計）が完全一致し、歳入内訳19項目・目的別14項目・性質別14項目の合計が各自治体の歳入総額・歳出総額と完全一致することを確認した。都道府県決算は全項目で47都道府県合計＝公表合計と完全一致。ふるさと納税受入額は市区町村合計＋都道府県自身への寄附＝全国合計、控除額は市区町村合計＝公表総計（推計値の丸め差のみ）を確認した。</dd><dt>2026-12-18追加（財政）</dt><dd>目的×性質×財源は代表セル抽出で全クロス表ではない。税は徴収実績2022-2024年度と課税状況2025年度を分離。財務書類は2021-2023年度で一般会計等／全体／連結を分離し未作成は対象外。公営企業個別は代表業種のみ、組合・企業団は按分せず除外、事業なしは対象外。企業版ふるさと納税は都道府県別2023・2024年度のみで個人版と合算せず、団体別一覧未取得のため市区町村別はデータなし。予算・決算対比は予算定義（当初／補正後）未確認のため執行率とは呼ばない。複合健全度スコアは作らない。</dd>
+<dt>検証</dt><dd>市町村決算は2008〜2024年度の17年度で、加算項目すべてについて市区町村合計＝都道府県別合計（都市合計＋町村合計）＝全国計（都市全国計＋町村全国計）が完全一致し、歳入内訳19項目・目的別14項目・性質別14項目の合計が各自治体の歳入総額・歳出総額と完全一致することを確認した。都道府県決算は全項目で47都道府県合計＝公表合計と完全一致。2002〜2007年度は全年度で歳入総額の末端合計＝全国計（都市全国計＋町村全国計）＝都道府県別合計の合計が完全一致し、団体名の解決漏れがないことを確認した（詳細項目は町村別簡略表のため2002〜2006年度は市分のみ）。ふるさと納税受入額は市区町村合計＋都道府県自身への寄附＝全国合計、控除額は市区町村合計＝公表総計（推計値の丸め差のみ）を確認した。</dd><dt>2026-12-18追加（財政）</dt><dd>目的×性質×財源は代表セル抽出で全クロス表ではない。税は徴収実績2022-2024年度と課税状況2025年度を分離。財務書類は2021-2023年度で一般会計等／全体／連結を分離し未作成は対象外。公営企業個別は代表業種のみ、組合・企業団は按分せず除外、事業なしは対象外。企業版ふるさと納税は市区町村別2016〜2024年度（寄附額・事業費・認定計画数・寄附額/事業費・人材派遣型活用2023・2024年度）と都道府県自身分を収録し、個人版と合算しない。予算・決算対比は予算定義（当初／補正後）未確認のため執行率とは呼ばない。複合健全度スコアは作らない。</dd>
 </dl>
 <h3>対象地域限定・分類詳細（2026-12-12追加）</h3><dl>
 <dt>大都市財政</dt><dd>地方財政統計年報2021〜2023年度の政令指定都市・中核市・施行時特例市・特別区限定表（目的別×性質別クロス、税目別徴収実績、地方交付税、普通建設事業費、物件費、維持補修費、繰出金・貸付金、積立金、貸付金・投資出資金、地方債・債務負担行為、用地取得費等）と、政令指定都市の職員・給与（2024年）・部門別職員数（2025年）。対象外の市区町村は無色・「対象外」表示で0ではない。団体区分計の表は区分内の全団体に区分計を表示する（個別団体の値ではない。指標名・定義に明記）。年により出典・時点が異なる指標が混在するため、年度表示と指標の定義で確認すること。</dd>
@@ -283,8 +283,8 @@ const $ = id => document.getElementById(id);
 function escS(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fmt(v,dec){if(v===null||v===undefined||isNaN(v))return '-';return Number(v).toLocaleString('ja-JP',{minimumFractionDigits:dec||0,maximumFractionDigits:dec||0});}
 const TABS={
- kessan:{label:'決算（歳入・歳出）',file:'finance_kessan_2024.js?v=20261220l1',varName:'FINANCE_KESSAN'},
- shihyo:{label:'財政指標',file:'finance_shihyo_2024.js?v=20261220l2',varName:'FINANCE_SHIHYO'},
+ kessan:{label:'決算（歳入・歳出）',file:'finance_kessan_2024.js?v=20261221m1',varName:'FINANCE_KESSAN'},
+ shihyo:{label:'財政指標',file:'finance_shihyo_2024.js?v=20261221m1',varName:'FINANCE_SHIHYO'},
  furusato:{label:'ふるさと納税',file:'finance_furusato_2025.js?v=20261220l2',varName:'FIN_FURUSATO'},
  cross:{label:'目的×性質×財源（代表セル）',file:'finance_cross_data.js',varName:'FIN_CROSS'},
  tax:{label:'税・徴収／課税状況',file:'finance_tax_data.js',varName:'FIN_TAX'},
@@ -292,7 +292,7 @@ const TABS={
  koueiindiv:{label:'公営企業個別（代表業種）',file:'finance_koueiindiv_data.js',varName:'FIN_KOUEIINDIV'},
  staffmuni:{label:'職員数（市区町村）',file:'finance_staffmuni_data.js',varName:'FIN_STAFFMUNI'},
  budget:{label:'予算・決算対比',file:'finance_budget_data.js',varName:'FIN_BUDGET'},
- pref:{label:'都道府県財政',file:'finance_pref_data.js',varName:'FINANCE_PREF',prefOnly:true},
+ pref:{label:'都道府県財政',file:'finance_pref_data.js',varName:'FIN_PREF',prefOnly:true},
  bigcity:{label:'大都市財政（政令指定都市・中核市・施行時特例市・特別区）',file:'finance_bigcity_2025.js?v=20261220l2',varName:'FINANCE_BIGCITY'},
  kouei:{label:'公営企業・収益事業（団体区分計）',file:'finance_kouei_2023.js?v=20261220l2',varName:'FINANCE_KOUEI'},
  staff:{label:'職員・給与（都道府県）',file:'finance_staff_2025.js?v=20261220l2',varName:'FINANCE_STAFF',prefOnly:true}
@@ -346,11 +346,11 @@ function ensureSplitYear(tab,d,yi){
  const loaded=window.__FIN_SPLIT_YEARS_LOADED[tab]=window.__FIN_SPLIT_YEARS_LOADED[tab]||{};
  if(loaded[year])return Promise.resolve(d);
  const key=tab+':'+year;
- if(!splitYearPromises[key])splitYearPromises[key]=loadScript('finance_'+tab+'_'+year+'.js?v=20261220l2').then(()=>{
+ if(!splitYearPromises[key]){window.__FIN_SPLIT_YEAR_PAYLOAD=null;window.__FIN_KESSAN_YEAR_PAYLOAD=null;splitYearPromises[key]=loadScript('finance_'+tab+'_'+year+'.js?v='+((tab==='kessan'||tab==='shihyo')?'20261221m1':'20261220l2')).then(()=>{
   mergeSplitYear(d,window.__FIN_SPLIT_YEAR_PAYLOAD||window.__FIN_KESSAN_YEAR_PAYLOAD);
   loaded[year]=1;
   if(window.__finSec2Reinject)window.__finSec2Reinject(tab,d);
-  return d;});
+  return d;});}
  return splitYearPromises[key];
 }
 function splitGroupFile(tab,d,m){
@@ -359,13 +359,13 @@ function splitGroupFile(tab,d,m){
 }
 function ensureSplitSeries(tab,d,gid){
  const key=tab+':'+gid;
- if(!splitSeriesPromises[key])splitSeriesPromises[key]=loadScript('finance_'+tab+'_series_'+gid+'.js?v=20261220l2').then(()=>{
+ if(!splitSeriesPromises[key]){window.__FIN_SPLIT_SERIES_PAYLOAD=null;window.__FIN_KESSAN_SERIES_PAYLOAD=null;splitSeriesPromises[key]=loadScript('finance_'+tab+'_series_'+gid+'.js?v='+((tab==='kessan'||tab==='shihyo')?'20261221m1':'20261220l2')).then(()=>{
   const p=window.__FIN_SPLIT_SERIES_PAYLOAD||window.__FIN_KESSAN_SERIES_PAYLOAD;
   ['muni','pref','cityAgg'].forEach(s=>{if(!p[s]||!d[s])return;for(const c in p[s]){const e=d[s][c];if(!e)continue;
    for(const k in p[s][c].f)e.f[k]=p[s][c].f[k];}});
   if(p.national&&d.national)for(const k in p.national.f)d.national.f[k]=p.national.f[k];
   if(window.__finSec2Reinject)window.__finSec2Reinject(tab,d);
-  return d;});
+  return d;});}
  return splitSeriesPromises[key];
 }
 function ensureGeo(){if(window.ECONOMY_GJ)return Promise.resolve(window.ECONOMY_GJ);
@@ -412,11 +412,14 @@ function mval(entry,m,yi){const n=fval(entry,m.num,yi);if(n===null)return null;
  return n*(m.mult||1);}
 function fmtV(v,m){return (v===null||v===undefined)?'-':fmt(v,m.dec)+' '+m.unit;}
 function tagChip(m){return '<span class="dtag t'+m.tag+'">'+(m.tag===1?'1次データ':'2次データ')+'</span>';}
-function yearMeta(data,yi){return data.yearMeta[String(data.years[yi])]||{};}
+function yearMeta(data,yi){const ym=data.yearMeta[String(data.years[yi])]||{};
+ if(data.tab==='furusato'&&typeof curMetricKey!=='undefined'&&curMetricKey&&curMetricKey.startsWith('kigyou_'))
+  return {...ym,survey:'企業版ふるさと納税寄附実績一覧（内閣府）',note:'企業版ふるさと納税は2016〜2024年度のみ収録（他年度は欠測）。個人版ふるさと納税とは別制度で合算しない。2016年度活用団体数は一覧119対公式概要118で、差は瀬戸内町の公式側数え漏れと特定し一覧通り保持。'};
+ return ym;}
 function buildYearSelect(data){
  if(curYearIdx===null||curYearIdx>=data.years.length)curYearIdx=data.years.length-1;
  const opts=data.years.map((y,i)=>[y,i]).reverse();
- $('yearSel').innerHTML=opts.map(([y,i])=>'<option value="'+i+'">'+yLab(data,y)+'（'+escS(yearMeta(data,i).survey||'')+'）</option>').join('');
+ $('yearSel').innerHTML=opts.map(([y,i])=>'<option value="'+i+'">'+yLab(data,y)+(yearMeta(data,i).survey?'\uFF08'+escS(yearMeta(data,i).survey)+'\uFF09':'')+'</option>').join('');
  $('yearSel').value=curYearIdx;
 }
 /* 財政指標の粗粒化分類（2026-12-12、ユーザー指摘「項目分類が細かすぎる」対応）。
@@ -504,6 +507,20 @@ async function draw(){
   if(isPrefOnly(tab)||unitMode==='pref')await ensurePrefGeo();if(!isPrefOnly(tab))await ensureGeo();}
  catch(e){$('msg').textContent=e.message;return;}
  if(seq!==drawSeq||tab!==curTab)return;
+ if(curMetricKey===null){/* 2026-12-21 中タブ点検: 既定年で値0件の既定指標を避け、値のある最初の指標を初期表示にする（ユーザーの指標選択は上書きしない）。既定年に表示対象（st=0）が全くない場合は対象のある最新年へ寄せる */
+  const scopes=isPrefOnly(tab)?['pref']:['muni','cityAgg'];
+  const hasTarget=yi=>scopes.some(sc=>Object.values(data[sc]||{}).some(e=>e&&(!e.st||e.st[yi]===0)));
+  if(!hasTarget((curYearIdx===null||curYearIdx>=data.years.length)?data.years.length-1:curYearIdx)){for(let yi=data.years.length-1;yi>=0;yi--)if(hasTarget(yi)){curYearIdx=yi;break;}}
+  if(SPLIT_TABS[tab]&&curYearIdx!==null){const loaded=(window.__FIN_SPLIT_YEARS_LOADED||{})[tab]||{};
+   if(!loaded[data.years[curYearIdx]]){await ensureSplitYear(tab,data,curYearIdx);if(seq!==drawSeq||tab!==curTab)return;}}
+  const yi0=(curYearIdx===null||curYearIdx>=data.years.length)?data.years.length-1:curYearIdx;
+  const fieldsWithVal=new Set();
+  for(const sc of scopes)for(const c in (data[sc]||{})){const e=data[sc][c];
+   if(!e||!e.f||(e.st&&e.st[yi0]!==0))continue;
+   for(const k in e.f){const v=e.f[k];if(Array.isArray(v)?v[yi0]!=null:v!=null)fieldsWithVal.add(k);}}
+  const hasVal=m=>fieldsWithVal.has(m.num)&&(!m.den||fieldsWithVal.has(m.den));
+  const ordered=(typeof orderedMetrics==='function')?orderedMetrics(data):data.metrics;
+  if(ordered[0]&&!hasVal(ordered[0])){const alt=ordered.find(hasVal);if(alt)curMetricKey=alt.key;}}
  buildYearSelect(data);
  buildMetricSelect(data);
  syncUnitSel(data);
@@ -525,6 +542,11 @@ async function draw(){
    const v=(e.st[yi]===0)?mval(e,m,yi):null;vals[ward]=v;
    if(v===null)cats[ward]=isOutside(e,m,yi)?'outside':(isDash(e,m,yi)?'dash':'missing');
    else delete cats[ward];}
+  /* 2026-12-21 中タブ点検: 政令市単位（cityAgg）だけに値がある指標で色スケール・件数が空にならないよう、市単位値を1回だけarrへ入れる */
+  for(const cc in (data.cityAgg||{})){const e=data.cityAgg[cc];
+   if(vals[cc]!==null&&vals[cc]!==undefined)continue;
+   const v=(e.st[yi]===0)?mval(e,m,yi):null;
+   if(v!==null){pairs.push([cc,v]);if(!window.GeoFocus||GeoFocus.inScale(cc))arr.push(v);}}
  }
  arr.sort((a,b)=>a-b);
  const cap=arr.length?arr[Math.min(arr.length-1,Math.floor(arr.length*0.98))]:0;const gbSc=window.GB.scale(arr),gbInv=window.GB.invert(m.label);
@@ -553,7 +575,7 @@ async function draw(){
   +'<span><i class="sw" style="background:#2a6a5a"></i>―（該当なし）</span>'
   +'<span><i class="sw" style="background:#252f42"></i>欠測・分割・部分カバー</span>'
   +(data.mapNote?'<span>'+escS(data.mapNote)+'</span>':'');
- $('msg').textContent=yLab(data,year)+' '+ym.survey+' '+TABS[tab].label+'：'
+ $('msg').textContent=yLab(data,year)+' '+(ym.survey?ym.survey+' ':'')+TABS[tab].label+'：'
   +(isPrefView(tab,data)&&!isPrefOnly(tab)?'都道府県表示（県内市区町村の合計。比率は分子・分母の合計から再計算し、単純平均ではありません。都道府県財政そのものではありません）。値のある'+arr.length+'都道府県を表示。':data.mapNote?('値のある'+arr.length+(isPrefOnly(tab)?'都道府県':'市区町村')+'を表示。'+data.mapNote)
     :(isPrefOnly(tab)?'都道府県単位のみ公表（'+arr.length+'都道府県を表示）':'値のある'+arr.length+'自治体を表示'))
   +'。'+(ym.note||'');
@@ -664,7 +686,7 @@ async function showPrefPanel(pc){
 }
 </script>
 <script src="finance_secondary2_addon.js?v=20261220l2"></script>
-<script src="finance_collect2000_addon.js?v=20261220"></script>
+<script src="finance_collect2000_addon.js?v=20261221"></script>
 <script>
 // ===== グラフ・表・3段階カスケード・比較モード =====
 function wardCityOf(code){
@@ -1559,7 +1581,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
 })();
 </script>
 <script src="ui_common.js?v=20261220l3"></script>
-<script src="geo_focus.js?v=20261220p0"></script>
+<script src="geo_focus.js?v=20261221m2"></script>
 <script>/* focus v1220m: 母数連動 (色スケール母数・順位・凡例母数) */
 document.addEventListener('geo-focus-change',function(){
   try{

@@ -25,7 +25,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261221m1">
+<link rel="stylesheet" href="css/common.css?v=20261221t1">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7}
@@ -243,11 +243,11 @@ html,body{height:100dvh;overflow:hidden}
   </span>
   <span class="ctl" id="ctlExposure" style="display:none">
     <span>指標 <select id="exposureMetric">
-      <option value="flood_pct">洪水 区域内人口割合 ［2次］</option>
-      <option value="flood_pop">洪水 区域内人口 ［2次］</option>
-      <option value="flood_deeppct">洪水 浸水深3.0m以上 人口割合 ［2次］</option>
-      <option value="flood_deeppop">洪水 浸水深3.0m以上 人口 ［2次］</option>
-      <option value="tsunami_pct">津波 区域内人口割合 ［2次］</option>
+      <option value="tsunami_pct" selected>津波 区域内人口割合 ［2次］</option>
+      <option value="flood_pct">洪水 区域内人口割合 ［2次・未算出］</option>
+      <option value="flood_pop">洪水 区域内人口 ［2次］［未算出］</option>
+      <option value="flood_deeppct">洪水 浸水深3.0m以上 人口割合 ［2次］［未算出］</option>
+      <option value="flood_deeppop">洪水 浸水深3.0m以上 人口 ［2次］［未算出］</option>
       <option value="tsunami_pop">津波 区域内人口 ［2次］</option>
       <option value="tsunami_deeppct">津波 浸水深0.5m以上 人口割合 ［2次］</option>
       <option value="surge_pct">高潮 区域内人口割合 ［2次］</option>
@@ -263,6 +263,7 @@ html,body{height:100dvh;overflow:hidden}
       <option value="house_rate">被災家屋棟数 人口1万人当たり（2023年／人口2020年） ［2次］</option>
       <option value="area">水害区域面積（2023年）</option>
       <option value="damage">被害額合計（2023年・推計含む）</option>
+      <option value="damage2024prov">被害額（2024年・暫定値・都道府県別のみ）</option>
     </select></span>
     <span class="legend" id="suigaiLegend"></span>
   </span>
@@ -1878,7 +1879,7 @@ function updateExposure(){
   $('exposureLegend').innerHTML = hLegend('exposureMetric', sc,
     '2020年500mメッシュ人口の中心点が区域ポリゴン内にある人口の合計［2次・推定］。'
     + '人口2020年×区域指定時点は種別ごとに異なる。値0は区域内メッシュ人口なし（区域なしを含む。津波・高潮・雨水出水は原典ファイルのある都道府県のみで、それ以外は区域なしとして0）' + hPrefNote());
-  $('msg').textContent = '人口曝露「' + EXPOSURE_KINDS[kind] + '」（2020年メッシュ人口・推定）: 値あり ' + n
+  $('msg').textContent = !D.exposure[kind] ? '人口曝露「' + EXPOSURE_KINDS[kind] + '」は原典再集計が未完了のため未算出です（データなし。0ではありません）。津波・高潮・雨水出水を選んでください' : '人口曝露「' + EXPOSURE_KINDS[kind] + '」（2020年メッシュ人口・推定）: 値あり ' + n
     + (unitMode === 'pref' ? ' 都道府県' : ' 市町村') + '。自治体をクリックすると内訳を表示します';
 }
 function showExposurePanel(p){
@@ -1901,7 +1902,12 @@ function showExposurePanel(p){
 }
 
 // ----- H4 水害統計 -----
+const SUIGAI2024_PROV = {"01": 5411, "02": 443, "03": 6879, "04": 1527, "05": 23375, "06": 82190, "07": 208, "08": 35, "09": 3232, "10": 1227, "11": 4502, "12": 2712, "13": 7057, "14": 13878, "15": 5035, "16": 1338, "17": 466114, "18": 918, "19": 5649, "20": 1648, "21": 5288, "22": 13068, "23": 817, "24": 2938, "25": 1759, "26": 1085, "27": 144, "28": 672, "29": 1216, "30": 4009, "31": 1474, "32": 7258, "33": 861, "34": 3845, "35": 8311, "36": 1267, "37": 509, "38": 7008, "39": 2351, "40": 2797, "41": 471, "42": 2622, "43": 3833, "44": 23445, "45": 16286, "46": 17361, "47": 4692}; // 百万円、2024年暫定値・都道府県別（国交省2025-12-15公表）
 function suigaiValue(code){
+  if ($('suigaiMetric').value === 'damage2024prov'){
+    if (unitMode !== 'pref') return null; // 市区町村別は未公表。都道府県値で市区町村を塗らない
+    const v = SUIGAI2024_PROV[code]; return v == null ? null : v;
+  }
   const D = hData(); if (!D) return null;
   const d = D.suigai[code]; if (!d) return null; // 表にない=被害報告なし（0と断定しない）
   const m = $('suigaiMetric').value;
@@ -1915,6 +1921,21 @@ function suigaiValue(code){
   return null;
 }
 function updateSuigai(){
+  const m0 = $('suigaiMetric').value;
+  if (m0 === 'damage2024prov'){
+    hPrefAgg = { sum: false };
+    const sc = { stops: [1000, 5000, 20000, 50000, 200000], colors: H_SCALE_YEN.colors, fmt: v => fmt(v) + '百万円' };
+    if (unitMode !== 'pref'){
+      $('suigaiLegend').innerHTML = '2024年水害被害額は暫定値・都道府県別のみ公表（市区町村別は未公表）。表示単位を「都道府県」に切り替えてください。2023年市区町村確報とは別系列です。';
+      $('msg').textContent = '水害被害額（2024年・暫定値）: 都道府県表示に切り替えてください（市区町村別は未公表のため塗りません）';
+      hChoro(suigaiValue, sc); return;
+    }
+    const n = choroplethPref(pc => SUIGAI2024_PROV[pc] == null ? null : SUIGAI2024_PROV[pc], sc);
+    $('suigaiLegend').innerHTML = hLegend('suigaiMetric', sc,
+      '国土交通省 令和6年（2024年）の水害被害額（暫定値、2025-12-15公表）都道府県別。確報公表後に差し替える。2023年市区町村確報とは別系列で混ぜない。県別合計768,765百万円と公式合計768,763百万円の差2百万円は四捨五入（原典注記）。');
+    $('msg').textContent = '水害被害額（2024年・暫定値・都道府県別）: 値あり ' + n + ' 都道府県';
+    return;
+  }
   const D = hData(); if (!D) return;
   const m = $('suigaiMetric').value;
   hPrefAgg = { sum: m !== 'house_rate' };
@@ -3958,7 +3979,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
 </script>
 <script src="disaster_b_addon.js?v=20261220"></script>
 <script src="ui_common.js?v=20261220l3"></script>
-<script src="geo_focus.js?v=20261220p0"></script>
+<script src="geo_focus.js?v=20261221m2"></script>
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261220";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 
 <script>

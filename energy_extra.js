@@ -5,7 +5,7 @@
 var DS = {
   fit:{title:'再エネ導入（FIT/FIP全電源）', file:'energy_fit_data.js', global:'ENERGY_FIT', years:['2026','2023','2020'], yearLabel:{'2026':'2026年6月末','2023':'2023年3月末','2020':'2020年3月末'}},
   p03:{title:'発電施設・全種別（P03 2013年）', file:'energy_p03_data.js', global:'ENERGY_P03', points:['energy_p03_points.js','energy_p03_points_solar1.js','energy_p03_points_solar2.js','energy_p03_points_solar3.js']},
-  demand:{title:'発電・需要実績（2024年度）', file:'energy_power2024_data.js', global:'ENERGY_POWER2024', year:'2024', diverging:/ratio_/},
+  demand:{title:'発電・需要実績（2025年度・2024年度）', file:'energy_power_data.js', global:'ENERGY_POWER', years:['2025','2024'], yearLabel:{'2025':'2025年度','2024':'2024年度'}, diverging:/ratio_/},
   self:{title:'再エネ比率・自給率（2次・推計）', file:'energy_selfsufficiency_data.js', global:'ENERGY_SELFSUFFICIENCY', diverging:/pct/},
   repos:{title:'導入ポテンシャル（REPOS・推計）', file:'energy_repos_data.js', global:'ENERGY_REPOS'},
   smallhydro:{title:'小水力・地熱（M10）', file:'energy_smallhydro_geo_data.js', global:'ENERGY_SMALLHYDRO_GEO'},

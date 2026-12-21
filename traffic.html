@@ -25,7 +25,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261221m1">
+<link rel="stylesheet" href="css/common.css?v=20261221t1">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7}
@@ -208,7 +208,7 @@ html,body{height:100dvh;overflow:hidden}
 <dt>算出方法</dt><dd>既存集計（原典幾何を2020年自治体境界で切り取りEPSG:6933で集計した延長・駅数）から判定。あわせて簡略化済み路線線・駅代表点・自治体ポリゴン（code属性使用）で独立に幾何再計算して突合したところ、駅あり1,409／通過のみ43／路線なし444となり、差異4件（天塩町・野沢温泉村・那珂川市・下市町）はいずれも簡略化線・代表点・簡略化境界のずれ（駅代表点が境界の約1〜10m外等）によるものと確認したため、表示は既存集計ベースの区分を採用している。駅数は路線別レコード数で、複数路線が乗り入れる駅は路線ごとに数える。</dd>
 </dl>
 <h3>2次指標（2026-12-14追加）</h3><dl>
-<dt>駅当たり乗降客数（公表駅のみ） ［2次］</dt><dd>駅別乗降客数（S12・2024年度）の自治体合計÷公表値のある駅数（路線別レコード）。全10,263駅のうち公表値があるのは7,770駅で、公表値のない駅は分母に含めないため、公表率の低い自治体では駅の規模感が過大に出うる。分母の自治体別集計は traffic_pax_published.js（原典レコードから駅代表点の自治体割当で再集計し、自治体別乗降客数合計が既存集計と全自治体で一致することを検証済み）。公表値のある駅が無い自治体は欠測。</dd>
+<dt>駅当たり乗降客数（公表駅のみ） ［2次］</dt><dd>駅別乗降客数（S12・2024年度）の自治体合計÷公表値のある駅数（路線別レコード）。代表レコード（重複区分=1）9,396件のうち公表値があるのは7,770件（重複レコード込みでは10,263件）で、公表値のない駅は分母に含めないため、公表率の低い自治体では駅の規模感が過大に出うる。分母の自治体別集計は traffic_pax_published.js（原典レコードから駅代表点の自治体割当で再集計し、自治体別乗降客数合計が既存集計と全自治体で一致することを検証済み）。公表値のある駅が無い自治体は欠測。</dd>
 <dt>鉄道現存率・最大年からの減少延長 ［2次］</dt><dd>鉄道時系列（N05）の設置期間判定による1950〜2025年の各年延長から、最大年延長と2025年延長を求め、現存率＝2025年延長÷最大年延長×100（%）、減少延長＝最大年延長−2025年延長（km）とした。現在は鉄道のない自治体も現存率0%で表示する。設置期間不明区間10件は対象外で、自治体別分割延長の断片除外により現況集計と最大0.03%程度ずれる。なお「終了年が2025年未満の区間延長の単純合計」は、事業者・路線名の変更等で同一区間が終了・再開として複数レコードに分かれるため廃止累計にはならない（全国合計52,534kmと最大年延長約28,000kmを大きく上回る）ので採用せず、純減分として定義した。減少延長は新規開業で相殺されるため、廃止延長の累計ではない。</dd>
 <dt>バス停密度（ルート当たり） ［2次］</dt><dd>バス停件数（P11・2022年度）÷バスルート延長（N07・2022年度）（件/km）。バス停は事業者別地物の重複を含む原典仕様（同一地点の重複あり）のため、停留所の実数密度ではない。バスルートの無い自治体は欠測。</dd>
 <dt>人口1万人当たり道路・鉄道延長 ［2次］</dt><dd>道路延長（N13・2024年度）または鉄道延長（N02・2025年版）÷2020年国勢調査人口×10,000（km/万人）。人口は総務省統計局 令和2年国勢調査「都道府県・市区町村別の主な結果」の総人口を切り出した pop2020.js（合計126,146,099人、双葉町は原典「-」のため欠測）。政令指定都市は行政区単位の人口で割る。延長と人口の時点差（2024／2025年と2020年）を指標名に併記する。道路延長は庭園路・徒歩道を含み上下線別ラインで、道路法上の延長とは定義が異なる。</dd>
@@ -217,6 +217,7 @@ html,body{height:100dvh;overflow:hidden}
 <dl><dt>T-H1 交通事故（人身事故）2025年［実施］</dt><dd>出典: 警察庁 交通事故統計情報のオープンデータ 本票2025年（honhyo_2025.csv）／分母:2020年国勢調査人口（pop2020.js）／時点: 2025年（統計年。発生日が2024年以前の行8,776件を含む原典の年次区分に従う）。人身事故のみ（物損含まず）、発生地基準。市区町村コードは総務省標準地域コード下3桁＋警察都道府県コードをJIS都道府県コードへ変換（北海道は5方面を合算）。浜松市は2024年区再編後の新3区コード（22138:4,124件・22139:629件・22140:65件、計4,818件）で公表されるため、事故地点緯度経度を国土数値情報N03行政区域2020年版（静岡県）の旧7区ポリゴンで判定して旧区へ割当てた（未割当0件）。事故0件の自治体69件は真の0として収録（死傷者率は0除算のためnull）。双葉町（07546）は2020年人口nullのため人口当たりはnull。死者数は24時間以内死者。人口1万人当たりは発生地人口比であり住民の事故率ではない（通過交通・都心で跳ねる）。単年死者数は小自治体で変動が大きい。</dd></dl>
 <dl><dt>T-H2 空港別輸送実績（2025年度・令和7年度）［実施］</dt><dd>出典: 国土交通省航空局「暦年・年度別空港管理状況調書（H28～R7）」令和7年度分 https://www.mlit.go.jp/koku/content/002018023.xlsx （一覧 https://www.mlit.go.jp/koku/15_bf_000185.html ）、座標は既存 traffic_points_airport.js（国土数値情報C28系97空港）／時点: 2025年度（令和7年度、2025年4月〜2026年3月）。空港単位の実績を空港所在自治体に全量割当（按分しない）。複数自治体にまたがる空港も所在点（C28座標）の自治体に全量：関西国際=田尻町、中部国際=常滑市、北九州=小倉南区、東京国際（羽田）=大田区、大阪国際（伊丹）=伊丹市、神戸=神戸市中央区。海上・沿岸で境界外の点は最寄り自治体（那覇のみ0.7km）。空港のない自治体はキー省略=対象外（0埋めしない）。定期便のない空港（礼文・佐渡・小値賀・上五島・大分県央・八尾）は乗降客数0の真の0として収録。ヘリポート20箇所は対象外（既存ヘリポートと重複するため除外、原典「全空港計2」=ヘリポート除く合計と一致）。国際線乗降客数は通過客を含む。共用空港（札幌・三沢・百里・小松・美保・岩国・徳島）は民航実績。prefは市区町村値（割当ベース）の合計で、国際線比率は県合計から再計算。</dd></dl>
 <dl><dt>T-H3 港湾別取扱貨物量・船舶乗降人員（2023年）［実施］</dt><dd>出典: 国土交通省「港湾統計（年報）令和5年（2023年）」e-Stat 甲種港湾 第3表(1)トン数総数表・第2表船舶乗降人員表、乙種港湾 第3表(1)・第2表（statInfId 000040237670/669/696/695、fileKind=4）、概要PDF https://www.mlit.go.jp/k-toukei/content/001859362.pdf 、座標は既存 traffic_points_port.js（C02・1,057港）／時点: 2023年（令和5年、暦年）。調査対象は甲種166港+乙種512港=678港。貨物・乗降のいずれかに実績のある636港を港所在自治体に全量割当（按分しない）。港湾区域が複数自治体・区にまたがる港も所在点（C02座標、最寄り含む）の自治体に全量：東京=江東区、横浜=横浜市中区、名古屋=名古屋市港区、大阪=大阪市此花区、神戸=神戸市中央区、北九州=北九州市小倉北区、千葉=千葉市中央区、仙台塩釜=七ヶ浜町、堺泉北=堺市西区。調査対象港のない自治体はキー省略=対象外（0埋めしない）。貨物量は海上出入貨物（輸出+輸入+移出+移入、一般+自動車航送船）。二港間移出入は報告者誤差で相手港と一致しない旨原典明記（港別合計を使用）。割当できなかった4港（古池・江島・法田・軽尾、貨物計26トン・乗降0人）は市区町村値に含めていない。prefは市区町村値（割当ベース）の合計で外貿比率は県合計から再計算（全国貨物は原典合計より26トン少ない）。</dd></dl>
+<dl><dt>港湾別取扱貨物量・船舶乗降人員（2024年）［2026-12-21追加］</dt><dd>出典: 国土交通省「港湾統計（年報）令和6年（2024年）」e-Stat（2025-12-25公開）総括 第1-2表・第1-3-1表、甲種港湾 第2表・第3表(1)、乙種港湾 第2表・第3表(1)（statInfId 000040392422/423/430/431/456/457）。座標は既存C02港湾点・N09航路点。時点: 2024年（暦年）。貨物実績602港合計2,453,609,969トン・船舶乗降人員実績375港合計93,351,990人は総括表の全国総計と完全一致。貨物・乗降いずれかに実績のある630港を港所在自治体361件へ全量割当（按分しない。複数自治体にまたがる港は所在点の自治体へ全量で、2023年版と同じ方式）。調査対象港のない自治体は対象外（0埋めしない）。貨物量は海上出入貨物（輸出＋輸入＋移出＋移入、一般＋自動車航送船）。割当できなかった4港（兵庫・古池13トン、島根・江島7トン、法田4トン、軽尾8トン、貨物計32トン・乗降0人）は市区町村値に含めていないため、市区町村合計は全国総計より32トン少ない。福島・湖南港（乗降44人）は所在地の郡山市へ割当。外貿比率は外貿貨物量÷取扱貨物量×100［2次］。2023年版とは別データセットとして並置し、年次を混ぜていない。</dd></dl>
 <dl><dt>T-H4 道路交通センサス交通量・混雑度（2021年度・令和3年度一般交通量調査）［実施］</dt><dd>出典: 国土交通省 令和3年度全国道路・街路交通情勢調査 一般交通量調査 箇所別基本表（都道府県別CSV）・集計結果整理表 https://www.mlit.go.jp/road/census/r3/index.html／時点: 2021年度（令和3年秋季観測。個別調査活用区間は2015年度以降の個別調査値を年平均日交通量相当に換算）。帰属: 箇所別基本表の交通調査基本区間は市区町村境で分割され市区町村コード（2021-04-01標準コード、指定市は区コード、CSVでは先頭0省略ありを5桁ゼロ埋め）を持つため、座標割当・按分はせず基本区間をそのコードの自治体へ全量帰属。交通量値は交通量調査単位区間の値が構成基本区間に付与されたもの。対象路線は高速自動車国道・都市高速・一般国道・主要地方道・一般都道府県道・指定市主要市道と一部の指定市一般市道のみで、全市町村道ではない。基本区間99,417件中、24時間交通量値あり96,004件を集計（値なし3,413件＝推定不能等は分母から除外）。キー省略7自治体（0ではない）: 十島村46304は基本区間なし、青ヶ島村13402・渡嘉敷村47353・座間味村47354・粟国村47355・渡名喜村47356・多良間村47375は基本区間はあるが全て交通量値なし（推定不能等）。値ありは1,889自治体。推定値区間: 上り・下りの観測・非観測の別=2（非観測・推定値。2015年度交通量×代表/地域伸び率で推定）がいずれかにある区間。maxvol24・加重平均等は推定値区間を含む全区間集計であり、推定値区間延長割合（est_share）で分離表示し、観測区間のみ最大値（maxvol24_obs、上下とも推定でなく少なくとも一方向観測）を併記。全国では観測（上下とも1）63,166区間・推定（いずれか2）32,715区間で、推定の比重が大きい。12時間観測区間の24時間交通量も昼夜率で推定された値を含む。コロナ注記: 2021年秋季は新型コロナ影響下の交通量であり平常年と水準が異なる。2015年度値との単純比較はしないこと。混雑度=昼間12時間交通量/12時間交通容量（区間値）。自治体・県の混雑度は単純平均でなく容量台キロ加重 Σ(q12×延長)/Σ(q12/混雑度×延長) で再計算し、整理表の全国混雑度0.61と一致する方式。大型車混入率は走行台キロベース Σ(大型車12h×延長)/Σ(合計12h×延長)。延長加重平均24時間交通量=Σ(24h交通量×延長)/Σ延長。pref値は原典県値ではなく、県内基本区間（指定市一般市道を含む）からの再集計（自治体集計と同じ式）。整理表の全国・県『合計』は指定市一般市道を別掲し合計に含めないため、突合は道路種別7を除いて行った（verify参照）。分離区間（上下線分離・複断面）は原典整理表と同様に各断面を別区間として延長計上。交通不能区間（区間種別6）・部分供用区間（8）でも交通量値があるものは含めた（値なしは除外）。</dd></dl>
 <dl><dt>T-H5 公共交通カバー率・空白率（駅1km圏∪バス停500m圏）［2次］［実施］</dt><dd>出典: 国土数値情報 N02鉄道2025年版駅・P11バス停留所2022年度＋500mメッシュ別将来推計人口（R6国政局推計）PTN_2020（既存traffic_data_coverage.jsと同一基盤・同一mindistチェックポイントから和集合を再計算）／時点: 人口2020年／駅2025年版／バス停2022年度（時点差あり）。固定定義: メッシュ中心から最寄り駅まで測地線距離1km以内、または最寄りバス停まで500m以内に住む人口の割合（和集合で再計算、単純合算ではない）。隣接自治体の駅・バス停による越境カバーを含む（全国一括判定、既存カバー率と同一）。運行本数・ダイヤを考慮しない存在カバー。デマンド交通等P11に無いものは空白側に倒れる。人口はメッシュ推計PTN_2020で割当合計125,795,999人（2020国勢調査の99.72%）。双葉町（07546）はメッシュ人口が無くキー省略。既存スライダー版カバー率（鉄道1km・バス500m）とは同一値になることを全自治体で確認（最大差0.0pt、丸め一致）。</dd></dl>
 <dl><dt>T-H6 通勤・通学の利用交通手段分担率 2020年国勢調査［実施］</dt><dd>出典: 総務省統計局 令和2年国勢調査 従業地・通学地による人口・就業状態等集計 第18表（e-Stat、ファイルcensus2020_e18.xlsx）。第17-2表（種類数別）も取得し総数一致を確認／時点: 2020年10月1日現在（常住地ベース、15歳以上）。分母は通勤者・通学者数（自宅で従業する者・従業も通学もしていない者を除く）。利用交通手段は複数回答のため各手段利用率の合計は100%にならない（全国では徒歩のみ含め合計約111.5%）。徒歩のみは単独区分。2020年10月調査でコロナ禍の通勤実態（テレワーク増）を含む。手段別「-」は皆無として0%に変換。欠測自治体1件（07546）はキー省略（0埋めなし）。政令市は区別＋市計をcityに保持。</dd></dl>
@@ -290,6 +291,12 @@ function paxPublishedT(code){
   }
   return window.TRAFFIC_PAX_PUBLISHED[code] || null;
 }
+function paxCoverageT(r, code){
+  const cov = (window.TRAFFIC_PAX_COVERAGE || {});
+  if (!code) return null;
+  if (code.length === 2){ let t=0,p=0; for (const c in cov) if (c.slice(0,2)===code){ t+=cov[c][0]; p+=cov[c][1]; } return t ? p/t*100 : null; }
+  const v = cov[code]; return (v && v[0]) ? v[1]/v[0]*100 : null;
+}
 function paxPerStationT(r, code){
   const pub = paxPublishedT(code);
   return (r && r[0] != null && pub) ? r[0] / pub : null;
@@ -346,7 +353,8 @@ const DS = {
     {label: '最大年からの減少延長（最大年−2025年） ［2次］', unit: 'km', dec: 2, hist: true, get: (r, a, code) => { const h = railHistT(code); return h ? Math.max(0, h.max - h.cur) : null; }, note: '／最大年延長−2025年延長の純減分。新規開業で相殺されるため廃止延長の累計ではありません'}]},
   pax: {name: '駅別乗降客数（S12・2024年度）', points: '駅', pextra: '乗降客数（人/日）', total: {label: '乗降客数合計', unit: '人/日', dec: 0}, metrics: [
     {label: '乗降客数', unit: '人/日', dec: 0, get: r => r[0]}, {label: '駅数', unit: '件', dec: 0, get: r => r[1]},
-    {label: '駅当たり乗降客数（公表駅のみ・2024年度） ［2次］', unit: '人/日・駅', dec: 0, get: (r, a, code) => paxPerStationT(r, code), note: '／乗降客数合計÷公表値のある駅数（路線別レコード、全国7,770駅／全10,263駅）。公表値のない駅は分母に含めません'}]},
+    {label: '駅当たり乗降客数（公表駅のみ・2024年度） ［2次］', unit: '人/日・駅', dec: 0, get: (r, a, code) => paxPerStationT(r, code), note: '／乗降客数合計÷公表値のある駅数（路線別レコード、全国7,770駅／全10,263駅）。公表値のない駅は分母に含めません'},
+    {label: '公表カバー率（2024年度） ［2次］', unit: '%', dec: 1, get: (r, a, code) => paxCoverageT(r, code), note: '／公表値のある代表レコード数÷代表レコード数（重複区分=1、全国7,770／9,396件）。欠測駅は事業者自体が非公表のため補完していない。カバー率が低い自治体では乗降客数合計が過小'}]},
   flow: {name: '交通流動量 駅別乗降数（S05-c）', points: '駅', pextra: 'トリップ数', total: {label: 'トリップ数合計', unit: '', dec: 0}, metrics: [
     {label: 'トリップ数', unit: '', dec: 0, get: r => r[0]}, {label: '駅数', unit: '件', dec: 0, get: r => r[1]}]},
   airport: {name: '空港（C28・2021年度）', points: '空港', total: {label: '空港数', unit: '', dec: 0}, metrics: [
@@ -372,6 +380,7 @@ GROUPS.safety=[];GROUPS.access=[];GROUP_LABEL.safety='安全・自動車';GROUP_
 DS['accident']={name:'交通事故（人身事故）2025年',points:null,extra:true,prefOnly:false,total:{label:'人身事故件数合計',unit:'件',dec:0},metrics:[{label:'人身事故件数',unit:'件',dec:0,get:r=>r[0]},{label:'死者数（24時間以内）',unit:'人',dec:0,get:r=>r[1]},{label:'負傷者数',unit:'人',dec:0,get:r=>r[2]},{label:'人口1万人当たり人身事故件数［2次］',unit:'件/万人',dec:2,get:r=>r[3]},{label:'1件当たり死傷者数［2次］',unit:'人/件',dec:3,get:r=>r[4]}]};GROUPS['safety'].push('accident');
 DS['airport_stat']={name:'空港別輸送実績（2025年度・令和7年度）',points:'地点',extra:true,prefOnly:false,total:{label:'乗降客数合計',unit:'人',dec:0},metrics:[{label:'乗降客数',unit:'人',dec:0,get:r=>r[0]},{label:'乗降客数（国内線）',unit:'人',dec:0,get:r=>r[1]},{label:'乗降客数（国際線）',unit:'人',dec:0,get:r=>r[2]},{label:'貨物取扱量',unit:'トン',dec:0,get:r=>r[3]},{label:'貨物取扱量（国内線）',unit:'トン',dec:0,get:r=>r[4]},{label:'貨物取扱量（国際線）',unit:'トン',dec:0,get:r=>r[5]},{label:'着陸回数',unit:'回',dec:0,get:r=>r[6]},{label:'着陸回数（国内線）',unit:'回',dec:0,get:r=>r[7]},{label:'着陸回数（国際線）',unit:'回',dec:0,get:r=>r[8]},{label:'国際線比率 ［2次］',unit:'%',dec:2,get:r=>r[9]}]};GROUPS['air'].push('airport_stat');
 DS['port_stat']={name:'港湾別取扱貨物量・船舶乗降人員（2023年）',points:'地点',extra:true,prefOnly:false,total:{label:'取扱貨物量合計',unit:'トン',dec:0},metrics:[{label:'取扱貨物量',unit:'トン',dec:0,get:r=>r[0]},{label:'輸出貨物量',unit:'トン',dec:0,get:r=>r[1]},{label:'輸入貨物量',unit:'トン',dec:0,get:r=>r[2]},{label:'移出貨物量',unit:'トン',dec:0,get:r=>r[3]},{label:'移入貨物量',unit:'トン',dec:0,get:r=>r[4]},{label:'外貿貨物量',unit:'トン',dec:0,get:r=>r[5]},{label:'船舶乗降人員',unit:'人',dec:0,get:r=>r[6]},{label:'船舶乗降人員（外国航路）',unit:'人',dec:0,get:r=>r[7]},{label:'船舶乗降人員（内国航路）',unit:'人',dec:0,get:r=>r[8]},{label:'外貿比率 ［2次］',unit:'%',dec:2,get:r=>r[9]}]};GROUPS['sea'].push('port_stat');
+DS['port_stat2024']={name:'港湾別取扱貨物量・船舶乗降人員（2024年）',points:'地点',extra:true,prefOnly:false,total:{label:'取扱貨物量合計',unit:'トン',dec:0},metrics:[{label:'取扱貨物量',unit:'トン',dec:0,get:r=>r[0]},{label:'輸出貨物量',unit:'トン',dec:0,get:r=>r[1]},{label:'輸入貨物量',unit:'トン',dec:0,get:r=>r[2]},{label:'移出貨物量',unit:'トン',dec:0,get:r=>r[3]},{label:'移入貨物量',unit:'トン',dec:0,get:r=>r[4]},{label:'外貿貨物量',unit:'トン',dec:0,get:r=>r[5]},{label:'船舶乗降人員',unit:'人',dec:0,get:r=>r[6]},{label:'船舶乗降人員（外国航路）',unit:'人',dec:0,get:r=>r[7]},{label:'船舶乗降人員（内国航路）',unit:'人',dec:0,get:r=>r[8]},{label:'外貿比率 ［2次］',unit:'%',dec:2,get:r=>r[9]}]};GROUPS['sea'].push('port_stat2024');
 DS['traffic_census']={name:'道路交通センサス交通量・混雑度（2021年度・令和3年度一般交通量調査）',points:null,extra:true,prefOnly:false,total:{label:'自治体内最大24時間交通量合計',unit:'台/日',dec:0},metrics:[{label:'自治体内最大24時間交通量 ［2次］',unit:'台/日',dec:0,get:r=>r[0]},{label:'観測区間のみ最大24時間交通量 ［2次］',unit:'台/日',dec:0,get:r=>r[1]},{label:'延長加重平均24時間交通量 ［2次］',unit:'台/日',dec:0,get:r=>r[2]},{label:'混雑度（容量台キロ加重平均） ［2次］',unit:'',dec:2,get:r=>r[3]},{label:'混雑度1.0超区間延長割合 ［2次］',unit:'%',dec:1,get:r=>r[4]},{label:'大型車混入率（昼間12時間・走行台キロベース） ［2次］',unit:'%',dec:1,get:r=>r[5]},{label:'推定値区間延長割合 ［2次］',unit:'%',dec:1,get:r=>r[6]},{label:'交通量値のある基本区間数',unit:'区間',dec:0,get:r=>r[7]},{label:'交通量値のある基本区間延長合計',unit:'km',dec:1,get:r=>r[8]}]};GROUPS['road'].push('traffic_census');
 DS['pt_blank']={name:'公共交通カバー率・空白率（駅1km圏∪バス停500m圏）［2次］',points:null,extra:true,prefOnly:false,total:null,metrics:[{label:'公共交通カバー率（駅1km∪バス停500m）［2次］',unit:'%',dec:1,get:r=>r[0]},{label:'公共交通空白率［2次］',unit:'%',dec:1,get:r=>r[1]},{label:'公共交通空白人口［2次］',unit:'人',dec:0,get:r=>r[2]},{label:'鉄道駅1km圏人口カバー率［2次］',unit:'%',dec:1,get:r=>r[3]},{label:'バス停500m圏人口カバー率［2次］',unit:'%',dec:1,get:r=>r[4]},{label:'駅1km圏かつバス停500m圏の人口割合［2次］',unit:'%',dec:1,get:r=>r[5]},{label:'駅1km圏のみの人口割合［2次］',unit:'%',dec:1,get:r=>r[6]},{label:'バス停500m圏のみの人口割合［2次］',unit:'%',dec:1,get:r=>r[7]}]};GROUPS['access'].push('pt_blank');
 DS['modal_share']={name:'通勤・通学の利用交通手段分担率 2020年国勢調査',points:null,extra:true,prefOnly:false,total:{label:'通勤者・通学者数（15歳以上・常住地）合計',unit:'人',dec:0},metrics:[{label:'通勤者・通学者数（15歳以上・常住地）',unit:'人',dec:0,get:r=>r[0]},{label:'徒歩のみ利用率［2次］',unit:'%',dec:1,get:r=>r[1]},{label:'鉄道・電車利用率［2次］',unit:'%',dec:1,get:r=>r[2]},{label:'乗合バス利用率［2次］',unit:'%',dec:1,get:r=>r[3]},{label:'勤め先・学校のバス利用率［2次］',unit:'%',dec:1,get:r=>r[4]},{label:'自家用車利用率［2次］',unit:'%',dec:1,get:r=>r[5]},{label:'ハイヤー・タクシー利用率［2次］',unit:'%',dec:1,get:r=>r[6]},{label:'オートバイ利用率［2次］',unit:'%',dec:1,get:r=>r[7]},{label:'自転車利用率［2次］',unit:'%',dec:1,get:r=>r[8]},{label:'その他利用率［2次］',unit:'%',dec:1,get:r=>r[9]},{label:'利用交通手段不詳率［2次］',unit:'%',dec:1,get:r=>r[10]}]};GROUPS['access'].push('modal_share');
@@ -434,7 +443,7 @@ async function draw() {
   // 2次指標の材料を遅延読み込み（対象データセット選択時のみ）
   try {
     if ((curDs === 'road' || curDs === 'rail') && !window.POP2020) await loadScript('pop2020.js');
-    else if (curDs === 'pax' && !window.TRAFFIC_PAX_PUBLISHED) await loadScript('traffic_pax_published.js');
+    else if (curDs === 'pax' && !window.TRAFFIC_PAX_PUBLISHED) await loadScript('traffic_pax_published.js'); if(!window.TRAFFIC_PAX_COVERAGE) await loadScript('traffic_pax_coverage.js');
     else if (curDs === 'rail_ts' && !window.TRAFFIC_YEAR_SEG){ if (!dataPromises.years_data) dataPromises.years_data = loadScript('traffic_years_data.js'); await dataPromises.years_data; }
   } catch (e) { if (seq === drawSeq) $('msg').textContent = e.message; return; }
   if (seq !== drawSeq) return;
@@ -1143,7 +1152,7 @@ async function gxRender(){
   if (ds.extra && !window.TRAFFIC_EXTRA){ try { await loadScript('traffic_extra_data.js?v=20261218'); } catch (e) { gp.innerHTML = '<p class="gnote">' + gxEsc(e.message) + '</p>'; return; } }
   if (ds.metrics.some(m => m.cov) && !window.TRAFFIC_COV){ try { await loadScript('traffic_data_coverage.js'); } catch (e) {} }
   if ((curDs === 'road' || curDs === 'rail') && !window.POP2020){ try { await loadScript('pop2020.js'); } catch (e) {} }
-  if (curDs === 'pax' && !window.TRAFFIC_PAX_PUBLISHED){ try { await loadScript('traffic_pax_published.js'); } catch (e) {} }
+  if (curDs === 'pax' && !window.TRAFFIC_PAX_PUBLISHED){ try { await loadScript('traffic_pax_published.js'); if(!window.TRAFFIC_PAX_COVERAGE) await loadScript('traffic_pax_coverage.js'); } catch (e) {} }
   if (YEAR_DS[curDs] && !window.TRAFFIC_YEAR_SEG){ try { await ensureYearData(); } catch (e) {} }
   if (gxMode !== 'graph') return;
   const W = Math.max(340, gp.clientWidth - 48);
@@ -1879,7 +1888,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
 })();
 </script>
 <script src="ui_common.js?v=20261220l3"></script>
-<script src="geo_focus.js?v=20261220p0"></script>
+<script src="geo_focus.js?v=20261221m2"></script>
 <script>/* focus v1220m: 母数連動 (色スケール母数・順位・凡例母数) */
 document.addEventListener('geo-focus-change',function(){
   try{

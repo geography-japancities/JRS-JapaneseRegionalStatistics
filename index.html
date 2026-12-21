@@ -24,7 +24,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="css/common.css?v=20261221m1">
+<link rel="stylesheet" href="css/common.css?v=20261221t1">
 <style>
   :root{
     --bg:#0b1220; --surface:#0e1a29; --surface2:#12253c; --border:#1e3a56;
@@ -176,7 +176,13 @@
   h1 .ch{display:inline-block}
   h1 .title-text{min-width:0}
   .lead{font-size:15px}
-  .stat{border-top:3px solid var(--accent)}
+  /* 数字カードは統計表示と分かる平坦な帯に (2026-12-21 uifix3) */
+  .stats-label{font-size:11px;color:var(--faint);letter-spacing:.12em;margin:0 0 2px}
+  .stats{border-top:1px solid var(--border);border-bottom:1px solid var(--border);gap:0}
+  .stat{background:transparent;border:none;border-top:none;border-radius:0;padding:14px 16px 14px 0;cursor:default}
+  .stat+.stat{border-left:1px solid var(--border);padding-left:16px}
+  @media(max-width:700px){.stat:nth-child(3){border-left:none;padding-left:0}.stat{padding-right:10px}}
+  .stat{border-top:none}
   .stat .n{font-size:32px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
   section h2{padding-bottom:8px;border-bottom:2px solid var(--accent)}
   .orbit-btn{transition:border-color .15s,background .15s,box-shadow .15s}
@@ -252,6 +258,7 @@
   <div class="hero">
     <h1><img src="favicon.svg" alt="" width="44" height="44">地理データベース</h1>
     <p class="lead">全国の市区町村を対象に、国土数値情報や政府統計などの公的データを自治体単位で集計し、地図で見比べられるようにした個人データベースです。テーマを選ぶか、地域を絞ってから入ってください。</p>
+    <p class="stats-label">収録規模</p>
     <div class="stats">
       <div class="stat"><div class="n" data-count="1896" data-format="comma">1,896</div><div class="l">市区町村・行政区（2020年時点の境界）</div></div>
       <div class="stat"><div class="n" data-count="47">47</div><div class="l">都道府県（都道府県単位の統計も収録）</div></div>
@@ -483,7 +490,7 @@
 })();
 </script>
 <script src="ui_common.js?v=20261220l3"></script>
-<script src="geo_focus.js?v=20261220p0"></script>
+<script src="geo_focus.js?v=20261221m2"></script>
 <script>/* focusmap v1221f1: ホームのフォーカス地図選択（地方/小地方/都道府県×単体/複数＋検索） */
 (function(){
   if(!window.GeoFocus)return;

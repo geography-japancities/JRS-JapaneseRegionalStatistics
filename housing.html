@@ -25,7 +25,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261221m1">
+<link rel="stylesheet" href="css/common.css?v=20261221t1">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7}
@@ -178,7 +178,7 @@ html,body{height:100dvh;overflow:hidden}
 <aside id="docsDrawer" aria-label="データについて"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><div class="ksj-source-block" style="border:1px solid #888;border-radius:6px;padding:8px 12px;margin:8px 0"><strong>国土数値情報の出典</strong><br>出典：国土交通省国土数値情報ダウンロードサイト（<a href="https://nlftp.mlit.go.jp/ksj/index.html" target="_blank" rel="noopener">国土数値情報ダウンロードサイト</a>）<br>本ページの集計・地図は「国土数値情報（各データ）」（国土交通省）（各データの個別ページURL）を加工して作成しています。使用データセット・使用版・使用許諾条件（非商用データを含む）の一覧は<a href="sources.html">出典一覧（国土数値情報）</a>にまとめています。非商用データは非商用目的のみの利用です。</div><p class="note">出典・定義・注意点をまとめています。</p>
 <h3>出典</h3><dl><dt>住宅・土地統計調査</dt><dd>総務省統計局。5年ごとに実施される標本調査で、市区町村表は e-Stat のファイル型データ（主要統計表 第1表「居住世帯の有無（8区分）別住宅数」・第2表「建て方・構造・所有の関係・建築の時期別住宅数」）から抽出した。2023年：第1表 statInfId=000040353925／第2表 000040353926。2018年：第1表 000031866048／第2表 000031866049。2013年・2008年は確報集計「都道府県編」の市区町村表（県別ファイル。第2表相当の項目は都道府県編の複数表を組み合わせて構成）。2003年は都道府県編の市区町村表（県別ファイル）。</dd>
 <dt>基本集計（規模・設備／世帯・家賃）</dt><dd>同じ調査の基本集計の市区町村表から抽出した。2023年：規模 000040209867／高齢者等設備 000040209886／省エネ設備 000040209891／腐朽・破損 000040209896／空き家の腐朽・破損 000040209901／年間収入階級 000040209921／居住面積水準 000040209974／家賃 000040210044。2018年：規模 000031865706／設備 000031865725／省エネ 000031865693／腐朽 000031865698／空き家腐朽 000031865730／収入 000031865704／水準 000031865800／家賃 000031865881。<strong>基本集計系の指標は2023年・2018年のみ収録</strong>（2013年・2008年にも都道府県編に市区町村表は存在するが未収録。2003年には規模の平均系の市区町村表自体がない）。延べ面積・家賃などの平均値は自治体ごとに公表された値で、合併の合計で作れる性質のものではないため、2020年コードと1対1で対応する年だけに表示する。</dd>
-<dt>検証</dt><dd>各年の全国行が公表値と一致することを確認してから組み込んだ（2023年：住宅総数65,046,700戸・空き家9,001,600戸・空き家率13.8%。2018年：62,407,400戸・8,488,600戸。2013年：60,628,600戸・8,195,600戸。2008年：57,586,000戸・7,567,900戸。2003年：53,890,900戸・6,593,300戸）。2013年・2008年は全国一括ファイルがなく都道府県行の合計で突合したため、公表の全国値と最大で数百戸の差がある（都道府県行の丸めの範囲内）。市区町村の合計は、表章対象外の町村を含む都道府県計とは一致しない（下記の対象範囲）。</dd></dl>
+<dt>検証</dt><dd>各年の全国行が公表値と一致することを確認してから組み込んだ（2023年：住宅総数65,046,700戸・空き家9,001,600戸・空き家率13.8%。2018年：62,407,400戸・8,488,600戸。2013年：60,628,600戸・8,195,600戸。2008年：57,586,000戸・7,567,900戸。2003年：53,890,900戸・6,593,300戸）。2013年・2008年は全国一括ファイルがなく都道府県行の合計で突合したため、公表の全国値と最大で数百戸の差がある（都道府県行の丸めの範囲内）。市区町村の合計は、表章対象外の町村を含む都道府県計とは一致しない（下記の対象範囲）。</dd><p class="note">2026-12-21追加: 住宅グラフに1998年を追加。1998年は市・区と人口1万5千人以上の町村のみが対象のため、構成する旧自治体が全て対象の場合のみ2020年単位の値を表示する（完全カバー623自治体。部分カバー305・対象外968は欠測で0ではない）。空き家の内訳は1998年分なし。値は標本推定（10戸単位丸め）。1998-2003間は区分定義が異なるため破線対象。</p></dl>
 <h3>この調査の性格</h3><dl>
 <dt>標本調査</dt><dd>全数調査ではなく標本調査のため、公表値は推計値で、10単位に丸められている。合併自治体の合計など、値を足し合わせた場合も丸め誤差が累積する。</dd>
 <dt>対象範囲</dt><dd>市区町村表の表章対象は「全ての市・区と、人口1万5千人以上の町村」に限られる。それ以外の町村は調査自体の対象外で、本ページでは0ではなく「対象外（データなし）」として扱う。町村は人口の増減で対象に出入りするため、年によって対象範囲が変わる。</dd>
@@ -403,7 +403,7 @@ const extra=[
 ];
 extra.forEach(([key,label,tab,unit,fn])=>{data.metrics[key]={label:label,unit:unit,digits:1,tab:tab};const calc=e=>{if(!e.s)return;e.s[key]=data.years.map((y,i)=>fn(e.s,i));};Object.values(data.muni||{}).forEach(calc);Object.values(data.pref||{}).forEach(calc);});
 return data;}
-function ensureGraph(){if(window.HOUSING_GRAPH)return Promise.resolve(injectHousingGraph(window.HOUSING_GRAPH));if(!graphPromises.g)graphPromises.g=loadScript('housing_graph_data.js').then(()=>injectHousingGraph(window.HOUSING_GRAPH));return graphPromises.g;}
+function ensureGraph(){if(window.HOUSING_GRAPH)return Promise.resolve(injectHousingGraph(window.HOUSING_GRAPH));if(!graphPromises.g)graphPromises.g=loadScript('housing_graph_data.js').then(()=>loadScript('housing_graph_hist1998.js').catch(()=>{})).then(()=>injectHousingGraph(window.HOUSING_GRAPH));return graphPromises.g;}
 function onTabOrMetric(){if(viewMode==='map')draw();else renderGraph();}
 function setView(mode){
   viewMode=mode;curMetric=0;
@@ -1429,7 +1429,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
 </script>
 <script src="housing_addon_20261218.js?v=20261220"></script>
 <script src="ui_common.js?v=20261220l3"></script>
-<script src="geo_focus.js?v=20261220p0"></script>
+<script src="geo_focus.js?v=20261221m2"></script>
 <script>/* focus v1220m: 母数連動 */
 document.addEventListener('geo-focus-change',function(){
   try{

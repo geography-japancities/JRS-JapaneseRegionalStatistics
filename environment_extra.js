@@ -18,7 +18,8 @@ function loadScript(src){ return new Promise(function(res,rej){ var s=document.c
 function loadData(){
   if(window.ENVIRONMENT_EXTRA_DATA) return Promise.resolve();
   if(dataPromise) return dataPromise;
-  dataPromise = loadScript('environment_extra_data.js?v=20261218').then(function(){ return loadScript('environment_collect2000_data.js?v=20261220').then(function(){ if(window.ENVIRONMENT_COLLECT2000_DATA){ Object.keys(window.ENVIRONMENT_COLLECT2000_DATA).forEach(function(k){ window.ENVIRONMENT_EXTRA_DATA[k]=window.ENVIRONMENT_COLLECT2000_DATA[k]; }); } }).catch(function(){}); }).catch(function(e){ dataPromise=null; throw e; });
+  function mergeOptional(src, globalName){ return loadScript(src).then(function(){ if(window[globalName]){ Object.keys(window[globalName]).forEach(function(k){ window.ENVIRONMENT_EXTRA_DATA[k]=window[globalName][k]; }); } }).catch(function(e){ console.warn('[environment] 任意データ読み込み失敗（他は継続）:', src, e); }); }
+  dataPromise = loadScript('environment_extra_data.js?v=20261218').then(function(){ return mergeOptional('environment_collect2000_data.js?v=20261220','ENVIRONMENT_COLLECT2000_DATA').then(function(){ return mergeOptional('environment_collect_rest_data.js?v=20261221','ENVIRONMENT_COLLECT_REST_DATA').then(function(){ return mergeOptional('environment_cemetery_data.js?v=20261221','ENVIRONMENT_CEMETERY_DATA'); }); }); }).catch(function(e){ dataPromise=null; throw e; });
   return dataPromise;
 }
 function ensurePref(){ return window.PREF_GJ ? Promise.resolve() : loadScript('pref_geo.js'); }

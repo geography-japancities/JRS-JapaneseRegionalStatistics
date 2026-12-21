@@ -25,7 +25,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261221m1">
+<link rel="stylesheet" href="css/common.css?v=20261221t1">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7}
@@ -950,7 +950,7 @@ function a29Entry(code){
 function didStatsAt(code, year){
   return unitMode === 'pref'
     ? (window.PREF_STATS && PREF_STATS.did[code] && PREF_STATS.did[code][year])
-    : (typeof DIDSTATS !== 'undefined' && DIDSTATS[code] && DIDSTATS[code][year]);
+    : (typeof DIDSTATS !== 'undefined' && (window.DIDSTATS||{})[code] && (window.DIDSTATS||{})[code][year]);
 }
 function didSprawlValue(code, year, baseYear){
   const d = didStatsAt(code, year), b = didStatsAt(code, baseYear);
@@ -1105,12 +1105,12 @@ function luValue(code, metric){
     return metric === 'did_outdens' ? o.outDens : o.ratio;
   }
   if (DID_DEV_METRICS.includes(metric)) return didDevValue(code, metric);
-  const d = unitMode === 'pref' ? (window.PREF_STATS && PREF_STATS.did[code] && PREF_STATS.did[code][currentDidYear()]) : (DIDSTATS[code] && DIDSTATS[code][currentDidYear()]);
+  const d = unitMode === 'pref' ? (window.PREF_STATS && PREF_STATS.did[code] && PREF_STATS.did[code][currentDidYear()]) : ((window.DIDSTATS||{})[code] && (window.DIDSTATS||{})[code][currentDidYear()]);
   if (!d) return null;
   if (metric === 'did_pop') return d.pop;
   if (metric === 'did_area') return d.area;
   if (metric === 'did_dens') return d.dens;
-  if (metric === 'did_growth'){ const b = unitMode === 'pref' ? (window.PREF_STATS && PREF_STATS.did[code] && PREF_STATS.did[code]['1960']) : (DIDSTATS[code] && DIDSTATS[code]['1960']); return (b && b.pop) ? d.pop / b.pop : null; }
+  if (metric === 'did_growth'){ const b = unitMode === 'pref' ? (window.PREF_STATS && PREF_STATS.did[code] && PREF_STATS.did[code]['1960']) : ((window.DIDSTATS||{})[code] && (window.DIDSTATS||{})[code]['1960']); return (b && b.pop) ? d.pop / b.pop : null; }
   if (metric === 'did_n') return d.n;
   if (metric === 'did_largest') return d.largest;
   if (metric === 'did_popshare') return d.popshare;
@@ -1540,7 +1540,7 @@ function didConnectedListHtml(keys, year, selfCode){
   const codes = didConnectedMuniCodes(keys);
   const nPoly = keys.reduce((a, k) => a + DIDCONN.comp[k].length, 0);
   const rows = codes.map(c => {
-    const d = DIDSTATS[c] && DIDSTATS[c][year];
+    const d = (window.DIDSTATS||{})[c] && (window.DIDSTATS||{})[c][year];
     return { c, p: muniProps(c), pop: d ? d.pop : null, area: d ? d.area : null };
   }).sort((a, b) => (b.pop || 0) - (a.pop || 0));
   let h = `<h3>DID接続地域（${year}年）</h3>`;
@@ -1720,7 +1720,7 @@ function showLandusePanel(p, part){
   const code = p.code;
   const lu = LANDUSE[code];
   const dy = currentDidYear();
-  const d = DIDSTATS[code] && DIDSTATS[code][dy];
+  const d = (window.DIDSTATS||{})[code] && (window.DIDSTATS||{})[code][dy];
   let h = `<h2>${esc(p.name)}</h2><div class="sub">${esc(p.pref)}${p.kind ? '・' + esc(p.kind) : ''}</div>`;
   h += `<h3>基本情報</h3><table>${basicInfoRows(p)}</table>`;
   if (part !== 'did'){
@@ -1766,7 +1766,7 @@ function showLandusePanel(p, part){
   }
   }
   if (part !== 'use'){
-  const dAll = DIDSTATS[code];
+  const dAll = (window.DIDSTATS||{})[code];
   if (!dAll){
     h += `<h3>DID（人口集中地区）</h3><p class="empty">この自治体にはDIDがありません（1960〜2020年のいずれの国勢調査でも該当なし）。</p>`;
   } else {
@@ -2068,7 +2068,10 @@ $('lpSrc').addEventListener('change', updateLandprice);
 $('lpMetric').addEventListener('change', updateLandprice);
 $('lpYear').addEventListener('change', e => setLpYear(parseInt(e.target.value, 10)));
 $('elevMetric').addEventListener('change', updateElev);
-map.on('load', () => { setMode(pendingMode || initialMode()); });
+let __modeInitDone=false;const __initMode=()=>{if(__modeInitDone)return;__modeInitDone=true;try{setMode(pendingMode || initialMode());}catch(e){$('msg').textContent='地図の初期化に失敗しました（'+e.message+'）。再読み込みしてください。';}};
+ map.on('load', __initMode);
+ /* 2026-12-21 中タブ点検: 地図スタイル取得失敗時に無言で止まらないよう時間切れで初期表示へ進む */
+ setTimeout(()=>{if(!__modeInitDone){__initMode();if($('msg'))$('msg').textContent+='（地図タイル／スタイルの読み込みが遅いため、データ表示を先に開始しました）';}},6000);
 map.on('zoom', () => {
   if (mode === 'koji' || mode === 'chosa') $('msg').textContent = map.getZoom() >= 10 ? '地点を表示中です。地点をクリックすると詳細が出ます。' : '自治体をクリックすると地価の内訳を表示します。ズーム10以上で地点が表示されます。';
 });
@@ -3833,7 +3836,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
 })();
 </script>
 <script src="ui_common.js?v=20261220l3"></script>
-<script src="geo_focus.js?v=20261220p0"></script>
+<script src="geo_focus.js?v=20261221m2"></script>
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261220";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 
 <script>

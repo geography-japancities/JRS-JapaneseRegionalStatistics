@@ -25,7 +25,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261221m1">
+<link rel="stylesheet" href="css/common.css?v=20261221t1">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7}
@@ -154,7 +154,7 @@ html,body{height:100dvh;overflow:hidden}
 <h1 class="geoVisuallyHidden">環境｜地理データベース</h1>
 <nav id="tabs" aria-label="大タブ"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html" class="active">環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a><a href="index.html">ホーム</a><a href="compare.html">比較</a><a href="ai.html">AI</a></nav>
 <nav id="midtabs" aria-label="中タブ"><a href="#environment-keiji" data-mid="crime" class="active">犯罪・治安</a><a href="#environment-sodan" data-mid="safety">人身安全・相談</a><a href="#environment-taiki" data-mid="pollution">公害・大気・水</a><a href="#environment-ippan" data-mid="waste">ごみ・資源・緑</a><a href="#environment-kokusai" data-mid="nature">自然・気候・暑熱</a><a href="#environment-seihogo" data-mid="life">生活環境・福祉</a></nav>
-<nav id="subtabs" aria-label="小タブ"><span data-subgroup="environment" data-mid="crime"><a href="#environment-keiji" data-view="keiji" class="active">刑法犯（都道府県）</a><a href="#environment-sagi" data-view="sagi">特殊詐欺・SNS型詐欺</a><a href="#environment-shonen" data-view="shonen">少年検挙・補導</a><a href="#environment-keiji_muni" data-view="keiji_muni">刑法犯・火災（市区町村）</a></span><span data-subgroup="environment" data-mid="safety" style="display:none"><a href="#environment-sodan" data-view="sodan">相談・通告・届出</a></span><span data-subgroup="environment" data-mid="pollution" style="display:none"><a href="#environment-taiki" data-view="taiki">大気常時監視</a><a href="#environment-prtr" data-view="prtr">PRTR排出・移動</a><a href="#environment-suisitsu" data-view="suisitsu">公共用水域水質</a><a href="#environment-kogai" data-view="kogai">公害苦情</a><a href="#environment-soon" data-view="soon">自動車騒音</a><a href="#environment-suiyoku" data-view="suiyoku">水浴場水質</a><a href="#environment-sonota_kogai" data-view="sonota_kogai">地下水・土壌・ダイオキシン</a></span><span data-subgroup="environment" data-mid="waste" style="display:none"><a href="#environment-ippan" data-view="ippan">一般廃棄物フロー</a><a href="#environment-sanpai" data-view="sanpai">産業廃棄物（都道府県）</a><a href="#environment-koen" data-view="koen">都市公園供用面積</a><a href="#environment-ryoku" data-view="ryoku">緑被率・生産緑地等</a></span><span data-subgroup="environment" data-mid="nature" style="display:none"><a href="#environment-kokusai" data-view="kokusai">国際登録地・里地里山</a><a href="#environment-heinen" data-view="heinen">気温・降水平年値</a><a href="#environment-mousho" data-view="mousho">猛暑日・熱帯夜</a><a href="#environment-necchu" data-view="necchu">熱中症搬送</a><a href="#environment-zerocarbon" data-view="zerocarbon">ゼロカーボン表明</a></span><span data-subgroup="environment" data-mid="life" style="display:none"><a href="#environment-seihogo" data-view="seihogo">生活保護</a><a href="#environment-seikatsu" data-view="seikatsu">社会生活基本調査</a><a href="#environment-jogesuido" data-view="jogesuido">上下水道・浄化槽・し尿</a><a href="#environment-eisei" data-view="eisei">生活衛生施設</a><a href="#environment-kasai" data-view="kasai">火災</a><a href="#environment-bohan_akiya" data-view="bohan_akiya">自主防犯・空家法措置</a></span></nav>
+<nav id="subtabs" aria-label="小タブ"><span data-subgroup="environment" data-mid="crime"><a href="#environment-keiji" data-view="keiji" class="active">刑法犯（都道府県）</a><a href="#environment-sagi" data-view="sagi">特殊詐欺・SNS型詐欺</a><a href="#environment-shonen" data-view="shonen">少年検挙・補導</a><a href="#environment-keiji_muni" data-view="keiji_muni">刑法犯・火災（市区町村）</a></span><span data-subgroup="environment" data-mid="safety" style="display:none"><a href="#environment-sodan" data-view="sodan">相談・通告・届出</a></span><span data-subgroup="environment" data-mid="pollution" style="display:none"><a href="#environment-taiki" data-view="taiki">大気常時監視</a><a href="#environment-prtr" data-view="prtr">PRTR排出・移動</a><a href="#environment-suisitsu" data-view="suisitsu">公共用水域水質</a><a href="#environment-kogai" data-view="kogai">公害苦情</a><a href="#environment-soon" data-view="soon">自動車騒音</a><a href="#environment-suiyoku" data-view="suiyoku">水浴場水質</a><a href="#environment-sonota_kogai" data-view="sonota_kogai">地下水・土壌・ダイオキシン</a></span><span data-subgroup="environment" data-mid="waste" style="display:none"><a href="#environment-ippan" data-view="ippan">一般廃棄物フロー</a><a href="#environment-sanpai" data-view="sanpai">産業廃棄物（都道府県）</a><a href="#environment-koen" data-view="koen">都市公園供用面積</a><a href="#environment-ryoku" data-view="ryoku">緑被率・生産緑地等</a></span><span data-subgroup="environment" data-mid="nature" style="display:none"><a href="#environment-kokusai" data-view="kokusai">国際登録地・里地里山</a><a href="#environment-heinen" data-view="heinen">気温・降水平年値</a><a href="#environment-mousho" data-view="mousho">猛暑日・熱帯夜</a><a href="#environment-necchu" data-view="necchu">熱中症搬送</a><a href="#environment-zerocarbon" data-view="zerocarbon">ゼロカーボン表明</a></span><span data-subgroup="environment" data-mid="life" style="display:none"><a href="#environment-seihogo" data-view="seihogo">生活保護</a><a href="#environment-seikatsu" data-view="seikatsu">社会生活基本調査</a><a href="#environment-jogesuido" data-view="jogesuido">上下水道・浄化槽・し尿</a><a href="#environment-eisei" data-view="eisei">生活衛生施設</a><a href="#environment-bochi" data-view="bochi">墓地・火葬場・納骨堂</a><a href="#environment-kasai" data-view="kasai">火災</a><a href="#environment-bohan_akiya" data-view="bohan_akiya">自主防犯・空家法措置</a></span></nav>
 <div id="bar"></div>
 <div id="docsOverlay"></div>
 <aside id="docsDrawer" aria-label="データについて"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><p class="note">出典・ライセンス・計算式・抽出方法・指標の注意点をまとめています。</p>
@@ -163,7 +163,7 @@ html,body{height:100dvh;overflow:hidden}
 <div id="geoFocusBar" class="gfPad" aria-label="フォーカス"></div>
 <div id="main"><div id="ctlPanel"><button id="ctlPanelBtn" type="button" aria-expanded="true">操作・凡例 ▾</button><div id="ctlPanelBody"><span><span>データ <select id="ds"></select></span></span><span><span>指標 <select id="metric"></select></span></span><span id="ctlUnit"><span>表示単位 <select id="unitSel" title="都道府県表示では合計可能な指標のみ市区町村合計"><option value="muni">市区町村</option><option value="pref">都道府県</option></select></span></span><span id="ctlGraph" class="seg"><button type="button" data-vm="map" class="on">地図</button><button type="button" data-vm="graph">グラフ</button></span>
   <button id="docsBtn" type="button">データについて</button><span id="msg">読み込み中…</span><div id="legend"></div></div></div><div id="map"></div><div id="graphPane" style="display:none"></div><aside id="panel" tabindex="0" aria-label="詳細パネル"><p class="note">自治体をクリックすると、選択中のデータセットの指標を表示します。</p></aside></div>
-<script src="geo_pref_scale.js?v=20261220"></script>
+
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="leaflet_maplibre_shim.js?v=20261220"></script>
 <script src="muni_geo.js?v=20261220l3"></script>
@@ -255,7 +255,7 @@ html,body{height:100dvh;overflow:hidden}
 </script>
 <script src="rightpanel_ui.js?v=20261220"></script>
 <script src="ui_common.js?v=20261220l3"></script>
-<script src="geo_focus.js?v=20261220p0"></script>
+<script src="geo_focus.js?v=20261221m2"></script>
 <script>/* focus v1220m: 母数連動 (色スケール母数・順位・凡例母数) */
 document.addEventListener('geo-focus-change',function(){
   try{
@@ -270,6 +270,8 @@ document.addEventListener('geo-focus-change',function(){
 </script>
 
 <script src="environment_extra_registry.js?v=20261220c"></script>
+<script src="environment_collect_rest_registry_patch.js?v=20261221"></script>
+<script src="environment_cemetery_registry_patch.js?v=20261221"></script>
 <script src="environment_extra.js?v=20261220c"></script>
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261220";document.head.appendChild(s);}if(document.readyState==="complete")load();else window.addEventListener("load",load);})();</script>
 </main>
