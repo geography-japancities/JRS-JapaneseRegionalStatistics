@@ -2216,7 +2216,7 @@ document.addEventListener('geo-focus-change',function(){
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261220";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </main>
 
-<script>/* census pre1980 v1221b */
+<script>/* census pre1980 v1221c */
 (function(){
  var link=document.querySelector('#subtabs a[data-view="census-pre1980"]'); if(!link)return;
  var panel=null;
@@ -2239,12 +2239,12 @@ document.addEventListener('geo-focus-change',function(){
   if(!panel){
    panel=document.createElement('div'); panel.id='pre1980Panel';
    panel.style.cssText='position:fixed;inset:110px 12px 12px 12px;z-index:2000;overflow:auto;padding:16px;background:var(--panel-bg,#0d1626);color:inherit;border:1px solid #888;border-radius:8px';
-   panel.innerHTML='<button id="pre1980Close" style="float:right">閉じる</button><h2>国勢調査 1980年以前（確定分のみ） census pre1980 v1221b</h2>'
-    +'<p>市区町村合計と県計が完全一致した192県年度・18,679行のみ収録しています。1975年は全47都道府県をe-Stat第16表OCR＋小計検証で確定し、自治体同定まで実施済みです。確認できない県・年度は表示しません。</p>'
+   panel.innerHTML='<button id="pre1980Close" style="float:right">閉じる</button><h2>国勢調査 1980年以前（確定分のみ） census pre1980 v1221c</h2>'
+    +'<p>市区町村合計と県計が完全一致した223県年度・20,930行のみ収録しています。1970年・1975年は全47都道府県をe-Stat表（1970年第17表・1975年第16表）OCR＋小計検証で確定し、自治体同定まで実施済みです。1970年は東京都区部の境界未定調整763人・岩手県二戸郡6人・新潟県佐渡郡-1人を残差として明示し、沖縄県は琉球政府実施調査の値です。確認できない県・年度は表示しません。</p>'
     +'<label>都道府県 <select id="pre1980Pref"></select></label> <label>年度 <select id="pre1980Year"></select></label><div id="pre1980Body">読み込み中…</div>';
    document.body.appendChild(panel);
    panel.querySelector('#pre1980Close').addEventListener('click',close);
-   var sc=document.createElement('script'); sc.src='census_pre1980_data.js?v=20261221b';
+   var sc=document.createElement('script'); sc.src='census_pre1980_data.js?v=20261221c';
    sc.onload=init; if(window.CENSUS_PRE1980){init();}else{document.head.appendChild(sc);}
    function init(){
     var data=window.CENSUS_PRE1980||[], prefs=[...new Set(data.map(function(x){return x.pref;}))];

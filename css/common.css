@@ -775,3 +775,24 @@ body.geo-bg-contour #bar,body.geo-bg-contour #geoFocusBar{background:transparent
 @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/ibmplexmono-num.woff2) format("woff2");unicode-range:U+0025,U+0028,U+0029,U+002B,U+002C,U+002D,U+002E,U+002F,U+0030-0039,U+003A,U+2212}
 h1,h2,h3{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","MS PMincho",serif}
 #panel td.v,#graphPanel td.v,.stat .n{font-family:"IBM Plex Mono","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+
+/* ===== 2026-12-21 重なり対策 (overlap v1221o1) ===== */
+/* 指標検索の入力欄が「指標」ラベルに重なる問題（人口・経済・財政・住宅・農林漁業） */
+#metricSearch{display:block;width:100%;box-sizing:border-box;margin:4px 0 6px;min-height:36px}
+#metricSearchNote{display:block;font-size:11px;color:#9db8d2;margin:2px 0 6px}
+#metricSearchNote:empty{display:none}
+/* 操作パネル内のラベルと入力部品の重なり防止 */
+#ctlPanel label{display:block;margin:8px 0 3px}
+#ctlPanel select,#ctlPanel input[type="search"],#ctlPanel input[type="text"]{
+  max-width:100%;box-sizing:border-box}
+/* 固定ボタン（お気に入り／自治体を探す）が本文末尾に重ならないよう余白を確保 */
+@media (max-width:820px){
+  body{padding-bottom:72px}
+  #muniSearchBtn,#geoFavBtn{bottom:calc(12px + env(safe-area-inset-bottom))!important}
+}
+
+/* スマホの下部シート・操作パネルは固定ボタンより前面に出す */
+@media (max-width:820px){
+  body #panel{z-index:10000!important}
+  body #ctlPanel{z-index:10001!important}
+}
