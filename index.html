@@ -7,6 +7,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>地理データベース</title>
 <meta name="description" content="全国1,896市区町村・行政区を対象に、国土数値情報や政府統計などの公的データを自治体単位で集計し、地図・グラフ・表で比較できる地理データベース。">
+<link rel="canonical" href="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="地理データベース">
+<meta property="og:title" content="地理データベース">
+<meta property="og:description" content="全国1,896市区町村・行政区を対象に、国土数値情報や政府統計などの公的データを自治体単位で集計し、地図・グラフ・表で比較できる地理データベース。">
+<meta property="og:url" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/">
+<meta property="og:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="地理データベース">
+<meta name="twitter:description" content="全国1,896市区町村・行政区を対象に、国土数値情報や政府統計などの公的データを自治体単位で集計し、地図・グラフ・表で比較できる地理データベース。">
+<meta name="twitter:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -131,14 +145,37 @@
     #tabPop{left:12px!important;right:12px;top:auto!important;bottom:12px;width:auto}
     #tabPop::before{display:none}
   }
-  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  /* ホーム見せ場強化（2026-12-21 design v1221d1） */
+  @view-transition{navigation:auto}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
+  .hero{position:relative;padding:40px 0 16px;border-bottom:1px solid var(--border)}
+  .hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background:repeating-radial-gradient(circle at 88% 18%,transparent 0 34px,color-mix(in srgb,var(--accent) 14%,transparent) 34px 35px,transparent 35px 68px)}
+  .hero>*{position:relative}
+  h1{font-size:32px}
+  h1 .ch{display:inline-block}
+  h1 .title-text{min-width:0}
+  .lead{font-size:15px}
+  .stat{border-top:3px solid var(--accent)}
+  .stat .n{font-size:32px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+  section h2{padding-bottom:8px;border-bottom:2px solid var(--accent)}
+  .orbit-btn{transition:border-color .15s,background .15s,box-shadow .15s}
+  .orbit-btn:hover{box-shadow:0 4px 16px rgba(0,0,0,.25)}
+  a.card,div.card{transition:border-color .15s,background .15s,transform .15s}
+  a.card:hover,div.card:hover{transform:translateY(-2px)}
+  @media(max-width:700px){h1{font-size:24px}.stat .n{font-size:24px}.hero{padding-top:24px}}
+  @media(prefers-reduced-motion:reduce){
+    @view-transition{navigation:none}
+    *{transition:none!important;animation:none!important}
+  }
 </style>
 </head>
 <body>
 <main id="geoMain">
 <div class="wrap">
   <div id="bar">
-    <span class="version">home v1219i</span>
+    <span class="version">home v1221d1</span>
     <span class="spacer"></span>
   </div>
 
@@ -146,10 +183,10 @@
     <h1><img src="favicon.svg" alt="" width="44" height="44">地理データベース</h1>
     <p class="lead">全国の市区町村を対象に、国土数値情報や政府統計などの公的データを自治体単位で集計し、地図で見比べられるようにした個人データベースです。テーマを選ぶか、地域を絞ってから入ってください。</p>
     <div class="stats">
-      <div class="stat"><div class="n">1,896</div><div class="l">市区町村・行政区（2020年時点の境界）</div></div>
-      <div class="stat"><div class="n">47</div><div class="l">都道府県（都道府県単位の統計も収録）</div></div>
-      <div class="stat"><div class="n">14</div><div class="l">大タブ（テーマ別の入口）</div></div>
-      <div class="stat"><div class="n">約8.4万</div><div class="l">選択できる指標ラベル（分類の組合せを含む）</div></div>
+      <div class="stat"><div class="n" data-count="1896" data-format="comma">1,896</div><div class="l">市区町村・行政区（2020年時点の境界）</div></div>
+      <div class="stat"><div class="n" data-count="47">47</div><div class="l">都道府県（都道府県単位の統計も収録）</div></div>
+      <div class="stat"><div class="n" data-count="14">14</div><div class="l">大タブ（テーマ別の入口）</div></div>
+      <div class="stat"><div class="n" data-count="8.4" data-decimals="1" data-prefix="約" data-suffix="万">約8.4万</div><div class="l">選択できる指標ラベル（分類の組合せを含む）</div></div>
     </div>
   </div>
 
@@ -367,5 +404,56 @@
 })();
 </script>
 </main>
+
+<script>/* design v1221d1: GSAP演出（遅延読み込み、reduced-motionでは無効） */
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  function load(src){return new Promise(function(res,rej){var el=document.createElement('script');el.src=src;el.onload=res;el.onerror=rej;document.head.appendChild(el);});}
+  Promise.all([load('gsap.min.js?v=20261221d1'),load('ScrollTrigger.min.js?v=20261221d1')]).then(function(){
+    if(!window.gsap)return;
+    if(window.ScrollTrigger)gsap.registerPlugin(ScrollTrigger);
+    /* 見出しの文字演出 */
+    var h1=document.querySelector('.hero h1');
+    if(h1){
+      var label=h1.textContent.trim();h1.setAttribute('aria-label',label);
+      [].slice.call(h1.childNodes).forEach(function(node){
+        if(node.nodeType!==3||!node.textContent.trim())return;
+        var frag=document.createElement('span');frag.className='title-text';
+        node.textContent.split('').forEach(function(c){
+          var sp=document.createElement('span');sp.className='ch';sp.setAttribute('aria-hidden','true');sp.textContent=c;frag.appendChild(sp);
+        });
+        h1.replaceChild(frag,node);
+      });
+      gsap.from('.hero h1 .ch',{opacity:0,y:14,duration:.5,stagger:.045,ease:'power2.out'});
+      gsap.from('.hero .lead',{opacity:0,y:10,duration:.6,delay:.25,ease:'power2.out'});
+    }
+    /* 数字カウントアップ（実数のみ） */
+    document.querySelectorAll('.stat .n[data-count]').forEach(function(el,i){
+      var target=parseFloat(el.getAttribute('data-count'));
+      var dec=parseInt(el.getAttribute('data-decimals')||'0',10);
+      var pre=el.getAttribute('data-prefix')||'',suf=el.getAttribute('data-suffix')||'';
+      var obj={v:0};
+      gsap.to(obj,{v:target,duration:1.2,delay:.15*i,ease:'power2.out',onUpdate:function(){
+        var txt=dec?obj.v.toFixed(dec):Math.round(obj.v).toLocaleString('ja-JP');
+        el.textContent=pre+txt+suf;
+      }});
+    });
+    gsap.from('.stat',{opacity:0,y:16,duration:.55,stagger:.08,ease:'power2.out'});
+    /* スクロールに合わせた出現 */
+    if(window.ScrollTrigger){
+      document.querySelectorAll('section,.legend,footer').forEach(function(sec){
+        gsap.from(sec,{opacity:0,y:24,duration:.65,ease:'power2.out',
+          scrollTrigger:{trigger:sec,start:'top 88%',once:true}});
+      });
+      gsap.from('.orbit-btn',{opacity:0,duration:.5,stagger:.05,ease:'power2.out',
+        scrollTrigger:{trigger:'#tabOrbit',start:'top 85%',once:true}});
+      gsap.from('.future .card',{opacity:0,y:18,duration:.55,stagger:.1,ease:'power2.out',
+        scrollTrigger:{trigger:'.future .grid',start:'top 88%',once:true}});
+    }
+  }).catch(function(){/* 読み込み失敗時は通常表示のまま */});
+})();
+</script>
+<script src="guide_data.js?v=20261221g1"></script>
+<script src="guide.js?v=20261221g1"></script>
 </body>
 </html>

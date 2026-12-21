@@ -7,6 +7,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>人口・世帯 | 地理データベース</title>
 <meta name="description" content="国勢調査による人口・世帯、年齢構成、世帯構成、外国人、就業・産業、通勤・通学、社会増減・自然増減、将来推計を市区町村単位で地図表示する地理データベース。">
+<link rel="canonical" href="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/census.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="地理データベース">
+<meta property="og:title" content="人口・世帯 | 地理データベース">
+<meta property="og:description" content="国勢調査による人口・世帯、年齢構成、世帯構成、外国人、就業・産業、通勤・通学、社会増減・自然増減、将来推計を市区町村単位で地図表示する地理データベース。">
+<meta property="og:url" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/census.html">
+<meta property="og:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="人口・世帯 | 地理データベース">
+<meta name="twitter:description" content="国勢調査による人口・世帯、年齢構成、世帯構成、外国人、就業・産業、通勤・通学、社会増減・自然増減、将来推計を市区町村単位で地図表示する地理データベース。">
+<meta name="twitter:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -159,7 +173,7 @@ html,body{height:100dvh;overflow:hidden}
 <main id="geoMain">
 <h1 class="geoVisuallyHidden">人口・世帯｜地理データベース</h1>
 <nav id="tabs" aria-label="大タブ"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html">環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html" class="active">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a><a href="index.html">ホーム</a><a href="compare.html">比較</a><a href="ai.html">AI</a></nav>
-<nav id="subtabs" aria-label="小タブ"><span data-subgroup="census"><a href="#census-pop" data-view="census-pop" class="active">人口・世帯</a><a href="#census-age" data-view="census-age">年齢構成</a><a href="#census-household" data-view="census-household">世帯構成</a><a href="#census-foreigner" data-view="census-foreigner">外国人</a><a href="#census-work" data-view="census-work">就業・産業</a><a href="#census-commute" data-view="census-commute">通勤・通学</a><a href="#census-migration" data-view="census-migration">社会増減（人口移動報告）</a><a href="#census-vital" data-view="census-vital">自然増減（人口動態統計）</a><a href="#census-projection" data-view="census-projection">将来推計（社人研2023年推計）</a><a href="#census-limited" data-view="census-limited">限定分類（対象地域限定）</a><a href="#census-juki" data-view="census-juki">住民基本台帳人口</a><a href="#census-tfr" data-view="census-tfr">合計特殊出生率</a><a href="#census-zairyu" data-view="census-zairyu">在留外国人</a></span></nav>
+<nav id="subtabs" aria-label="小タブ"><span data-subgroup="census"><a href="#census-pop" data-view="census-pop" class="active">人口・世帯</a><a href="#census-age" data-view="census-age">年齢構成</a><a href="#census-household" data-view="census-household">世帯構成</a><a href="#census-foreigner" data-view="census-foreigner">外国人</a><a href="#census-work" data-view="census-work">就業・産業</a><a href="#census-commute" data-view="census-commute">通勤・通学</a><a href="#census-migration" data-view="census-migration">社会増減（人口移動報告）</a><a href="#census-vital" data-view="census-vital">自然増減（人口動態統計）</a><a href="#census-projection" data-view="census-projection">将来推計（社人研2023年推計）</a><a href="#census-limited" data-view="census-limited">限定分類（対象地域限定）</a><a href="#census-juki" data-view="census-juki">住民基本台帳人口</a><a href="#census-tfr" data-view="census-tfr">合計特殊出生率</a><a href="#census-zairyu" data-view="census-zairyu">在留外国人</a><a href="#census-pre1980" data-view="census-pre1980">1980年以前（確定分）</a></span></nav>
 <div id="bar"><span><span>年次 <select id="yearSel"><option value="2020">2020年</option><option value="2015">2015年</option></select></span></span><span id="limCtl" style="display:none"><span>調査 <select id="limGroup"></select></span><span>表 <select id="limTable"></select></span></span><span><span>指標 <select id="metric"></select></span></span><span><span>表示単位 <select id="unitSel"><option value="muni">市区町村</option><option value="pref">都道府県</option></select></span></span><span><span>2020年の値 <select id="valSel"><option value="orig">原数値</option><option value="hokan">不詳補完値</option></select></span></span><span>表示 <button class="viewBtn active" data-view="map" type="button">地図</button><button class="viewBtn" data-view="graph" type="button">グラフ</button><button class="viewBtn" data-view="table" type="button">表</button></span><button id="docsBtn" type="button">データについて</button><span id="msg">読み込み中…</span></div><div id="legend"></div>
 <div id="docsOverlay"></div>
 <aside id="docsDrawer" aria-label="データについて"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><div class="ksj-source-block" style="border:1px solid #888;border-radius:6px;padding:8px 12px;margin:8px 0"><strong>国土数値情報の出典</strong><br>出典：国土交通省国土数値情報ダウンロードサイト（<a href="https://nlftp.mlit.go.jp/ksj/index.html" target="_blank" rel="noopener">国土数値情報ダウンロードサイト</a>）<br>本ページの集計・地図は「国土数値情報（各データ）」（国土交通省）（各データの個別ページURL）を加工して作成しています。使用データセット・使用版・使用許諾条件（非商用データを含む）の一覧は<a href="sources.html">出典一覧（国土数値情報）</a>にまとめています。非商用データは非商用目的のみの利用です。</div><p class="note">出典・定義・注意点をまとめています。</p>
@@ -2201,4 +2215,52 @@ document.addEventListener('geo-focus-change',function(){
 </script>
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261220";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </main>
+
+<script>/* census pre1980 v1221 */
+(function(){
+ var link=document.querySelector('#subtabs a[data-view="census-pre1980"]'); if(!link)return;
+ var panel=null;
+ function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+ function close(){if(panel)panel.style.display='none';}
+ function render(){
+  var data=window.CENSUS_PRE1980||[];
+  var pref=panel.querySelector('#pre1980Pref').value, year=panel.querySelector('#pre1980Year').value;
+  var d=data.filter(function(x){return x.pref===pref&&String(x.year)===year;})[0];
+  var body=panel.querySelector('#pre1980Body');
+  if(!d){body.innerHTML='<p>この県・年度は確定率100%の確認が取れていないため収録していません（データなし。0ではありません）。</p>';return;}
+  var rows=d.rows.slice().sort(function(a,b){return b[1]-a[1];});
+  body.innerHTML='<p><b>'+esc(d.pref)+' '+d.year+'年</b>（'+esc(d.kind)+'／'+esc(d.boundary)+'）自治体数 '+d.rows.length+'件、合計 '+d.total.toLocaleString('ja-JP')+'人。市区町村合計＝県計（差0）を確認済み。</p>'
+   +'<p>出典: <a href="'+esc(d.source_url)+'" target="_blank" rel="noopener">県公式掲載ページ</a>。当時境界と組替は系列が異なるため混ぜて比較しないでください。誤差のある県・年度（大分1920・1955、茨城1920〜1965、埼玉1947、東京1965〜1975島部行なし等）は収録していません。群馬の誤差年は郡計・男女内訳等で訂正箇所を特定できたため訂正済みで収録しています。</p>'
+   +'<table style="border-collapse:collapse;width:100%"><thead><tr><th style="text-align:left">自治体名（原典表記）</th><th style="text-align:right">人口（人）</th></tr></thead><tbody>'
+   +rows.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td style="text-align:right">'+r[1].toLocaleString('ja-JP')+'</td></tr>';}).join('')
+   +'</tbody></table>';
+ }
+ function open(){
+  if(!panel){
+   panel=document.createElement('div'); panel.id='pre1980Panel';
+   panel.style.cssText='position:fixed;inset:110px 12px 12px 12px;z-index:2000;overflow:auto;padding:16px;background:var(--panel-bg,#0d1626);color:inherit;border:1px solid #888;border-radius:8px';
+   panel.innerHTML='<button id="pre1980Close" style="float:right">閉じる</button><h2>国勢調査 1980年以前（確定分のみ） census pre1980 v1221</h2>'
+    +'<p>市区町村合計と県計が完全一致した161県年度・16,492行のみ収録しています。確認できない県・年度は表示しません。</p>'
+    +'<label>都道府県 <select id="pre1980Pref"></select></label> <label>年度 <select id="pre1980Year"></select></label><div id="pre1980Body">読み込み中…</div>';
+   document.body.appendChild(panel);
+   panel.querySelector('#pre1980Close').addEventListener('click',close);
+   var sc=document.createElement('script'); sc.src='census_pre1980_data.js?v=20261221';
+   sc.onload=init; if(window.CENSUS_PRE1980){init();}else{document.head.appendChild(sc);}
+   function init(){
+    var data=window.CENSUS_PRE1980||[], prefs=[...new Set(data.map(function(x){return x.pref;}))];
+    var ps=panel.querySelector('#pre1980Pref'); ps.innerHTML=prefs.map(function(x){return '<option>'+esc(x)+'</option>';}).join('');
+    function years(){var ys=[...new Set(data.filter(function(x){return x.pref===ps.value;}).map(function(x){return x.year;}))].sort();
+      panel.querySelector('#pre1980Year').innerHTML=ys.map(function(y){return '<option value="'+y+'">'+y+'年</option>';}).join(''); render();}
+    ps.addEventListener('change',years); panel.querySelector('#pre1980Year').addEventListener('change',render); years();
+   };
+   sc.onerror=function(){panel.querySelector('#pre1980Body').textContent='census_pre1980_data.js の読み込みに失敗しました。';};
+  }
+  panel.style.display='block';
+  document.querySelectorAll('#subtabs a').forEach(function(a){a.classList.toggle('active',a===link);});
+ }
+ link.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();open();},true);
+ document.querySelectorAll('#subtabs a').forEach(function(a){if(a!==link)a.addEventListener('click',close);});
+ if(location.hash==='#census-pre1980')open();
+})();
+</script>
 </body></html>

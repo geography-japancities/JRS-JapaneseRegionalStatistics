@@ -689,3 +689,53 @@ body #bar:has(>#tabs){min-height:168px}
   #geoFocusBar{min-height:70px}
   body #bar:has(>#tabs){min-height:204px}
 }
+
+/* ===== 2026-12-21 デザイン調整 (design v1221d1) =====
+   統計ページは数字が主役。文章は小さく格納寄りにするが、
+   色は薄くしすぎない（コントラスト4.5:1以上を維持）。 */
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+}
+:root{
+  --geo-radius:8px;--geo-radius-sm:6px;
+  --geo-shadow:0 2px 8px rgba(0,0,0,.30);
+  --geo-shadow-lg:0 6px 24px rgba(0,0,0,.38);
+}
+/* 詳細パネル: 数字を大きく、項目名と注記は小さく */
+#panel td.v,#graphPanel td.v{
+  font-size:15.5px;font-weight:600;font-variant-numeric:tabular-nums;
+  letter-spacing:.01em}
+#panel td.k,#graphPanel td.k{font-size:12.5px}
+#panel .note,#graphPanel .note,#panel .sub,#graphPanel .sub,
+#panel .empty,#graphPanel .empty,.gnote,.rpNote{
+  font-size:11.5px;line-height:1.55}
+#panel h2,#graphPanel h2{font-size:19px}
+#panel h3,#graphPanel h3{font-size:13px;letter-spacing:.04em}
+/* 部品の型: 角丸・影・余白を統一（高さは変えない＝CLS対策） */
+#tabs a,#midtabs a,#subtabs a{border-radius:var(--geo-radius-sm)}
+button,.viewBtn,.seg button{border-radius:var(--geo-radius-sm)}
+#panel svg,#panel canvas,#graphPanel svg,#graphPanel canvas,
+#graphArea svg,#graphView svg{border-radius:var(--geo-radius)}
+#ctlPanel,#docsDrawer{box-shadow:var(--geo-shadow-lg)}
+a.card,div.card{border-radius:var(--geo-radius);box-shadow:var(--geo-shadow)}
+details{border-radius:var(--geo-radius-sm)}
+
+/* ===== 2026-12-21 印刷用レイアウト (print v1221p1) =====
+   印刷・PDF保存時は操作類を隠し、地図と数字を紙に収める。 */
+@media print{
+  @page{margin:12mm}
+  body{background:#fff!important;color:#111!important;overflow:visible!important;height:auto!important}
+  #bar,#tabs,#midtabs,#subtabs,#geoFocusBar,#ctlPanel,#docsDrawer,
+  #muniSearchBtn,#muniSearchPanel,#geoUsabilityBtn,.maplibregl-ctrl,
+  button,.seg,select,input{ display:none!important }
+  #geoMain,#main{display:block!important;height:auto!important;overflow:visible!important}
+  #mapWrap,#map{position:relative!important;height:120mm!important;width:100%!important;
+    page-break-inside:avoid}
+  #panel,#graphPanel,#right{position:static!important;width:auto!important;max-height:none!important;
+    overflow:visible!important;background:#fff!important;color:#111!important;box-shadow:none!important}
+  table{width:100%;border-collapse:collapse;font-size:10pt}
+  th,td{border:1px solid #999;padding:2mm;color:#111!important}
+  a{color:#111!important;text-decoration:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

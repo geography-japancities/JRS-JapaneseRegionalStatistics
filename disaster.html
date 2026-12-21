@@ -6,6 +6,20 @@
 <style>/*critical:タブ左詰め・背景ちらつき防止*/html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}#tabs,#midtabs,#subtabs{display:grid;gap:4px}#tabs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}#midtabs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#subtabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}@media(max-width:700px){#tabs,#midtabs,#subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto}#tabs a,#midtabs a,#subtabs a{flex:0 0 auto;white-space:nowrap}}</style>
 <title>災害 | 地理データベース</title>
 <meta name="description" content="洪水・津波・土砂災害等のハザード区域と自治体の重なり、避難施設、災害関連統計を市区町村単位で地図表示する地理データベース。">
+<link rel="canonical" href="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/disaster.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="地理データベース">
+<meta property="og:title" content="災害 | 地理データベース">
+<meta property="og:description" content="洪水・津波・土砂災害等のハザード区域と自治体の重なり、避難施設、災害関連統計を市区町村単位で地図表示する地理データベース。">
+<meta property="og:url" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/disaster.html">
+<meta property="og:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="災害 | 地理データベース">
+<meta name="twitter:description" content="洪水・津波・土砂災害等のハザード区域と自治体の重なり、避難施設、災害関連統計を市区町村単位で地図表示する地理データベース。">
+<meta name="twitter:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -515,6 +529,7 @@ function updateLandprice(){
 
 // ---------- 地図 ----------
 const map = new maplibregl.Map({
+  canvasContextAttributes:{preserveDrawingBuffer:true},
   container: 'map', center: [138.0, 37.5], zoom: 5.2, pitch: 0, maxPitch: 85,
   style: { version: 8,
     sources: {
@@ -1478,6 +1493,57 @@ function loadHazPoly(key){
     : ['hazard_poly_' + key + '.js'];
   return files.reduce((p, file) => p.then(() => loadScriptOnce(file)), Promise.resolve());
 }
+
+// 重いポリゴン（高潮・土砂災害・津波）は小分け形式（PMTiles）で読む。失敗時は従来JSへ戻る (2026-12-21)
+let _pmtilesReady = {}, _hazPolySrcType = null, _hazPolySrcKey = null;
+const HAZ_PMTILES = { surge: 'hazard_surge.pmtiles', sediment: 'hazard_sediment.pmtiles', tsunami: 'hazard_tsunami.pmtiles' };
+function ensurePmtiles(key){
+  if (_pmtilesReady[key]) return _pmtilesReady[key];
+  _pmtilesReady[key] = (async () => {
+    if (location.protocol === 'file:') throw new Error('file');
+    await loadScriptOnce('pmtiles.js?v=20261221');
+    if (!window.pmtiles || !window.pmtiles.Protocol) throw new Error('pmtiles js');
+    if (!window.__pmtilesProtocol){ const protocol = new window.pmtiles.Protocol(); maplibregl.addProtocol('pmtiles', protocol.tile); window.__pmtilesProtocol = 1; }
+    // Range対応とファイル存在を先に確かめる（だめなら従来JSへ）
+    const url = new URL(HAZ_PMTILES[key], location.href).href;
+    const res = await fetch(url, { headers: { Range: 'bytes=0-126' } });
+    if (res.status !== 206) throw new Error('range ' + res.status);
+    const head = new Uint8Array(await res.arrayBuffer());
+    if (String.fromCharCode(...head.slice(0, 7)) !== 'PMTiles') throw new Error('magic');
+    return url;
+  })();
+  _pmtilesReady[key].catch(() => { delete _pmtilesReady[key]; });
+  return _pmtilesReady[key];
+}
+function removeHazPolyLayers(){
+  if (map.getLayer('haz-poly-line')) map.removeLayer('haz-poly-line');
+  if (map.getLayer('haz-poly')) map.removeLayer('haz-poly');
+  if (map.getSource('haz-poly')) map.removeSource('haz-poly');
+  _hazPolySrcType = null; _hazPolySrcKey = null;
+}
+function showHazPolyLayers(col, sourceSpec, srcType, srcKey, cat){
+  if (_hazPolySrcType !== srcType || _hazPolySrcKey !== srcKey) removeHazPolyLayers();
+  if (!map.getSource('haz-poly')){
+    map.addSource('haz-poly', sourceSpec);
+    const sl = srcType === 'vector' ? { 'source-layer': srcKey } : {};
+    const flt = (srcType === 'vector' && cat && cat !== 'all') ? { filter: ['==', ['get', 'cat'], cat] } : {};
+    map.addLayer({ id: 'haz-poly', type: 'fill', source: 'haz-poly', ...sl, ...flt,
+      paint: { 'fill-color': col, 'fill-opacity': 0.55 } }, 'muni-line');
+    map.addLayer({ id: 'haz-poly-line', type: 'line', source: 'haz-poly', ...sl, ...flt,
+      paint: { 'line-color': col, 'line-width': 0.6, 'line-opacity': 0.9 } }, 'muni-line');
+    _hazPolySrcType = srcType; _hazPolySrcKey = srcKey;
+  } else if (srcType === 'vector'){
+    map.setFilter('haz-poly', (cat && cat !== 'all') ? ['==', ['get', 'cat'], cat] : null);
+    map.setFilter('haz-poly-line', (cat && cat !== 'all') ? ['==', ['get', 'cat'], cat] : null);
+    map.setPaintProperty('haz-poly', 'fill-color', col);
+    map.setPaintProperty('haz-poly-line', 'line-color', col);
+  } else if (srcType === 'geojson'){
+    map.getSource('haz-poly').setData(sourceSpec.data);
+    map.setPaintProperty('haz-poly', 'fill-color', col);
+    map.setPaintProperty('haz-poly-line', 'line-color', col);
+  }
+  setHazPolyVis('visible');
+}
 function hazTypeCount(code){
   const h = (window.HAZ || {})[code];
   if (!h) return null;
@@ -1545,28 +1611,29 @@ function updateHazard(){
     map.setPaintProperty('muni-fill', 'fill-color', '#16283c');
     map.setPaintProperty('muni-fill', 'fill-opacity', 0.25);
     $('msg').textContent = '区域ポリゴンを読み込んでいます…';
-    loadHazPoly(pkey).then(() => {
-      if ($('haz').value !== hname || $('hazMode').value !== 'poly' || mode !== 'hazard') return;
-      const gj = window.HAZPOLY[pkey];
-      const feats = pcat === 'all' ? gj.features : gj.features.filter(f => f.properties.cat === pcat);
-      const col = pkey === 'sediment' ? (pcat === '警戒' ? HAZ_POLY_COLORS.sediment1 : HAZ_POLY_COLORS.sediment2) : HAZ_POLY_COLORS[pkey];
-      const data = { type: 'FeatureCollection', features: feats };
-      if (!map.getSource('haz-poly')){
-        map.addSource('haz-poly', { type: 'geojson', data: data });
-        map.addLayer({ id: 'haz-poly', type: 'fill', source: 'haz-poly',
-          paint: { 'fill-color': col, 'fill-opacity': 0.55 } }, 'muni-line');
-        map.addLayer({ id: 'haz-poly-line', type: 'line', source: 'haz-poly',
-          paint: { 'line-color': col, 'line-width': 0.6, 'line-opacity': 0.9 } }, 'muni-line');
-      } else {
-        map.getSource('haz-poly').setData(data);
-        map.setPaintProperty('haz-poly', 'fill-color', col);
-        map.setPaintProperty('haz-poly-line', 'line-color', col);
-      }
-      setHazPolyVis('visible');
+    const col = pkey === 'sediment' ? (pcat === '警戒' ? HAZ_POLY_COLORS.sediment1 : HAZ_POLY_COLORS.sediment2) : HAZ_POLY_COLORS[pkey];
+    const stillCurrent = () => $('haz').value === hname && $('hazMode').value === 'poly' && mode === 'hazard';
+    const done = () => {
       $('hazLegend').innerHTML = hazLegendSw([[col, hname + 'の区域']],
         '区域ポリゴンは表示用に簡略化しています。被覆率の数値は従来どおり原典から集計したものです。');
       $('msg').textContent = '災害「' + hname + '」: 区域ポリゴンを表示中';
-    }).catch(err => { $('msg').textContent = err.message; });
+    };
+    const viaJs = () => loadHazPoly(pkey).then(() => {
+      if (!stillCurrent()) return;
+      const gj = window.HAZPOLY[pkey];
+      const feats = pcat === 'all' ? gj.features : gj.features.filter(f => f.properties.cat === pcat);
+      showHazPolyLayers(col, { type: 'geojson', data: { type: 'FeatureCollection', features: feats } }, 'geojson', pkey, pcat);
+      done();
+    });
+    if (HAZ_PMTILES[pkey]){
+      ensurePmtiles(pkey).then(url => {
+        if (!stillCurrent()) return;
+        showHazPolyLayers(col, { type: 'vector', url: 'pmtiles://' + url }, 'vector', pkey, pcat);
+        done();
+      }).catch(() => viaJs().catch(err => { $('msg').textContent = err.message; }));
+    } else {
+      viaJs().catch(err => { $('msg').textContent = err.message; });
+    }
     return;
   }
   setHazPolyVis('none');

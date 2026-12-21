@@ -7,6 +7,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>比較・相関性等確認｜地理データベース</title>
 <meta name="description" content="市区町村の統計指標を数値比較・相関・分布・似た自治体・時系列・ランキングで比較し、CSV・JSON出力もできる地理データベースの比較ページ。">
+<link rel="canonical" href="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/compare.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="地理データベース">
+<meta property="og:title" content="比較・相関性等確認｜地理データベース">
+<meta property="og:description" content="市区町村の統計指標を数値比較・相関・分布・似た自治体・時系列・ランキングで比較し、CSV・JSON出力もできる地理データベースの比較ページ。">
+<meta property="og:url" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/compare.html">
+<meta property="og:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="比較・相関性等確認｜地理データベース">
+<meta name="twitter:description" content="市区町村の統計指標を数値比較・相関・分布・似た自治体・時系列・ランキングで比較し、CSV・JSON出力もできる地理データベースの比較ページ。">
+<meta name="twitter:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="css/common.css?v=20261220l3">
 <style>
@@ -63,7 +77,7 @@ details{margin-top:10px}summary{cursor:pointer;font-size:13px;color:var(--muted)
 <main id="geoMain">
 <div class="wrap">
  <div class="topbar">
-  <a href="index.html">← ホーム</a><h1>比較・相関性等確認</h1><span class="version">compare v1220a / echarts v1220e1</span>
+  <a href="index.html">← ホーム</a><h1>比較・相関性等確認</h1><span class="version">compare v1220a / echarts v1221e3 / katex v1221k2 / export v1221x1</span>
   <span class="spacer"></span>
   <span class="seg" role="group" aria-label="表示単位" style="flex:0 0 auto">
    <button id="unitMuni" class="active" type="button">市区町村</button><button id="unitPref" type="button">都道府県</button>
@@ -96,7 +110,7 @@ const FIELDS=[...new Set(CAT.indicators.map(i=>CAT.datasets[i.ds].field))];
 const TABS=[['numeric','数値比較'],['corr','相関性'],['map','マップ重ね'],['dist','分布'],['similar','似た自治体'],['timeseries','時系列比較'],['profile','プロフィール比較'],['ranking','ランキング表']];
 let S={tab:'numeric',unit:'muni',base:'',ind:'census2020:population',inds:[],year:null,
  setKind:'all',bandMode:'ratio',lo:0.5,hi:2,nearN:30,custom:[],chart:'bar',sort:'desc',log:false,
- corrView:'auto',colorKind:'samePref',profileCodes:[],profileInds:[],simField:'人口・世帯',mapLayers:['choro','pref'],mapOpacity:0.75};
+ distChart:'hist',corrView:'auto',colorKind:'samePref',profileCodes:[],profileInds:[],simField:'人口・世帯',mapLayers:['choro','pref'],mapOpacity:0.75};
 try{const q=new URLSearchParams(location.search);
  if(q.get('tab'))S.tab=q.get('tab'); if(q.get('unit'))S.unit=q.get('unit');
  if(q.get('base'))S.base=q.get('base'); if(q.get('ind')&&IND_BY[q.get('ind')])S.ind=q.get('ind');
@@ -196,10 +210,66 @@ function focusCodes(){const all=units().map(u=>u.code);
  if(!window.GeoFocus||!GeoFocus.isActive())return all;
  return all.filter(c=>GeoFocus.inFocus(c));}
 function tagHtml(ind){return ind.tag==='est'?'<span class="tag test">推計</span>':ind.tag===2?'<span class="tag t2">2次</span>':'<span class="tag t1">1次</span>';}
+
+/* ---- 2次データの計算式表示 (2026-12-21 KaTeX) ---- */
+const FORMULAS=[
+ ['性比','\\text{性比}=\\dfrac{\\text{男性人口}}{\\text{女性人口}}\\times 100'],
+ ['年少人口指数','\\text{年少人口指数}=\\dfrac{\\text{年少人口（15歳未満）}}{\\text{生産年齢人口（15〜64歳）}}\\times 100'],
+ ['老年人口指数','\\text{老年人口指数}=\\dfrac{\\text{老年人口（65歳以上）}}{\\text{生産年齢人口（15〜64歳）}}\\times 100'],
+ ['従属人口指数','\\text{従属人口指数}=\\dfrac{\\text{年少人口}+\\text{老年人口}}{\\text{生産年齢人口}}\\times 100'],
+ ['老年化指数','\\text{老年化指数}=\\dfrac{\\text{老年人口}}{\\text{年少人口}}\\times 100'],
+ ['老年人口割合','\\text{老年人口割合（高齢化率）}=\\dfrac{\\text{老年人口}}{\\text{総人口}}\\times 100\\ (\\%)'],
+ ['人口密度','\\text{人口密度}=\\dfrac{\\text{総人口}}{\\text{面積（km}^2\\text{）}}'],
+ ['昼夜間人口比率','\\text{昼夜間人口比率}=\\dfrac{\\text{昼間人口}}{\\text{夜間人口（常住人口）}}\\times 100'],
+ ['財政力指数','\\text{財政力指数}=\\dfrac{\\text{基準財政収入額}}{\\text{基準財政需要額}}\\text{（3か年平均）}'],
+ ['経常収支比率','\\text{経常収支比率}=\\dfrac{\\text{経常経費充当一般財源等}}{\\text{経常一般財源等総額}}\\times 100\\ (\\%)'],
+ ['実質公債費比率','\\text{実質公債費比率}=\\dfrac{\\text{公債費等}-\\text{特定財源}}{\\text{標準財政規模}-\\text{算入公債費等}}\\times 100\\ (\\%)'],
+ ['将来負担比率','\\text{将来負担比率}=\\dfrac{\\text{将来負担額}-\\text{充当可能財源等}}{\\text{標準財政規模}-\\text{算入公債費等}}\\times 100\\ (\\%)'],
+ ['人口増減率','\\text{人口増減率}=\\dfrac{\\text{当期人口}-\\text{前期人口}}{\\text{前期人口}}\\times 100\\ (\\%)'],
+];
+let _katexP=null;
+function ensureKatex(){
+ if(window.katex)return Promise.resolve();
+ if(_katexP)return _katexP;
+ _katexP=new Promise((res,rej)=>{
+  const css=document.createElement('link');css.rel='stylesheet';css.href='katex/katex.min.css?v=20261221k1';
+  document.head.appendChild(css);
+  const sc=document.createElement('script');sc.src='katex/katex.min.js?v=20261221k1';
+  sc.onload=()=>res();sc.onerror=()=>rej(new Error('katex load failed'));
+  document.head.appendChild(sc);
+ });
+ return _katexP;
+}
+
+function autoFormulaTex(ind){
+ if(!ind.defn)return null;
+ const first=ind.defn.split('。')[0].trim().replace(/（2次）$/,'');
+ const m=first.match(/^(.+?)÷(.+?)(×100)?$/);
+ if(!m)return null;
+ const num=m[1].trim(), den=m[2].trim();
+ if(!num||!den||num.length>40||den.length>40)return null;
+ if(/[÷×＋+＝=<>、]/.test(num)||/[÷×＋+＝=<>、]/.test(den))return null;
+ if(/として|公表/.test(den))return null;
+ const escTex=t=>t.replace(/\\/g,'').replace(/([%#&_{}])/g,'\\$1');
+ return '\\text{'+escTex(ind.label)+'}=\\dfrac{\\text{'+escTex(num)+'}}{\\text{'+escTex(den)+'}}'+(m[3]?'\\times 100':'');
+}
+
+function formulaHtml(ind){
+ const hit=FORMULAS.find(([k])=>ind.label===k||ind.label.startsWith(k+'（')||ind.label.startsWith(k+'・')||ind.label.startsWith(k+' '));
+ const tex=hit?hit[1]:autoFormulaTex(ind);
+ if(!tex)return '';
+ setTimeout(()=>{ensureKatex().then(()=>{
+   document.querySelectorAll('.geoFormula[data-tex]').forEach(el=>{
+     try{window.katex.render(el.dataset.tex,el,{throwOnError:false});el.removeAttribute('data-tex');}catch(e){}
+   });
+ }).catch(()=>{});},0);
+ return '<br>計算式：<span class="geoFormula" data-tex="'+esc(tex)+'">'+esc(ind.label)+'の計算式</span>';
+}
+
 function indMetaHtml(ind){const ds=CAT.datasets[ind.ds];
  const when=ds.years&&ds.years.length?('時点：'+(S.year!=null&&ds.years[S.year]!=null?ds.years[S.year]:ds.years[ds.years.length-1])+'年'):(ds.date?'時点：'+esc(ds.date):'');
  return '<div class="note">'+tagHtml(ind)+' <b>'+esc(ind.label)+'</b>'+(ind.unit?'（'+esc(ind.unit)+'）':'')+'<br>'+when+
-  (ds.survey?'<br>出典：'+esc(ds.survey):'')+(ind.defn?'<br>定義：'+esc(ind.defn):'')+
+  (ds.survey?'<br>出典：'+esc(ds.survey):'')+(ind.defn?'<br>定義：'+esc(ind.defn):'')+formulaHtml(ind)+
   (ds.note?'<br>注釈：'+esc(ds.note):'')+'</div>';}
 /* ---- 統計 ---- */
 function cleanPairs(xs,ys){const o=[];for(let i=0;i<xs.length;i++)if(xs[i]!=null&&ys[i]!=null&&isFinite(xs[i])&&isFinite(ys[i]))o.push([xs[i],ys[i]]);return o;}
@@ -341,14 +411,55 @@ function tableHtml(rows,cols){
 function download(name,text,type){const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain;charset=utf-8'}));a.download=name;a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
-function exportButtons(id){return '<div class="row" style="margin-top:10px"><button type="button" id="'+id+'Csv">CSV出力</button>'+
- '<button type="button" id="'+id+'Json">JSON出力</button></div><div class="note">出典・定義・時点・欠測理由を同梱します。</div>';}
+function exportButtons(id){return '<div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px">'+
+ [['Csv','CSV'],['Json','JSON'],['Tsv','TSV'],['Md','Markdown表'],['Xlsx','Excel'],['Geo','GeoJSON']]
+ .map(x=>'<button type="button" id="'+id+x[0]+'">'+x[1]+'出力</button>').join('')+
+ '</div><div class="note">出典・定義・時点・欠測理由を同梱します。GeoJSONは自治体コードのある表だけ対応します。</div>';}
+let __xlsxPromise=null;
+function loadXlsx(){if(window.XLSX)return Promise.resolve(true);
+ if(!__xlsxPromise)__xlsxPromise=new Promise(res=>{const sc=document.createElement('script');
+  sc.src='xlsx.core.min.js?v=20261221x1';sc.onload=()=>res(!!window.XLSX);sc.onerror=()=>res(false);
+  document.head.appendChild(sc);});return __xlsxPromise;}
+function downloadBlob(name,blob){const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
 function bindExport(id,getData){
- const b1=$(id+'Csv'),b2=$(id+'Json');if(!b1)return;
+ const b1=$(id+'Csv');if(!b1)return;
+ const clean=v=>String(v==null?'':v).replace(/[\t\r\n]/g,' ');
  b1.onclick=()=>{const d=getData();const head=d.meta.map(m=>'# '+m).join('\n');
   const csv=head+'\n'+d.cols.join(',')+'\n'+d.rows.map(r=>r.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(',')).join('\n');
   download('compare_export.csv','\ufeff'+csv,'text/csv;charset=utf-8');};
- b2.onclick=()=>{const d=getData();download('compare_export.json',JSON.stringify(d,null,1),'application/json');};
+ $(id+'Json').onclick=()=>{const d=getData();download('compare_export.json',JSON.stringify(d,null,1),'application/json');};
+ $(id+'Tsv').onclick=()=>{const d=getData();
+  const tsv=d.meta.map(m=>'# '+m).join('\n')+'\n'+d.cols.map(clean).join('\t')+'\n'+
+   d.rows.map(r=>r.map(clean).join('\t')).join('\n');
+  download('compare_export.tsv',tsv,'text/tab-separated-values;charset=utf-8');};
+ $(id+'Md').onclick=()=>{const d=getData();const escMd=v=>clean(v).replace(/\|/g,'\\|');
+  const md=d.meta.map(m=>'- '+m).join('\n')+'\n\n| '+d.cols.map(escMd).join(' | ')+' |\n|'+
+   d.cols.map(()=>'---').join('|')+'|\n'+d.rows.map(r=>'| '+r.map(escMd).join(' | ')+' |').join('\n')+'\n';
+  download('compare_export.md',md,'text/markdown;charset=utf-8');};
+ $(id+'Xlsx').onclick=async()=>{const d=getData();
+  if(!await loadXlsx()){alert('Excel部品を読み込めませんでした。CSV出力をお使いください。');return;}
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([d.cols].concat(d.rows)),'データ');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['項目']].concat(d.meta.map(m=>[m]))),'出典・定義');
+  const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+  downloadBlob('compare_export.xlsx',new Blob([out],
+   {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));};
+ $(id+'Geo').onclick=async()=>{const d=getData();const ci=d.cols.indexOf('code');
+  if(ci<0){alert('この表には自治体コードがないため、GeoJSON出力はできません。');return;}
+  if(!window.MUNI_GJ){const ok=await new Promise(res=>{const sc=document.createElement('script');
+   sc.src='muni_geo.js?v=20261220l3';sc.onload=()=>res(true);sc.onerror=()=>res(false);
+   document.head.appendChild(sc);});
+   if(!ok){alert('自治体境界を読み込めませんでした。');return;}}
+  const byCode={};window.MUNI_GJ.features.forEach(f=>byCode[f.properties.code]=f);
+  const features=[];
+  d.rows.forEach(r=>{const f=byCode[String(r[ci])];if(!f)return;
+   const props={};d.cols.forEach((c,i)=>props[c]=r[i]);
+   props.pref=f.properties.pref;props.kind=f.properties.kind;
+   features.push({type:'Feature',properties:props,geometry:f.geometry});});
+  const gj={type:'FeatureCollection',name:'compare_export',
+   metadata:{meta:d.meta,cols:d.cols,feature_count:features.length},features};
+  download('compare_export.geojson',JSON.stringify(gj),'application/geo+json');};
 }
 function metaLines(ind,setDef){const ds=CAT.datasets[ind.ds];
  return ['指標: '+ind.label+(ind.unit?' ('+ind.unit+')':''),'区分: '+(ind.tag==='est'?'推計':ind.tag+'次データ'),
@@ -393,7 +504,7 @@ function bindRightExport(d){
 }
 function controlsNumeric(){
  $('controls').innerHTML='<h2>数値比較</h2>'+basePickerHtml()+pickerHtml('ind',[S.ind],0)+setControlsHtml()+
-  '<h3>グラフ</h3><div class="seg">'+[['bar','棒'],['line','折れ線'],['pie','円']].map(c=>
+  '<h3>グラフ</h3><div class="seg">'+[['bar','棒'],['line','折れ線'],['pie','円'],['treemap','面積'],['sankey','流れ'],['stack','積み上げ']].map(c=>
    '<button type="button" data-chart="'+c[0]+'" class="'+(S.chart===c[0]?'active':'')+'">'+c[1]+'</button>').join('')+'</div>'+
   '<label>並び順</label><select id="sortSel"><option value="desc">値の降順</option><option value="asc">値の昇順</option><option value="code">コード順</option></select>'+
   '<label><input type="checkbox" id="logChk" style="width:auto;min-height:0" '+(S.log?'checked':'')+'> 対数軸（正の値のみ）</label>';
@@ -535,6 +646,226 @@ async function drawHeatmapE(pairRows,inds){
  inst.setOption(opt);
 }
 
+
+async function drawLineE(d){
+ if(!await loadEcharts())return drawLineCanvas(d);
+ const rows=sortRows(d.valid),C=themeColors(),inst=echartMount(460);if(!inst)return;
+ const opt=echartBase();opt.tooltip={trigger:'axis',confine:true,
+  formatter:ps=>{const p=ps[0],r=rows[p.dataIndex];
+   return esc(r.name)+'<br>'+esc(d.ind.label)+': '+fmt(r.v,d.ind.dec)+' '+esc(d.ind.unit)+'<br>順位 '+(p.dataIndex+1)+' / '+rows.length;}};
+ opt.grid={left:8,right:20,top:30,bottom:60,containLabel:true};
+ opt.xAxis=Object.assign({type:'category',boundaryGap:false,data:rows.map(r=>r.name),
+  axisLabel:{color:C.muted,interval:Math.max(0,Math.floor(rows.length/8))}},axisStyle('自治体（順位順）'));
+ opt.yAxis=Object.assign({type:S.log?'log':'value',scale:true},axisStyle(d.ind.unit+(S.log?'（対数軸）':'')));
+ opt.dataZoom=[{type:'inside'},{type:'slider',height:16,bottom:8}];
+ const bi=rows.findIndex(r=>r.code===S.base);
+ opt.series=[{type:'line',showSymbol:false,smooth:false,data:rows.map(r=>r.v),
+  lineStyle:{width:2,color:C.bar},itemStyle:{color:C.bar},
+  markPoint:bi<0?undefined:{symbolSize:44,itemStyle:{color:C.base},
+   label:{color:C.text,formatter:rows[bi].name},
+   data:[{coord:[bi,rows[bi].v]}]}}];
+ opt.title={text:'自治体間に連続性はありません（順位順の分布の形）',left:8,bottom:26,
+  textStyle:{color:C.muted,fontSize:11,fontWeight:'normal'}};
+ inst.setOption(opt);
+}
+async function drawPieE(d){
+ if(!await loadEcharts())return drawPieCanvas(d);
+ const rows=sortRows(d.valid),total=rows.reduce((a,r)=>a+r.v,0),C=themeColors();
+ let items=rows.slice(0,11),rest=rows.slice(11);
+ if(rest.length&&!items.some(r=>r.code===S.base)){
+  const b=rows.find(r=>r.code===S.base);if(b){items.push(b);rest=rest.filter(r=>r.code!==S.base);}}
+ if(rest.length)items.push({code:'other',name:'その他（'+rest.length+'件）',v:rest.reduce((a,r)=>a+r.v,0)});
+ const inst=echartMount(460);if(!inst)return;
+ const cols=['#3fa7d6','#e4572e','#2ca25f','#8856a7','#f39c12','#43a2ca','#dd3497','#66c26a','#8c6d31','#756bb1','#31a354','#969696','#bdbdbd'];
+ const opt=echartBase();
+ opt.tooltip.formatter=p=>esc(p.name)+'<br>'+fmt(p.value,d.ind.dec)+' '+esc(d.ind.unit)+'（'+p.percent.toFixed(1)+'%）';
+ opt.legend={type:'scroll',orient:'vertical',right:0,top:'middle',textStyle:{color:C.text}};
+ opt.series=[{type:'pie',radius:['0%','68%'],center:['38%','50%'],
+  data:items.map((r,i)=>({name:r.name,value:r.v,
+   itemStyle:{color:r.code===S.base?C.base:cols[i%cols.length]}})),
+  label:{color:C.text,formatter:p=>p.percent>=3?p.name+' '+p.percent.toFixed(1)+'%':''},
+  emphasis:{itemStyle:{shadowBlur:8,shadowColor:'rgba(0,0,0,.4)'}}}];
+ opt.title={text:'合計 '+fmt(total,d.ind.dec)+'（有効値のみ、集合内構成比）',left:8,bottom:8,
+  textStyle:{color:C.muted,fontSize:11,fontWeight:'normal'}};
+ inst.setOption(opt);
+}
+
+/* ---- 新グラフ種類 (2026-12-21 echarts v1221e3) ---- */
+function prefOfRow(r){return S.unit==='pref'?r.name:(MUNI_BY[r.code]?MUNI_BY[r.code].pref:'不明');}
+async function drawTreemapE(d){
+ if(!await loadEcharts())return drawBarCanvas(d);
+ const rows=sortRows(d.valid).filter(r=>r.v>0),C=themeColors();
+ const byPref={};
+ rows.forEach(r=>{const pf=prefOfRow(r);(byPref[pf]=byPref[pf]||[]).push(r);});
+ const data=Object.keys(byPref).map(pf=>{
+  const list=byPref[pf],top=list.slice(0,15),rest=list.slice(15);
+  const children=top.map(r=>({name:r.name,value:r.v,
+   itemStyle:r.code===S.base?{borderColor:C.base,borderWidth:3}:{}}));
+  if(rest.length&&!top.some(r=>r.code===S.base)){
+   const b=rest.find(r=>r.code===S.base);
+   if(b)children.push({name:b.name,value:b.v,itemStyle:{borderColor:C.base,borderWidth:3}});
+   const others=rest.filter(r=>r.code!==S.base);
+   if(others.length)children.push({name:'その他（'+others.length+'件）',
+    value:others.reduce((a,r)=>a+r.v,0)});}
+  else if(rest.length)children.push({name:'その他（'+rest.length+'件）',
+   value:rest.reduce((a,r)=>a+r.v,0)});
+  return{name:pf,value:list.reduce((a,r)=>a+r.v,0),children};})
+  .sort((a,b)=>b.value-a.value);
+ const inst=echartMount(560);if(!inst)return;
+ const opt=echartBase();
+ opt.tooltip.formatter=p=>esc(p.name)+'<br>'+fmt(p.value,d.ind.dec)+' '+esc(d.ind.unit);
+ opt.series=[{type:'treemap',data:data,roam:false,nodeClick:'zoomToNode',
+  breadcrumb:{show:true,itemStyle:{color:C.bg,textStyle:{color:C.text}}},
+  label:{color:'#fff',formatter:p=>p.name},
+  upperLabel:{show:true,color:'#fff',height:22},
+  levels:[{itemStyle:{borderColor:C.bg,borderWidth:2,gapWidth:2}},
+          {itemStyle:{borderColor:C.bg,borderWidth:1,gapWidth:1}}]}];
+ opt.title={text:'四角の面積＝値の大きさ（都道府県→自治体、クリックで拡大）',left:8,bottom:8,
+  textStyle:{color:C.muted,fontSize:11,fontWeight:'normal'}};
+ inst.setOption(opt);
+}
+async function drawSankeyE(d){
+ if(!await loadEcharts())return drawBarCanvas(d);
+ const rows=sortRows(d.valid).filter(r=>r.v>0),C=themeColors();
+ let top=rows.slice(0,30);
+ if(S.base&&!top.some(r=>r.code===S.base)){
+  const b=rows.find(r=>r.code===S.base);if(b)top.push(b);}
+ const prefNames=[...new Set(top.map(prefOfRow))];
+ const nodeName=pf=>top.some(r=>r.name===pf)?pf+'（都道府県）':pf;
+ const nodes=prefNames.map(pf=>({name:nodeName(pf)}))
+  .concat(top.map(r=>({name:r.name,
+   itemStyle:r.code===S.base?{color:C.base}:{}})));
+ const links=top.map(r=>({source:nodeName(prefOfRow(r)),target:r.name,value:r.v}));
+ const inst=echartMount(Math.max(480,top.length*22+80));if(!inst)return;
+ const opt=echartBase();
+ opt.tooltip.formatter=p=>p.dataType==='edge'
+  ?esc(p.data.source)+' → '+esc(p.data.target)+'<br>'+fmt(p.data.value,d.ind.dec)+' '+esc(d.ind.unit)
+  :esc(p.name)+'<br>'+fmt(p.value,d.ind.dec)+' '+esc(d.ind.unit);
+ opt.series=[{type:'sankey',data:nodes,links:links,emphasis:{focus:'adjacency'},
+  label:{color:C.text},lineStyle:{color:'gradient',opacity:0.45},
+  left:8,right:150,top:20,bottom:40}];
+ opt.title={text:'上位'+top.length+'件。帯の太さ＝値（実際の移動・流れではなく、所属と大きさの表現）',
+  left:8,bottom:8,textStyle:{color:C.muted,fontSize:11,fontWeight:'normal'}};
+ inst.setOption(opt);
+}
+async function drawStackE(d){
+ if(!await loadEcharts())return drawBarCanvas(d);
+ const rows=sortRows(d.valid).filter(r=>r.v>0),total=rows.reduce((a,r)=>a+r.v,0),C=themeColors();
+ let items=rows.slice(0,19),rest=rows.slice(19);
+ if(rest.length&&!items.some(r=>r.code===S.base)){
+  const b=rows.find(r=>r.code===S.base);
+  if(b){items.push(b);rest=rest.filter(r=>r.code!==S.base);}}
+ if(rest.length)items.push({code:'other',name:'その他（'+rest.length+'件）',
+  v:rest.reduce((a,r)=>a+r.v,0)});
+ const cols=['#3fa7d6','#e4572e','#2ca25f','#8856a7','#f39c12','#43a2ca','#dd3497','#66c26a','#8c6d31','#756bb1','#31a354','#969696','#bdbdbd','#7fd069','#f2e394','#b388ff','#ff8a65','#4db6ac','#f48fb1','#90a4ae','#dce775'];
+ const inst=echartMount(460);if(!inst)return;
+ const opt=echartBase();
+ opt.tooltip.formatter=p=>esc(p.seriesName)+'<br>'+fmt(p.value,d.ind.dec)+' '+esc(d.ind.unit)+
+  '（'+(p.value/total*100).toFixed(1)+'%）';
+ opt.legend={type:'scroll',textStyle:{color:C.text},top:0};
+ opt.grid={left:8,right:20,top:70,bottom:60,containLabel:true};
+ opt.xAxis=Object.assign({type:'value',max:total,
+  axisLabel:{color:C.muted,formatter:v=>Math.round(v/total*100)+'%'}},axisStyle('集合内構成比'));
+ opt.yAxis=Object.assign({type:'category',data:['構成']},axisStyle(''));
+ opt.series=items.map((r,i)=>({name:r.name,type:'bar',stack:'total',data:[r.v],
+  itemStyle:{color:r.code===S.base?C.base:cols[i%cols.length]},
+  label:{show:r.v/total>=0.03,color:'#fff',
+   formatter:()=>r.name+' '+(r.v/total*100).toFixed(1)+'%'}}));
+ opt.title={text:'合計 '+fmt(total,d.ind.dec)+'（有効値のみ、集合内構成比）',left:8,bottom:8,
+  textStyle:{color:C.muted,fontSize:11,fontWeight:'normal'}};
+ inst.setOption(opt);
+}
+async function drawBoxE(d,st){
+ if(!await loadEcharts())return;
+ const C=themeColors(),vals=d.valid.map(r=>r.v).sort((a,b)=>a-b);
+ const iqr=st.q3-st.q1,lo=st.q1-1.5*iqr,hi=st.q3+1.5*iqr;
+ const inside=vals.filter(v=>v>=lo&&v<=hi),outliers=vals.filter(v=>v<lo||v>hi);
+ const wLo=inside.length?inside[0]:st.min,wHi=inside.length?inside[inside.length-1]:st.max;
+ const inst=echartMount(440);if(!inst)return;
+ const opt=echartBase();
+ opt.tooltip.formatter=p=>{
+  if(p.seriesType==='boxplot')return '最大（ひげ） '+fmt(p.value[5],d.ind.dec)+
+   '<br>第3四分位 '+fmt(p.value[4],d.ind.dec)+'<br>中央値 '+fmt(p.value[3],d.ind.dec)+
+   '<br>第1四分位 '+fmt(p.value[2],d.ind.dec)+'<br>最小（ひげ） '+fmt(p.value[1],d.ind.dec)+
+   '<br>外れ値 '+outliers.length+'件';
+  return esc(p.name||'外れ値')+'<br>'+fmt(p.value[0],d.ind.dec)+' '+esc(d.ind.unit);};
+ opt.grid={left:8,right:30,top:50,bottom:60,containLabel:true};
+ opt.xAxis=Object.assign({type:'value',scale:true},axisStyle(d.ind.unit));
+ opt.yAxis=Object.assign({type:'category',data:['分布']},axisStyle(''));
+ const bv=d.vals[S.base];
+ opt.series=[
+  {name:'箱ひげ',type:'boxplot',data:[[wLo,st.q1,st.median,st.q3,wHi]],
+   itemStyle:{color:'rgba(63,167,214,.35)',borderColor:C.bar},
+   markLine:{symbol:'none',silent:true,
+    label:{color:C.text,formatter:p=>p.name},
+    lineStyle:{color:C.muted,type:'dashed'},
+    data:[{name:'中央値',xAxis:st.median},{name:'平均',xAxis:st.mean}]}},
+  {name:'外れ値',type:'scatter',symbolSize:6,
+   data:outliers.map(v=>[v,0]),itemStyle:{color:C.point,opacity:0.7}},
+  {name:'基準自治体',type:'scatter',symbolSize:14,
+   data:bv==null?[]:[{value:[bv,0],name:nameOf(S.base)}],
+   itemStyle:{color:C.base,borderColor:C.text,borderWidth:1.5},
+   label:{show:true,position:'top',color:C.text,
+    formatter:p=>p.name+' '+fmt(p.value[0],d.ind.dec)}}];
+ opt.legend={textStyle:{color:C.text},top:0};
+ opt.title={text:'箱＝第1〜第3四分位、ひげ＝1.5×四分位範囲内、点＝外れ値',left:8,bottom:8,
+  textStyle:{color:C.muted,fontSize:11,fontWeight:'normal'}};
+ inst.setOption(opt);
+}
+async function drawMatrixE(pts,inds){
+ if(!await loadEcharts())return drawMatrixCanvas(pts,inds);
+ const C=themeColors(),n=inds.length,inst=echartMount(Math.max(440,n*160));if(!inst)return;
+ const opt=echartBase();opt.grid=[];opt.xAxis=[];opt.yAxis=[];opt.series=[];
+ opt.tooltip.formatter=p=>esc(p.name)+'<br>'+esc(inds[p.seriesIndex%n].label)+': '+fmt(p.value[0],inds[p.seriesIndex%n].dec)+
+  '<br>'+esc(inds[Math.floor(p.seriesIndex/n)].label)+': '+fmt(p.value[1],inds[Math.floor(p.seriesIndex/n)].dec);
+ const cell=100/n;
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+  const gi=i*n+j;
+  opt.grid.push({left:(j*cell+4)+'%',top:(i*cell+3)+'%',width:(cell-6)+'%',height:(cell-8)+'%'});
+  opt.xAxis.push(Object.assign({gridIndex:gi,type:S.log?'log':'value',scale:true,
+   axisLabel:{show:i===n-1,color:C.muted,fontSize:9}},axisStyle(i===n-1?inds[j].label:'')));
+  opt.yAxis.push(Object.assign({gridIndex:gi,type:S.log?'log':'value',scale:true,
+   axisLabel:{show:j===0,color:C.muted,fontSize:9}},axisStyle('')));
+  if(i===j){opt.series.push({type:'scatter',xAxisIndex:gi,yAxisIndex:gi,data:[],
+   markArea:{silent:true,itemStyle:{color:'transparent'},label:{color:C.text,position:'inside',
+    formatter:inds[i].label},data:[[{xAxis:'min',yAxis:'min'},{xAxis:'max',yAxis:'max'}]]}});}
+  else{
+   const valid=pts.filter(p=>p.v[j]!=null&&p.v[i]!=null&&(!S.log||(p.v[j]>0&&p.v[i]>0)));
+   opt.series.push({type:'scatter',xAxisIndex:gi,yAxisIndex:gi,symbolSize:4,
+    data:valid.map(p=>({value:[p.v[j],p.v[i]],name:p.name,
+     itemStyle:{color:p.base?C.base:p.color?'#e4572e':C.point,opacity:p.color||p.base?0.95:0.45}}))});
+  }
+ }
+ inst.setOption(opt);
+}
+async function drawParallelE(pts,inds){
+ if(!await loadEcharts())return drawParallelCanvas(pts,inds);
+ const C=themeColors(),inst=echartMount(500);if(!inst)return;
+ const valid=pts.filter(p=>p.v.every(v=>v!=null));
+ const opt=echartBase();
+ opt.parallelAxis=inds.map((ind,k)=>{
+  const sc=axisScale(pts.map(p=>p.v[k]),false);
+  return {dim:k,name:ind.label,min:sc.mn,max:sc.mx,
+   nameTextStyle:{color:C.text},axisLabel:{color:C.muted},
+   axisLine:{lineStyle:{color:C.grid}}};});
+ opt.parallel={left:60,right:60,top:56,bottom:30};
+ opt.tooltip.formatter=p=>esc(p.name)+'<br>'+inds.map((ind,k)=>esc(ind.label)+': '+fmt(p.value[k],ind.dec)).join('<br>');
+ const mk=list=>list.map(p=>({name:p.name,value:p.v}));
+ opt.series=[
+  {name:'その他',type:'parallel',data:mk(valid.filter(p=>!p.color&&!p.base)),
+   lineStyle:{width:1,color:'rgba(143,208,238,.28)'},emphasis:{lineStyle:{width:2}}},
+  {name:'色付け集合',type:'parallel',data:mk(valid.filter(p=>p.color&&!p.base)),
+   lineStyle:{width:1.2,color:'rgba(228,87,46,.8)'}},
+  {name:'基準自治体',type:'parallel',data:mk(valid.filter(p=>p.base)),
+   lineStyle:{width:3,color:C.base}}];
+ opt.legend={textStyle:{color:C.text},top:0};
+ inst.setOption(opt);
+}
+/* 3D散布図は従来Canvasのまま (2026-12-21):
+   echarts-gl 2.1.0（625KB、gzip約175KB）は現行echarts 6.1.0との組み合わせで
+   検証時に内部エラー（clearColor等）が出て描画できなかったため同梱しない。
+   echarts本体を5系へ下げるのは既存グラフへの影響が大きいので見送り。 */
+async function draw3DE(pts,inds){return draw3DCanvas(pts,inds);}
 function drawBarCanvas(d){
  const rows=sortRows(d.valid);
  const show=rows.length>60?rows.filter((r,i)=>i<30||i>=rows.length-10||r.code===S.base):rows;
@@ -553,7 +884,7 @@ function drawBarCanvas(d){
  if(rows.length>show.length){ctx.fillStyle=C.muted;ctx.textAlign='left';
   ctx.fillText('上位30・下位10・基準自治体を抜粋表示（全件は右の表）',L,h-8);}
 }
-function drawLine(d){
+function drawLineCanvas(d){
  const rows=sortRows(d.valid),cv=setupCanvas('chart',460);if(!cv)return;
  const{ctx,w,h}=cv,C=themeColors(),L=70,R=20,T=20,B=50;
  const vals=rows.map(r=>S.log&&r.v>0?Math.log10(r.v):r.v);
@@ -569,7 +900,7 @@ function drawLine(d){
   ctx.fillStyle=C.text;ctx.fillText(rows[bi].name+' '+fmt(rows[bi].v,d.ind.dec),Math.min(X(bi)+8,w-160),Y(vals[bi])-8);}
  ctx.fillStyle=C.muted;ctx.fillText('自治体間に連続性はありません（順位順の分布の形）',L,h-14);
 }
-function drawPie(d){
+function drawPieCanvas(d){
  const rows=sortRows(d.valid),total=rows.reduce((a,r)=>a+r.v,0);
  let items=rows.slice(0,11),rest=rows.slice(11);
  if(rest.length&&!items.some(r=>r.code===S.base)){
@@ -592,24 +923,30 @@ async function renderNumeric(){
  $('mainTitle').textContent='数値比較：'+ind.label;
  const pieOk=d.valid.length&&d.valid.every(r=>r.v>=0)&&!/%|率|割合|比率|密度|指数/.test(ind.unit+' '+ind.label);
  let body=indMetaHtml(ind)+'<div class="note">'+esc(d.set.def)+'</div>';
- if(S.chart==='pie'&&!pieOk)body+='<p class="warn">円グラフは使えません：率・密度・指数や負値を含む指標、または合計に意味がない場合は構成比として誤読されるためです。棒グラフで表示します。</p>';
+ if(['pie','treemap','sankey','stack'].includes(S.chart)&&!pieOk)body+='<p class="warn">このグラフは使えません：率・密度・指数や負値を含む指標、または合計に意味がない場合は構成比として誤読されるためです。棒グラフで表示します。</p>';
  if(!d.valid.length)body+='<p class="warn">有効値がありません。基準自治体・集合・表示単位を確認してください。</p>';
  else body+='<canvas id="chart" class="chart" role="img" aria-label="グラフ"></canvas>';
  $('mainBody').innerHTML=body;
- if(d.valid.length){if(S.chart==='pie'&&pieOk)drawPie(d);else if(S.chart==='line')drawLine(d);else drawBarE(d);}
+ if(d.valid.length){const shareOk=pieOk;if(S.chart==='pie'&&shareOk)drawPieE(d);else if(S.chart==='treemap'&&shareOk)drawTreemapE(d);else if(S.chart==='sankey'&&shareOk)drawSankeyE(d);else if(S.chart==='stack'&&shareOk)drawStackE(d);else if(S.chart==='line')drawLineE(d);else drawBarE(d);}
  $('right').innerHTML=rightTable(d);bindRightExport(d);
  const sd=$('setDef');if(sd)sd.textContent=d.set.def;
 }
 async function renderDist(){
  $('controls').innerHTML='<h2>分布</h2>'+basePickerHtml()+pickerHtml('ind',[S.ind],0)+setControlsHtml()+
+  '<h3>グラフ</h3><div class="seg">'+[['hist','ヒストグラム'],['box','箱ひげ']].map(c=>
+   '<button type="button" data-distchart="'+c[0]+'" class="'+(S.distChart===c[0]?'active':'')+'">'+c[1]+'</button>').join('')+'</div>'+
   '<label>階級の決め方</label><select id="binSel"><option value="equal">等幅</option><option value="quantile">分位（各階級ほぼ同数）</option></select>';
  bindBasePicker(render);bindSetControls(render);
  bindPicker('ind',()=>[S.ind],id=>{S.ind=id;saveState();render();},0);
+ document.querySelectorAll('[data-distchart]').forEach(b=>b.onclick=()=>{S.distChart=b.dataset.distchart;saveState();render();});
  const d=await numericData(),ind=d.ind,st=statsOf(d.valid.map(r=>r.v));
  $('mainTitle').textContent='分布：'+ind.label;
  $('mainBody').innerHTML=indMetaHtml(ind)+'<div class="note">'+esc(d.set.def)+'</div>'+
   (d.valid.length?'<canvas id="chart" class="chart"></canvas>':'<p class="warn">有効値がありません。</p>');
- if(d.valid.length){
+ if(d.valid.length&&S.distChart==='box'){
+  drawBoxE(d,st);
+ }
+ else if(d.valid.length){
   const vals=d.valid.map(r=>r.v).sort((a,b)=>a-b),bins=20,cv=setupCanvas('chart',440);
   const{ctx,w,h}=cv,C=themeColors(),L=60,R=20,T=20,B=54;
   let edges=[];const mode=$('binSel').value;
@@ -761,10 +1098,10 @@ async function renderCorr(){
  const pts=range.map(c=>({code:c,name:nameOf(c),v:inds.map((_,k)=>valsList[k][c]==null?null:valsList[k][c]),
   color:colorCodes.has(c),base:c===S.base}));
  if(view==='scatter')drawScatterE(pts,0,1,inds);
- else if(view==='3d')draw3D(pts,inds);
+ else if(view==='3d')draw3DE(pts,inds);
  else if(view==='heatmap')drawHeatmapE(pairRows,inds);
- else if(view==='matrix')drawMatrix(pts,inds);
- else drawParallel(pts,inds);
+ else if(view==='matrix')drawMatrixE(pts,inds);
+ else drawParallelE(pts,inds);
  $('right').innerHTML='<h2>相関係数（ペア別）</h2><div class="note">範囲内nは両指標とも有効値のある自治体数。欠測は除外し、0で埋めていません。因果関係を示すものではありません。</div>'+
   tableHtml(pairRows.map(r=>({cells:[inds[r.i].label+' × '+inds[r.j].label,
    r.p.r==null?'—':r.p.r.toFixed(3),r.sp.r==null?'—':r.sp.r.toFixed(3),r.p.n,
@@ -798,7 +1135,7 @@ function drawScatterCanvas(pts,xi,yi,inds,canvasId,rect){
    ctx.fillText(p.name+' ('+fmt(p.v[xi],inds[xi].dec)+', '+fmt(p.v[yi],inds[yi].dec)+')',Math.min(X(p.v[xi])+8,ox+w-190),Y(p.v[yi])-8);}};
  pts.filter(p=>!p.color&&!p.base).forEach(draw);pts.filter(p=>p.color&&!p.base).forEach(draw);pts.filter(p=>p.base).forEach(draw);
 }
-function drawMatrix(pts,inds){
+function drawMatrixCanvas(pts,inds){
  const n=inds.length,cv=setupCanvas('chart',Math.max(420,n*150));if(!cv)return;
  const cellW=cv.w/n,cellH=cv.h/n,C=themeColors();cv.ctx.font='11px sans-serif';
  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
@@ -824,7 +1161,7 @@ function drawHeatmapCanvas(pairRows,inds){
  ctx.textAlign='left';ctx.fillStyle=C.muted;
  ctx.fillText('青=正の相関、橙=負の相関。数値はPearson相関係数とn。',L,h-12);
 }
-function drawParallel(pts,inds){
+function drawParallelCanvas(pts,inds){
  const cv=setupCanvas('chart',500);if(!cv)return;
  const{ctx,w,h}=cv,C=themeColors(),L=50,R=w-50,T=44,B=h-40;
  const scales=inds.map((_,k)=>axisScale(pts.map(p=>p.v[k]),false));
@@ -840,7 +1177,7 @@ function drawParallel(pts,inds){
   p.v.forEach((v,k)=>k?ctx.lineTo(X(k),Y(k,v)):ctx.moveTo(X(k),Y(k,v)));ctx.stroke();};
  pts.filter(p=>!p.color&&!p.base).forEach(draw);pts.filter(p=>p.color&&!p.base).forEach(draw);pts.filter(p=>p.base).forEach(draw);
 }
-function draw3D(pts,inds){
+function draw3DCanvas(pts,inds){
  const cv=setupCanvas('chart',540);if(!cv)return;
  const{ctx,w,h}=cv,C=themeColors();
  const scales=[0,1,2].map(k=>axisScale(pts.map(p=>p.v[k]),false));
@@ -864,7 +1201,7 @@ function draw3D(pts,inds){
  const c=$('chart');let drag=null;
  c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId);};
  c.onpointermove=e=>{if(!drag)return;corrRot.y+=(e.clientX-drag[0])*0.01;corrRot.x+=(e.clientY-drag[1])*0.01;
-  drag=[e.clientX,e.clientY];draw3D(pts,inds);};
+  drag=[e.clientX,e.clientY];draw3DCanvas(pts,inds);};
  c.onpointerup=()=>drag=null;
 }
 /* ---- 似た自治体 ---- */
@@ -1112,5 +1449,7 @@ function init(){
 init();
 </script>
 </main>
+<script src="guide_data.js?v=20261221g1"></script>
+<script src="guide.js?v=20261221g1"></script>
 </body>
 </html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/sitemap.xml

@@ -558,6 +558,7 @@
     var center = options.center ? ll(options.center) : [138.0, 37.5];
     var zoom = options.zoom != null ? options.zoom - 1 : 5;
     this._ml = new maplibregl.Map({
+      canvasContextAttributes: { preserveDrawingBuffer: true },
       container: id,
       center: center, zoom: zoom, pitch: 0, maxPitch: 85,
       attributionControl: options.attributionControl !== false,

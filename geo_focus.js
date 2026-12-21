@@ -432,6 +432,71 @@
   }
   var sheetMode = 'pref';
   var customSel = [];
+
+  /* ---- 画面の画像保存・共有 (2026-12-21 share v1221s1) ---- */
+  var _htiP = null;
+  function ensureHtmlToImage() {
+    if (window.htmlToImage) return Promise.resolve();
+    if (_htiP) return _htiP;
+    _htiP = new Promise(function (res, rej) {
+      var sc = document.createElement('script');
+      sc.src = 'html-to-image.js?v=20261221s1';
+      sc.onload = function () { res(); };
+      sc.onerror = function () { rej(new Error('画像化の部品を読み込めませんでした')); };
+      document.head.appendChild(sc);
+    });
+    return _htiP;
+  }
+  function captureNode() {
+    return document.getElementById('main') || document.querySelector('main') || document.body;
+  }
+  function capturePng() {
+    return ensureHtmlToImage().then(function () {
+      return window.htmlToImage.toPng(captureNode(), {
+        pixelRatio: 1,
+        backgroundColor: document.documentElement.getAttribute('data-theme') === 'light' ? '#f4f6fa' : '#0b1220'
+      });
+    });
+  }
+  function fileName() {
+    var page = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '');
+    var d = new Date();
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    return 'geo_' + page + '_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) +
+      '_' + pad(d.getHours()) + pad(d.getMinutes()) + '.png';
+  }
+  function downloadPng(dataUrl) {
+    var a = document.createElement('a');
+    a.href = dataUrl; a.download = fileName();
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function shareText() {
+    return document.title + '\n' + location.href;
+  }
+  function saveImage(btn) {
+    btn.disabled = true;
+    capturePng().then(downloadPng).catch(function (e) {
+      alert('画像保存に失敗しました: ' + e.message);
+    }).then(function () { btn.disabled = false; });
+  }
+  function shareImage(btn) {
+    btn.disabled = true;
+    capturePng().then(function (dataUrl) {
+      return fetch(dataUrl).then(function (r) { return r.blob(); }).then(function (blob) {
+        var file = new File([blob], fileName(), { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          return navigator.share({ files: [file], title: document.title, text: shareText() });
+        }
+        downloadPng(dataUrl);
+        var url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText());
+        window.open(url, '_blank', 'noopener');
+        alert('画像を保存しました。開いた投稿画面に保存した画像を添付してください。');
+      });
+    }).catch(function (e) {
+      if (e && e.name !== 'AbortError') alert('共有に失敗しました: ' + e.message);
+    }).then(function () { btn.disabled = false; });
+  }
+
   function renderBar() {
     var bar = document.getElementById('geoFocusBar');
     if (!bar) return;
@@ -459,10 +524,16 @@
       html += '<button type="button" id="gfClear">解除</button>';
     }
     html += '<button type="button" id="gfOpen">フォーカス変更</button>' +
-      '<span style="opacity:.6">focus v1220m / ui v1220p0</span>';
+      '<button type="button" id="gfSaveImg" title="今の画面をPNG画像で保存">画像保存</button>' +
+      '<button type="button" id="gfShareImg" title="今の画面を画像で共有（X等）">共有</button>' +
+      '<span style="opacity:.6">focus v1220m / ui v1220p0 / share v1221s1</span>';
     bar.innerHTML = html;
     var open = document.getElementById('gfOpen');
     if (open) open.addEventListener('click', openSheet);
+    var sv = document.getElementById('gfSaveImg');
+    if (sv) sv.addEventListener('click', function () { saveImage(sv); });
+    var sh = document.getElementById('gfShareImg');
+    if (sh) sh.addEventListener('click', function () { shareImage(sh); });
     var clr = document.getElementById('gfClear');
     if (clr) clr.addEventListener('click', clear);
     var sc = document.getElementById('gfScaleBtn');
@@ -694,3 +765,15 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+
+/* 自治体のあいまい検索 (2026-12-21) */
+(function(){var s=document.createElement('script');s.src='muni_search.js?v=20261221s1';document.head.appendChild(s);})();
+
+/* お気に入り・最近見た自治体とオフライン骨格 (2026-12-21) */
+(function(){var s=document.createElement('script');s.src='geo_usability.js?v=20261221u1';document.head.appendChild(s);})();
+
+/* 合併内訳グラフの色対応補助 (2026-12-21) */
+(function(){var s=document.createElement('script');s.src='chart_part_labels.js?v=20261221c1';document.head.appendChild(s);})();
+
+/* アクセス解析の準備 (2026-12-21、トークン未設定なら何もしない) */
+(function(){var s=document.createElement('script');s.src='geo_analytics.js?v=20261221a1';document.head.appendChild(s);})();
