@@ -25,7 +25,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261221t1">
+<link rel="stylesheet" href="css/common.css?v=20261222c2">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7;display:flex;flex-direction:column;height:100vh}
@@ -841,8 +841,9 @@ function drawChart(data,m,e){
  if(lo===hi){lo-=1;hi+=1;}
  const pad=(hi-lo)*0.08;lo-=pad;hi+=pad;if(lo<0&&minRaw>=0)lo=0;
  if(chartType==='bar'&&minRaw>=0)lo=0;
- const W=760,H=360,PL=88,PR=16,PT=16,PB=36;
- const X=i=>PL+(W-PL-PR)*(years.length===1?0.5:i/(years.length-1));
+ const W=760,H=360,PR=16,PT=20,PB=36;
+ const PL=Math.max(88,Math.ceil(Math.max.apply(null,[0,1,2,3,4].map(i=>fmt(lo+(hi-lo)*i/4,m.dec).length))*6.7)+14); /* chartfix v1222 */
+ const X=i=>PL+(W-PL-PR)*(i+0.5)/years.length; /* chartfix v1222: 両端の棒・値ラベルを枠内へ */
  const Y=v=>PT+(H-PT-PB)*(1-(v-lo)/(hi-lo));
  let g='';
  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=Y(v);
@@ -1684,7 +1685,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
 })();
 </script>
 <script src="ui_common.js?v=20261220l3"></script>
-<script src="geo_focus.js?v=20261221m2"></script>
+<script src="geo_focus.js?v=20261222c2"></script>
 <script>/* focus v1220m: 母数連動 (色スケール母数・順位・凡例母数) */
 document.addEventListener('geo-focus-change',function(){
   try{

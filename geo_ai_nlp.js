@@ -1,5 +1,9 @@
 /* 地域分析AI 自由文振り分け・数値検証・言い換え中継クライアント
-   (2026-12-19, ai-nlp v1219c) 手順6。
+   (2026-12-22, ai-nlp v1222a) 手順6。
+   v1222a: 自由文の無回答経路対策。2文字の指標同義語（人口・所得等）が
+   辞書生成で落ちていた問題、都道府県名の中の自治体名誤検出（東京都→京都等）、
+   平仮名・片仮名表記、ランキング型質問・都道府県全体の質問への誘導理由、
+   時系列に使える同名指標への切替、候補指標の提示を追加。
    - 自由文 → 質問型8件 (features/compare2/position/correlation/similar/
      timeseries/condition/focus) への振り分けを、辞書マッチ＋意図キーワードで
      ローカル実装する。外部APIなしで動く。曖昧な場合は決めつけず、
@@ -17,7 +21,7 @@
   if (root) root.GeoAINLP = api;
 })(typeof window !== 'undefined' ? window : null, function () {
   'use strict';
-  var VERSION = 'ai-nlp v1219c';
+  var VERSION = 'ai-nlp v1222a';
 
   var TYPE_LABELS = {
     features: '自治体の特徴', compare2: '2自治体比較',
@@ -46,7 +50,15 @@
     /* 長音・中黒のゆれは自治体名・指標名の照合では無視する */
     return s;
   }
-  function compact(s) { return normalizeText(s).replace(/[\s・･]/g, ''); }
+  /* 照合用: 空白・中黒を除き、片仮名を平仮名へ寄せる（ツクバ→つくば等。
+     辞書側・入力側の両方に同じ変換を掛けるので、片仮名を含む自治体名・
+     指標名もそのまま照合できる）。 */
+  function compact(s) {
+    return normalizeText(s).replace(/[\s・･]/g, '')
+      .replace(/[ァ-ヶ]/g, function (c) {
+        return String.fromCharCode(c.charCodeAt(0) - 0x60);
+      });
+  }
 
   /* ---------- 辞書生成（カタログから） ---------- */
   /* 指標の言い換え辞書: 日常語 → 優先する指標ID（カタログに無い場合は無視）。
@@ -66,8 +78,64 @@
     '空家率': 'housing_graph_data:vacant_rate',
     '空き家': 'housing_graph_data:vacant_rate',
     '所得': 'economy_municipal_data:income_per_capita',
-    '収入': 'economy_municipal_data:income_per_capita'
+    '収入': 'economy_municipal_data:income_per_capita',
+    '人口減少': 'census2020:population_change_rate_2015_2020_pct',
+    '人口増加': 'census2020:population_change_rate_2015_2020_pct',
+    '世帯数': 'census2020:households_total',
+    /* 平仮名表記（漢字の自治体名までは読みを引けないため、指標と意図だけでも拾う） */
+    'こうれいかりつ': 'census2020:age_65plus_share_pct',
+    'こうれいか': 'census2020:age_65plus_share_pct',
+    'ろうねんじんこうわりあい': 'census2020:age_65plus_share_pct',
+    'ねんしょうじんこう': 'census2020:age_under15_share_pct',
+    'ひとりぐらし': 'census2020:single_person_share_pct',
+    'たんしんせたい': 'census2020:single_person_share_pct',
+    'じんこうみつど': 'census2020:population_density_per_km2',
+    'じんこうげんしょうりつ': 'census2020:population_change_rate_2015_2020_pct',
+    'じんこうげんしょう': 'census2020:population_change_rate_2015_2020_pct',
+    'じんこうぞうげんりつ': 'census2020:population_change_rate_2015_2020_pct',
+    'じんこう': 'census2020:population',
+    'そうじんこう': 'census2020:population',
+    'あきや': 'housing_graph_data:vacant_rate',
+    'くうきや': 'housing_graph_data:vacant_rate',
+    'しょとく': 'economy_municipal_data:income_per_capita',
+    'しゅうにゅう': 'economy_municipal_data:income_per_capita'
   };
+
+  /* 主要都市の読み仮名 → 市名（政令市は区の候補として展開する）。
+     2文字の読みは「みとめる」等の部分一致誤検出を避けるため、
+     裸の読みは3文字以上だけ登録し、2文字以下は「〜し」形だけ登録する。
+     全自治体の読みはカタログに無いため、ここに無い自治体は漢字表記か
+     下の選択欄へ誘導する（決めつけて答えない）。 */
+  var MUNI_READINGS = {
+    'みと': '水戸市', 'ひたち': '日立市', 'つちうら': '土浦市', 'こが': '古河市',
+    'さっぽろ': '札幌市', 'はこだて': '函館市', 'あさひかわ': '旭川市',
+    'くしろ': '釧路市', 'おびひろ': '帯広市', 'きたみ': '北見市',
+    'あおもり': '青森市', 'もりおか': '盛岡市', 'せんだい': '仙台市',
+    'あきた': '秋田市', 'やまがた': '山形市', 'ふくしま': '福島市',
+    'うつのみや': '宇都宮市', 'まえばし': '前橋市', 'さいたま': 'さいたま市',
+    'ちば': '千葉市', 'よこはま': '横浜市', 'かわさき': '川崎市',
+    'にいがた': '新潟市', 'とやま': '富山市', 'かなざわ': '金沢市',
+    'ふくい': '福井市', 'こうふ': '甲府市', 'ながの': '長野市',
+    'ぎふ': '岐阜市', 'しずおか': '静岡市', 'なごや': '名古屋市',
+    'つ': '津市', 'おおつ': '大津市', 'きょうと': '京都市',
+    'おおさか': '大阪市', 'こうべ': '神戸市', 'なら': '奈良市',
+    'わかやま': '和歌山市', 'とっとり': '鳥取市', 'まつえ': '松江市',
+    'おかやま': '岡山市', 'ひろしま': '広島市', 'やまぐち': '山口市',
+    'とくしま': '徳島市', 'たかまつ': '高松市', 'まつやま': '松山市',
+    'こうち': '高知市', 'ふくおか': '福岡市', 'さが': '佐賀市',
+    'ながさき': '長崎市', 'くまもと': '熊本市', 'おおいた': '大分市',
+    'みやざき': '宮崎市', 'かごしま': '鹿児島市', 'なは': '那覇市'
+  };
+
+  /* 指標が決まらないときに候補ボタンとして出す代表指標 */
+  var SUGGESTED_INDICATOR_IDS = [
+    'census2020:population_density_per_km2',
+    'census2020:age_65plus_share_pct',
+    'census2020:population',
+    'housing_graph_data:vacant_rate',
+    'economy_municipal_data:income_per_capita',
+    'census2020:population_change_rate_2015_2020_pct'
+  ];
 
   var dictCache = null, dictCacheCatalog = null;
   function buildDictionary(catalog) {
@@ -89,14 +157,40 @@
         addMuni(ward[1].replace(/市$/, ''), m);
       } else {
         var stem = m.name.replace(/(市|町|村)$/, '');
-        if (stem !== m.name) addMuni(stem, m); /* 水戸 → 水戸市 */
+        /* 2文字以下の平仮名語幹（いの町→いの等）は「高いのは」等の
+           文中部分一致で誤検出するため登録しない（正式名では引ける） */
+        if (stem !== m.name &&
+            !(stem.length <= 2 && /^[ぁ-ん]+$/.test(stem))) {
+          addMuni(stem, m); /* 水戸 → 水戸市 */
+        }
       }
+    });
+    /* 主要都市の読み仮名 */
+    Object.keys(MUNI_READINGS).forEach(function (reading) {
+      var city = MUNI_READINGS[reading];
+      catalog.municipalities.forEach(function (m) {
+        if (m.name === city ||
+            (m.name.indexOf(city) === 0 && /区$/.test(m.name))) {
+          if (reading.length >= 3) addMuni(reading, m);
+          addMuni(reading + 'し', m);
+        }
+      });
+    });
+    /* 都道府県名（都道府県全体を聞かれたときの検出と、
+       都道府県名の中にある自治体名の誤検出除去に使う） */
+    var prefectures = [];
+    catalog.municipalities.forEach(function (m) {
+      if (prefectures.indexOf(m.prefecture) < 0) prefectures.push(m.prefecture);
     });
     /* 指標エイリアス: ラベル全体と括弧書きを除いた核。市区町村単位を優先する。 */
     var indAlias = {};
-    function addInd(alias, ind, strength) {
+    function addInd(alias, ind, strength, allowShort) {
       alias = compact(alias);
-      if (alias.length < 3) return;
+      /* ラベル由来は2文字以下を誤検出防止で除くが、同義語辞書の
+         「人口」「所得」「収入」は意図的に登録した語なので通す
+         （旧版はここで落ちて同義語が死んでいた） */
+      if (alias.length < 3 && !allowShort) return;
+      if (alias.length < 2) return;
       var list = indAlias[alias] = indAlias[alias] || [];
       list.push({ ind: ind, strength: strength });
     }
@@ -111,7 +205,7 @@
     });
     Object.keys(INDICATOR_SYNONYMS).forEach(function (word) {
       var ind = catalog.indicatorById[INDICATOR_SYNONYMS[word]];
-      if (ind) addInd(word, ind, 4);
+      if (ind) addInd(word, ind, 4, true);
     });
     /* 同名指標の優先順位: 既定セット相当（国勢調査等）を先に置くための順位付け。
        1次 > 2次 > 推計、市区町村単位であることは上で絞り込み済み。 */
@@ -121,8 +215,13 @@
       return r;
     }
     Object.keys(indAlias).forEach(function (alias) {
+      /* 強さだけでなく出典の格も効かせる: 「老年人口割合」は2次データの
+         完全一致ラベル（強さ3）より、1次・国勢調査2020の核一致（強さ2、
+         ラベルは「老年人口割合（65歳以上）」）を優先する。カタログ追加で
+         同名指標が増えても、既定セット相当の指標が黙って入れ替わらないため。 */
       indAlias[alias].sort(function (a, b) {
-        return b.strength - a.strength || indRank(a.ind) - indRank(b.ind);
+        var sa = a.strength - indRank(a.ind), sb = b.strength - indRank(b.ind);
+        return sb - sa || b.strength - a.strength;
       });
       /* 同じ指標の重複を除く */
       var seen = {};
@@ -131,7 +230,7 @@
         seen[e.ind.id] = 1; return true;
       });
     });
-    dictCache = { muniAlias: muniAlias, indAlias: indAlias };
+    dictCache = { muniAlias: muniAlias, indAlias: indAlias, prefectures: prefectures };
     dictCacheCatalog = catalog;
     return dictCache;
   }
@@ -172,12 +271,24 @@
     { type: 'focus', weight: 5, words: ['フォーカス', '県内', '同県', '県の中', '範囲内', '地域内'] },
     { type: 'position', weight: 3, words: ['何位', '順位', '全国分布', '分布の中', 'どの位置', '位置づけ'] },
     { type: 'position', weight: 2, words: ['全国で', '全国平均と', '全国と比べ'] },
-    { type: 'features', weight: 3, words: ['特徴', 'プロフィール', 'どんな自治体', 'どんな市', 'どんな町', '概要'] }
+    { type: 'features', weight: 3, words: ['特徴', 'プロフィール', 'どんな自治体', 'どんな市', 'どんな町', '概要'] },
+    /* 平仮名表記 */
+    { type: 'condition', weight: 3, words: ['きょうつうてん', 'じょうけんをみたす'] },
+    { type: 'correlation', weight: 3, words: ['そうかん', 'かんけいのつよい', 'かんけいがつよい'] },
+    { type: 'correlation', weight: 2, words: ['かんけいがある', 'かんけい'] },
+    { type: 'similar', weight: 3, words: ['にたじちたい', 'にているじちたい'] },
+    { type: 'similar', weight: 2, words: ['にている'] },
+    { type: 'timeseries', weight: 3, words: ['じけいれつ', 'すいい'] },
+    { type: 'timeseries', weight: 2, words: ['どうへんか', 'かわってきた', 'ふえてきた', 'へってきた'] },
+    { type: 'compare2', weight: 3, words: ['くらべて', 'くらべる', 'ひかく', 'ちがい', 'どっち', 'どちらが'] },
+    { type: 'focus', weight: 5, words: ['けんない', 'どうけん'] },
+    { type: 'position', weight: 3, words: ['なんい', 'じゅんい'] },
+    { type: 'features', weight: 3, words: ['とくちょう', 'どんなじちたい', 'どんなし', 'どんなまち'] }
   ];
 
   function dirOf(segment) {
-    if (/(小さ|低い|低く|少ない|少なく|減っ|減る|下回)/.test(segment)) return 'low';
-    if (/(大きい|大きく|高い|高く|多い|多く|増え|増える|上回)/.test(segment)) return 'high';
+    if (/(小さ|低い|低く|少ない|少なく|減っ|減る|下回|ちいさ|ひくい|すくない|へっ|へる)/.test(segment)) return 'low';
+    if (/(大きい|大きく|高い|高く|多い|多く|増え|増える|上回|おおきい|たかい|おおい|ふえ|ふえる)/.test(segment)) return 'high';
     return null;
   }
 
@@ -197,9 +308,28 @@
     var norm = compact(raw);
     var dict = buildDictionary(catalog);
     var unresolved = [];
+    var notes = [];
+
+    /* 都道府県名の出現位置。都道府県名の中にある自治体名
+       （東京都の中の「京都」、茨城県の中の「茨城」等）は誤検出として除く。
+       都道府県全体を聞かれた場合は、自治体単位では答えられない理由を出す。 */
+    var prefHits = [];
+    (dict.prefectures || []).forEach(function (pref) {
+      var p = compact(pref), at = norm.indexOf(p);
+      while (at >= 0) {
+        prefHits.push({ name: pref, start: at, end: at + p.length });
+        at = norm.indexOf(p, at + 1);
+      }
+    });
+    var prefectures = prefHits.map(function (h) { return h.name; })
+      .filter(function (v, i, a) { return a.indexOf(v) === i; });
 
     /* 自治体 */
-    var muniHits = findMatches(norm, dict.muniAlias);
+    var muniHits = findMatches(norm, dict.muniAlias).filter(function (h) {
+      return !prefHits.some(function (p) {
+        return h.start >= p.start && h.end <= p.end && h.alias !== compact(p.name);
+      });
+    });
     var municipalities = muniHits.map(function (h) {
       var cands = h.entries;
       /* 都道府県名が文中にあれば同名自治体を絞る */
@@ -259,8 +389,29 @@
     if (resolvedMunis.length >= 2) scores.compare2 += 4;
     if (resolvedMunis.length === 1 && indicators.length >= 1) scores.position += 1;
     if (resolvedMunis.length === 1 && indicators.length === 0) scores.features += 2;
-    if (resolvedMunis.length === 0 && indicators.length >= 2) scores.condition += 2;
+    /* 構造だけの加点は意図キーワード（重み2以上）より弱くする。
+       旧版は「空き家率と高齢化率の関係は？」が相関2点・条件2点の同点で
+       未確定になり、型ボタンを押しても実行されない行き止まりだった。 */
+    if (resolvedMunis.length === 0 && indicators.length >= 2) scores.condition += 1;
     if (resolvedMunis.length === 0 && indicators.length === 1) scores.correlation += 1;
+    /* ランキング型の聞き方（「一番高い自治体はどこ」等）は8型に無い。
+       相関へ黙って振らず、分布と位置の型へ寄せて自治体選択へ誘導する。 */
+    var rankingIntent = resolvedMunis.length === 0 && indicators.length >= 1 &&
+      /(一番|いちばん|最も|もっとも|最高|最低|ランキング|どこ)/.test(norm);
+    if (rankingIntent) {
+      scores.position += 3;
+      notes.push('「一番高い自治体はどこ」のようなランキングそのものに答える型はありません。' +
+        '自治体を選ぶと、その自治体の全国分布での位置（順位）を示します。');
+    }
+    if (resolvedMunis.length >= 3) {
+      notes.push('自治体が3つ以上見つかりました。2自治体比較では最初の2つだけを使います。');
+    }
+    if (/(なぜ|理由|原因|将来|予測|今後どう)/.test(norm)) {
+      notes.push('理由・原因・将来予測には答えられません。数値の位置・変化・関係の強さだけを示します（相関は因果関係を示しません）。');
+    }
+    if (/(暮らしやす|住みやす|治安|おすすめ|一番いい|いい市|良い市)/.test(norm)) {
+      notes.push('暮らしやすさ・治安・おすすめそのものの指標はありません。近い統計指標の値と位置で示します。');
+    }
 
     var ranked = Object.keys(scores).map(function (t) {
       return { type: t, label: TYPE_LABELS[t], score: scores[t] };
@@ -268,6 +419,27 @@
     var type = ranked[0].score > 0 ? ranked[0].type : null;
     /* 同点首位が複数なら曖昧として未確定にする（構造加点で差が付く場合は除く） */
     var tie = ranked.length > 1 && ranked[0].score > 0 && ranked[0].score === ranked[1].score;
+
+    /* 時系列: 選んだ指標に年次が無くても、同名の候補に年次のある指標が
+       あればそちらへ切り替える（例: 老年人口割合は2020年単年の1次指標と
+       2000〜2020年の2次指標がある）。切替は注記で明示する。 */
+    if (type === 'timeseries' && indicators.length) {
+      var cur = catalog.indicatorById[indicators[0].id];
+      var curYears = cur && cur.time ? (cur.time.years || []) : [];
+      if (curYears.length < 2) {
+        var alt = (indicators[0].alternatives || []).filter(function (a) {
+          var ai = catalog.indicatorById[a.id];
+          return ai && ai.time && (ai.time.years || []).length >= 2;
+        })[0];
+        if (alt) {
+          notes.push('「' + indicators[0].label + '」は年次のある指標ではないため、' +
+            '年次データのある同名指標「' + alt.label + '」で時系列を示します。');
+          indicators[0] = { id: alt.id, label: alt.label,
+            matchedText: indicators[0].matchedText, start: indicators[0].start,
+            alternatives: indicators[0].alternatives };
+        }
+      }
+    }
 
     /* params 組み立て */
     var params = {
@@ -293,12 +465,14 @@
 
     /* 未確定項目 */
     if (!raw.trim()) {
-      unresolved.push({ field: 'text', message: '質問文が空です', candidates: [] });
+      unresolved.push({ field: 'text',
+        message: '質問文が空です。例文ボタンを押すか、自治体名と指標名を入れてください',
+        candidates: [] });
     }
     if (!type) {
       unresolved.push({
         field: 'type',
-        message: '質問の型を判定できませんでした。下の質問の型から選んでください',
+        message: '質問の型を判定できませんでした。自治体名と指標名を含めるか、下の候補・質問の型から選んでください（例：水戸市の老年人口割合は全国で何位？）',
         candidates: ranked.slice(0, 3)
       });
     } else if (tie) {
@@ -321,17 +495,28 @@
       var needs = TYPE_NEEDS[type];
       if (needs.indexOf('code') >= 0 && !params.code &&
           !municipalities.some(function (m) { return m.ambiguous; })) {
-        unresolved.push({ field: 'code', message: '自治体名が見つかりませんでした', candidates: [] });
+        unresolved.push({ field: 'code',
+          message: prefectures.length
+            ? '「' + prefectures.join('・') + '」全体は自治体単位の質問の型では扱えません。県内の自治体名を入れるか、下の選択欄で自治体を選んでください'
+            : '自治体名が見つかりませんでした。自治体名を入れるか、下の選択欄で選んでください（例：水戸市）',
+          candidates: [] });
       }
-      if (needs.indexOf('code2') >= 0 && !params.code2) {
-        unresolved.push({ field: 'code2', message: '比べる2つ目の自治体名が見つかりませんでした', candidates: [] });
+      if (needs.indexOf('code2') >= 0 && !params.code2 &&
+          !municipalities.some(function (m) { return m.ambiguous; })) {
+        unresolved.push({ field: 'code2',
+          message: '比べる2つ目の自治体名が見つかりませんでした（例：水戸市とつくば市を比べて）。下の選択欄でも選べます',
+          candidates: [] });
       }
       if (needs.indexOf('indicator') >= 0 && !params.indicatorId) {
-        unresolved.push({ field: 'indicator', message: '指標名が見つかりませんでした', candidates: [] });
+        unresolved.push({ field: 'indicator',
+          message: '指標名が見つかりませんでした。下の候補から選ぶか、指標名を入れてください（例：人口密度、老年人口割合、空き家率、所得）',
+          candidates: [] });
       }
       if (type === 'condition') {
         if (!params.condA || !params.condB) {
-          unresolved.push({ field: 'cond', message: '条件の指標が2つ見つかりませんでした', candidates: [] });
+          unresolved.push({ field: 'cond',
+            message: '条件の指標が2つ見つかりませんでした（例：人口増減率が小さく、老年人口割合が大きい自治体の共通点）。下の選択欄でも条件を選べます',
+            candidates: [] });
         } else {
           if (!params.condA.dir) unresolved.push({
             field: 'condA', message: '条件1（' + indicators[0].label + '）が大きい／小さいのどちらか分かりません',
@@ -341,13 +526,21 @@
             candidates: [{ dir: 'low', label: '小さい' }, { dir: 'high', label: '大きい' }] });
         }
       }
+      /* 都道府県名だけがあって自治体が無い相関・条件は、全国計算に黙って
+         化けないよう未確定にする（画面で「全国で実行」を選べば実行できる） */
+      if (prefectures.length && !resolvedMunis.length &&
+          needs.indexOf('code') < 0) {
+        unresolved.push({ field: 'prefecture',
+          message: '「' + prefectures.join('・') + '」の中だけに限る計算はできません。全国を母数にして実行するか、自治体名を入れてください',
+          candidates: [] });
+      }
       if (type === 'timeseries' && params.indicatorId) {
         var ind = catalog.indicatorById[params.indicatorId];
         var years = ind && ind.time ? ind.time.years : [];
         if (!years || years.length < 2) {
           unresolved.push({
             field: 'indicator',
-            message: '「' + (ind ? ind.label : '') + '」は年次のある指標ではないため時系列にできません',
+            message: '「' + (ind ? ind.label : '') + '」は年次のある指標ではないため時系列にできません。下の候補から年次のある指標を選んでください',
             candidates: [] });
         }
       }
@@ -371,7 +564,7 @@
       confidenceLabel: confidence >= 0.75 ? '高' : confidence >= 0.5 ? '中' : '低',
       params: params, municipalities: municipalities, indicators: indicators,
       intent: { matchedKeywords: matchedKeywords, scores: scores },
-      unresolved: unresolved,
+      unresolved: unresolved, notes: notes, prefectures: prefectures,
       candidates: {
         types: ranked.slice(0, 3),
         municipalities: municipalities.reduce(function (acc, m) {
@@ -379,7 +572,21 @@
         }, []),
         indicators: indicators.reduce(function (acc, i) {
           return acc.concat(i.alternatives || []);
-        }, [])
+        }, []).filter(function (v, i, a) {
+          return a.findIndex(function (x) { return x.id === v.id; }) === i;
+        }),
+        /* 指標が決まらない・時系列に使えないときの候補ボタン用 */
+        suggestedIndicators: SUGGESTED_INDICATOR_IDS
+          .filter(function (id) {
+            var ind = catalog.indicatorById[id];
+            if (!ind || id === params.indicatorId) return false;
+            if (type === 'timeseries' &&
+                (!ind.time || (ind.time.years || []).length < 2)) return false;
+            return true;
+          })
+          .map(function (id) {
+            return { id: id, label: catalog.indicatorById[id].label };
+          })
       },
       message: ok
         ? TYPE_LABELS[type] + 'として回答します'

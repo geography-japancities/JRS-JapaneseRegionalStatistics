@@ -838,3 +838,8 @@ h1,h2,h3{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","MS PM
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     padding-right:96px;margin:0}
 }
+
+/* 2026-12-22 chartfix v1222: グラフ注記・凡例が左で切れないようにする */
+#graphChartWrap,#graphChart,#graphLegend,#graphNotes,#graphStacks{box-sizing:border-box;max-width:100%}
+#graphNotes .note,#graphLegend{overflow-wrap:anywhere;word-break:break-word}
+#graphChart svg{display:block;max-width:100%}

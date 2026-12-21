@@ -773,7 +773,7 @@
 (function(){var s=document.createElement('script');s.src='geo_usability.js?v=20261221u1';document.head.appendChild(s);})();
 
 /* 合併内訳グラフの色対応補助 (2026-12-21) */
-(function(){var s=document.createElement('script');s.src='chart_part_labels.js?v=20261221c1';document.head.appendChild(s);})();
+(function(){var s=document.createElement('script');s.src='chart_part_labels.js?v=20261222c2';document.head.appendChild(s);})();
 
 /* アクセス解析の準備 (2026-12-21、トークン未設定なら何もしない) */
 (function(){var s=document.createElement('script');s.src='geo_analytics.js?v=20261221a1';document.head.appendChild(s);})();

@@ -71,17 +71,17 @@ textarea{width:100%;min-height:64px;border:1px solid var(--border);border-radius
 <main id="geoMain">
 <div id="geoFocusBar"></div>
 <div class="wrap">
-<p><a href="index.html">← ホームへ戻る</a> <span class="version">ai-qa v1220a</span></p>
+<p><a href="index.html">← ホームへ戻る</a> <span class="version">ai-qa v1222a</span></p>
 <h1>統計から地域分析を行うAI <span class="badge">試作</span></h1>
 <p class="lead">自由文で聞くか、質問の型を選ぶと、地理データベースの統計をプログラムで計算し、根拠（指標・出典・時点・n・欠測）を添えた回答文を出します。数値は計算層だけで作り、文章で数値を追加しません。相関は因果関係を示すものではありません。欠測は0で埋めません。</p>
 <div id="quality" class="note">カタログを読み込んでいます。</div>
 
 <div class="card">
-<label for="freeQ">自由文で聞く（自治体名・指標名を含めてください）</label>
+<label for="freeQ">自由文で聞く（自治体名・指標名を含めてください。Enterで回答、Shift+Enterで改行）</label>
 <textarea id="freeQ" rows="2" placeholder="例：水戸市の老年人口割合は全国で何位？／水戸市とつくば市を比べて／水戸市に似た自治体は？"></textarea>
 <button id="freeRun" class="primary" type="button">自由文で回答する</button>
 <div id="parseResult" class="parsebox" hidden role="status"></div>
-<p class="note">振り分けはこのページ内だけで行います（外部AI APIは使っていません）。判定できない・曖昧なときは、下の質問の型・自治体・指標の選択へ誘導します。</p>
+<p class="note">振り分けはこのページ内だけで行います（外部AI APIは使っていません）。判定できない・曖昧なときは、理由と候補ボタンをここに表示します。候補を選ぶか、下の質問の型・自治体・指標の選択で続けられます。</p>
 </div>
 
 <div class="card" id="typeCard">
@@ -174,8 +174,8 @@ textarea{width:100%;min-height:64px;border:1px solid var(--border);border-radius
 <script src="compare_catalog.js?v=20261220"></script>
 <script src="geo_ai_core.js?v=20261220"></script>
 <script src="geo_ai_qa.js?v=20261220"></script>
-<script src="geo_ai_nlp.js?v=20261220"></script>
-<script src="geo_focus.js?v=20261221m2"></script>
+<script src="geo_ai_nlp.js?v=20261222a"></script>
+<script src="geo_focus.js?v=20261220p0"></script>
 <script>
 'use strict';
 var catalog=GeoAI.normalizeCatalog(window.COMPARE_CATALOG);
@@ -461,8 +461,30 @@ function renderAnswer(ans){
 }
 
 var running=false;
+function showRunError(e){
+ /* 失敗理由は下の状態表示だけでなく、自由文の振り分け結果にも出す。
+    ここに出さないと「答えてくれない」ように見える。 */
+ $('status').textContent='回答できませんでした：'+e.message+'。下の選択欄で選び直して、もう一度「回答する」を押してください。';
+ var box=$('parseResult');box.hidden=false;
+ var old=document.getElementById('parseError');
+ if(old)old.parentNode.removeChild(old);
+ var div=document.createElement('div');div.id='parseError';
+ var msg=document.createElement('div');msg.className='note';
+ msg.textContent='回答できませんでした：'+e.message+'。質問の型・自治体・指標を選び直してください。';
+ div.appendChild(msg);
+ var cand=document.createElement('div');cand.className='cand';
+ var b=document.createElement('button');b.type='button';
+ b.textContent='下の選択欄で選び直す';
+ b.addEventListener('click',function(){scrollToEl($('typeCard'))});
+ cand.appendChild(b);div.appendChild(cand);
+ box.appendChild(div);
+ scrollToEl(box);
+}
 function run(){
- if(running)return;
+ if(running){
+  $('status').textContent='計算中です。終わるまで待ってください。';
+  return;
+ }
  running=true;
  var btn=$('run');btn.disabled=true;
  $('status').textContent='計算しています。選んだ指標のデータだけを読み込みます。';
@@ -484,7 +506,7 @@ function run(){
    renderAnswer(ans);
   });
  }).catch(function(e){
-  $('status').textContent='回答できませんでした：'+e.message;
+  showRunError(e);
  }).then(function(){running=false;btn.disabled=false});
 }
 $('run').addEventListener('click',run);
@@ -501,14 +523,19 @@ function setIndSelect(qId,selId,id){
  $(qId).value='';fillInd($(qId),$(selId),id);$(selId).value=id;
 }
 function applyParse(r){
+ if(!r.type)return;
  state.type=r.type;renderType();
  setMuniSelect('codeQ','code',r.params.code);
  setMuniSelect('code2Q','code2',r.params.code2);
  setIndSelect('indQ','ind',r.params.indicatorId);
- if(r.params.indicatorIds&&r.params.indicatorIds.length){
-  state.set=r.params.indicatorIds.slice(0,12);
+ /* 自由文からの実行は決定的にする: 指標セット指定が無ければ既定セットへ戻す */
+ if(needsOf(r.type).indexOf('set')>=0){
+  state.set=(r.params.indicatorIds&&r.params.indicatorIds.length)
+   ?r.params.indicatorIds.slice(0,12):GeoAIQA.DEFAULT_SET.slice();
  }
- if(r.params.candidateIds)state.candidates=r.params.candidateIds.slice(0,20);
+ if(needsOf(r.type).indexOf('candidates')>=0){
+  state.candidates=(r.params.candidateIds||[]).slice(0,20);
+ }
  if(r.params.condA){
   setIndSelect('condAQ','condA',r.params.condA.indicatorId);
   if(r.params.condA.dir)$('condADir').value=r.params.condA.dir;
@@ -519,16 +546,113 @@ function applyParse(r){
  }
  renderSet();
 }
-function parseReady(r){
- if(!r.type)return false;
- var needs=GeoAINLP.TYPE_NEEDS[r.type]||[];
- if(needs.indexOf('code')>=0&&!r.params.code)return false;
- if(needs.indexOf('code2')>=0&&!r.params.code2)return false;
- if(needs.indexOf('indicator')>=0&&!r.params.indicatorId)return false;
- if(r.type==='condition'&&(!r.params.condA||!r.params.condB||
-    !r.params.condA.dir||!r.params.condB.dir))return false;
- return true;
+/* 候補ボタンを押した後の未確定項目を、現在の params から作り直す。
+   旧版は押した項目だけ消していたため、別の不足（比べる2つ目等）が
+   理由なしで残る行き止まりがあった。 */
+function refreshParse(r){
+ var unresolved=[];
+ var amb=r.municipalities.filter(function(m){return m.ambiguous});
+ if(!r.type){
+  unresolved.push({field:'type',message:'質問の型を選んでください',candidates:[]});
+ }
+ amb.forEach(function(m){
+  unresolved.push({field:'code',
+   message:'「'+m.matchedText+'」は複数の自治体に当たります。選んでください',
+   candidates:m.candidates});
+ });
+ if(r.type){
+  var needs=GeoAINLP.TYPE_NEEDS[r.type]||[];
+  if(needs.indexOf('code')>=0&&!r.params.code&&!amb.length){
+   unresolved.push({field:'code',
+    message:(r.prefectures&&r.prefectures.length)
+     ?'「'+r.prefectures.join('・')+'」全体は自治体単位の質問の型では扱えません。県内の自治体名を入れるか、下の選択欄で自治体を選んでください'
+     :'自治体名が見つかりませんでした。下の選択欄で選んでください（例：水戸市）',
+    candidates:[]});
+  }
+  if(needs.indexOf('code2')>=0&&!r.params.code2&&!amb.length){
+   unresolved.push({field:'code2',
+    message:'比べる2つ目の自治体名が見つかりませんでした。下の選択欄で選んでください',
+    candidates:[]});
+  }
+  if(needs.indexOf('indicator')>=0&&!r.params.indicatorId){
+   unresolved.push({field:'indicator',
+    message:'指標名が見つかりませんでした。下の候補から選ぶか、選択欄で選んでください',
+    candidates:[]});
+  }
+  if(r.type==='condition'){
+   if(!r.params.condA||!r.params.condB){
+    unresolved.push({field:'cond',
+     message:'条件の指標が2つ見つかりませんでした。下の選択欄で条件を選んでください',
+     candidates:[]});
+   }else{
+    if(!r.params.condA.dir)unresolved.push({field:'condA',
+     message:'条件1が大きい／小さいのどちらか分かりません',
+     candidates:[{dir:'low',label:'小さい'},{dir:'high',label:'大きい'}]});
+    if(!r.params.condB.dir)unresolved.push({field:'condB',
+     message:'条件2が大きい／小さいのどちらか分かりません',
+     candidates:[{dir:'low',label:'小さい'},{dir:'high',label:'大きい'}]});
+   }
+  }
+  if(r.type==='timeseries'&&r.params.indicatorId){
+   var ind=catalog.indicatorById[r.params.indicatorId];
+   if(!ind||!ind.time||(ind.time.years||[]).length<2){
+    unresolved.push({field:'indicator',
+     message:'「'+(ind?ind.label:'')+'」は年次のある指標ではないため時系列にできません。下の候補から年次のある指標を選んでください',
+     candidates:[]});
+   }
+  }
+  if(r.prefectures&&r.prefectures.length&&!r.params.code&&
+     needs.indexOf('code')<0&&!r.prefectureWaived){
+   unresolved.push({field:'prefecture',
+    message:'「'+r.prefectures.join('・')+'」の中だけに限る計算はできません。全国を母数にして実行するか、自治体名を入れてください',
+    candidates:[]});
+  }
+ }
+ r.unresolved=unresolved;
+ r.typeLabel=r.type?GeoAINLP.TYPE_LABELS[r.type]:null;
+ r.ok=!!r.type&&!unresolved.length;
+ if(r.ok)r.message=r.typeLabel+'として回答します';
+ return r;
 }
+function focusMissing(r){
+ /* 不足している入力欄へ移動してフォーカスする（理由は振り分け結果に残す） */
+ var fields=r.unresolved.map(function(u){return u.field});
+ var target=null;
+ if(fields.indexOf('code')>=0){
+  target=$('codeQ');
+  if(r.prefectures&&r.prefectures.length){
+   target.value=r.prefectures[0];
+   fillMuni(target,$('code'),$('code').value);
+  }
+ }else if(fields.indexOf('code2')>=0)target=$('code2Q');
+ else if(fields.indexOf('indicator')>=0)target=$('indQ');
+ else if(fields.indexOf('cond')>=0||fields.indexOf('condA')>=0)target=$('condAQ');
+ else if(fields.indexOf('condB')>=0)target=$('condBQ');
+ if(target){
+  scrollToEl($('typeCard'));
+  if(target.focus)target.focus();
+ }else{
+  scrollToEl($('parseResult'));
+ }
+}
+function continueParse(r){
+ /* 候補選択後の共通処理: 理由を再表示し、揃えば実行、不足なら入力欄へ誘導 */
+ refreshParse(r);
+ renderParse(r);
+ if(r.ok){applyParse(r);run()}
+ else if(!r.municipalities.some(function(m){return m.ambiguous})&&
+         !r.unresolved.some(function(u){return u.field==='indicator'||u.field==='condA'||u.field==='condB'||u.field==='prefecture'||u.field==='type'})){
+  focusMissing(r);
+ }else{
+  scrollToEl($('parseResult'));
+ }
+}
+var EXAMPLE_QUESTIONS=[
+ '水戸市の老年人口割合は全国で何位？',
+ '水戸市とつくば市を比べて',
+ '人口密度と関係の強い指標は？',
+ '水戸市に似た自治体は？'
+];
 function renderParse(r){
  var box=$('parseResult');box.hidden=false;box.innerHTML='';
  var muniText=r.municipalities.length?r.municipalities.map(function(m){
@@ -544,63 +668,171 @@ function renderParse(r){
  box.appendChild(head);
  var msg=document.createElement('div');
  msg.className='note';
- msg.textContent=r.ok?r.message:r.unresolved.map(function(u){return u.message}).join(' ');
+ msg.textContent=r.ok?r.message
+  :(r.unresolved.length?r.unresolved.map(function(u){return u.message}).join(' ')
+   :'判定できませんでした。下の候補・質問の型から選んでください。');
+ box.appendChild(msg);
+ (r.notes||[]).forEach(function(n){
+  var note=document.createElement('div');note.className='note';
+  note.textContent='注：'+n;box.appendChild(note);
+ });
+ if(r.ok)return;
+ /* 答えられない場合も、理由（上）と候補ボタン・質問型への誘導を必ず出す */
+ function addRow(label,buttons){
+  if(!buttons.length)return;
+  var lab=document.createElement('div');lab.className='note';lab.textContent=label;
+  box.appendChild(lab);
+  var cand=document.createElement('div');cand.className='cand';
+  buttons.forEach(function(pair){
+   var b=document.createElement('button');b.type='button';b.textContent=pair[0];
+   b.addEventListener('click',pair[1]);cand.appendChild(b);
+  });
+  box.appendChild(cand);
+ }
+ /* 自治体候補 */
+ addRow('自治体を選んでください',r.candidates.municipalities.map(function(m){
+  return [m.prefecture+' '+m.name,function(){
+   if(r.type==='compare2'&&r.params.code&&r.params.code!==m.code&&!r.params.code2){
+    r.params.code2=m.code;
+   }else if(!r.params.code||r.type!=='compare2'){
+    r.params.code=m.code;
+   }else if(r.params.code!==m.code){
+    r.params.code2=m.code;
+   }
+   var replaced=false;
+   r.municipalities=r.municipalities.map(function(x){
+    if(!replaced&&x.ambiguous&&x.candidates.some(function(c){return c.code===m.code})){
+     replaced=true;
+     return {code:m.code,name:m.name,prefecture:m.prefecture,
+      matchedText:m.name,ambiguous:false,candidates:[m]};
+    }
+    return x;
+   });
+   r.candidates.municipalities=r.municipalities.reduce(function(acc,x){
+    return acc.concat(x.ambiguous?x.candidates:[]);
+   },[]);
+   continueParse(r);
+  }];
+ }));
+ /* 指標候補（同名の別指標＋代表指標）。旧版は候補を計算しても表示していなかった */
+ var needIndicator=r.unresolved.some(function(u){return u.field==='indicator'});
+ if(needIndicator){
+  var seen={},indBtns=[];
+  (r.candidates.indicators||[]).concat(r.candidates.suggestedIndicators||[])
+   .forEach(function(i){
+    if(seen[i.id]||i.id===r.params.indicatorId)return;
+    seen[i.id]=1;
+    indBtns.push([i.label,function(){
+     r.params.indicatorId=i.id;
+     r.indicators=[{id:i.id,label:i.label,matchedText:i.label,alternatives:[]}];
+     continueParse(r);
+    }]);
+   });
+  addRow('指標を選んでください',indBtns.slice(0,8));
+ }
+ /* 条件の大小 */
+ var dirBtns=[];
+ r.unresolved.forEach(function(u){
+  (u.candidates||[]).forEach(function(c){
+   if(!c.dir)return;
+   dirBtns.push([(u.field==='condA'?'条件1は':'条件2は')+c.label,function(){
+    if(u.field==='condA'&&r.params.condA)r.params.condA.dir=c.dir;
+    if(u.field==='condB'&&r.params.condB)r.params.condB.dir=c.dir;
+    continueParse(r);
+   }]);
+  });
+ });
+ addRow('条件の大小を選んでください',dirBtns);
+ /* 都道府県範囲の扱い */
+ if(r.unresolved.some(function(u){return u.field==='prefecture'})){
+  addRow('母数の扱いを選んでください',[['全国を母数にして実行する',function(){
+   r.prefectureWaived=true;continueParse(r);
+  }]]);
+ }
+ /* 質問の型（未判定・同点なら8型すべて、それ以外は候補型）。
+    押したら振り分け済みの自治体・指標を引き継ぎ、揃えばそのまま実行する。
+    旧版は型を切り替えてスクロールするだけで実行されなかった。 */
+ var typeTie=r.unresolved.some(function(u){return u.field==='type'});
+ var typeList=(!r.type||typeTie)
+  ?Object.keys(GeoAINLP.TYPE_LABELS).map(function(t){
+     return {type:t,label:GeoAINLP.TYPE_LABELS[t]};
+    })
+  :r.candidates.types;
+ addRow('質問の型を選ぶ／変える',typeList.map(function(t){
+  return ['型：'+t.label,function(){
+   r.type=t.type;
+   if(t.type==='condition'&&!r.params.condA&&r.indicators.length>=2){
+    r.params.condA={indicatorId:r.indicators[0].id,dir:null};
+    r.params.condB={indicatorId:r.indicators[1].id,dir:null};
+   }
+   if(t.type==='correlation'&&!r.params.indicatorId&&r.indicators.length){
+    r.params.indicatorId=r.indicators[0].id;
+    r.params.candidateIds=r.indicators.slice(1).map(function(i){return i.id});
+   }
+   refreshParse(r);
+   applyParse(r);
+   renderParse(r);
+   if(r.ok)run();else focusMissing(r);
+  }];
+ }));
+ /* 例文（何も判定できないときの入口） */
+ if(!r.type||(!r.municipalities.length&&!r.indicators.length)){
+  addRow('例文で聞く',EXAMPLE_QUESTIONS.map(function(q){
+   return [q,function(){$('freeQ').value=q;freeRun()}];
+  }));
+ }
+ /* 選択欄への誘導（常に出す） */
+ addRow('選択欄で続ける',[['下の選択欄で選ぶ',function(){
+  if(r.type)applyParse(r);
+  else{scrollToEl($('typeCard'));return}
+  focusMissing(r);
+ }]]);
+}
+function showParseError(e){
+ var box=$('parseResult');box.hidden=false;box.innerHTML='';
+ var msg=document.createElement('div');msg.className='note';
+ msg.textContent='自由文を判定できませんでした：'+e.message+
+  '。下の質問の型・自治体・指標を選んで「回答する」を押してください。';
  box.appendChild(msg);
  var cand=document.createElement('div');cand.className='cand';
- function addBtn(label,fn){
-  var b=document.createElement('button');b.type='button';b.textContent=label;
-  b.addEventListener('click',fn);cand.appendChild(b);
- }
- if(!r.ok){
-  r.candidates.municipalities.forEach(function(m){
-   addBtn(m.prefecture+' '+m.name,function(){
-    if(r.type==='compare2'&&r.params.code&&r.params.code!==m.code)r.params.code2=m.code;
-    else r.params.code=m.code;
-    r.municipalities=[{code:m.code,name:m.name,prefecture:m.prefecture,
-     matchedText:m.name,ambiguous:false,candidates:[m]}];
-    r.unresolved=r.unresolved.filter(function(u){return u.field!=='code'&&u.field!=='code2'});
-    r.ok=parseReady(r)&&!r.unresolved.length;
-    renderParse(r);
-    if(r.ok){applyParse(r);run()}
-   });
-  });
-  r.candidates.types.forEach(function(t){
-   addBtn('型：'+t.label,function(){
-    state.type=t.type;renderType();
-    scrollToEl($('typeCard'));
-   });
-  });
-  r.unresolved.forEach(function(u){
-   (u.candidates||[]).forEach(function(c){
-    if(!c.dir)return;
-    addBtn((u.field==='condA'?'条件1は':'条件2は')+c.label,function(){
-     if(u.field==='condA'&&r.params.condA)r.params.condA.dir=c.dir;
-     if(u.field==='condB'&&r.params.condB)r.params.condB.dir=c.dir;
-     r.unresolved=r.unresolved.filter(function(x){return x.field!==u.field});
-     r.ok=parseReady(r)&&!r.unresolved.length;
-     renderParse(r);
-     if(r.ok){applyParse(r);run()}
-    });
-   });
-  });
-  if(!cand.children.length){
-   addBtn('質問の型を選ぶ',function(){
-    scrollToEl($('typeCard'));
-   });
-  }
- }
- if(cand.children.length)box.appendChild(cand);
+ EXAMPLE_QUESTIONS.forEach(function(q){
+  var b=document.createElement('button');b.type='button';b.textContent=q;
+  b.addEventListener('click',function(){$('freeQ').value=q;freeRun()});
+  cand.appendChild(b);
+ });
+ var b2=document.createElement('button');b2.type='button';
+ b2.textContent='下の選択欄で選ぶ';
+ b2.addEventListener('click',function(){scrollToEl($('typeCard'))});
+ cand.appendChild(b2);
+ box.appendChild(cand);
+ scrollToEl(box);
 }
 function freeRun(){
- var r=GeoAINLP.parse(catalog,$('freeQ').value);
- lastParse=r;
- renderParse(r);
- if(r.ok){applyParse(r);run()}
- else scrollToEl($('typeCard'));
+ try{
+  if(!window.GeoAINLP)throw new Error('振り分けプログラムを読み込めませんでした');
+  var r=GeoAINLP.parse(catalog,$('freeQ').value);
+  lastParse=r;
+  renderParse(r);
+  if(r.ok){applyParse(r);run()}
+  else{
+   /* 前の回答を残すと新しい質問への回答に見えるため隠し、
+      理由と候補ボタンのある振り分け結果へスクロールする
+      （旧版は下の型選択へ飛んで理由が見えなかった） */
+   $('answerCard').hidden=true;
+   $('status').textContent='';
+   scrollToEl($('parseResult'));
+  }
+ }catch(e){
+  $('answerCard').hidden=true;
+  showParseError(e);
+ }
 }
 $('freeRun').addEventListener('click',freeRun);
 $('freeQ').addEventListener('keydown',function(e){
- if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))freeRun();
+ /* Enterで回答（日本語入力の変換確定Enterでは送らない）。Shift+Enterは改行 */
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){
+  e.preventDefault();freeRun();
+ }
 });
 renderType();
 if(params.get('q')){$('freeQ').value=params.get('q');freeRun()}
