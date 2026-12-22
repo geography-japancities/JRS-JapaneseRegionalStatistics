@@ -25,7 +25,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261222c2">
+<link rel="stylesheet" href="css/common.css?v=20261222m1">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7}
@@ -173,12 +173,12 @@ html,body{height:100dvh;overflow:hidden}
 <main id="geoMain">
 <h1 class="geoVisuallyHidden">人口・世帯｜地理データベース</h1>
 <nav id="tabs" aria-label="大タブ"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html">環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html" class="active">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a><a href="index.html">ホーム</a><a href="compare.html">比較</a><a href="ai.html">AI</a></nav>
-<nav id="subtabs" aria-label="小タブ"><span data-subgroup="census"><a href="#census-pop" data-view="census-pop" class="active">人口・世帯</a><a href="#census-age" data-view="census-age">年齢構成</a><a href="#census-household" data-view="census-household">世帯構成</a><a href="#census-foreigner" data-view="census-foreigner">外国人</a><a href="#census-work" data-view="census-work">就業・産業</a><a href="#census-commute" data-view="census-commute">通勤・通学</a><a href="#census-migration" data-view="census-migration">社会増減（人口移動報告）</a><a href="#census-vital" data-view="census-vital">自然増減（人口動態統計）</a><a href="#census-projection" data-view="census-projection">将来推計（社人研2023年推計）</a><a href="#census-limited" data-view="census-limited">限定分類（対象地域限定）</a><a href="#census-juki" data-view="census-juki">住民基本台帳人口</a><a href="#census-tfr" data-view="census-tfr">合計特殊出生率</a><a href="#census-zairyu" data-view="census-zairyu">在留外国人</a><a href="#census-pre1980" data-view="census-pre1980">1980年以前（確定分）</a></span></nav>
+<nav id="subtabs" aria-label="小タブ"><span data-subgroup="census"><a href="#census-pop" data-view="census-pop" class="active">人口・世帯</a><a href="#census-age" data-view="census-age">年齢構成</a><a href="#census-household" data-view="census-household">世帯構成</a><a href="#census-foreigner" data-view="census-foreigner">外国人</a><a href="#census-work" data-view="census-work">就業・産業</a><a href="#census-commute" data-view="census-commute">通勤・通学</a><a href="#census-migration" data-view="census-migration">社会増減（人口移動報告）</a><a href="#census-vital" data-view="census-vital">自然増減（人口動態統計）</a><a href="#census-projection" data-view="census-projection">将来推計（社人研2023年推計）</a><a href="#census-limited" data-view="census-limited">限定分類（対象地域限定）</a><a href="#census-juki" data-view="census-juki">住民基本台帳人口</a><a href="#census-tfr" data-view="census-tfr">合計特殊出生率</a><a href="#census-zairyu" data-view="census-zairyu">在留外国人</a></span></nav>
 <div id="bar"><span><span>年次 <select id="yearSel"><option value="2020">2020年</option><option value="2015">2015年</option><option value="2010">2010年</option><option value="2005">2005年</option><option value="2000">2000年</option><option value="1995">1995年</option><option value="1990">1990年</option><option value="1985">1985年</option><option value="1980">1980年</option></select></span></span><span id="limCtl" style="display:none"><span>調査 <select id="limGroup"></select></span><span>表 <select id="limTable"></select></span></span><span><span>指標 <select id="metric"></select></span></span><span><span>表示単位 <select id="unitSel"><option value="muni">市区町村</option><option value="pref">都道府県</option></select></span></span><span><span>2020年の値 <select id="valSel"><option value="orig">原数値</option><option value="hokan">不詳補完値</option></select></span></span><span>表示 <button class="viewBtn active" data-view="map" type="button">地図</button><button class="viewBtn" data-view="graph" type="button">グラフ</button><button class="viewBtn" data-view="table" type="button">表</button></span><button id="docsBtn" type="button">データについて</button><span id="msg">読み込み中…</span></div><div id="legend"></div>
 <div id="docsOverlay"></div>
 <aside id="docsDrawer" aria-label="データについて"><button id="docsClose" type="button" aria-label="閉じる">×</button><h2>データについて</h2><div class="ksj-source-block" style="border:1px solid #888;border-radius:6px;padding:8px 12px;margin:8px 0"><strong>国土数値情報の出典</strong><br>出典：国土交通省国土数値情報ダウンロードサイト（<a href="https://nlftp.mlit.go.jp/ksj/index.html" target="_blank" rel="noopener">国土数値情報ダウンロードサイト</a>）<br>本ページの集計・地図は「国土数値情報（各データ）」（国土交通省）（各データの個別ページURL）を加工して作成しています。使用データセット・使用版・使用許諾条件（非商用データを含む）の一覧は<a href="sources.html">出典一覧（国土数値情報）</a>にまとめています。非商用データは非商用目的のみの利用です。</div><p class="note">出典・定義・注意点をまとめています。</p>
 <h3>出典</h3><dl><dt>2020年国勢調査</dt><dd>総務省統計局「都道府県・市区町村別の主な結果」（e-Stat statInfId=000032143614、2020年調査・2022-07-22公開）の第1面・第2面。2015年の公表値の照合には「都道府県・市区町村別主要統計表（平成27年）」（statInfId=000031594311）を用いた。調査時点は2020年10月1日。自治体は2020年境界の1,896市区町村。</dd>
-<dt>過去年次 1980〜2010年（年次切替、2026-12-22修正）</dt><dd>人口・世帯／年齢構成タブでは年次を1980・1985・1990・1995・2000・2005・2010・2015・2020年の9時点から選べます。1980〜1995年は国勢調査時系列データ第6表（e-Stat、2022-03-31公開）、2000〜2010年は既存グラフ系列の値を、いずれも2020年自治体単位に組み替えて表示します（合併は旧自治体の公表値の合計、旧自治体が複数の現自治体に分割された自治体は欠測で按分・推計なし）。表示指標は系列にあるもの（人口・人口密度・性比・世帯数、年齢3区分と構成比・年齢指数等）に限ります。グラフ（棒）では合併前の年の内訳を旧自治体ごとに積み上げ表示し、1980〜1995年分も内訳が出ます（内訳の合計は組替値と一致）。世帯・外国人・就業・通勤タブの地図年次は従来どおり2020／2015年のみで、過去年次はグラフ・表で見られます。</dd><dt>2015年国勢調査（年次切替）</dt><dd>2020年ファイルに収録された「2015年（平成27年）の人口（組替）」および「2015年（平成27年）の世帯数（組替）」、すなわち2015年調査（調査時点2015年10月1日）の結果を2020年境界に組み替えた値のみを用いる。2015年ファイルの公表値（2015年境界）は表示に使用していない。</dd><p class="note">2026-12-21追加: 世帯・外国人・就業の1980〜1995年は各年国勢調査基本集計（市区町村別）を2020年自治体単位へ組み替えた値（グラフ・表）。世帯は1980年が普通世帯、1985年以降が一般世帯のため1980-1985間は破線。高齢単独・高齢夫婦世帯は1995年以前分なし。日本人人口は総人口−外国人人口（2次）。産業3部門は各年次の産業分類によるため分類改定を跨ぐ区間（1980-1985・1990-1995）は破線。旧自治体が分割された自治体は値を出していない（按分なし）。通勤1980・1985年は市区町村表が公表されていないため未収録。</p></dl>
+<dt>過去年次 1980〜2010年（年次切替、2026-12-22修正）</dt><dd>人口・世帯／年齢構成タブでは年次を1980・1985・1990・1995・2000・2005・2010・2015・2020年の9時点から選べます。1980〜1995年は国勢調査時系列データ第6表（e-Stat、2022-03-31公開）、2000〜2010年は既存グラフ系列の値を、いずれも2020年自治体単位に組み替えて表示します（合併は旧自治体の公表値の合計、旧自治体が複数の現自治体に分割された自治体は欠測で按分・推計なし）。表示指標は系列にあるもの（人口・人口密度・性比・世帯数、年齢3区分と構成比・年齢指数等）に限ります。グラフ（棒）では合併前の年の内訳を旧自治体ごとに積み上げ表示し、1980〜1995年分も内訳が出ます（内訳の合計は組替値と一致）。世帯構成・外国人・就業・産業タブの地図年次も1980〜2020年の9時点、通勤・通学タブは1990〜2020年の7時点（1980・1985年は市区町村表なし）で、グラフ系列にある指標を2020年自治体単位組替値で表示します（外国人は2000・2005年の市区町村値が系列にないため灰色）。</dd><dt>1980年以前（確定分、2026-12-22に人口・世帯タブへ移植）</dt><dd>旧「1980年以前（確定分）」小タブの中身は人口・世帯タブの年次（1920・1925・1930・1935・1940・1947・1950・1955・1960・1965・1970・1975年）へ移植し、専用小タブは削除しました。収録は市区町村合計＝県計（差0）を確認できた223県年度・20,930行のみ（1970・1975年は全47都道府県、それ以前は確認できた県のみ。当時境界141県年度・組替82県年度で、境域基準は県・年度ごとに右パネルと凡例下の注記に明記）。指標は総人口のみです。地図（市区町村表示）で色が付くのは、現行自治体と同定できた行だけです（1970・1975年は同定コード一致、それ以前は県内同名一意の名称一致。政令市・東京都区部単位の行は構成区を同値で塗り、その旨を右パネルに明記）。同定できない旧自治体・未収録県は灰色（データなし。0ではありません）で、値は推測・按分で埋めていません。当時境界の値は当時自治体の人口で、現在の区域の人口ではありません。組替の値は各県公式掲載の組替値で、組替先の境域は県により異なります。当時境界と組替は系列が異なるため混ぜて比較しないでください。全行の表は、1980年以前の年次で自治体（または都道府県）をクリックすると右パネルにその県の全自治体表（原典表記・人口降順、出典リンク付き）が出ます。グラフ・表表示では人口系列の先頭に1980年以前の同定値を破線区間でつないでいます（同定できない年は欠測）。誤差のある県・年度（大分1920・1955、茨城1920〜1965、埼玉1947、東京1965〜1975島部行なし等）は収録していません。群馬の誤差年は郡計・男女内訳等で訂正箇所を特定できたため訂正済みで収録しています。1970年沖縄県は琉球政府実施調査の値です。</dd><dt>2015年国勢調査（年次切替）</dt><dd>2020年ファイルに収録された「2015年（平成27年）の人口（組替）」および「2015年（平成27年）の世帯数（組替）」、すなわち2015年調査（調査時点2015年10月1日）の結果を2020年境界に組み替えた値のみを用いる。2015年ファイルの公表値（2015年境界）は表示に使用していない。</dd><p class="note">2026-12-21追加: 世帯・外国人・就業の1980〜1995年は各年国勢調査基本集計（市区町村別）を2020年自治体単位へ組み替えた値（グラフ・表）。世帯は1980年が普通世帯、1985年以降が一般世帯のため1980-1985間は破線。高齢単独・高齢夫婦世帯は1995年以前分なし。日本人人口は総人口−外国人人口（2次）。産業3部門は各年次の産業分類によるため分類改定を跨ぐ区間（1980-1985・1990-1995）は破線。旧自治体が分割された自治体は値を出していない（按分なし）。通勤1980・1985年は市区町村表が公表されていないため未収録。</p></dl>
 <h3>定義</h3><dl>
 <dt>人口増減率</dt><dd>原典の値。分母は2015年人口を2020年境界に組み替えた「組替値」。</dd>
 <dt>人口密度</dt><dd>総人口 ÷ 自治体マスター（municipalities_2020）の面積で自前計算した値。原典ファイル自身の人口密度（参考面積ベース）とは分母が異なるため、原典値とは一致しない場合がある。</dd>
@@ -405,7 +405,7 @@ let curYear='2020';
 let valueMode='orig';
 const AVAIL_2015=new Set(['population','population_density_per_km2','households_total']);
 const CENSUS_TABS=new Set(['census-pop','census-age','census-household','census-foreigner','census-work','census-commute']);
-const TAB_YEARS={'census-pop':['2020','2015','2010','2005','2000','1995','1990','1985','1980'],'census-age':['2020','2015','2010','2005','2000','1995','1990','1985','1980'],'census-juki':['2026','2025','2024','2023','2022'],'census-tfr':['2022'],'census-zairyu':['2025'],'census-projection':['2050','2045','2040','2035','2030','2025','2020'],'census-migration':['2025','2024','2023','2022','2021','2020'],'census-vital':['2025','2024','2023','2022','2021','2020','2019','2018','2017','2016','2015','2014','2013','2012','2011','2010','2009','2008','2007','2006','2005','2004','2003','2002','2001','2000','1999','1998','1997','1996','1995']};
+const TAB_YEARS={'census-pop':['2020','2015','2010','2005','2000','1995','1990','1985','1980','1975','1970','1965','1960','1955','1950','1947','1940','1935','1930','1925','1920'],'census-age':['2020','2015','2010','2005','2000','1995','1990','1985','1980'],'census-household':['2020','2015','2010','2005','2000','1995','1990','1985','1980'],'census-foreigner':['2020','2015','2010','2005','2000','1995','1990','1985','1980'],'census-work':['2020','2015','2010','2005','2000','1995','1990','1985','1980'],'census-commute':['2020','2015','2010','2005','2000','1995','1990'],'census-juki':['2026','2025','2024','2023','2022'],'census-tfr':['2022'],'census-zairyu':['2025'],'census-projection':['2050','2045','2040','2035','2030','2025','2020'],'census-migration':['2025','2024','2023','2022','2021','2020'],'census-vital':['2025','2024','2023','2022','2021','2020','2019','2018','2017','2016','2015','2014','2013','2012','2011','2010','2009','2008','2007','2006','2005','2004','2003','2002','2001','2000','1999','1998','1997','1996','1995']};
 let muniLayer=null;
 const dataPromises={};
 const RAMP=['#0b2a4a','#14508c','#1f7fc1','#3fa7d6','#8fd0ee','#eaf6ff']; /* 1色濃淡（2026-12-16 tabfix2）明るいほど大きい */
@@ -467,24 +467,111 @@ function ensureStats(){const base=window.CENSUS?Promise.resolve():(dataPromises.
    census_graph_population/age(+_hist) の2020年自治体単位組替値を使う。
    分割自治体は欠測（按分なし）。世帯数等、系列に無い指標は表示しない。 */
 const HIST_MAP_YEARS=new Set(['1980','1985','1990','1995','2000','2005','2010']);
+const PRE1980_YEARS=new Set(['1975','1970','1965','1960','1955','1950','1947','1940','1935','1930','1925','1920']);
+const HIST_FILE={'census-pop':['population','CENSUS_GRAPH_POPULATION'],'census-age':['age','CENSUS_GRAPH_AGE'],'census-household':['household','CENSUS_GRAPH_HOUSEHOLD'],'census-foreigner':['foreign','CENSUS_GRAPH_FOREIGN'],'census-work':['work','CENSUS_GRAPH_WORK'],'census-commute':['commute','CENSUS_GRAPH_COMMUTE']};
 const HIST_MAP_KEYS={'census-pop':{population:'population',population_density_per_km2:'population_density',sex_ratio_male_per_100_female:'sex_ratio',households_total:'households_total',households_general:'households_general'},
-'census-age':{age_under15:'age_under15',age_15_64:'age_15_64',age_65plus:'age_65plus',age_under15_male:'age_under15_male',age_15_64_male:'age_15_64_male',age_65plus_male:'age_65plus_male',age_under15_female:'age_under15_female',age_15_64_female:'age_15_64_female',age_65plus_female:'age_65plus_female',age_under15_share_pct:'age_under15_share',age_15_64_share_pct:'age_15_64_share',age_65plus_share_pct:'age_65plus_share'}};
-function isHistMapYear(){return HIST_MAP_YEARS.has(curYear)&&(curTab==='census-pop'||curTab==='census-age');}
+'census-age':{age_under15:'age_under15',age_15_64:'age_15_64',age_65plus:'age_65plus',age_under15_male:'age_under15_male',age_15_64_male:'age_15_64_male',age_65plus_male:'age_65plus_male',age_under15_female:'age_under15_female',age_15_64_female:'age_15_64_female',age_65plus_female:'age_65plus_female',age_under15_share_pct:'age_under15_share',age_15_64_share_pct:'age_15_64_share',age_65plus_share_pct:'age_65plus_share'},
+'census-household':{nuclear_family_share_pct:'nuclear_family_share',single_person_share_pct:'single_person_share',elderly_single_share_pct:'elderly_single_share',three_generation_share_pct:'three_generation_share',nuclear_family_households:'nuclear_family',couple_only_households:'couple_only',couple_and_children_households:'couple_and_children',father_and_children_households:'father_and_children',mother_and_children_households:'mother_and_children',single_person_households:'single_person',elderly_single_households:'elderly_single',elderly_couple_households:'elderly_couple',three_generation_households:'three_generation',couple_only_share_pct:'couple_only_share',elderly_couple_share_pct:'elderly_couple_share',couple_and_children_share_pct:'couple_and_children_share',elderly_single_in_single_share_pct:'elderly_single_in_single_share_pct',mother_in_single_parent_share_pct:'mother_in_single_parent_share_pct'},
+'census-foreigner':{foreigner_population:'foreigner_population',foreigner_share_pct:'foreigner_share',japanese_population:'japanese_population'},
+'census-work':{labour_force_rate_pct:'labour_force_rate',labour_force:'labour_force',employed_total:'employed_total',industry_primary_share_pct:'industry_primary_share',industry_secondary_share_pct:'industry_secondary_share',industry_tertiary_share_pct:'industry_tertiary_share',industry_primary:'industry_primary',industry_secondary:'industry_secondary',industry_tertiary:'industry_tertiary',employed_per_labour_force_pct:'employed_per_labour_force_pct'},
+'census-commute':{daytime_population:'daytime_population',day_night_population_ratio:'day_night_ratio',inflow_population:'inflow_population',outflow_population:'outflow_population',commuters_out_of_home_workers_15plus:'commuters_out',students_15plus:'students_out',net_inflow:'net_inflow',daytime_density_per_km2:'daytime_density_per_km2'}};
+function isPre1980Year(){return curTab==='census-pop'&&PRE1980_YEARS.has(curYear);}
+function isHistMapYear(){
+  if(curTab==='census-pop'||curTab==='census-age')return HIST_MAP_YEARS.has(curYear);
+  if(HIST_FILE[curTab])return curYear!=='2020'&&TAB_YEARS[curTab]&&TAB_YEARS[curTab].includes(curYear);
+  return false;
+}
 function ensureHistMap(){
-  const f=curTab==='census-pop'?'population':'age',v=curTab==='census-pop'?'CENSUS_GRAPH_POPULATION':'CENSUS_GRAPH_AGE';
+  const fv=HIST_FILE[curTab],f=fv[0],v=fv[1];
   if(window[v]&&window[v]._histApplied)return Promise.resolve();
   if(!dataPromises['histmap_'+f])dataPromises['histmap_'+f]=(window[v]?Promise.resolve():loadScript('census_graph_'+f+'.js'))
     .then(()=>window[v]._histApplied?null:loadScript('census_graph_'+f+'_hist.js'));
   return dataPromises['histmap_'+f];
 }
 function histMapData(){
-  const v=curTab==='census-pop'?'CENSUS_GRAPH_POPULATION':'CENSUS_GRAPH_AGE';
+  const v=HIST_FILE[curTab][1];
   const d=window[v];if(!d)return undefined;
+  if(typeof injectGraphDerived==='function')injectGraphDerived(d,curTab);
   const yi=d.years.indexOf(Number(curYear));if(yi<0)return {};
   const src=unitMode==='pref'?d.pref:d.muni,keys=HIST_MAP_KEYS[curTab],out={};
   for(const c in src){const e=src[c],row={};for(const mk in keys)row[mk]=e.s[keys[mk]]?e.s[keys[mk]][yi]:null;out[c]=row;}
   injectAgeIndices(out);
   return out;
+}
+/* ===== 1980年以前確定分（人口・世帯タブへ移植 2026-12-22） =====
+   旧専用小タブの中身（223県年度・20,930行、市区町村合計=県計・差0のみ）を
+   人口・世帯タブの年次・地図・右パネル表・グラフ系列へ移植。専用タブは削除。
+   地図で色が付くのは現行自治体と同定できた行のみ（コード一致／県内同名一意）。
+   同定できない旧自治体・未収録県は灰色（0埋め・按分なし）。 */
+function ensurePre1980(){
+  if(window.CENSUS_PRE1980)return Promise.resolve();
+  if(!dataPromises.pre1980)dataPromises.pre1980=loadScript('census_pre1980_data.js?v=20261222');
+  return dataPromises.pre1980;
+}
+function pre1980Group(prefCode,year){
+  const data=window.CENSUS_PRE1980||[];
+  return data.find(d=>d.pref_code===Number(prefCode)&&String(d.year)===String(year))||null;
+}
+let _pre1980Index=null;
+function pre1980Index(){
+  if(_pre1980Index)return _pre1980Index;
+  const norm=s=>String(s).replace(/ヶ/g,'ケ').replace(/ヵ/g,'カ').replace(/\s/g,'');
+  const byName={},byCity={},codes=new Set();
+  for(const f of GJ.features){
+    codes.add(f.properties.code);
+    const k=f.properties.code.slice(0,2)+'|'+norm(f.properties.name);
+    (byName[k]=byName[k]||[]).push(f.properties.code);
+    if(f.properties.city_code)(byCity[f.properties.city_code]=byCity[f.properties.city_code]||[]).push(f.properties.code);
+  }
+  // 政令市・東京都区部の名称（例:さいたま市）→構成区
+  const cityName={};
+  for(const f of GJ.features){
+    if(!f.properties.city_code)continue;
+    const m=f.properties.name.match(/^(.+?[市区部])(.+区)$/);
+    if(m){const k=f.properties.code.slice(0,2)+'|'+norm(m[1]);cityName[k]=f.properties.city_code;}
+  }
+  _pre1980Index={norm:norm,byName:byName,byCity:byCity,codes:codes,cityName:cityName};
+  return _pre1980Index;
+}
+/* 1県年度分を現行自治体コードへ同定。重複割当（同名町村等）は曖昧として除外 */
+function pre1980Identified(d){
+  const ix=pre1980Index(),pc=String(d.pref_code).padStart(2,'0');
+  const cand={};
+  for(const r of d.rows){
+    let targets=null,via=null;
+    if(r[2]&&ix.codes.has(r[2])){targets=[r[2]];}
+    else if(r[2]&&ix.byCity[r[2]]){targets=ix.byCity[r[2]];via=r[0]+'の値（構成区を同値表示）';}
+    else{
+      const m=ix.byName[pc+'|'+ix.norm(r[0])];
+      if(m&&m.length===1)targets=m;
+      else if(ix.cityName[pc+'|'+ix.norm(r[0])]){targets=ix.byCity[ix.cityName[pc+'|'+ix.norm(r[0])]];via=r[0]+'の値（構成区を同値表示）';}
+    }
+    if(!targets)continue;
+    for(const t of targets)(cand[t]=cand[t]||[]).push({name:r[0],pop:r[1],via:via});
+  }
+  const out={};
+  for(const t in cand){if(cand[t].length===1)out[t]=cand[t][0];}
+  return out;
+}
+function pre1980MapData(){
+  const data=window.CENSUS_PRE1980;if(!data)return undefined;
+  const out={};
+  if(unitMode==='pref'){
+    for(const d of data){if(String(d.year)!==curYear)continue;
+      out[String(d.pref_code).padStart(2,'0')]={population:d.total,_preKind:d.kind,_preBoundary:d.boundary,_preSource:d.source_url,_prePref:d.pref,_preRows:d.rows.length};}
+    return out;
+  }
+  for(const d of data){if(String(d.year)!==curYear)continue;
+    const idf=pre1980Identified(d);
+    for(const code in idf)out[code]={population:idf[code].pop,_preName:idf[code].name,_preVia:idf[code].via,_preKind:d.kind,_preBoundary:d.boundary,_preSource:d.source_url,_prePref:d.pref,_preTotal:d.total,_preRows:d.rows.length};
+  }
+  return out;
+}
+function pre1980Coverage(){
+  const data=window.CENSUS_PRE1980||[];
+  const groups=data.filter(d=>String(d.year)===curYear);
+  const rows=groups.reduce((a,d)=>a+d.rows.length,0);
+  return {prefs:groups.length,rows:rows,kinds:[...new Set(groups.map(d=>d.kind))]};
 }
 function ensureYear(){if(curYear!=='2015'||window.CENSUS_2015)return Promise.resolve();if(!dataPromises.y2015)dataPromises.y2015=loadScript('census_data_2015.js');return dataPromises.y2015;}
 function ensureOrig(){if(curYear!=='2020'||window.CENSUS_ORIG)return Promise.resolve();if(!dataPromises.orig)dataPromises.orig=loadScript('census_data_orig.js');return dataPromises.orig;}
@@ -510,10 +597,10 @@ function applyCensusInject(){if(__cinjDone||!window.CENSUS_INJECT)return;__cinjD
   put(window.CENSUS,I.commute);put(window.CENSUS_PREF,I.commute_pref);
   const putMig=(all,src)=>{if(!all||!src)return;for(const c in src){for(const y in src[c]){if(all[y]&&all[y][c])Object.assign(all[y][c],src[c][y]);}}};
   putMig(window.MIG,I.migration_age);putMig(window.MIG_PREF,I.migration_age_pref);}
-function curData(){if(NEW_TABS.has(curTab)){const d=window.CENSUS_NEW?window.CENSUS_NEW[curTab]:null;if(!d)return undefined;const yi=d.years.indexOf(Number(curYear));if(yi<0)return {};const src=unitMode==='pref'?d.pref:d.muni;const out={};for(const c in src){const e=src[c],row={};for(const k in d.metrics)row[k]=e.s[k]?e.s[k][yi]:null;out[c]=row;}return out;}if(curTab==='census-projection')return (unitMode==='pref'?window.PROJ_PREF:window.PROJ)?(unitMode==='pref'?window.PROJ_PREF[curYear]:window.PROJ[curYear]):undefined;if(curTab==='census-migration')return (unitMode==='pref'?window.MIG_PREF:window.MIG)?(unitMode==='pref'?window.MIG_PREF[curYear]:window.MIG[curYear]):undefined;if(curTab==='census-vital')return window.VIT_YEAR?(unitMode==='pref'?window.VIT_YEAR.pref:window.VIT_YEAR.muni):undefined;if(isHistMapYear())return histMapData();return curYear==='2015'?(unitMode==='pref'?window.CENSUS_PREF_2015:window.CENSUS_2015):(unitMode==='pref'?window.CENSUS_PREF:window.CENSUS);}
+function curData(){if(NEW_TABS.has(curTab)){const d=window.CENSUS_NEW?window.CENSUS_NEW[curTab]:null;if(!d)return undefined;const yi=d.years.indexOf(Number(curYear));if(yi<0)return {};const src=unitMode==='pref'?d.pref:d.muni;const out={};for(const c in src){const e=src[c],row={};for(const k in d.metrics)row[k]=e.s[k]?e.s[k][yi]:null;out[c]=row;}return out;}if(curTab==='census-projection')return (unitMode==='pref'?window.PROJ_PREF:window.PROJ)?(unitMode==='pref'?window.PROJ_PREF[curYear]:window.PROJ[curYear]):undefined;if(curTab==='census-migration')return (unitMode==='pref'?window.MIG_PREF:window.MIG)?(unitMode==='pref'?window.MIG_PREF[curYear]:window.MIG[curYear]):undefined;if(curTab==='census-vital')return window.VIT_YEAR?(unitMode==='pref'?window.VIT_YEAR.pref:window.VIT_YEAR.muni):undefined;if(isPre1980Year())return pre1980MapData();if(isHistMapYear())return histMapData();return curYear==='2015'?(unitMode==='pref'?window.CENSUS_PREF_2015:window.CENSUS_2015):(unitMode==='pref'?window.CENSUS_PREF:window.CENSUS);}
 function rowOf(code){const d=curData();const r=d?d[code]:undefined;if(!r||!CENSUS_TABS.has(curTab)||curYear!=='2020'||valueMode!=='orig')return r;const o=(unitMode==='pref'?window.CENSUS_ORIG_PREF:window.CENSUS_ORIG);const orow=o?o[code]:undefined;if(!orow)return r;return Object.assign({},r,orow);}
 function curFeatures(){return unitMode==='pref'?window.PREF_GJ.features:GJ.features;}
-function visibleMetrics(){let ms=TABS[curTab].metrics.slice();if(curTab==='census-limited')return ms;if(CENSUS_TABS.has(curTab)&&curYear==='2015')ms=ms.filter(m=>AVAIL_2015.has(m.key));if(isHistMapYear())ms=ms.filter(m=>HIST_MAP_KEYS[curTab][m.key]||['youth_dep_index','elderly_dep_index','dependency_index','aging_index'].includes(m.key));if(unitMode==='pref'){const d=curData();if(d){const rows=Object.values(d);ms=ms.filter(m=>rows.some(r=>r[m.key]!==null&&r[m.key]!==undefined));}}return ms;}
+function visibleMetrics(){let ms=TABS[curTab].metrics.slice();if(curTab==='census-limited')return ms;if(CENSUS_TABS.has(curTab)&&curYear==='2015'&&!isHistMapYear())ms=ms.filter(m=>AVAIL_2015.has(m.key));if(isPre1980Year())ms=ms.filter(m=>m.key==='population');else if(isHistMapYear())ms=ms.filter(m=>HIST_MAP_KEYS[curTab][m.key]||['youth_dep_index','elderly_dep_index','dependency_index','aging_index'].includes(m.key));if(unitMode==='pref'){const d=curData();if(d){const rows=Object.values(d);ms=ms.filter(m=>rows.some(r=>r[m.key]!==null&&r[m.key]!==undefined));}}return ms;}
 function buildMetricSelect(){const ms=visibleMetrics();if(curMetric>=ms.length)curMetric=0;$('metric').innerHTML=ms.map((m,i)=>'<option value="'+i+'">'+escS(m.label)+(curTab==='census-limited'?'［'+m.tag+'次］':'')+'</option>').join('');$('metric').value=curMetric;}
 
 /* ===== 限定分類(対象地域限定・分類詳細) A群 2026-12-12 =====
@@ -590,7 +677,7 @@ function limGraphData(){
 }
 async function draw(){
   const seq=++drawSeq;
-  try{if(NEW_TABS.has(curTab))await ensureCensusNew();else if(curTab==='census-limited')await ensureLimited();else if(curTab==='census-projection')await ensureProj();else if(curTab==='census-migration'){await ensureMig();await ensureCensusInject();}else if(curTab==='census-vital')await ensureVitalYear();else{await ensureStats();if(curTab==='census-household'||curTab==='census-commute')await ensureCensusInject();await ensureYear();if(isHistMapYear())await ensureHistMap();await ensureOrig();if(curTab==='census-age'&&curYear==='2020')await ensureAgeDerived();}if(unitMode==='pref')await ensurePref();}catch(e){if(seq===drawSeq)$('msg').textContent=e.message;return;}
+  try{if(NEW_TABS.has(curTab))await ensureCensusNew();else if(curTab==='census-limited')await ensureLimited();else if(curTab==='census-projection')await ensureProj();else if(curTab==='census-migration'){await ensureMig();await ensureCensusInject();}else if(curTab==='census-vital')await ensureVitalYear();else{await ensureStats();if(curTab==='census-household'||curTab==='census-commute')await ensureCensusInject();await ensureYear();if(isHistMapYear())await ensureHistMap();if(isPre1980Year())await ensurePre1980();await ensureOrig();if(curTab==='census-age'&&curYear==='2020')await ensureAgeDerived();}if(unitMode==='pref')await ensurePref();}catch(e){if(seq===drawSeq)$('msg').textContent=e.message;return;}
   if(seq!==drawSeq)return;
   buildMetricSelect();
   const ms=visibleMetrics();const m=ms[curMetric];
@@ -615,9 +702,9 @@ async function draw(){
   }).addTo(map);
   let lg='';
   if(hasNeg){lg='<span>'+(window.GeoPrefScale?GeoPrefScale.legendNote(cls,v=>fmt(v,m.dec),m.unit):'発散スケール：負（青）〜 0 〜 正（赤）')+'</span>';}else{lg=window.GB.legend(RAMP,gbSc,m,fmt);}
-  $('legend').innerHTML=lg+(window.GeoFocus&&GeoFocus.isActive()?'<span>'+escS(GeoFocus.motherLabel(arr.length,'件'))+'／色スケール：'+(GeoFocus.getState().scale==='national'?'全国':'範囲内')+'</span>':'')+'<span style="margin-left:8px">'+m.label+'（'+m.unit+'）／灰色はデータなし</span>'+(curTab==='census-limited'&&limCurTableMeta()?'<span style="flex:1 1 100%">対象範囲：'+escS(limCurTableMeta().scope)+'。灰色は対象外（0埋めなし）。［'+m.tag+'次データ］</span>':'');
+  $('legend').innerHTML=lg+(window.GeoFocus&&GeoFocus.isActive()?'<span>'+escS(GeoFocus.motherLabel(arr.length,'件'))+'／色スケール：'+(GeoFocus.getState().scale==='national'?'全国':'範囲内')+'</span>':'')+'<span style="margin-left:8px">'+m.label+'（'+m.unit+'）／灰色はデータなし</span>'+(isPre1980Year()?(()=>{const c=pre1980Coverage();return '<span style="flex:1 1 100%">'+curYear+'年・1980年以前確定分（'+c.kinds.join('・')+'、収録'+c.prefs+'都道府県・'+c.rows.toLocaleString('ja-JP')+'行、市区町村合計＝県計・差0を確認済み）。市区町村表示で色が付くのは現行自治体と同定できた行のみで、当時境界の値は当時自治体の人口です（現在の区域の人口ではありません）。灰色は同定できない旧自治体・未収録県（0ではありません）。自治体をクリックするとその県の全行表が出ます。</span>';})():'')+(curTab==='census-limited'&&limCurTableMeta()?'<span style="flex:1 1 100%">対象範囲：'+escS(limCurTableMeta().scope)+'。灰色は対象外（0埋めなし）。［'+m.tag+'次データ］</span>':'');
   const n=arr.length;
-  $('msg').textContent=curYear+'年'+(TABS[curTab].src||'国勢調査')+' '+TABS[curTab].label+'：'+(unitMode==='pref'?'都道府県':'市区町村')+'表示／データあり '+n.toLocaleString('ja-JP')+' 件'+(window.GeoFocus&&GeoFocus.isActive()&&GeoFocus.getState().scale!=='national'?'（フォーカス範囲内）':'')+(CENSUS_TABS.has(curTab)?(curYear==='2015'?'（2015年は組替値のある指標のみ表示）':(curYear==='2020'?'／2020年の※印項目は'+(valueMode==='orig'?'原数値':'不詳補完値')+'で表示':'')):(curTab==='census-vital'?'（値は2020年境界への組替集計）':(curTab==='census-projection'?(curYear==='2020'?'（2020年は基準人口＝国勢調査・不詳補完値。2025年以降が推計値）':'（推計値。浜通り地域13市町村は個別推計なしで灰色）'):'')));
+  $('msg').textContent=curYear+'年'+(TABS[curTab].src||'国勢調査')+' '+TABS[curTab].label+'：'+(unitMode==='pref'?'都道府県':'市区町村')+'表示／データあり '+n.toLocaleString('ja-JP')+' 件'+(window.GeoFocus&&GeoFocus.isActive()&&GeoFocus.getState().scale!=='national'?'（フォーカス範囲内）':'')+(isPre1980Year()?'（1980年以前確定分・総人口のみ。同定できた自治体だけ色付け）':(CENSUS_TABS.has(curTab)?(curYear==='2015'&&!isHistMapYear()?'（2015年は組替値のある指標のみ表示）':(curYear==='2020'?'／2020年の※印項目は'+(valueMode==='orig'?'原数値':'不詳補完値')+'で表示':(isHistMapYear()?'（2020年自治体単位への組替値）':''))):(curTab==='census-vital'?'（値は2020年境界への組替集計）':(curTab==='census-projection'?(curYear==='2020'?'（2020年は基準人口＝国勢調査・不詳補完値。2025年以降が推計値）':'（推計値。浜通り地域13市町村は個別推計なしで灰色）'):''))));
   if(lastFeature)showInfo(lastFeature);
 }
 function fmtV(v,m){return (v===null||v===undefined)?'-':fmt(v,m.dec)+' '+m.unit;}
@@ -625,15 +712,16 @@ function censusGroup(mm){const k=mm.key;if(curTab==='census-projection'){if(/dep
 function buildRows(f){
   const p=f.properties;
   if(curTab==='census-limited')return buildRowsLimited(f);
+  if(isPre1980Year())return buildRowsPre1980(f);
   const row=rowOf(p.code);let ms=TABS[curTab].metrics;
-  if(CENSUS_TABS.has(curTab)&&curYear==='2015')ms=ms.filter(mm=>AVAIL_2015.has(mm.key));if(isHistMapYear())ms=ms.filter(mm=>HIST_MAP_KEYS[curTab][mm.key]||['youth_dep_index','elderly_dep_index','dependency_index','aging_index'].includes(mm.key));
+  if(CENSUS_TABS.has(curTab)&&curYear==='2015'&&!isHistMapYear())ms=ms.filter(mm=>AVAIL_2015.has(mm.key));if(isHistMapYear())ms=ms.filter(mm=>HIST_MAP_KEYS[curTab][mm.key]||['youth_dep_index','elderly_dep_index','dependency_index','aging_index'].includes(mm.key));
   let h='<h3>'+TABS[curTab].label+'（'+curYear+'年'+(TABS[curTab].src||'国勢調査')+'）</h3>';
   if(!row){h+='<p class="note">データはありません。</p>';return h;}
   const list=(unitMode==='pref')?ms.filter(mm=>row[mm.key]!==null&&row[mm.key]!==undefined):ms;
   if(!list.length){h+='<p class="note">'+(CENSUS_TABS.has(curTab)?'2015年は、2020年境界への組替値がある指標（総人口・総世帯数・人口密度）のみ表示しています。この小タブの指標には組替値がないため、2015年表示の対象外です（2015年ファイルの公表値を混ぜて表示していません）。':'この年次のデータはありません。')+'</p>';}
   else{const GO=['実数・規模','年齢・男女別実数','割合・平均・性比','年齢指数（2次）','率・男女差（2次含む）','世帯','昼夜間・流出入の差（2次）','国外・外国人移動（2次）','職業構成比（2次）','産業・職業特化係数（2次）','実数・規模（推計）','指数・増減率（推計）','年齢別実数（推計）','割合・性比（推計）','年齢指数（2次・推計）'];const sorted=list.slice().sort((a,b)=>GO.indexOf(censusGroup(a))-GO.indexOf(censusGroup(b)));let cg=null;h+='<table>'+sorted.map(mm=>{const g=censusGroup(mm);const gh=(g!==cg)?'<tr class="grpHead"><td colspan="2">'+g+'</td></tr>':'';cg=g;return gh+'<tr><td class="k">'+mm.label+'</td><td class="v">'+fmtV(row[mm.key],mm)+'</td></tr>';}).join('')+'</table>';}
   if(isHistMapYear()&&list.length)h+='<p class="note">※'+curYear+'年の値は、当時の市区町村の公表値を2020年自治体単位に組み替えた値です（合併は旧自治体の合計、旧自治体が分割された自治体は欠測。按分・推計はしていません）。人口密度の分母は2020年マスター面積で固定しています。グラフ表示では合併前の年の内訳を旧自治体ごとに積み上げ表示できます。</p>';
-  if(CENSUS_TABS.has(curTab)&&curYear==='2015'&&list.length)h+='<p class="note">※2015年の値は2020年境界に組み替えた組替値です（人口密度はマスター面積で自前計算）。組替値のない指標は表示していません。</p>';
+  if(CENSUS_TABS.has(curTab)&&curYear==='2015'&&!isHistMapYear()&&list.length)h+='<p class="note">※2015年の値は2020年境界に組み替えた組替値です（人口密度はマスター面積で自前計算）。組替値のない指標は表示していません。</p>';
   if(curTab==='census-vital'&&curYear!=='2025')h+='<p class="note">※'+curYear+'年の値は、当時の市区町村の公表値を2020年境界に組み替えて集計したものです（合併は旧自治体の合計、分割は欠測）。</p>';
   if(curTab==='census-migration'&&curYear==='2020')h+='<p class="note">※2020年は職権消除等が年報（実数）の市区町村表・国外表に含まれないため、社会増加数は算出していません（2021年以降のみ）。国外純移動数・外国人転入超過数（国内移動）はその構成要素の差分であり、社会増加数そのものではありません。</p>';
   if(curTab==='census-age'&&curYear==='2020')h+='<p class="note">※子ども女性比・後期高齢人口割合（75歳以上）・85歳以上割合は年齢各歳の原数値（年齢不詳を除く）から算出した2次データで、上部の原数値／不詳補完値切替の対象外です。年齢3区分（不詳補完値）とは分母が異なります。</p>';
@@ -664,6 +752,31 @@ function buildRows(f){
   return h;
 }
 
+function buildRowsPre1980(f){
+  const p=f.properties;
+  const pc=unitMode==='pref'?p.code:p.code.slice(0,2);
+  const d=pre1980Group(pc,curYear);
+  let h='<h3>人口・世帯（'+curYear+'年国勢調査・1980年以前確定分）</h3>';
+  if(!d){
+    h+='<p class="note">この県・年度は確定率100%（市区町村合計＝県計）の確認が取れていないため収録していません（データなし。0ではありません）。収録県・年度は年次を変えてご覧ください。</p>';
+    return h;
+  }
+  const row=rowOf(p.code);
+  if(unitMode==='pref'){
+    h+='<table><tr><td class="k">総人口（県計）</td><td class="v">'+fmt(d.total,0)+' 人</td></tr></table>';
+  }else if(row){
+    h+='<table><tr><td class="k">総人口（'+escS(row._preName)+'）</td><td class="v">'+fmt(row.population,0)+' 人</td></tr></table>';
+    if(row._preVia)h+='<p class="note">※表示値は'+escS(row._preVia)+'です（按分はしていません）。</p>';
+  }else{
+    h+='<p class="note">この自治体は'+curYear+'年の収録行と同定できませんでした（当時の自治体名・区域が現在と異なるため。0ではありません）。下の県内全行表で当時の自治体名から探せます。</p>';
+  }
+  h+='<p class="note"><b>'+escS(d.pref)+' '+d.year+'年</b>（'+escS(d.kind)+'／'+escS(d.boundary)+'）自治体数 '+d.rows.length+'件、合計 '+fmt(d.total,0)+'人。市区町村合計＝県計（差0）を確認済み。出典: <a href="'+escS(d.source_url)+'" target="_blank" rel="noopener">県公式掲載ページ</a>。当時境界と組替は系列が異なるため混ぜて比較しないでください。誤差のある県・年度（大分1920・1955、茨城1920〜1965、埼玉1947、東京1965〜1975島部行なし等）は収録していません。群馬の誤差年は訂正箇所を特定できたため訂正済みで収録しています。</p>';
+  const rows=d.rows.slice().sort((a,b)=>b[1]-a[1]);
+  h+='<h3>'+escS(d.pref)+' '+d.year+'年 全自治体（原典表記・人口降順）</h3><table><thead><tr><th style="text-align:left">自治体名（原典表記）</th><th style="text-align:right">人口（人）</th></tr></thead><tbody>'
+    +rows.map(r=>'<tr><td>'+escS(r[0])+'</td><td style="text-align:right">'+fmt(r[1],0)+'</td></tr>').join('')
+    +'</tbody></table>';
+  return h;
+}
 function buildRowsLimited(f){
   const p=f.properties;const meta=limCurTableMeta();
   let h='<h3>限定分類（'+curYear+'年・'+escS(meta?meta.src:'')+'）</h3>';
@@ -699,6 +812,7 @@ $('docsBtn').addEventListener('click',()=>{$('docsDrawer').classList.add('open')
 const closeDocs=()=>{$('docsDrawer').classList.remove('open');$('docsOverlay').classList.remove('open');};
 $('docsClose').addEventListener('click',closeDocs);
 $('docsOverlay').addEventListener('click',closeDocs);
+if(location.hash==='#census-pre1980'){curTab='census-pop';curYear='1975';$('yearSel').innerHTML=TAB_YEARS['census-pop'].map(y=>'<option value="'+y+'">'+y+'年</option>').join('');$('yearSel').value=curYear;$('valSel').disabled=true;}
 if(location.hash){const v='census-'+location.hash.replace('#census-','');if(TABS[v]){curTab=v;document.querySelectorAll('#subtabs a').forEach(a=>a.classList.toggle('active',a.dataset.view===v));if(TAB_YEARS[v]){curYear=TAB_YEARS[v][0];$('yearSel').innerHTML=TAB_YEARS[v].map(y=>'<option value="'+y+'">'+y+'年</option>').join('');$('yearSel').value=curYear;$('valSel').disabled=true;}}}
 buildMetricSelect();
 draw();
@@ -721,7 +835,40 @@ if(tab==='census-work'){add('employed_per_labour_force_pct','就業者割合（�
 if(tab==='census-migration'){add('net_abroad','国外純移動数（国外転入−国外転出）［2次］','人',0,(e,i)=>{const a=(e.s.in_abroad||[])[i],b=(e.s.out_abroad||[])[i];return (a==null||b==null)?null:a-b;},[]);}
 if(tab==='census-projection'){add('late_early_elderly_ratio','後期÷前期高齢比（75歳以上÷65〜74歳）（推計）［2次］','',2,(e,i)=>{const a=(e.s.age_75plus||[])[i],b=(e.s.age_65_74||[])[i];return (a==null||!b)?null:Math.round(a/b*1000)/1000;},[[2020,2025],[2025,2030],[2030,2035],[2035,2040],[2040,2045],[2045,2050]]);}
 return data;}
-function ensureGraph(){if(NEW_TABS.has(curTab))return ensureCensusNew().then(()=>window.CENSUS_NEW[curTab]);if(curTab==='census-limited')return ensureLimited().then(()=>limGraphData());const f=GTAB[curTab][0],v=GTAB[curTab][1];if(window[v])return Promise.resolve(injectGraphDerived(window[v],curTab));if(!graphPromises[v])graphPromises[v]=loadScript('census_graph_'+f+'.js').then(()=>{if((f==='population'||f==='age'||f==='commute'||f==='household'||f==='foreign'||f==='work')&&!window[v]._histApplied)return loadScript('census_graph_'+f+'_hist.js').catch(()=>{});}).then(()=>injectGraphDerived(window[v],curTab));return graphPromises[v];}
+function mergePre1980IntoGraph(data){
+  if(!data||data._pre1980Applied||!window.CENSUS_PRE1980)return data;
+  data._pre1980Applied=1;
+  const years=[1920,1925,1930,1935,1940,1947,1950,1955,1960,1965,1970,1975];
+  const byYear={};
+  for(const d of window.CENSUS_PRE1980){(byYear[d.year]=byYear[d.year]||[]).push(d);}
+  const muniVal={},prefVal={};
+  for(const y of years){
+    muniVal[y]={};prefVal[y]={};
+    for(const d of (byYear[y]||[])){
+      prefVal[y][String(d.pref_code).padStart(2,'0')]=d.total;
+      const idf=pre1980Identified(d);
+      for(const code in idf){if(!idf[code].via)muniVal[y][code]=idf[code].pop;}
+    }
+  }
+  const prepend=(e,vals)=>{
+    for(const k in e.s)e.s[k]=years.map(y=>k==='population'?(vals[y]!==undefined?vals[y]:null):null).concat(e.s[k]);
+    if(e.oc)e.oc=years.map(()=>0).concat(e.oc);
+    if(e.sp)e.sp=years.map(()=>0).concat(e.sp);
+    if(e.so)for(const k in e.so){/* so は2020年原数値のみで年次配列ではないため不変 */}
+  };
+  for(const code in data.muni)prepend(data.muni[code],Object.fromEntries(years.map(y=>[y,muniVal[y][code]])));
+  for(const pc in data.pref)prepend(data.pref[pc],Object.fromEntries(years.map(y=>[y,prefVal[y][pc]])));
+  data.years=years.concat(data.years);
+  const pm=data.metrics.population;
+  if(pm){
+    pm.dash=(pm.dash||[]).concat(years.slice(0,-1).map((y,i)=>[y,years[i+1]]),[[1975,1980]]);
+    pm.dashNotes=pm.dashNotes||{};
+    years.slice(0,-1).forEach((y,i)=>{pm.dashNotes[y+'-'+years[i+1]]='1980年以前の区間は破線：確定分（当時境界・組替が県により混在）の同定値で、1980年以降の2020年自治体単位組替系列とは境域・系列が異なります。同定できない年は欠測です。';});
+    pm.dashNotes['1975-1980']='1975年→1980年の区間は破線：1975年は当時境界の確定分、1980年以降は2020年自治体単位への組替値で、境域が異なります。';
+  }
+  return data;
+}
+function ensureGraph(){if(NEW_TABS.has(curTab))return ensureCensusNew().then(()=>window.CENSUS_NEW[curTab]);if(curTab==='census-limited')return ensureLimited().then(()=>limGraphData());const f=GTAB[curTab][0],v=GTAB[curTab][1];const finish=()=>{const d=injectGraphDerived(window[v],curTab);return curTab==='census-pop'?ensurePre1980().then(()=>mergePre1980IntoGraph(d)).catch(()=>d):d;};if(window[v]&&window[v]._histApplied)return Promise.resolve(finish());if(!graphPromises[v])graphPromises[v]=loadScript('census_graph_'+f+'.js').then(()=>{if((f==='population'||f==='age'||f==='commute'||f==='household'||f==='foreign'||f==='work')&&!window[v]._histApplied)return loadScript('census_graph_'+f+'_hist.js').catch(()=>{});}).then(finish);return graphPromises[v];}
 function onTabOrMetric(){if(viewMode==='map')draw();else renderGraph();}
 function setView(mode){
   viewMode=mode;curMetric=0;
@@ -853,12 +1000,12 @@ function drawChart(data,mid,meta){
   if(lo===hi){lo-=1;hi+=1;}
   const pad=(hi-lo)*0.08;lo-=pad;hi+=pad;if(lo<0&&minRaw>=0)lo=0;
   if(chartType==='bar'&&minRaw>=0)lo=0;
-  const W=720,H=360,PR=16,PT=20,PB=34;
+  const W=720,H=360,PR=16,PT=20,PB=years.length>12?58:34;
   const PL=Math.max(84,Math.ceil(Math.max.apply(null,[0,1,2,3,4].map(i=>fmt(lo+(hi-lo)*i/4,meta.digits).length))*6.7)+14); /* chartfix v1222: 目盛り数字の幅ぶん左余白を確保 */
   const X=i=>PL+(W-PL-PR)*(i+0.5)/years.length,Y=v=>PT+(H-PT-PB)*(1-(v-lo)/(hi-lo));
   let g='';
   for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=Y(v);g+='<line x1="'+PL+'" y1="'+y+'" x2="'+(W-PR)+'" y2="'+y+'" stroke="#1b2a44"/><text x="'+(PL-6)+'" y="'+(y+4)+'" fill="#9db8d2" font-size="11" text-anchor="end">'+fmt(v,meta.digits)+'</text>';}
-  years.forEach((y,i)=>{g+='<text x="'+X(i)+'" y="'+(H-10)+'" fill="#9db8d2" font-size="12" text-anchor="middle">'+y+'年</text>';});
+  years.forEach((y,i)=>{const many=years.length>12;g+='<text x="'+X(i)+'" y="'+(H-10)+'" fill="#9db8d2" font-size="'+(many?10:12)+'" text-anchor="'+(many?'end':'middle')+'"'+(many?' transform="rotate(-35 '+X(i)+' '+(H-10)+')"':'')+'>'+y+'年</text>';});
   const dashSet={};(meta.dash||[]).forEach(d=>{if(valueMode==='orig'&&e.so&&e.so[mid]!==undefined&&d[0]===2015&&d[1]===2020)return;dashSet[d[0]+'-'+d[1]]=1;});
   const partsByYear=(e.parts&&e.parts[mid])||{};
   const partNames=[];
@@ -907,7 +1054,7 @@ function drawChart(data,mid,meta){
   });
   if(valueMode==='orig'&&e.so&&e.so[mid]!==undefined&&(meta.dash||[]).some(d=>d[0]===2015&&d[1]===2020))notes.push('2020年は原数値で表示しています。2015年以前も原数値のため定義が揃い、2015→2020区間は破線にしていません（不詳補完値に切り替えると破線になります）。');
   if(chartType==='bar'&&partNames.length)notes.push('合併してできた自治体では、合併前の年の棒を旧自治体ごとの公表値で色分けして積み上げています（各部分にカーソルを合わせると旧自治体名と値が出ます）。');
-  $('graphNotes').innerHTML=notes.map(n=>'<p class="note">※'+n+'</p>').join('');
+  $('graphNotes').innerHTML=[...new Set(notes)].map(n=>'<p class="note">※'+n+'</p>').join('');
 }
 const STACKS={
  'census-age':{title:'年齢3区分の構成',parts:[['年少（0〜14歳）','age_under15','#2ea6c8'],['生産年齢（15〜64歳）','age_15_64','#7fd069'],['老年（65歳以上）','age_65plus','#e4572e']]},
@@ -2229,8 +2376,8 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="ui_common.js?v=20261220l3"></script>
-<script src="geo_focus.js?v=20261222c2"></script>
+<script src="ui_common.js?v=20261222m1"></script>
+<script src="geo_focus.js?v=20261222m1"></script>
 <script>/* focus v1219f: census接続 */
 document.addEventListener('geo-focus-change',function(){
   try{
@@ -2245,51 +2392,5 @@ document.addEventListener('geo-focus-change',function(){
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261220";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </main>
 
-<script>/* census pre1980 v1221 */
-(function(){
- var link=document.querySelector('#subtabs a[data-view="census-pre1980"]'); if(!link)return;
- var panel=null;
- function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
- function close(){if(panel)panel.style.display='none';}
- function render(){
-  var data=window.CENSUS_PRE1980||[];
-  var pref=panel.querySelector('#pre1980Pref').value, year=panel.querySelector('#pre1980Year').value;
-  var d=data.filter(function(x){return x.pref===pref&&String(x.year)===year;})[0];
-  var body=panel.querySelector('#pre1980Body');
-  if(!d){body.innerHTML='<p>この県・年度は確定率100%の確認が取れていないため収録していません（データなし。0ではありません）。</p>';return;}
-  var rows=d.rows.slice().sort(function(a,b){return b[1]-a[1];});
-  body.innerHTML='<p><b>'+esc(d.pref)+' '+d.year+'年</b>（'+esc(d.kind)+'／'+esc(d.boundary)+'）自治体数 '+d.rows.length+'件、合計 '+d.total.toLocaleString('ja-JP')+'人。市区町村合計＝県計（差0）を確認済み。</p>'
-   +'<p>出典: <a href="'+esc(d.source_url)+'" target="_blank" rel="noopener">県公式掲載ページ</a>。当時境界と組替は系列が異なるため混ぜて比較しないでください。誤差のある県・年度（大分1920・1955、茨城1920〜1965、埼玉1947、東京1965〜1975島部行なし等）は収録していません。群馬の誤差年は郡計・男女内訳等で訂正箇所を特定できたため訂正済みで収録しています。</p>'
-   +'<table style="border-collapse:collapse;width:100%"><thead><tr><th style="text-align:left">自治体名（原典表記）</th><th style="text-align:right">人口（人）</th></tr></thead><tbody>'
-   +rows.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td style="text-align:right">'+r[1].toLocaleString('ja-JP')+'</td></tr>';}).join('')
-   +'</tbody></table>';
- }
- function open(){
-  if(!panel){
-   panel=document.createElement('div'); panel.id='pre1980Panel';
-   panel.style.cssText='position:fixed;inset:110px 12px 12px 12px;z-index:2000;overflow:auto;padding:16px;background:var(--panel-bg,#0d1626);color:inherit;border:1px solid #888;border-radius:8px';
-   panel.innerHTML='<button id="pre1980Close" style="float:right">閉じる</button><h2>国勢調査 1980年以前（確定分のみ） census pre1980 v1221</h2>'
-    +'<p>市区町村合計と県計が完全一致した161県年度・16,492行のみ収録しています。確認できない県・年度は表示しません。</p>'
-    +'<label>都道府県 <select id="pre1980Pref"></select></label> <label>年度 <select id="pre1980Year"></select></label><div id="pre1980Body">読み込み中…</div>';
-   document.body.appendChild(panel);
-   panel.querySelector('#pre1980Close').addEventListener('click',close);
-   var sc=document.createElement('script'); sc.src='census_pre1980_data.js?v=20261221';
-   sc.onload=init; if(window.CENSUS_PRE1980){init();}else{document.head.appendChild(sc);}
-   function init(){
-    var data=window.CENSUS_PRE1980||[], prefs=[...new Set(data.map(function(x){return x.pref;}))];
-    var ps=panel.querySelector('#pre1980Pref'); ps.innerHTML=prefs.map(function(x){return '<option>'+esc(x)+'</option>';}).join('');
-    function years(){var ys=[...new Set(data.filter(function(x){return x.pref===ps.value;}).map(function(x){return x.year;}))].sort();
-      panel.querySelector('#pre1980Year').innerHTML=ys.map(function(y){return '<option value="'+y+'">'+y+'年</option>';}).join(''); render();}
-    ps.addEventListener('change',years); panel.querySelector('#pre1980Year').addEventListener('change',render); years();
-   };
-   sc.onerror=function(){panel.querySelector('#pre1980Body').textContent='census_pre1980_data.js の読み込みに失敗しました。';};
-  }
-  panel.style.display='block';
-  document.querySelectorAll('#subtabs a').forEach(function(a){a.classList.toggle('active',a===link);});
- }
- link.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();open();},true);
- document.querySelectorAll('#subtabs a').forEach(function(a){if(a!==link)a.addEventListener('click',close);});
- if(location.hash==='#census-pre1980')open();
-})();
-</script>
+<!-- census pre1980 merged v1222: 専用小タブは削除し人口・世帯タブの年次へ移植 -->
 </body></html>
