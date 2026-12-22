@@ -790,7 +790,7 @@
 (function () {
   var css = document.createElement('style');
   css.textContent =
-    'details.geoVer{display:inline-block;vertical-align:middle;font-size:11px;opacity:.75}' +
+    'details.geoVer{display:inline-block;vertical-align:middle;font-size:11px;opacity:.75;align-self:center;flex:none;height:fit-content;max-height:26px}' +
     'details.geoVer>summary{display:inline-block;cursor:pointer;list-style:none;border:1px solid currentColor;border-radius:999px;padding:0 7px;line-height:1.7;opacity:.8}' +
     'details.geoVer>summary::-webkit-details-marker{display:none}' +
     'details.geoVer[open]>summary{opacity:1}' +
@@ -816,6 +816,32 @@
   function scan() {
     document.querySelectorAll('.version').forEach(fold);
     fold(document.getElementById('geoUiVer'));
+    /* 2026-12-22 UI夜間点検 u1: 版ピルがページ内に2〜3個散らばり、スマホで単独行になる問題。
+       最初の1個に全版文字列を集約し、残りは隠す（目印文字列は失わない） */
+    /* 2026-12-22 UI夜間点検 u1: 施設タブの都道府県長文ボックスは操作バー帯に入り切らず
+       スマホで重なるため、左操作パネル（スクロール可）へ移す */
+    var panelBody = document.getElementById('ctlPanelBody');
+    if (panelBody) {
+      ['energyM4Box', 'finH4Box'].forEach(function (id) {
+        var box = document.getElementById(id);
+        if (box && box.parentElement !== panelBody) panelBody.appendChild(box);
+      });
+    }
+    var pills = document.querySelectorAll('details.geoVer');
+    if (pills.length > 1) {
+      var texts = [];
+      pills.forEach(function (d) {
+        var s = d.querySelector('span');
+        var tx = s ? s.textContent.trim() : '';
+        if (tx && texts.indexOf(tx) < 0) texts.push(tx);
+      });
+      var firstSpan = pills[0].querySelector('span');
+      if (firstSpan) firstSpan.textContent = texts.join(' / ');
+      for (var i = 1; i < pills.length; i++) {
+        var host = pills[i].parentElement;
+        if (host) host.style.display = 'none';
+      }
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan);
   else scan();

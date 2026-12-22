@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>フロー試作（物流・通勤通学・エネルギー・財政）［試作］</title>
+<style>
+:root{--bg:#0b1220;--panel:#111c30;--panel2:#16233c;--text:#e8eef7;--muted:#9fb0c7;--border:#2a3a57;--accent:#5dade2;--warn:#f4d03f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-size:14px;line-height:1.6}
+header{padding:14px 18px 6px}
+h1{font-size:19px;margin:0 0 4px}
+.badge{display:inline-block;background:var(--warn);color:#222;border-radius:4px;padding:0 7px;font-size:12px;font-weight:700;vertical-align:2px}
+.sub{color:var(--muted);font-size:12.5px;max-width:980px}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 18px 0}
+nav.tabs button{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px 8px 0 0;padding:8px 14px;cursor:pointer;font-size:14px}
+nav.tabs button[aria-selected="true"]{background:var(--panel);border-bottom-color:var(--panel);color:var(--accent);font-weight:700}
+main{padding:0 18px 28px}
+section.panel{display:none;background:var(--panel);border:1px solid var(--border);border-radius:0 10px 10px 10px;padding:16px;max-width:1180px}
+section.panel.on{display:block}
+h2{font-size:16px;margin:0 0 6px}
+.def{background:var(--panel2);border-left:3px solid var(--accent);padding:8px 12px;font-size:12.5px;color:var(--muted);margin:10px 0}
+.def b{color:var(--text)}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+select{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:14px}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.legend button{background:transparent;color:var(--text);border:1px solid var(--border);border-radius:999px;padding:2px 10px;cursor:pointer;font-size:12px}
+.legend button.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+.legend .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+svg text{fill:var(--text);font-size:11.5px}
+svg .val{fill:var(--muted);font-size:10.5px}
+.tilemap{display:grid;gap:3px;max-width:640px;margin:10px 0}
+.tile{border-radius:4px;padding:4px 2px;text-align:center;font-size:10.5px;line-height:1.25;cursor:pointer;border:1px solid transparent;color:#fff;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.tile small{display:block;font-weight:400;font-size:9.5px}
+.tile.sel{border-color:#fff;outline:2px solid var(--accent)}
+table{border-collapse:collapse;margin:10px 0;font-size:12.5px}
+th,td{border:1px solid var(--border);padding:4px 9px;text-align:right}
+th{background:var(--panel2);text-align:center}
+td.l,th.l{text-align:left}
+.note{color:var(--muted);font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+a{color:var(--accent)}
+.status{color:var(--muted);font-size:12.5px;padding:6px 18px}
+</style>
+</head>
+<body>
+<header>
+<h1>フロー試作 <span class="badge">試作</span></h1>
+<p class="sub">物流の発着・通勤通学の流入・エネルギーフロー・財政フローの試作ページです。公式公表のある集計の範囲だけを描き、公表のないフローは推計で埋めていません。各図に根拠データ・定義・時点を表示します。色だけに頼らず、名前と数値を図に直接書き、凡例クリックで該当の流れを強調できます。</p>
+</header>
+<nav class="tabs" role="tablist">
+<button role="tab" data-tab="logistics" aria-selected="true">物流の発着</button>
+<button role="tab" data-tab="commute" aria-selected="false">通勤・通学の流入</button>
+<button role="tab" data-tab="energy" aria-selected="false">エネルギーフロー</button>
+<button role="tab" data-tab="finance" aria-selected="false">財政フロー</button>
+</nav>
+<p class="status" id="status">データはタブを開いたときに読み込みます（遅延読み込み）。</p>
+<main>
+
+<section class="panel on" id="panel-logistics">
+<h2>物流の発着（都道府県別・2021年調査）［推計］</h2>
+<div class="def"><b>根拠：</b>国土交通省 全国貨物純流動調査（物流センサス）2021年、都道府県別表3-1-1（出荷量）・3-1-2（入荷量）・3-1-9（代表輸送機関）・3-1-5（品類）。年間調査は2020年4月〜2021年3月。<b>定義：</b>標本調査の母集団拡大推計値（実測ではない）。対象は鉱業・製造業・卸売業・倉庫業の事業所で、農林水産業・建設業・小売業等の貨物は含まれません。出荷量は発都道府県、入荷量は着都道府県ベース。市区町村別表は原典にないため市区町村へは按分しません。<b>未実施：</b>都道府県間流動表（発県→着県のOD）は未収録のため、県と県を結ぶ矢印は描いていません（次段階で原典の都道府県間流動表を取得してから）。全国出荷量は県別公表値（小数1桁）の合計で2,320.3百万トン、原典合計行2,320.1百万トンとの差0.2は県別値の丸めによるものです。入荷量合計は2,243.1百万トンで、出荷量と一致しないのは原典の推計仕様（出荷側調査）によるものです。</div>
+<p class="note">下のタイル図は都道府県の位置を概略化した図です（面積・形は実地図ではありません）。色は出荷量−入荷量（百万トン）で、青が入荷超過・橙が出荷超過。タイルを押すとその県の内訳を表示します。</p>
+<div id="logiMap"></div>
+<div class="controls"><label>都道府県 <select id="logiPref"></select></label><span id="logiSummary"></span></div>
+<div class="grid2">
+<div><h3>出荷量の代表輸送機関別内訳［2次・推計］</h3><div class="legend" id="logiLegend1"></div><div id="logiSankey1"></div>
+<p class="note">機関別量＝出荷量×代表輸送機関分担率（表3-1-9）で算出した2次値です。分担率の合計が100%にならない分は「その他・不明」として差分表示します。</p></div>
+<div><h3>出荷量の品類構成（上位4品類）［2次・推計］</h3><div class="legend" id="logiLegend2"></div><div id="logiSankey2"></div>
+<p class="note">品類別量＝出荷量×品類構成比（表3-1-5の農水産品・鉱産品・金属機械工業品・化学工業品）で算出した2次値です。残りは「その他品類」として差分表示します。</p></div>
+</div>
+</section>
+
+<section class="panel" id="panel-commute">
+<h2>通勤・通学の流入（2020年国勢調査）</h2>
+<div class="def"><b>根拠：</b>2020年国勢調査 従業地・通学地集計。流入人口・流出人口は市区町村・都道府県単位の公表集計（不詳補完値ベースの既存収録値）。<b>定義：</b>流入人口＝他市区町村から当該市区町村へ通勤・通学する人数、流出人口＝当該市区町村から他市区町村へ通勤・通学する人数。昼夜間人口比率＝昼間人口÷常住人口×100。<b>相手先OD：</b>市区町村間の相手先（上位20件の矢印）は既に<a href="census.html">国勢調査タブ</a>の通勤・通学表示に実装済みのため、この試作では重複させず、県単位の流入超過と市区町村ランキングの集計表示に絞っています。OD矢印は原数値ベースで、ここの流入・流出人口（不詳補完値ベース）とは厳密には一致しません。<b>検証：</b>全国の市区町村流入人口合計＝流出人口合計＝33,051,253人で一致します（2020年）。</div>
+<p class="note">タイル図は都道府県の位置を概略化した図です。色は流入人口−流出人口（万人）で、橙が流入超過・青が流出超過。</p>
+<div id="commMap"></div>
+<div class="controls"><label>ランキング <select id="commRank"><option value="in">流入人口 上位20市区町村</option><option value="out">流出人口 上位20市区町村</option><option value="net">流入超過（流入−流出）上位20市区町村</option></select></label></div>
+<div id="commTable"></div>
+</section>
+
+<section class="panel" id="panel-energy">
+<h2>エネルギーフロー（エネルギー種別→部門・2022年度）［推計］</h2>
+<div class="def"><b>根拠：</b>資源エネルギー庁「都道府県別エネルギー消費統計」2022年度確定値（エネルギー単位表）。<b>定義：</b>都道府県値は公式推計。市区町村別は公式公表がないため既存収録では按分推計としており、この試作では按分値を県内合計に戻した県単位（＝公式県値と一致、最大差0.16TJは丸め）で描きます。対象は産業・業務他・家庭・運輸（家庭旅客のみ）で、運輸の貨物・営業旅客等を含まないため、総合エネルギー統計の最終エネルギー消費より小さい範囲です。電力は最終消費の電力量換算（3.6MJ/kWh）で発電時の転換損失を含みません。発電地から消費地への送電フローは公式公表の範囲外のため描いていません。</div>
+<div class="controls"><label>範囲 <select id="energyPref"></select></label><span id="energySummary"></span></div>
+<div class="legend" id="energyLegend"></div>
+<div id="energySankey"></div>
+</section>
+
+<section class="panel" id="panel-finance">
+<h2>財政フロー（歳入内訳→歳入総額→歳出目的別・2024年度）</h2>
+<div class="def"><b>根拠：</b>総務省 市町村別決算状況調 2024年度（普通会計）。県別は県内市区町村の合計で、都道府県自体の財政ではありません。<b>定義：</b>左は歳入内訳、中央は歳入総額、右は目的別歳出と「歳入歳出差引（歳入総額−歳出総額）」です。差引は実質収支（繰越財源を除いたもの）とは別物です。交付金計は地方消費税交付金等の合計で、地方特例交付金等・交通安全対策特別交付金とは別掲（二重計上を避けるため内訳は公表項目のまま並べています）。国から地方への総フローや特別会計・公営企業会計は含みません。<b>検証：</b>全国の歳入内訳合計と歳入総額の差は0.02億円、歳出目的別合計と歳出総額の差は0.00億円です（億円換算の丸め）。</div>
+<div class="controls"><label>範囲 <select id="finPref"></select></label><span id="finSummary"></span></div>
+<div class="legend" id="finLegend"></div>
+<div id="finSankey"></div>
+</section>
+
+</main>
+<script>
+(function(){
+'use strict';
+var DATA=null, loading=false, current='logistics';
+var COLORS=['#5dade2','#e67e22','#58d68d','#f4d03f','#ec7063','#af7ac5','#45b39d','#f1948a','#85c1e9','#f8c471','#82e0aa','#d7bde2','#76d7c4','#f5b7b1','#aed6f1','#fad7a0','#abebc6','#e6b0aa','#a3e4db','#f9e79f'];
+var TILE={'01':[11,0],'02':[11,1],'03':[11,2],'04':[11,3],'05':[10,2],'06':[10,3],'07':[10,4],'08':[11,5],'09':[10,5],'10':[9,5],'11':[10,6],'12':[11,6],'13':[10,7],'14':[10,8],'15':[9,4],'16':[8,4],'17':[7,4],'18':[7,5],'19':[9,6],'20':[8,5],'21':[8,6],'22':[9,7],'23':[8,7],'24':[7,7],'25':[6,6],'26':[6,5],'27':[6,7],'28':[5,6],'29':[6,8],'30':[5,8],'31':[4,6],'32':[3,6],'33':[4,7],'34':[3,7],'35':[2,7],'36':[5,9],'37':[4,8],'38':[3,8],'39':[3,9],'40':[1,8],'41':[0,8],'42':[0,9],'43':[1,9],'44':[2,8],'45':[2,10],'46':[1,10],'47':[0,11]};
+function fmt(v,d){return v==null||isNaN(v)?'—':Number(v).toLocaleString('ja-JP',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function prefOptions(sel,allLabel){
+  var h=allLabel?'<option value="00">'+esc(allLabel)+'</option>':'';
+  for(var i=1;i<=47;i++){var k=String(i).padStart(2,'0');h+='<option value="'+k+'">'+esc(DATA.prefNames[k])+'</option>';}
+  sel.innerHTML=h;
+}
+// 汎用サンキー: cols=[[{name,color}],...], links=[{from:[col,idx],to:[col,idx],value,color,label}]
+function sankey(el,legendEl,cols,links,unit,dec){
+  var W=Math.max(560,el.clientWidth||760),H=Math.max(340,cols.reduce(function(m,c){return Math.max(m,c.length);},0)*30+70);
+  var colX=cols.map(function(_,i){return cols.length===1?215:215+i*((W-425)/(cols.length-1));});
+  var inT=cols.map(function(c){return c.map(function(){return 0;});});
+  var outT=cols.map(function(c){return c.map(function(){return 0;});});
+  links.forEach(function(l){outT[l.from[0]][l.from[1]]+=l.value;inT[l.to[0]][l.to[1]]+=l.value;});
+  var totals=cols.map(function(c,ci){return c.map(function(_,i){return Math.max(inT[ci][i],outT[ci][i]);});});
+  var grand=Math.max.apply(null,totals.map(function(c){return c.reduce(function(a,b){return a+b;},0);}));
+  var nodes=cols.map(function(c,ci){
+    var gap=8,usable=H-30-gap*Math.max(0,c.filter(function(_,i){return totals[ci][i]>0;}).length-1);
+    var y=15;return c.map(function(n,i){
+      var h=totals[ci][i]>0?Math.max(3,totals[ci][i]/grand*usable):0;
+      var node={name:n.name,color:n.color||COLORS[i%COLORS.length],x:colX[ci],y:y,h:h,total:totals[ci][i],outY:y,inY:y};
+      y+=h+(h>0?gap:0);return node;
+    });
+  });
+  var paths=links.filter(function(l){return l.value>0;}).map(function(l,li){
+    var a=nodes[l.from[0]][l.from[1]],b=nodes[l.to[0]][l.to[1]];
+    var ha=l.value/grand*(H-30),hb=ha;
+    var y1=a.outY,y2=b.inY;a.outY+=ha;b.inY+=hb;
+    var x1=a.x+14,x2=b.x,mx=(x1+x2)/2;
+    return '<path class="flow" data-node="'+esc(a.name)+'" d="M'+x1+' '+(y1+ha/2)+' C'+mx+' '+(y1+ha/2)+','+mx+' '+(y2+hb/2)+','+x2+' '+(y2+hb/2)+'" stroke="'+(l.color||a.color)+'" stroke-width="'+Math.max(1,ha)+'" fill="none" opacity="0.55"><title>'+esc(a.name)+' → '+esc(b.name)+'：'+fmt(l.value,dec)+unit+'</title></path>';
+  }).join('');
+  var rects='',labels='';
+  nodes.forEach(function(c,ci){
+    var vis=c.filter(function(n){return n.h>0;});
+    var ly=-100;
+    vis.forEach(function(n){n.labelY=Math.max(n.y+n.h/2+4,ly+14);ly=n.labelY;});
+    vis.forEach(function(n){
+    rects+='<rect x="'+n.x+'" y="'+n.y+'" width="14" height="'+n.h+'" fill="'+n.color+'"><title>'+esc(n.name)+'：'+fmt(n.total,dec)+unit+'</title></rect>';
+    var anchor=ci===0?'end':'start',tx=ci===0?n.x-6:n.x+20,ty=n.labelY;
+    if(cols.length>2&&ci>0&&ci<cols.length-1){anchor='middle';tx=n.x+7;ty=Math.max(12,n.y-4);}
+    labels+='<text x="'+tx+'" y="'+ty+'" text-anchor="'+anchor+'">'+esc(n.name)+' <tspan class="val">'+fmt(n.total,dec)+unit+'</tspan></text>';
+    });
+  });
+  el.innerHTML='<svg width="100%" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="フロー図">'+paths+rects+labels+'</svg>';
+  if(legendEl){
+    var names=[];cols[0].forEach(function(n,i){if(totals[0][i]>0)names.push(n);});
+    legendEl.innerHTML=names.map(function(n){return '<button data-node="'+esc(n.name)+'"><span class="sw" style="background:'+(n.color||'#888')+'"></span>'+esc(n.name)+'</button>';}).join('');
+    legendEl.querySelectorAll('button').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var on=btn.classList.contains('on');
+        legendEl.querySelectorAll('button').forEach(function(b){b.classList.remove('on');});
+        el.querySelectorAll('.flow').forEach(function(p){p.setAttribute('opacity',on||p.dataset.node===btn.dataset.node?'0.55':'0.07');});
+        if(!on)btn.classList.add('on');
+      });
+    });
+  }
+}
+function tileMap(el,values,unit,dec,onPick,selCode){
+  var max=Math.max.apply(null,Object.values(values).map(function(v){return Math.abs(v);}));
+  var h='<div class="tilemap" style="grid-template-columns:repeat(12,1fr)">';
+  for(var i=1;i<=47;i++){var k=String(i).padStart(2,'0'),v=values[k],t=TILE[k];
+    var r=Math.min(1,Math.abs(v)/max),col=v>=0?'rgba(230,126,34,'+(0.25+0.75*r)+')':'rgba(93,173,226,'+(0.25+0.75*r)+')';
+    h+='<div class="tile'+(k===selCode?' sel':'')+'" data-pref="'+k+'" style="grid-column:'+(t[0]+1)+';grid-row:'+(t[1]+1)+';background:'+col+'" title="'+esc(DATA.prefNames[k])+' '+(v>=0?'+':'')+fmt(v,dec)+unit+'">'+esc(DATA.prefNames[k].replace(/[都道府県]$/,''))+'<small>'+(v>=0?'+':'')+fmt(v,dec)+'</small></div>';
+  }
+  el.innerHTML=h+'</div>';
+  if(onPick)el.querySelectorAll('.tile').forEach(function(t){t.addEventListener('click',function(){onPick(t.dataset.pref);});});
+}
+// 物流
+function renderLogistics(){
+  var sel=document.getElementById('logiPref'),code=sel.value||'13';
+  var vals={};for(var i=1;i<=47;i++){var k=String(i).padStart(2,'0');vals[k]=Math.round((DATA.logistics[k][0]-DATA.logistics[k][1])*10)/10;}
+  tileMap(document.getElementById('logiMap'),vals,'百万トン',1,function(c){sel.value=c;renderLogistics();},code);
+  var v=DATA.logistics[code];
+  document.getElementById('logiSummary').textContent=DATA.prefNames[code]+'：出荷量 '+fmt(v[0],1)+'百万トン／入荷量 '+fmt(v[1],1)+'百万トン／差 '+(v[0]-v[1]>=0?'+':'')+fmt(v[0]-v[1],1)+'百万トン［推計］';
+  var modes=[['トラック',v[2]],['海運',v[3]],['鉄道',v[4]],['航空',v[5]]];
+  var rest=Math.max(0,100-modes.reduce(function(a,m){return a+m[1];},0));
+  modes.push(['その他・不明（差分）',Math.round(rest*10)/10]);
+  sankey(document.getElementById('logiSankey1'),document.getElementById('logiLegend1'),
+    [[{name:DATA.prefNames[code]+' 出荷量',color:'#9fb0c7'}],modes.map(function(m,i){return{name:m[0],color:COLORS[i]};})],
+    modes.map(function(m,i){return{from:[0,0],to:[1,i],value:v[0]*m[1]/100,color:COLORS[i]};}),'百万トン',1);
+  var goods=[['農水産品',v[6]],['鉱産品',v[7]],['金属機械工業品',v[8]],['化学工業品',v[9]]];
+  var grest=Math.max(0,100-goods.reduce(function(a,m){return a+m[1];},0));
+  goods.push(['その他品類（差分）',Math.round(grest*10)/10]);
+  sankey(document.getElementById('logiSankey2'),document.getElementById('logiLegend2'),
+    [[{name:DATA.prefNames[code]+' 出荷量',color:'#9fb0c7'}],goods.map(function(m,i){return{name:m[0],color:COLORS[i+4]};})],
+    goods.map(function(m,i){return{from:[0,0],to:[1,i],value:v[0]*m[1]/100,color:COLORS[i+4]};}),'百万トン',1);
+}
+// 通勤
+function renderCommute(){
+  var vals={};for(var i=1;i<=47;i++){var k=String(i).padStart(2,'0');vals[k]=Math.round((DATA.commutePref[k][0]-DATA.commutePref[k][1])/1000)/10;}
+  tileMap(document.getElementById('commMap'),vals,'万人',1,null,null);
+  var kind=document.getElementById('commRank').value,rows=DATA.commuteTop[kind];
+  var h='<table><tr><th>順位</th><th class="l">市区町村</th><th class="l">都道府県</th><th>流入人口（人）</th><th>流出人口（人）</th><th>流入−流出（人）</th><th>昼夜間人口比率</th></tr>';
+  rows.forEach(function(r,i){h+='<tr><td>'+(i+1)+'</td><td class="l">'+esc(r[1])+'</td><td class="l">'+esc(r[2])+'</td><td>'+fmt(r[3])+'</td><td>'+fmt(r[4])+'</td><td>'+fmt((r[3]||0)-(r[4]||0))+'</td><td>'+fmt(r[5],1)+'</td></tr>';});
+  document.getElementById('commTable').innerHTML=h+'</table><p class="note">2020年国勢調査。政令指定都市は区単位の収録のため、区が上位に入る場合があります。</p>';
+}
+// エネルギー
+var FUELS=['石炭系','石油系','ガス系','再生可能・未活用','電力','熱'],SECTORS=['産業','業務他','家庭','運輸（家庭旅客）'];
+function renderEnergy(){
+  var sel=document.getElementById('energyPref'),code=sel.value||'00';
+  var mat=code==='00'?DATA.energyNat:DATA.energyPref[code];
+  var total=mat.flat().reduce(function(a,b){return a+b;},0);
+  document.getElementById('energySummary').textContent=(code==='00'?'全国（都道府県合計）':DATA.prefNames[code])+'：合計 '+fmt(total)+' TJ（'+fmt(total/1000,1)+' PJ）［推計］';
+  var links=[];
+  for(var j=0;j<6;j++)for(var i=0;i<4;i++)links.push({from:[0,j],to:[1,i],value:mat[i][j],color:COLORS[j]});
+  sankey(document.getElementById('energySankey'),document.getElementById('energyLegend'),
+    [FUELS.map(function(n,i){return{name:n,color:COLORS[i]};}),SECTORS.map(function(n,i){return{name:n,color:COLORS[i+6]};})],links,' TJ',0);
+}
+// 財政
+function renderFinance(){
+  var sel=document.getElementById('finPref'),code=sel.value||'00';
+  var d=code==='00'?DATA.financeNat:DATA.financePref[code];
+  var diff=Math.round((d.revTotal-d.expTotal)*100)/100;
+  document.getElementById('finSummary').textContent=(code==='00'?'全国（市区町村合計）':DATA.prefNames[code]+'内市区町村合計')+'：歳入総額 '+fmt(d.revTotal)+'億円／歳出総額 '+fmt(d.expTotal)+'億円／差引 '+fmt(diff)+'億円';
+  var rev=d.rev.filter(function(r){return r[1]>0;});
+  var exp=d.exp.filter(function(r){return r[1]>0;});
+  var right=exp.map(function(r){return r[0];});if(diff>0)right.push('歳入歳出差引');
+  var links=[];
+  rev.forEach(function(r,i){links.push({from:[0,i],to:[1,0],value:r[1],color:COLORS[i%COLORS.length]});});
+  exp.forEach(function(r,i){links.push({from:[1,0],to:[2,i],value:r[1],color:COLORS[(i+6)%COLORS.length]});});
+  if(diff>0)links.push({from:[1,0],to:[2,exp.length],value:diff,color:'#9fb0c7'});
+  sankey(document.getElementById('finSankey'),document.getElementById('finLegend'),
+    [rev.map(function(r,i){return{name:r[0],color:COLORS[i%COLORS.length]};}),
+     [{name:'歳入総額',color:'#9fb0c7'}],
+     right.map(function(n,i){return{name:n,color:i===exp.length?'#9fb0c7':COLORS[(i+6)%COLORS.length]};})],links,'億円',0);
+}
+function init(){
+  prefOptions(document.getElementById('logiPref'));document.getElementById('logiPref').value='13';
+  prefOptions(document.getElementById('energyPref'),'全国（都道府県合計）');
+  prefOptions(document.getElementById('finPref'),'全国（市区町村合計）');
+  document.getElementById('logiPref').addEventListener('change',renderLogistics);
+  document.getElementById('commRank').addEventListener('change',renderCommute);
+  document.getElementById('energyPref').addEventListener('change',renderEnergy);
+  document.getElementById('finPref').addEventListener('change',renderFinance);
+  renderAll();
+  document.getElementById('status').textContent='試作データ読み込み済み（batch121・既存収録データの集計）。';
+}
+function renderAll(){if(!DATA)return;renderLogistics();renderCommute();renderEnergy();renderFinance();}
+function loadData(){
+  if(DATA||loading)return;loading=true;
+  var s=document.createElement('script');s.src='flows_data.js';
+  s.onload=function(){DATA=window.FLOWS_DATA;init();};
+  s.onerror=function(){document.getElementById('status').textContent='flows_data.js の読み込みに失敗しました。flows.html と同じ場所に置いてください。';};
+  document.head.appendChild(s);
+}
+document.querySelectorAll('nav.tabs button').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    current=btn.dataset.tab;
+    document.querySelectorAll('nav.tabs button').forEach(function(b){b.setAttribute('aria-selected',b===btn?'true':'false');});
+    document.querySelectorAll('section.panel').forEach(function(p){p.classList.toggle('on',p.id==='panel-'+current);});
+    loadData();renderAll();
+  });
+});
+loadData();
+})();
+</script>
+</body>
+</html>

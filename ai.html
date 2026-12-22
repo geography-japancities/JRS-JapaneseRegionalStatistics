@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="市区町村の統計指標をプログラムで集計し、出典・定義・根拠を付けて質問に答える地域分析AI（試作）。数値は計算層のみで生成し、外部AI APIは使わない。">
 <meta name="twitter:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="css/common.css?v=20261221t1">
+<link rel="stylesheet" href="css/common.css?v=20261222u1">
 <style>
 :root{--bg:#0b1220;--surface:#0e1a29;--border:#1e3a56;--text:#d7e5f2;--muted:#9db8d2;--accent:#1b7f9e;--accent-text:#7fd4f2;--warn:#e8a33d;--tag1:#2b6cb0;--tag2:#c05621;--tagest:#6b46c1}
 html[data-theme="light"]{--bg:#f4f6fa;--surface:#fff;--border:#c3d2e2;--text:#16324a;--muted:#3d5a74;--accent:#1f7fa8;--accent-text:#14607f;--warn:#9a6206}
@@ -78,7 +78,7 @@ textarea{width:100%;min-height:64px;border:1px solid var(--border);border-radius
 
 <div class="card">
 <label for="freeQ">自由文で聞く（自治体名・指標名を含めてください。Enterで回答、Shift+Enterで改行）</label>
-<textarea id="freeQ" rows="2" placeholder="例：水戸市の老年人口割合は全国で何位？／水戸市とつくば市を比べて／水戸市に似た自治体は？"></textarea>
+<textarea id="freeQ" rows="3" placeholder="例：水戸市の老年人口割合は全国で何位？／水戸市とつくば市を比べて／水戸市に似た自治体は？"></textarea>
 <button id="freeRun" class="primary" type="button">自由文で回答する</button>
 <div id="parseResult" class="parsebox" hidden role="status"></div>
 <p class="note">振り分けはこのページ内だけで行います（外部AI APIは使っていません）。判定できない・曖昧なときは、理由と候補ボタンをここに表示します。候補を選ぶか、下の質問の型・自治体・指標の選択で続けられます。</p>

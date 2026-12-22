@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<title>メッシュ・町丁 | 地理データベース</title>
+<meta name="description" content="2020年国勢調査の500m・250mメッシュ人口、2021年経済センサスの500mメッシュ事業所・従業者、2020年国勢調査の町丁・字等別人口を都道府県単位で遅延読み込みして地図表示する地理データベース。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+:root{--bg:#0b1220;--panel:#111a2e;--text:#e8eef7;--muted:#9fb0c7;--border:#2a3a57;--accent:#4da3ff}
+html[data-theme="light"]{--bg:#f4f6fa;--panel:#ffffff;--text:#16233a;--muted:#54657e;--border:#c9d4e6;--accent:#1668c4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+header{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}header .ver{color:var(--muted);font-size:12px}
+#layout{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 49px)}
+#panel{background:var(--panel);border-right:1px solid var(--border);padding:12px;overflow-y:auto;max-height:calc(100vh - 49px)}
+#panel label{display:block;font-size:12px;color:var(--muted);margin:12px 0 4px}
+#panel select,#panel input[type="search"]{width:100%;padding:7px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px}
+#panel button{margin-top:10px;padding:7px 10px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;cursor:pointer}
+#panel button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+#status{font-size:13px;margin-top:12px;line-height:1.6}
+#legend{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7}
+#legend .sw{display:inline-block;width:14px;height:10px;margin-right:5px;vertical-align:middle}
+#note{font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:14px;border-top:1px solid var(--border);padding-top:10px}
+#mapwrap{position:relative;min-height:60vh}
+#map{position:absolute;inset:0}
+#townwrap{display:none;padding:12px;overflow:auto;max-height:calc(100vh - 49px)}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th,td{border-bottom:1px solid var(--border);padding:5px 8px;text-align:right}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+@media(max-width:700px){#layout{grid-template-columns:1fr}#panel{max-height:none;border-right:none;border-bottom:1px solid var(--border)}#mapwrap{min-height:62vh}}
+</style>
+</head>
+<body>
+<header><h1>メッシュ・町丁</h1><span class="ver">mesh v1222（2026-12-22）／都道府県単位で遅延読み込み</span></header>
+<div id="layout">
+<aside id="panel">
+<label for="pref">都道府県</label>
+<select id="pref"></select>
+<label for="dataset">データ</label>
+<select id="dataset">
+<option value="pop500">人口・世帯 500mメッシュ（2020年国勢調査）</option>
+<option value="pop250">人口・世帯 250mメッシュ（2020年国勢調査・3D土台）</option>
+<option value="econ500">事業所・従業者 500mメッシュ（2021年経済センサス活動調査）</option>
+<option value="town">町丁・字等別人口（2020年国勢調査・表）</option>
+</select>
+<label for="metric">指標</label>
+<select id="metric"></select>
+<button id="btn3d" aria-pressed="false">3D表示（高さ＝値の平方根）</button>
+<div id="status">読み込み中…</div>
+<div id="legend"></div>
+<div id="note">
+出典：政府統計の総合窓口（e-Stat）統計GIS「令和2年国勢調査に関する地域メッシュ統計」（人口及び世帯、JGD2011）・「令和3年経済センサス-活動調査に関する地域メッシュ統計」（産業大分類別事業所数及び従業者数、JGD2000）・「令和2年国勢調査 小地域集計（町丁・字等）」を加工して作成。e-Stat利用規約（政府標準利用規約第2.0版準拠、商用可・出典明示）。
+<br>メッシュは都道府県単位ファイル（2025年10月提供開始分）を使用。県境をまたぐメッシュは県内部分の値として配分されており、都道府県合計は公式人口と一致する（検証済み）。人口0のメッシュは原典にレコードがなく表示されない。
+<br>秘匿：一定規模以下のメッシュは年齢内訳等が「*」で秘匿され合算先メッシュに加算される。人口総数・世帯総数は秘匿されない。年齢割合の指標では秘匿メッシュを「データなし」として無色にする。
+<br>町丁・字等は末端区分（表章2＋4）のみ表示し、市区町村計・町計との二重計上を避けている。境界ポリゴンは未収録（表表示のみ）。
+<br>3Dは四国ポスター風メッシュ人口3Dの土台。高さは値の平方根に比例（極端値で潰れないため）。250mは県単位で数MBを読み込むため、スマホでは500m推奨。
+</div>
+</aside>
+<main>
+<div id="mapwrap"><div id="map"></div></div>
+<div id="townwrap">
+<label for="townq" style="font-size:12px;color:var(--muted)">町丁名・市区町村名で絞り込み（人口の多い順に最大500件表示）</label>
+<input type="search" id="townq" style="width:100%;padding:7px;margin:6px 0 10px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px">
+<table><thead><tr><th>市区町村</th><th>町丁・字等</th><th>人口</th><th>世帯数</th><th>15歳未満</th><th>65歳以上</th><th>高齢化率</th></tr></thead><tbody id="townbody"></tbody></table>
+</div>
+</main>
+</div>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+"use strict";
+var PREFS=["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+var METRICS={
+ pop500:[["pop","人口総数"],["hh","世帯総数"],["youngRate","15歳未満割合（％）"],["oldRate","65歳以上割合（％）"],["foreign","外国人人口"]],
+ pop250:[["pop","人口総数"],["hh","世帯総数"],["youngRate","15歳未満割合（％）"],["oldRate","65歳以上割合（％）"],["foreign","外国人人口"]],
+ econ500:[["est","事業所数（全産業）"],["emp","従業者数（全産業）"],["empPerEst","1事業所当たり従業者数"]],
+ town:[["pop","人口総数"]]
+};
+var COLORS=["#123a6d","#1668c4","#2e9e6b","#e8c832","#e07b24","#d63a2f"];
+var $=function(id){return document.getElementById(id)};
+var prefSel=$("pref"),dsSel=$("dataset"),metricSel=$("metric"),statusEl=$("status");
+PREFS.forEach(function(n,i){var o=document.createElement("option");o.value=("0"+(i+1)).slice(-2);o.textContent=n;prefSel.appendChild(o)});
+prefSel.value="36"; // 徳島県（四国ポスター風3Dの土台確認用に四国から開始）
+var map=null,rows=[],townRows=[],is3d=false,loaded={};
+function meshBBox(code){
+ var lat=parseInt(code.slice(0,2),10)/1.5, lng=parseInt(code.slice(2,4),10)+100;
+ lat+=parseInt(code[4],10)*(5/60); lng+=parseInt(code[5],10)*(7.5/60);
+ lat+=parseInt(code[6],10)*(30/3600); lng+=parseInt(code[7],10)*(45/3600);
+ var dlat=30/3600, dlng=45/3600;
+ if(code.length>=9){var q=parseInt(code[8],10)-1;lat+=Math.floor(q/2)*(15/3600);lng+=(q%2)*(22.5/3600);dlat=15/3600;dlng=22.5/3600;}
+ if(code.length>=10){var r=parseInt(code[9],10)-1;lat+=Math.floor(r/2)*(7.5/3600);lng+=(r%2)*(11.25/3600);dlat=7.5/3600;dlng=11.25/3600;}
+ return [lng,lat,lng+dlng,lat+dlat];
+}
+function loadChunk(src,cb){
+ if(loaded[src]){cb();return;}
+ var s=document.createElement("script");s.src=src;
+ s.onload=function(){loaded[src]=1;cb()};
+ s.onerror=function(){statusEl.textContent="データファイルの読み込みに失敗しました: "+src+"（file://で開く場合はmeshdataフォルダが同じ場所にあるか確認してください）"};
+ document.head.appendChild(s);
+}
+function parseRows(str){
+ if(!str)return[];
+ return str.split(";").filter(Boolean).map(function(r){return r.split(",")});
+}
+function num(v){return v===""||v==null?null:+v}
+function metricValue(r,ds,metric){
+ if(ds==="econ500"){
+   var est=num(r[1]),emp=num(r[2]);
+   if(metric==="est")return est; if(metric==="emp")return emp;
+   return est>0?emp/est:null;
+ }
+ var pop=num(r[1]),hh=num(r[2]),young=num(r[3]),old=num(r[4]),foreign=num(r[5]);
+ if(metric==="pop")return pop; if(metric==="hh")return hh; if(metric==="foreign")return foreign;
+ if(metric==="youngRate")return (pop>0&&young!=null)?young/pop*100:null;
+ if(metric==="oldRate")return (pop>0&&old!=null)?old/pop*100:null;
+ return pop;
+}
+function breaksFor(vals,metric){
+ var v=vals.filter(function(x){return x!=null&&x>0}).sort(function(a,b){return a-b});
+ if(!v.length)return[0,1,2,3,4,5];
+ if(metric==="youngRate"||metric==="oldRate")return[0,10,20,30,40,50];
+ var qs=[0.5,0.75,0.9,0.97,0.995].map(function(q){return v[Math.min(v.length-1,Math.floor(q*v.length))]});
+ return[0].concat(qs);
+}
+function fmt(x){return x==null?"データなし":(Math.round(x*10)/10).toLocaleString("ja-JP")}
+function ensureMap(){
+ if(map)return true;
+ if(typeof maplibregl==="undefined"){statusEl.textContent="地図ライブラリ（MapLibre GL）を読み込めませんでした。ネットワーク接続を確認してください。町丁の表表示は利用できます。";return false;}
+ try{map=new maplibregl.Map({container:"map",style:{version:8,sources:{gsi:{type:"raster",tiles:["https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png"],tileSize:256,attribution:"地理院タイル（国土地理院）"}},layers:[{id:"bg",type:"raster",source:"gsi",paint:{"raster-opacity":0.35}}]},center:[134.5,33.9],zoom:8});}catch(e){statusEl.textContent="地図を表示できませんでした（WebGLが使えない環境の可能性があります）。町丁の表表示は利用できます。";map=null;return false;}
+ map.on("error",function(e){if(e&&e.error&&String(e.error.message||e.error).indexOf("WebGL")>=0)statusEl.textContent="地図を表示できませんでした（WebGLが使えない環境の可能性があります）。町丁の表表示は利用できます。";});
+ map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"top-right");
+ map.on("load",function(){draw()});
+ return true;
+}
+function draw(){
+ var ds=dsSel.value,metric=metricSel.value;
+ if(ds==="town"){drawTown();return;}
+ $("mapwrap").style.display="block";$("townwrap").style.display="none";
+ if(!ensureMap())return;
+ var vals=rows.map(function(r){return metricValue(r,ds,metric)});
+ var br=breaksFor(vals,metric);
+ var feats=[],minLng=999,minLat=999,maxLng=-999,maxLat=-999,total=0,maxV=null,maxCode="";
+ rows.forEach(function(r,i){
+   var v=vals[i],b=meshBBox(r[0]);
+   if(b[0]<minLng)minLng=b[0];if(b[1]<minLat)minLat=b[1];if(b[2]>maxLng)maxLng=b[2];if(b[3]>maxLat)maxLat=b[3];
+   if(ds!=="econ500"&&num(r[1])!=null)total+=num(r[1]);
+   if(v!=null&&(maxV==null||v>maxV)){maxV=v;maxCode=r[0];}
+   var ci=0;if(v!=null){for(var k=1;k<br.length;k++)if(v>=br[k])ci=k;}
+   feats.push({type:"Feature",properties:{code:r[0],v:v==null?-1:v,c:v==null?"#888888":COLORS[ci],h:v==null||v<0?0:Math.sqrt(v)*120},geometry:{type:"Polygon",coordinates:[[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]],[b[0],b[1]]]]}});
+ });
+ var gj={type:"FeatureCollection",features:feats};
+ function apply(){
+   if(map.getSource("mesh")){map.getSource("mesh").setData(gj);}
+   else{
+     map.addSource("mesh",{type:"geojson",data:gj});
+     map.addLayer({id:"mesh-fill",type:"fill",source:"mesh",paint:{"fill-color":["get","c"],"fill-opacity":0.72}});
+     map.addLayer({id:"mesh-3d",type:"fill-extrusion",source:"mesh",layout:{visibility:"none"},paint:{"fill-extrusion-color":["get","c"],"fill-extrusion-height":["get","h"],"fill-extrusion-opacity":0.85}});
+     var pop=new maplibregl.Popup({closeButton:false});
+     map.on("mousemove","mesh-fill",function(e){var p=e.features[0].properties;pop.setLngLat(e.lngLat).setHTML("メッシュ "+p.code+"<br>値: "+(p.v<0?"データなし（秘匿）":fmt(p.v))).addTo(map);});
+     map.on("mouseleave","mesh-fill",function(){pop.remove();});
+   }
+   map.setLayoutProperty("mesh-fill","visibility",is3d?"none":"visible");
+   map.setLayoutProperty("mesh-3d","visibility",is3d?"visible":"none");
+   map.easeTo({pitch:is3d?55:0,bearing:is3d?-18:0,duration:600});
+   if(minLng<999)map.fitBounds([[minLng,minLat],[maxLng,maxLat]],{padding:24,duration:0});
+ }
+ if(map.loaded())apply();else map.once("load",apply);
+ var unit=ds==="econ500"?"事業所・従業者メッシュ":"人口のあるメッシュ";
+ statusEl.innerHTML=PREFS[+prefSel.value-1]+"："+rows.length.toLocaleString("ja-JP")+"件の"+unit+
+   (ds!=="econ500"?"<br>人口合計 "+total.toLocaleString("ja-JP")+"人（公式県人口と突合済み）":"")+
+   "<br>最大値 "+fmt(maxV)+"（メッシュ "+maxCode+"）";
+ $("legend").innerHTML=br.map(function(b,i){return '<span class="sw" style="background:'+COLORS[i]+'"></span>'+fmt(b)+(i<br.length-1?"〜":"以上")}).join("<br>")+"<br>灰色＝データなし（秘匿）";
+}
+function drawTown(){
+ $("mapwrap").style.display="none";$("townwrap").style.display="block";
+ var q=$("townq").value.trim();
+ var list=townRows.filter(function(r){return !q||r[1].indexOf(q)>=0||r[2].indexOf(q)>=0}).slice().sort(function(a,b){return b[3]-a[3]});
+ var total=townRows.reduce(function(s,r){return s+r[3]},0);
+ statusEl.innerHTML=PREFS[+prefSel.value-1]+"：町丁・字等（末端）"+townRows.length.toLocaleString("ja-JP")+"件<br>人口合計 "+total.toLocaleString("ja-JP")+"人（公式県人口と突合済み）<br>表示 "+Math.min(500,list.length)+"件／該当 "+list.length.toLocaleString("ja-JP")+"件";
+ $("legend").textContent="";
+ $("townbody").innerHTML=list.slice(0,500).map(function(r){
+   var rate=r[3]>0?(r[6]/r[3]*100):null;
+   return "<tr><td>"+r[1]+"</td><td>"+r[2]+"</td><td>"+r[3].toLocaleString("ja-JP")+"</td><td>"+r[4].toLocaleString("ja-JP")+"</td><td>"+r[5].toLocaleString("ja-JP")+"</td><td>"+r[6].toLocaleString("ja-JP")+"</td><td>"+(rate==null?"-":rate.toFixed(1)+"%")+"</td></tr>";
+ }).join("");
+}
+function refreshMetrics(){
+ var ds=dsSel.value;metricSel.innerHTML="";
+ METRICS[ds].forEach(function(m){var o=document.createElement("option");o.value=m[0];o.textContent=m[1];metricSel.appendChild(o)});
+ metricSel.disabled=(ds==="town");
+}
+function load(){
+ refreshMetrics();
+ var pref=prefSel.value,ds=dsSel.value;
+ statusEl.textContent="読み込み中…";
+ if(ds==="town"){
+   loadChunk("meshdata/town_"+pref+".js",function(){townRows=window["MESH_TOWN_"+pref]||[];draw();});
+ }else{
+   var varName={pop500:"MESH_POP500_",pop250:"MESH_POP250_",econ500:"MESH_ECON500_"}[ds]+pref;
+   loadChunk("meshdata/"+ds+"_"+pref+".js",function(){rows=parseRows(window[varName]);draw();});
+ }
+}
+prefSel.onchange=load;dsSel.onchange=load;metricSel.onchange=draw;
+$("townq").oninput=drawTown;
+$("btn3d").onclick=function(){is3d=!is3d;this.setAttribute("aria-pressed",is3d?"true":"false");draw();};
+load();
+</script>
+</body>
+</html>

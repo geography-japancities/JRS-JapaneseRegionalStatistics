@@ -37,7 +37,7 @@ function loadData(){
     s.src='tourism_extra_data.js?v=20261217';
     s.onload=function(){ var s2=document.createElement('script'); s2.src='tourism_collect2000_data.js?v=20261220';
       s2.onload=function(){ if(window.TOURISM_COLLECT2000_DATA){ Object.keys(window.TOURISM_COLLECT2000_DATA).forEach(function(k){ window.TOURISM_EXTRA_DATA[k]=window.TOURISM_COLLECT2000_DATA[k]; }); } var s3=document.createElement('script'); s3.src='tourism_collect_rest_data.js?v=20261221'; s3.onload=function(){ if(window.TOURISM_COLLECT_REST_DATA){ Object.keys(window.TOURISM_COLLECT_REST_DATA).forEach(function(k){ window.TOURISM_EXTRA_DATA[k]=window.TOURISM_COLLECT_REST_DATA[k]; }); } res(); }; s3.onerror=function(){ res(); }; document.head.appendChild(s3); };
-      s2.onerror=function(){ res(); }; document.head.appendChild(s2); };
+      s2.onerror=function(){ var s3=document.createElement('script'); s3.src='tourism_collect_rest_data.js?v=20261221'; s3.onload=function(){ if(window.TOURISM_COLLECT_REST_DATA){ Object.keys(window.TOURISM_COLLECT_REST_DATA).forEach(function(k){ window.TOURISM_EXTRA_DATA[k]=window.TOURISM_COLLECT_REST_DATA[k]; }); } res(); }; s3.onerror=function(){ res(); }; document.head.appendChild(s3); }; document.head.appendChild(s2); };
     s.onerror=function(){ dataPromise=null; rej(new Error('データファイル tourism_extra_data.js が見つかりません。HTMLと同じフォルダに置いてください。')); };
     document.head.appendChild(s);
   });

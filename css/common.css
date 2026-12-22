@@ -843,3 +843,23 @@ h1,h2,h3{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","MS PM
 #graphChartWrap,#graphChart,#graphLegend,#graphNotes,#graphStacks{box-sizing:border-box;max-width:100%}
 #graphNotes .note,#graphLegend{overflow-wrap:anywhere;word-break:break-word}
 #graphChart svg{display:block;max-width:100%}
+
+/* 2026-12-22 UI夜間点検 u1: 施設タブの都道府県ボックス（#bar内.ctl）がスマホで横にはみ出し
+   下の行と重なる問題。長文ボックスは1行占有＋折り返しにする */
+#bar .ctl{max-width:100%;box-sizing:border-box;min-width:0}
+#energyM4Box,#finH4Box{flex:1 1 100%;overflow-wrap:anywhere}
+#energyM4Box select,#finH4Box select{max-width:100%}
+/* 2026-12-22 UI夜間点検 u1: 左操作パネル最下部の出典文が固定「お気に入り」ボタンの下に
+   潜って読めない問題。スクロール末尾に固定ボタン分の余白を確保 */
+#ctlPanelBody{padding-bottom:76px}
+/* u1追補: #barはスマホで横スクロール帯（overflow:auto hidden）のため長文ボックスが
+   縦にあふれて重なる。該当ボックスがあるページだけ折り返し帯にする */
+#bar:has(>#energyM4Box),#bar:has(>#finH4Box){flex-wrap:wrap!important;overflow:visible!important;height:auto!important}
+#energyM4Box,#finH4Box{flex:1 1 100%!important;display:block!important}
+#ctlPanelBody{padding-bottom:76px!important}
+@media (max-width:700px){
+  #energyM4Box,#finH4Box{max-height:76px;overflow-y:auto}
+}
+@media (max-width:700px){
+  body #bar:has(>#energyM4Box),body #bar:has(>#finH4Box){max-height:none!important}
+}
