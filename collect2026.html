@@ -1,0 +1,39 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新規収録データ2026（採用305件・第6段階）</title>
+<style>body{margin:0;background:#0b0f14;color:#e8eef4;font-family:system-ui,sans-serif}header{padding:16px 20px;border-bottom:1px solid #26313d}h1{font-size:20px;margin:0 0 6px}.sub{color:#9fb0bf;font-size:13px}main{display:flex;gap:16px;padding:16px;align-items:flex-start}aside{width:340px;flex:none}section{flex:1;min-width:0}input,select{width:100%;padding:10px;margin:0 0 10px;background:#131a22;color:#e8eef4;border:1px solid #334252;border-radius:8px;box-sizing:border-box}.item{display:block;width:100%;text-align:left;padding:9px 10px;margin:0 0 6px;background:#131a22;color:#e8eef4;border:1px solid #26313d;border-radius:8px;cursor:pointer}.item:hover,.item.on{border-color:#4da3ff}.num{color:#4da3ff;font-weight:700}.meta{color:#9fb0bf;font-size:12px}.card{background:#111820;border:1px solid #26313d;border-radius:10px;padding:14px;margin-bottom:12px}a{color:#6cb6ff}table{border-collapse:collapse;font-size:12px;white-space:nowrap}th,td{border:1px solid #26313d;padding:4px 7px;text-align:right}th{background:#1a242f;text-align:center}.tw{overflow:auto;max-height:65vh}h2{font-size:17px;margin:0 0 8px}h3{font-size:14px}@media(max-width:760px){main{flex-direction:column}aside{width:100%}}</style></head>
+<body><header><h1>新規収録データ2026（採用305件・第6段階262件）</h1><div class="sub">collect2026 v1225s6 ／ 2026-12-24判断で採用された305件のうち、原典突合まで完了した262件（第1〜5段階258件＋第6段階新規4件：99・287・255・R43、部分完了・先行範囲を含む）。条件待ち26件・実装不可17件・保留65件は未収録。大きいデータは圧縮JSで収録し、下のボタンで解凍してダウンロードできる。各データの時点・定義・注意書きは原典表記どおり。対象外・秘匿は0で埋めていない。</div></header>
+<main><aside><input id="q" placeholder="番号・データ名で検索"><div id="list"></div></aside>
+<section><div class="card" id="detail">左からデータを選択してください。</div><div class="card tw" id="table"></div></section></main>
+<script src="collect2026_index.js"></script>
+<script>
+const idx=window.__C2026_INDEX__||[];const list=document.getElementById('list'),q=document.getElementById('q');
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){const v=q.value.trim();list.innerHTML='';idx.filter(d=>!v||(d.number+' '+d.data_name).includes(v)).forEach(d=>{const b=document.createElement('button');b.className='item';b.innerHTML='<span class="num">'+esc(d.number)+'</span> '+esc(d.data_name)+'<div class="meta">'+esc(d.years)+' ／ '+esc(d.granularity)+'</div>';b.onclick=()=>show(d,b);list.appendChild(b)})}
+function show(d,b){document.querySelectorAll('.item').forEach(x=>x.classList.remove('on'));if(b)b.classList.add('on');
+document.getElementById('detail').innerHTML='<h2><span class="num">'+esc(d.number)+'</span> '+esc(d.data_name)+'</h2>'
++'<div class="meta">原典：'+esc(d.provider)+' ／ 時点：'+esc(d.years)+' ／ 粒度：'+esc(d.granularity)+'</div>'
++'<p><b>公式総数との突合：</b>'+esc(d.check)+'</p><p><b>利用条件：</b>'+esc(d.license)+'</p>'
++'<p><b>配置案：</b>'+esc(d.placement)+'</p><p><b>注意：</b>'+esc(d.note)+'</p>'
++(d.url?'<p><a href="'+esc(d.url)+'" target="_blank" rel="noopener">原典ページ</a></p>':'')
++(d.csv_files&&d.csv_files.length?'<p>CSV：'+d.csv_files.map(f=>'<a href="collect2026_csv/'+esc(f)+'">'+esc(f)+'</a>').join(' ／ ')+'</p>':'')
++(d.raw_files&&d.raw_files.length?'<p>データファイル（県分割・遅延読み込み用、初期表示では読み込みません）：'+d.raw_files.map(f=>'<a href="collect2026_data/raw5/'+esc(f)+'">'+esc(f)+'</a>').join(' ／ ')+'</p>':'')
++(d.raw_files&&d.raw_files.length&&d.raw_files.some(f=>f.indexOf('255_')===0)?'<p>データファイル（県分割・遅延読み込み用、初期表示では読み込みません）：'+d.raw_files.map(f=>'<a href="collect2026_data/raw6/'+esc(f)+'">'+esc(f)+'</a>').join(' ／ ')+'</p>':'')
++(d.comp_files&&d.comp_files.length?'<p>圧縮データ（解凍してダウンロード）：'+d.comp_files.map(f=>'<button onclick="dlComp(\''+esc(f)+'\')">'+esc(f.replace(/\.js$/,''))+'</button>').join(' ')+'</p>':'');
+const t=document.getElementById('table');t.innerHTML='読み込み中…';
+if(!d.js){t.innerHTML='容量が大きいため表は分割データ／CSVで収録しています。上記CSVまたは collect2026_data/ の分割JSを参照してください。';return}
+const loadJs=f=>new Promise(res=>{window.__C2026_TABLES__=null;const s=document.createElement('script');s.src='collect2026_data/'+f;s.onload=()=>res(window.__C2026_TABLES__||[]);s.onerror=()=>res(null);document.body.appendChild(s)});
+(async()=>{let tables=await loadJs(d.js);if(tables===null){t.innerHTML='データの読み込みに失敗しました。collect2026.html と collect2026_data/ が同じ版か確認し、Ctrl+F5してください。';return}
+if(d.js_s4){const t2=await loadJs(d.js_s4);if(t2)tables=tables.concat(t2.map(tb=>({...tb,file:tb.file+'（第4段階追加）'})))}
+t.innerHTML=tables.map(tb=>'<h3>'+esc(tb.file)+'（'+tb.rowcount+'行'+(tb.truncated?'、先頭6000行表示':'')+'）</h3><table><thead><tr>'+tb.columns.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+tb.rows.slice(0,500).map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(tb.rows.length>500?'<div class="meta">先頭500行表示。全行はCSV参照。</div>':'')).join('')||'データなし'})()}
+
+function b85decode(str){const alpha='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>?@^_`{|}~';const map={};for(let i=0;i<alpha.length;i++)map[alpha[i]]=i;const out=[];for(let i=0;i<str.length;i+=5){const chunk=str.slice(i,i+5);let val=0;for(let j=0;j<5;j++)val=val*85+(j<chunk.length?map[chunk[j]]:84);const bytes=[(val>>>24)&255,(val>>>16)&255,(val>>>8)&255,val&255];const n=chunk.length===5?4:chunk.length-1;for(let j=0;j<n;j++)out.push(bytes[j])}return new Uint8Array(out)}
+async function dlComp(f){const key=f.replace(/\.js$/,'');window.__C2026_COMP__=window.__C2026_COMP__||{};
+ if(!window.__C2026_COMP__[key]){await new Promise((res,rej)=>{const s=document.createElement('script');s.src='collect2026_data/comp/'+f;s.onload=res;s.onerror=rej;document.body.appendChild(s)})}
+ try{const raw=b85decode(window.__C2026_COMP__[key]);
+ const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+ const blob=await new Response(stream).blob();
+ const name=key.replace(/^[^_]+_/,'').replace(/__/g,'_');
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ }catch(e){alert('データの解凍に失敗しました。collect2026.html と collect2026_data/ が同じ版か確認し、Ctrl+F5してください。')}}
+q.oninput=render;render();if(idx.length)show(idx[0],list.firstChild);
+</script></body></html>

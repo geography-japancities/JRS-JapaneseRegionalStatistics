@@ -1,0 +1,1336 @@
+{
+ "status": "全国47都道府県完走",
+ "prefectures": 47,
+ "municipal_rows": 1870,
+ "total_parcels": 28103804,
+ "features_read": 28103804,
+ "ta_parcels": 15944564,
+ "hatake_parcels": 12159240,
+ "area_ha_total": 4209076.082,
+ "area_ha_ta": 2240989.918,
+ "area_ha_hatake": 1968086.164,
+ "bad_key_total": 0,
+ "cross_pref_code_total": 0,
+ "unknown_muni_code_parcels": 0,
+ "unknown_codes_in_csv": [],
+ "name_mismatch_after_ke_normalization": [],
+ "master_codes": 1918,
+ "absent_master_codes_count": 48,
+ "absent_master_codes": [
+  {
+   "code": "01100",
+   "pref": "北海道",
+   "name": "札幌市",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "01695",
+   "pref": "北海道",
+   "name": "色丹村",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "01696",
+   "pref": "北海道",
+   "name": "泊村",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "01697",
+   "pref": "北海道",
+   "name": "留夜別村",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "01698",
+   "pref": "北海道",
+   "name": "留別村",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "01699",
+   "pref": "北海道",
+   "name": "紗那村",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "01700",
+   "pref": "北海道",
+   "name": "蘂取村",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "04100",
+   "pref": "宮城県",
+   "name": "仙台市",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "11100",
+   "pref": "埼玉県",
+   "name": "さいたま市",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "12100",
+   "pref": "千葉県",
+   "name": "千葉市",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "12106",
+   "pref": "千葉県",
+   "name": "千葉市美浜区",
+   "type": "ward"
+  },
+  {
+   "code": "12227",
+   "pref": "千葉県",
+   "name": "浦安市",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "13101",
+   "pref": "東京都",
+   "name": "千代田区",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "13102",
+   "pref": "東京都",
+   "name": "中央区",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "13103",
+   "pref": "東京都",
+   "name": "港区",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "13104",
+   "pref": "東京都",
+   "name": "新宿区",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "13105",
+   "pref": "東京都",
+   "name": "文京区",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "13106",
+   "pref": "東京都",
+   "name": "台東区",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "13107",
+   "pref": "東京都",
+   "name": "墨田区",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "13108",
+   "pref": "東京都",
+   "name": "江東区",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "13109",
+   "pref": "東京都",
+   "name": "品川区",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "13113",
+   "pref": "東京都",
+   "name": "渋谷区",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "13116",
+   "pref": "東京都",
+   "name": "豊島区",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "13118",
+   "pref": "東京都",
+   "name": "荒川区",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "14100",
+   "pref": "神奈川県",
+   "name": "横浜市",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "14130",
+   "pref": "神奈川県",
+   "name": "川崎市",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "14150",
+   "pref": "神奈川県",
+   "name": "相模原市",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "15100",
+   "pref": "新潟県",
+   "name": "新潟市",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "22100",
+   "pref": "静岡県",
+   "name": "静岡市",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "22130",
+   "pref": "静岡県",
+   "name": "浜松市",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "23100",
+   "pref": "愛知県",
+   "name": "名古屋市",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "23106",
+   "pref": "愛知県",
+   "name": "名古屋市中区",
+   "type": "ward"
+  },
+  {
+   "code": "26100",
+   "pref": "京都府",
+   "name": "京都市",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "26104",
+   "pref": "京都府",
+   "name": "京都市中京区",
+   "type": "ward"
+  },
+  {
+   "code": "27100",
+   "pref": "大阪府",
+   "name": "大阪市",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "27106",
+   "pref": "大阪府",
+   "name": "大阪市西区",
+   "type": "ward"
+  },
+  {
+   "code": "27108",
+   "pref": "大阪府",
+   "name": "大阪市大正区",
+   "type": "ward"
+  },
+  {
+   "code": "27127",
+   "pref": "大阪府",
+   "name": "大阪市北区",
+   "type": "ward"
+  },
+  {
+   "code": "27128",
+   "pref": "大阪府",
+   "name": "大阪市中央区",
+   "type": "ward"
+  },
+  {
+   "code": "27140",
+   "pref": "大阪府",
+   "name": "堺市",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "28100",
+   "pref": "兵庫県",
+   "name": "神戸市",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "28102",
+   "pref": "兵庫県",
+   "name": "神戸市灘区",
+   "type": "ward"
+  },
+  {
+   "code": "28110",
+   "pref": "兵庫県",
+   "name": "神戸市中央区",
+   "type": "ward"
+  },
+  {
+   "code": "33100",
+   "pref": "岡山県",
+   "name": "岡山市",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "34100",
+   "pref": "広島県",
+   "name": "広島市",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "40100",
+   "pref": "福岡県",
+   "name": "北九州市",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "40130",
+   "pref": "福岡県",
+   "name": "福岡市",
+   "type": "municipality_or_seirei_city"
+  },
+  {
+   "code": "43100",
+   "pref": "熊本県",
+   "name": "熊本市",
+   "type": "municipality_or_seirei_city"
+  }
+ ],
+ "official_2025_national_ha": {
+  "total": 4239000,
+  "ta": 2300000,
+  "hatake": 1939000
+ },
+ "official_2025_prefecture_sum_ha": {
+  "total": 4239850,
+  "ta": 2300211,
+  "hatake": 1939310
+ },
+ "official_2025_honchi_keihan_ha": {
+  "total_honchi": 4072000,
+  "total_keihan": 167000,
+  "ta_honchi": 2174000,
+  "ta_keihan": 126300,
+  "hatake_honchi": 1899000,
+  "hatake_keihan": 40700
+ },
+ "fude_to_official_2025_honchi_pct": {
+  "total": 103.37,
+  "ta": 103.08,
+  "hatake": 103.64
+ },
+ "fude_to_official_2025_pct": {
+  "total": 99.29,
+  "ta": 97.43,
+  "hatake": 101.5
+ },
+ "method": "key先頭5桁を市区町村コードとして集計（政令市は行政区コード）。面積はポリゴン形状から算出（stage5の5県はGRS80測地線面積、stage6の42県は重心緯度の子午線・卯酉線曲率半径による局所換算。東京都で両方式の差は6042.189対6042.192ha＝0.003ha）。市区町村別面積は小数第3位（10m2単位）で丸め、全国・県計は丸め後行の合計",
+ "definition_notes": "衛星画像等の目視判読による田（land_type=100）・畑（200）の区画。面積調査の母集団フレームであり地籍・権利境界ではない。重心点が属する市区町村へ付与されるため境界付近の筆は実際の所在市区町村と異なる場合がある。耕地基準/本地基準（けい畔の含み方）の都道府県別適用は仕様書・利用規約で確認できず県差は未検証。公式耕地面積（本地＋けい畔、標本調査による推定、2025年7月15日現在）と定義・時点・作成方法が異なるため一致は主張せず比率のみ示す",
+ "per_prefecture": [
+  {
+   "pref": "01",
+   "pref_name": "北海道",
+   "features": 808973,
+   "municipalities": 188,
+   "land_type_counts": {
+    "200": 401987,
+    "100": 406986
+   },
+   "area_ha": 1144127.995,
+   "ta_ha": 220719.892,
+   "hatake_ha": 923408.105,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 808973
+   },
+   "seconds": 13.1,
+   "resumed_fgb": true
+  },
+  {
+   "pref": "02",
+   "pref_name": "青森県",
+   "features": 688644,
+   "municipalities": 40,
+   "land_type_counts": {
+    "100": 367691,
+    "200": 320953
+   },
+   "area_ha": 142028.072,
+   "ta_ha": 74102.498,
+   "hatake_ha": 67925.576,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 688644
+   },
+   "zip_bytes": 115270359,
+   "seconds": 216.8
+  },
+  {
+   "pref": "03",
+   "pref_name": "岩手県",
+   "features": 1027541,
+   "municipalities": 33,
+   "land_type_counts": {
+    "100": 687066,
+    "200": 340475
+   },
+   "area_ha": 137273.959,
+   "ta_ha": 83499.565,
+   "hatake_ha": 53774.399,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 1027541
+   },
+   "seconds": 15.6,
+   "resumed_fgb": true
+  },
+  {
+   "pref": "04",
+   "pref_name": "宮城県",
+   "features": 877523,
+   "municipalities": 39,
+   "land_type_counts": {
+    "200": 365763,
+    "100": 511760
+   },
+   "area_ha": 118962.425,
+   "ta_ha": 97586.266,
+   "hatake_ha": 21376.155,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 877523
+   },
+   "seconds": 7.7,
+   "resumed_fgb": true
+  },
+  {
+   "pref": "05",
+   "pref_name": "秋田県",
+   "features": 846506,
+   "municipalities": 25,
+   "land_type_counts": {
+    "100": 649914,
+    "200": 196592
+   },
+   "area_ha": 141104.347,
+   "ta_ha": 121966.433,
+   "hatake_ha": 19137.917,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 846506
+   },
+   "zip_bytes": 167253426,
+   "seconds": 57.4
+  },
+  {
+   "pref": "06",
+   "pref_name": "山形県",
+   "features": 695249,
+   "municipalities": 35,
+   "land_type_counts": {
+    "200": 208048,
+    "100": 487201
+   },
+   "area_ha": 105732.104,
+   "ta_ha": 82173.037,
+   "hatake_ha": 23559.065,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 695249
+   },
+   "seconds": 4.9,
+   "resumed_fgb": true
+  },
+  {
+   "pref": "07",
+   "pref_name": "福島県",
+   "features": 1103158,
+   "municipalities": 59,
+   "land_type_counts": {
+    "200": 449717,
+    "100": 653441
+   },
+   "area_ha": 126078.981,
+   "ta_ha": 88341.608,
+   "hatake_ha": 37737.368,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 1103158
+   },
+   "zip_bytes": 207196022,
+   "seconds": 174.1
+  },
+  {
+   "pref": "08",
+   "pref_name": "茨城県",
+   "features": 1084120,
+   "municipalities": 44,
+   "land_type_counts": {
+    "200": 561643,
+    "100": 522477
+   },
+   "area_ha": 154294.073,
+   "ta_ha": 89927.627,
+   "hatake_ha": 64366.439,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 1084120
+   },
+   "zip_bytes": 186718619,
+   "seconds": 141.8
+  },
+  {
+   "pref": "09",
+   "pref_name": "栃木県",
+   "features": 694743,
+   "municipalities": 25,
+   "land_type_counts": {
+    "200": 220899,
+    "100": 473844
+   },
+   "area_ha": 117235.48,
+   "ta_ha": 90807.25,
+   "hatake_ha": 26428.224,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 694743
+   },
+   "zip_bytes": 119807202,
+   "seconds": 107.9
+  },
+  {
+   "pref": "10",
+   "pref_name": "群馬県",
+   "features": 592564,
+   "municipalities": 35,
+   "land_type_counts": {
+    "100": 207434,
+    "200": 385130
+   },
+   "area_ha": 61097.879,
+   "ta_ha": 21937.094,
+   "hatake_ha": 39160.785,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 592564
+   },
+   "zip_bytes": 107709411,
+   "seconds": 104.9
+  },
+  {
+   "pref": "11",
+   "pref_name": "埼玉県",
+   "features": 655772,
+   "municipalities": 72,
+   "land_type_counts": {
+    "200": 372482,
+    "100": 283290
+   },
+   "area_ha": 74480.158,
+   "ta_ha": 41605.842,
+   "hatake_ha": 32874.313,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 655772
+   },
+   "zip_bytes": 93535934,
+   "seconds": 128.0
+  },
+  {
+   "pref": "12",
+   "pref_name": "千葉県",
+   "features": 830276,
+   "municipalities": 57,
+   "land_type_counts": {
+    "200": 377403,
+    "100": 452873
+   },
+   "area_ha": 123682.028,
+   "ta_ha": 73626.867,
+   "hatake_ha": 50055.161,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 830276
+   },
+   "zip_bytes": 133612785,
+   "seconds": 195.9
+  },
+  {
+   "pref": "13",
+   "pref_name": "東京都",
+   "features": 103076,
+   "municipalities": 50,
+   "land_type_counts": {
+    "200": 98589,
+    "100": 4487
+   },
+   "area_ha": 6042.192,
+   "ta_ha": 202.985,
+   "hatake_ha": 5839.209,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "source": "stage5 checkpoint (GRS80 geodesic area)"
+  },
+  {
+   "pref": "14",
+   "pref_name": "神奈川県",
+   "features": 222851,
+   "municipalities": 58,
+   "land_type_counts": {
+    "200": 179971,
+    "100": 42880
+   },
+   "area_ha": 18285.282,
+   "ta_ha": 3479.953,
+   "hatake_ha": 14805.334,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 222851
+   },
+   "zip_bytes": 40930652,
+   "seconds": 99.9
+  },
+  {
+   "pref": "15",
+   "pref_name": "新潟県",
+   "features": 1200698,
+   "municipalities": 37,
+   "land_type_counts": {
+    "100": 871358,
+    "200": 329340
+   },
+   "area_ha": 157610.493,
+   "ta_ha": 137779.402,
+   "hatake_ha": 19831.097,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 1200698
+   },
+   "zip_bytes": 219213260,
+   "seconds": 292.8
+  },
+  {
+   "pref": "16",
+   "pref_name": "富山県",
+   "features": 379859,
+   "municipalities": 15,
+   "land_type_counts": {
+    "100": 332942,
+    "200": 46917
+   },
+   "area_ha": 54652.826,
+   "ta_ha": 52096.599,
+   "hatake_ha": 2556.227,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 379859
+   },
+   "zip_bytes": 62928338,
+   "seconds": 134.1
+  },
+  {
+   "pref": "17",
+   "pref_name": "石川県",
+   "features": 318688,
+   "municipalities": 19,
+   "land_type_counts": {
+    "100": 235403,
+    "200": 83285
+   },
+   "area_ha": 36246.273,
+   "ta_ha": 30631.688,
+   "hatake_ha": 5614.585,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 318688
+   },
+   "zip_bytes": 56500957,
+   "seconds": 140.2
+  },
+  {
+   "pref": "18",
+   "pref_name": "福井県",
+   "features": 278298,
+   "municipalities": 17,
+   "land_type_counts": {
+    "200": 85064,
+    "100": 193234
+   },
+   "area_ha": 38562.383,
+   "ta_ha": 34724.922,
+   "hatake_ha": 3837.46,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "source": "stage5 checkpoint (GRS80 geodesic area)"
+  },
+  {
+   "pref": "19",
+   "pref_name": "山梨県",
+   "features": 357623,
+   "municipalities": 27,
+   "land_type_counts": {
+    "200": 245833,
+    "100": 111790
+   },
+   "area_ha": 22987.811,
+   "ta_ha": 6835.765,
+   "hatake_ha": 16152.044,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 357623
+   },
+   "zip_bytes": 51255489,
+   "seconds": 140.7
+  },
+  {
+   "pref": "20",
+   "pref_name": "長野県",
+   "features": 984049,
+   "municipalities": 77,
+   "land_type_counts": {
+    "200": 553638,
+    "100": 430411
+   },
+   "area_ha": 109316.102,
+   "ta_ha": 53735.24,
+   "hatake_ha": 55580.86,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 984049
+   },
+   "zip_bytes": 151810226,
+   "seconds": 275.2
+  },
+  {
+   "pref": "21",
+   "pref_name": "岐阜県",
+   "features": 622902,
+   "municipalities": 42,
+   "land_type_counts": {
+    "200": 262363,
+    "100": 360539
+   },
+   "area_ha": 49972.523,
+   "ta_ha": 37124.199,
+   "hatake_ha": 12848.318,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 622902
+   },
+   "zip_bytes": 108777213,
+   "seconds": 121.9
+  },
+  {
+   "pref": "22",
+   "pref_name": "静岡県",
+   "features": 763697,
+   "municipalities": 39,
+   "land_type_counts": {
+    "200": 535310,
+    "100": 228387
+   },
+   "area_ha": 59947.648,
+   "ta_ha": 20275.922,
+   "hatake_ha": 39671.73,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 763697
+   },
+   "zip_bytes": 130984462,
+   "seconds": 218.2
+  },
+  {
+   "pref": "23",
+   "pref_name": "愛知県",
+   "features": 755730,
+   "municipalities": 68,
+   "land_type_counts": {
+    "200": 466028,
+    "100": 289702
+   },
+   "area_ha": 71430.973,
+   "ta_ha": 39829.027,
+   "hatake_ha": 31601.951,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 755730
+   },
+   "zip_bytes": 157280681,
+   "seconds": 314.2
+  },
+  {
+   "pref": "24",
+   "pref_name": "三重県",
+   "features": 579986,
+   "municipalities": 29,
+   "land_type_counts": {
+    "200": 272348,
+    "100": 307638
+   },
+   "area_ha": 60114.071,
+   "ta_ha": 44276.732,
+   "hatake_ha": 15837.339,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 579986
+   },
+   "zip_bytes": 124930427,
+   "seconds": 158.7
+  },
+  {
+   "pref": "25",
+   "pref_name": "滋賀県",
+   "features": 364849,
+   "municipalities": 19,
+   "land_type_counts": {
+    "200": 95759,
+    "100": 269090
+   },
+   "area_ha": 51494.671,
+   "ta_ha": 47377.079,
+   "hatake_ha": 4117.59,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 364849
+   },
+   "zip_bytes": 53921650,
+   "seconds": 149.4
+  },
+  {
+   "pref": "26",
+   "pref_name": "京都府",
+   "features": 337018,
+   "municipalities": 35,
+   "land_type_counts": {
+    "200": 132454,
+    "100": 204564
+   },
+   "area_ha": 27934.887,
+   "ta_ha": 21729.357,
+   "hatake_ha": 6205.532,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "source": "stage5 checkpoint (GRS80 geodesic area)"
+  },
+  {
+   "pref": "27",
+   "pref_name": "大阪府",
+   "features": 166360,
+   "municipalities": 68,
+   "land_type_counts": {
+    "100": 110329,
+    "200": 56031
+   },
+   "area_ha": 12107.8,
+   "ta_ha": 8436.626,
+   "hatake_ha": 3671.177,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "source": "stage5 checkpoint (GRS80 geodesic area)"
+  },
+  {
+   "pref": "28",
+   "pref_name": "兵庫県",
+   "features": 815255,
+   "municipalities": 47,
+   "land_type_counts": {
+    "200": 159426,
+    "100": 655829
+   },
+   "area_ha": 64015.803,
+   "ta_ha": 58545.33,
+   "hatake_ha": 5470.474,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 815255
+   },
+   "zip_bytes": 156522411,
+   "seconds": 260.0
+  },
+  {
+   "pref": "29",
+   "pref_name": "奈良県",
+   "features": 243365,
+   "municipalities": 39,
+   "land_type_counts": {
+    "100": 169513,
+    "200": 73852
+   },
+   "area_ha": 19332.233,
+   "ta_ha": 13610.449,
+   "hatake_ha": 5721.782,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 243365
+   },
+   "zip_bytes": 38541011,
+   "seconds": 31.9
+  },
+  {
+   "pref": "30",
+   "pref_name": "和歌山県",
+   "features": 324041,
+   "municipalities": 30,
+   "land_type_counts": {
+    "100": 142935,
+    "200": 181106
+   },
+   "area_ha": 32042.6,
+   "ta_ha": 9543.955,
+   "hatake_ha": 22498.648,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 324041
+   },
+   "zip_bytes": 62175115,
+   "seconds": 153.9
+  },
+  {
+   "pref": "31",
+   "pref_name": "鳥取県",
+   "features": 286107,
+   "municipalities": 19,
+   "land_type_counts": {
+    "100": 173694,
+    "200": 112413
+   },
+   "area_ha": 34103.106,
+   "ta_ha": 22392.653,
+   "hatake_ha": 11710.452,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 286107
+   },
+   "zip_bytes": 52898704,
+   "seconds": 122.1
+  },
+  {
+   "pref": "32",
+   "pref_name": "島根県",
+   "features": 351797,
+   "municipalities": 19,
+   "land_type_counts": {
+    "100": 227587,
+    "200": 124210
+   },
+   "area_ha": 36698.364,
+   "ta_ha": 29001.001,
+   "hatake_ha": 7697.365,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 351797
+   },
+   "zip_bytes": 71174702,
+   "seconds": 154.2
+  },
+  {
+   "pref": "33",
+   "pref_name": "岡山県",
+   "features": 707240,
+   "municipalities": 30,
+   "land_type_counts": {
+    "200": 233641,
+    "100": 473599
+   },
+   "area_ha": 63949.645,
+   "ta_ha": 49586.057,
+   "hatake_ha": 14363.588,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 707240
+   },
+   "zip_bytes": 151223244,
+   "seconds": 291.8
+  },
+  {
+   "pref": "34",
+   "pref_name": "広島県",
+   "features": 721309,
+   "municipalities": 30,
+   "land_type_counts": {
+    "200": 299863,
+    "100": 421446
+   },
+   "area_ha": 52308.238,
+   "ta_ha": 39734.967,
+   "hatake_ha": 12573.265,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 721309
+   },
+   "zip_bytes": 158225889,
+   "seconds": 269.9
+  },
+  {
+   "pref": "35",
+   "pref_name": "山口県",
+   "features": 466099,
+   "municipalities": 19,
+   "land_type_counts": {
+    "200": 127717,
+    "100": 338382
+   },
+   "area_ha": 46150.846,
+   "ta_ha": 38438.207,
+   "hatake_ha": 7712.642,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 466099
+   },
+   "zip_bytes": 91485215,
+   "seconds": 123.4
+  },
+  {
+   "pref": "36",
+   "pref_name": "徳島県",
+   "features": 376014,
+   "municipalities": 24,
+   "land_type_counts": {
+    "200": 174405,
+    "100": 201609
+   },
+   "area_ha": 26379.639,
+   "ta_ha": 17908.358,
+   "hatake_ha": 8471.286,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 376014
+   },
+   "zip_bytes": 71818919,
+   "seconds": 156.9
+  },
+  {
+   "pref": "37",
+   "pref_name": "香川県",
+   "features": 389100,
+   "municipalities": 17,
+   "land_type_counts": {
+    "200": 92090,
+    "100": 297010
+   },
+   "area_ha": 26910.402,
+   "ta_ha": 22181.622,
+   "hatake_ha": 4728.778,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 389100
+   },
+   "zip_bytes": 77782416,
+   "seconds": 160.3
+  },
+  {
+   "pref": "38",
+   "pref_name": "愛媛県",
+   "features": 612288,
+   "municipalities": 20,
+   "land_type_counts": {
+    "100": 263070,
+    "200": 349218
+   },
+   "area_ha": 47749.897,
+   "ta_ha": 22190.672,
+   "hatake_ha": 25559.219,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 612288
+   },
+   "zip_bytes": 137638355,
+   "seconds": 226.1
+  },
+  {
+   "pref": "39",
+   "pref_name": "高知県",
+   "features": 379756,
+   "municipalities": 34,
+   "land_type_counts": {
+    "200": 155705,
+    "100": 224051
+   },
+   "area_ha": 23952.377,
+   "ta_ha": 17816.993,
+   "hatake_ha": 6135.385,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 379756
+   },
+   "zip_bytes": 74790954,
+   "seconds": 149.2
+  },
+  {
+   "pref": "40",
+   "pref_name": "福岡県",
+   "features": 691639,
+   "municipalities": 72,
+   "land_type_counts": {
+    "100": 467933,
+    "200": 223706
+   },
+   "area_ha": 74748.103,
+   "ta_ha": 59390.76,
+   "hatake_ha": 15357.346,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 691639
+   },
+   "zip_bytes": 132192855,
+   "seconds": 200.8
+  },
+  {
+   "pref": "41",
+   "pref_name": "佐賀県",
+   "features": 439876,
+   "municipalities": 20,
+   "land_type_counts": {
+    "200": 161787,
+    "100": 278089
+   },
+   "area_ha": 47459.43,
+   "ta_ha": 39519.039,
+   "hatake_ha": 7940.39,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 439876
+   },
+   "zip_bytes": 93467620,
+   "seconds": 56.9
+  },
+  {
+   "pref": "42",
+   "pref_name": "長崎県",
+   "features": 902509,
+   "municipalities": 21,
+   "land_type_counts": {
+    "200": 575926,
+    "100": 326583
+   },
+   "area_ha": 42544.486,
+   "ta_ha": 19150.752,
+   "hatake_ha": 23393.738,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 902509
+   },
+   "zip_bytes": 228435536,
+   "seconds": 134.4
+  },
+  {
+   "pref": "43",
+   "pref_name": "熊本県",
+   "features": 850432,
+   "municipalities": 49,
+   "land_type_counts": {
+    "100": 488361,
+    "200": 362071
+   },
+   "area_ha": 97048.162,
+   "ta_ha": 59195.79,
+   "hatake_ha": 37852.374,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 850432
+   },
+   "zip_bytes": 155698327,
+   "seconds": 266.0
+  },
+  {
+   "pref": "44",
+   "pref_name": "大分県",
+   "features": 609130,
+   "municipalities": 18,
+   "land_type_counts": {
+    "200": 194982,
+    "100": 414148
+   },
+   "area_ha": 48845.557,
+   "ta_ha": 34158.448,
+   "hatake_ha": 14687.107,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 609130
+   },
+   "zip_bytes": 120513574,
+   "seconds": 74.3
+  },
+  {
+   "pref": "45",
+   "pref_name": "宮崎県",
+   "features": 516808,
+   "municipalities": 26,
+   "land_type_counts": {
+    "100": 315784,
+    "200": 201024
+   },
+   "area_ha": 59619.187,
+   "ta_ha": 30719.531,
+   "hatake_ha": 28899.657,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 516808
+   },
+   "zip_bytes": 104687843,
+   "seconds": 71.6
+  },
+  {
+   "pref": "46",
+   "pref_name": "鹿児島県",
+   "features": 896125,
+   "municipalities": 43,
+   "land_type_counts": {
+    "200": 533866,
+    "100": 362259
+   },
+   "area_ha": 105300.312,
+   "ta_ha": 32374.7,
+   "hatake_ha": 72925.612,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "issue_years": {
+    "2026": 896125
+   },
+   "zip_bytes": 198631089,
+   "seconds": 140.1
+  },
+  {
+   "pref": "47",
+   "pref_name": "沖縄県",
+   "features": 184161,
+   "municipalities": 41,
+   "land_type_counts": {
+    "200": 178210,
+    "100": 5951
+   },
+   "area_ha": 37114.259,
+   "ta_ha": 701.159,
+   "hatake_ha": 36413.096,
+   "bad_key": 0,
+   "cross_pref_code": 0,
+   "unknown_muni_codes": {},
+   "source": "stage5 checkpoint (GRS80 geodesic area)"
+  }
+ ],
+ "master_containment": {
+  "master_codes_incl_seirei20": 1918,
+  "relation_codes": 1870,
+  "codes_outside_master": [],
+  "seirei_city_codes_in_relations": [],
+  "absent_includes_seirei20": [
+   "01100",
+   "04100",
+   "11100",
+   "12100",
+   "14100",
+   "14130",
+   "14150",
+   "15100",
+   "22100",
+   "22130",
+   "23100",
+   "26100",
+   "27100",
+   "27140",
+   "28100",
+   "33100",
+   "34100",
+   "40100",
+   "40130",
+   "43100"
+  ]
+ }
+}

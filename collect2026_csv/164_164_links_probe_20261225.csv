@@ -1,0 +1,7 @@
+﻿item,result,detail,source_url
+最新版,2025年度版が最新（2026-04-03公開）,LINKSオープンデータ一覧で貨物自動車運送事業データは2025年度版・2024年度版のみ。2026年度版・集計表の追加なし,https://www.mlit.go.jp/links/open-data.html
+2025年度版リソース,3件のみ,01事業実績報告書CSV/02財務情報CSV/99データ仕様書XLSX。CKAN最終更新2026-04-10,https://www.geospatial.jp/ckan/dataset/links-kamotsujidousyaunsojigyo-2025
+対象範囲,奈良運輸支局管内のみ,CKAN明記：ファイル01・02とも奈良運輸支局管内、対象期間2023年度の報告書。全国版でない,https://www.geospatial.jp/ckan/dataset/links-kamotsujidousyaunsojigyo-2025
+所在地・実数,なし・ランク秘匿,stage5取得01ファイル223行×90列を再検算：84列が_RANK、非ランクは事業者ID・業態・事業内容3列・YEARのみ。所在地列なし、実数列なし,https://www.geospatial.jp/ckan/dataset/links-kamotsujidousyaunsojigyo-2025
+秘匿方針,統計化・階層化・秘匿化,CKAN明記：秘密保持・個人情報保護のため統計化・階層化・秘匿化等の処理。データ完全性・正確性は保証しない旨も明記,https://www.geospatial.jp/ckan/dataset/links-kamotsujidousyaunsojigyo-2025
+判定,条件待ち確定,ランクのみ・一支局のみでは地域統計に使わない。DB未作成,

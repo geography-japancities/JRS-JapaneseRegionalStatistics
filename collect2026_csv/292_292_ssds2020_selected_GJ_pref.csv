@@ -1,0 +1,2449 @@
+﻿field_code,item_code,item_name,unit,year,pref_code,pref_name,value,source_stat_infid
+G,G1201,公民館数,(館:number of community centers),2008,00,全国,15943,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,00,全国,14681,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,00,全国,14171,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,01,北海道,462,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,01,北海道,428,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,01,北海道,396,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,02,青森県,289,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,02,青森県,266,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,02,青森県,256,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,03,岩手県,332,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,03,岩手県,327,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,03,岩手県,186,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,04,宮城県,500,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,04,宮城県,399,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,04,宮城県,442,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,05,秋田県,394,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,05,秋田県,350,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,05,秋田県,350,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,06,山形県,623,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,06,山形県,524,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,06,山形県,493,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,07,福島県,416,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,07,福島県,413,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,07,福島県,376,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,08,茨城県,376,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,08,茨城県,280,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,08,茨城県,267,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,09,栃木県,193,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,09,栃木県,191,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,09,栃木県,189,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,10,群馬県,224,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,10,群馬県,225,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,10,群馬県,220,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,11,埼玉県,508,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,11,埼玉県,507,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,11,埼玉県,493,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,12,千葉県,307,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,12,千葉県,303,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,12,千葉県,292,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,13,東京都,86,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,13,東京都,85,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,13,東京都,83,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,14,神奈川県,171,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,14,神奈川県,167,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,14,神奈川県,162,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,15,新潟県,740,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,15,新潟県,483,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,15,新潟県,443,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,16,富山県,331,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,16,富山県,305,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,16,富山県,302,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,17,石川県,321,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,17,石川県,315,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,17,石川県,315,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,18,福井県,221,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,18,福井県,207,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,18,福井県,208,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,19,山梨県,522,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,19,山梨県,500,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,19,山梨県,489,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,20,長野県,1373,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,20,長野県,1236,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,20,長野県,1520,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,21,岐阜県,317,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,21,岐阜県,311,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,21,岐阜県,306,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,22,静岡県,163,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,22,静岡県,157,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,22,静岡県,92,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,23,愛知県,400,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,23,愛知県,390,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,23,愛知県,388,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,24,三重県,431,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,24,三重県,379,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,24,三重県,362,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,25,滋賀県,169,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,25,滋賀県,147,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,25,滋賀県,134,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,26,京都府,226,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,26,京都府,225,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,26,京都府,155,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,27,大阪府,276,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,27,大阪府,267,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,27,大阪府,260,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,28,兵庫県,343,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,28,兵庫県,336,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,28,兵庫県,312,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,29,奈良県,425,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,29,奈良県,372,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,29,奈良県,364,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,30,和歌山県,260,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,30,和歌山県,264,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,30,和歌山県,262,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,31,鳥取県,191,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,31,鳥取県,193,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,31,鳥取県,183,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,32,島根県,339,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,32,島根県,236,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,32,島根県,200,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,33,岡山県,429,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,33,岡山県,439,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,33,岡山県,414,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,34,広島県,355,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,34,広島県,307,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,34,広島県,277,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,35,山口県,261,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,35,山口県,229,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,35,山口県,224,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,36,徳島県,331,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,36,徳島県,328,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,36,徳島県,323,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,37,香川県,181,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,37,香川県,168,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,37,香川県,156,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,38,愛媛県,449,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,38,愛媛県,440,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,38,愛媛県,436,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,39,高知県,203,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,39,高知県,202,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,39,高知県,201,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,40,福岡県,366,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,40,福岡県,365,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,40,福岡県,332,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,41,佐賀県,134,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,41,佐賀県,131,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,41,佐賀県,110,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,42,長崎県,192,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,42,長崎県,193,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,42,長崎県,194,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,43,熊本県,401,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,43,熊本県,402,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,43,熊本県,329,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,44,大分県,244,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,44,大分県,251,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,44,大分県,247,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,45,宮崎県,116,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,45,宮崎県,113,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,45,宮崎県,100,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,46,鹿児島県,264,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,46,鹿児島県,239,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,46,鹿児島県,248,000031912675
+G,G1201,公民館数,(館:number of community centers),2008,47,沖縄県,88,000031912675
+G,G1201,公民館数,(館:number of community centers),2011,47,沖縄県,86,000031912675
+G,G1201,公民館数,(館:number of community centers),2015,47,沖縄県,80,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,00,全国,3165,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,00,全国,3274,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,00,全国,3331,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,01,北海道,144,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,01,北海道,144,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,01,北海道,149,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,02,青森県,34,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,02,青森県,33,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,02,青森県,34,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,03,岩手県,47,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,03,岩手県,46,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,03,岩手県,47,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,04,宮城県,34,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,04,宮城県,36,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,04,宮城県,35,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,05,秋田県,46,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,05,秋田県,46,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,05,秋田県,47,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,06,山形県,36,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,06,山形県,38,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,06,山形県,38,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,07,福島県,64,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,07,福島県,66,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,07,福島県,67,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,08,茨城県,57,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,08,茨城県,59,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,08,茨城県,64,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,09,栃木県,47,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,09,栃木県,49,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,09,栃木県,53,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,10,群馬県,39,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,10,群馬県,54,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,10,群馬県,56,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,11,埼玉県,157,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,11,埼玉県,160,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,11,埼玉県,167,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,12,千葉県,133,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,12,千葉県,140,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,12,千葉県,143,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,13,東京都,384,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,13,東京都,394,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,13,東京都,397,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,14,神奈川県,83,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,14,神奈川県,83,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,14,神奈川県,83,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,15,新潟県,78,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,15,新潟県,79,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,15,新潟県,78,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,16,富山県,58,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,16,富山県,57,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,16,富山県,59,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,17,石川県,47,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,17,石川県,49,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,17,石川県,43,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,18,福井県,37,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,18,福井県,37,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,18,福井県,37,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,19,山梨県,52,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,19,山梨県,54,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,19,山梨県,55,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,20,長野県,113,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,20,長野県,116,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,20,長野県,115,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,21,岐阜県,73,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,21,岐阜県,77,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,21,岐阜県,77,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,22,静岡県,92,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,22,静岡県,96,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,22,静岡県,98,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,23,愛知県,91,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,23,愛知県,94,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,23,愛知県,98,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,24,三重県,41,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,24,三重県,40,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,24,三重県,46,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,25,滋賀県,50,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,25,滋賀県,50,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,25,滋賀県,50,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,26,京都府,69,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,26,京都府,69,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,26,京都府,68,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,27,大阪府,141,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,27,大阪府,144,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,27,大阪府,151,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,28,兵庫県,99,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,28,兵庫県,108,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,28,兵庫県,107,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,29,奈良県,33,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,29,奈良県,33,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,29,奈良県,33,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,30,和歌山県,29,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,30,和歌山県,30,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,30,和歌山県,27,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,31,鳥取県,28,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,31,鳥取県,30,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,31,鳥取県,31,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,32,島根県,37,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,32,島根県,36,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,32,島根県,36,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,33,岡山県,61,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,33,岡山県,61,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,33,岡山県,63,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,34,広島県,84,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,34,広島県,87,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,34,広島県,87,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,35,山口県,51,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,35,山口県,52,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,35,山口県,54,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,36,徳島県,29,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,36,徳島県,29,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,36,徳島県,28,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,37,香川県,28,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,37,香川県,29,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,37,香川県,29,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,38,愛媛県,43,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,38,愛媛県,44,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,38,愛媛県,44,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,39,高知県,34,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,39,高知県,34,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,39,高知県,40,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,40,福岡県,106,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,40,福岡県,115,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,40,福岡県,118,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,41,佐賀県,21,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,41,佐賀県,29,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,41,佐賀県,28,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,42,長崎県,37,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,42,長崎県,38,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,42,長崎県,38,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,43,熊本県,46,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,43,熊本県,45,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,43,熊本県,47,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,44,大分県,33,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,44,大分県,35,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,44,大分県,33,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,45,宮崎県,24,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,45,宮崎県,28,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,45,宮崎県,30,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,46,鹿児島県,59,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,46,鹿児島県,63,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,46,鹿児島県,63,000031912675
+G,G1401,図書館数,(館:number of community centers),2008,47,沖縄県,36,000031912675
+G,G1401,図書館数,(館:number of community centers),2011,47,沖縄県,38,000031912675
+G,G1401,図書館数,(館:number of community centers),2015,47,沖縄県,40,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,00,全国,1248,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,00,全国,1262,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,00,全国,1256,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,01,北海道,62,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,01,北海道,61,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,01,北海道,63,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,02,青森県,6,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,02,青森県,6,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,02,青森県,5,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,03,岩手県,21,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,03,岩手県,22,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,03,岩手県,22,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,04,宮城県,14,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,04,宮城県,17,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,04,宮城県,18,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,05,秋田県,11,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,05,秋田県,11,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,05,秋田県,11,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,06,山形県,16,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,06,山形県,16,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,06,山形県,15,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,07,福島県,18,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,07,福島県,17,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,07,福島県,17,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,08,茨城県,21,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,08,茨城県,25,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,08,茨城県,25,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,09,栃木県,27,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,09,栃木県,27,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,09,栃木県,26,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,10,群馬県,22,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,10,群馬県,24,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,10,群馬県,24,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,11,埼玉県,23,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,11,埼玉県,25,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,11,埼玉県,25,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,12,千葉県,41,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,12,千葉県,39,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,12,千葉県,43,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,13,東京都,107,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,13,東京都,111,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,13,東京都,95,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,14,神奈川県,53,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,14,神奈川県,49,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,14,神奈川県,54,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,15,新潟県,34,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,15,新潟県,39,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,15,新潟県,38,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,16,富山県,35,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,16,富山県,35,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,16,富山県,37,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,17,石川県,29,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,17,石川県,30,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,17,石川県,29,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,18,福井県,17,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,18,福井県,18,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,18,福井県,19,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,19,山梨県,29,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,19,山梨県,29,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,19,山梨県,29,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,20,長野県,82,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,20,長野県,80,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,20,長野県,85,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,21,岐阜県,22,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,21,岐阜県,23,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,21,岐阜県,22,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,22,静岡県,43,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,22,静岡県,40,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,22,静岡県,43,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,23,愛知県,46,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,23,愛知県,44,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,23,愛知県,37,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,24,三重県,20,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,24,三重県,18,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,24,三重県,16,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,25,滋賀県,20,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,25,滋賀県,19,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,25,滋賀県,18,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,26,京都府,44,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,26,京都府,43,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,26,京都府,33,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,27,大阪府,32,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,27,大阪府,35,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,27,大阪府,39,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,28,兵庫県,40,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,28,兵庫県,42,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,28,兵庫県,44,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,29,奈良県,21,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,29,奈良県,21,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,29,奈良県,22,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,30,和歌山県,13,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,30,和歌山県,13,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,30,和歌山県,12,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,31,鳥取県,6,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,31,鳥取県,7,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,31,鳥取県,7,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,32,島根県,20,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,32,島根県,19,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,32,島根県,21,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,33,岡山県,31,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,33,岡山県,32,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,33,岡山県,32,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,34,広島県,30,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,34,広島県,31,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,34,広島県,30,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,35,山口県,20,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,35,山口県,19,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,35,山口県,22,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,36,徳島県,8,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,36,徳島県,10,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,36,徳島県,11,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,37,香川県,10,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,37,香川県,10,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,37,香川県,11,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,38,愛媛県,21,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,38,愛媛県,20,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,38,愛媛県,22,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,39,高知県,11,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,39,高知県,13,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,39,高知県,14,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,40,福岡県,27,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,40,福岡県,29,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,40,福岡県,31,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,41,佐賀県,12,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,41,佐賀県,11,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,41,佐賀県,7,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,42,長崎県,15,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,42,長崎県,16,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,42,長崎県,14,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,43,熊本県,17,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,43,熊本県,16,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,43,熊本県,18,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,44,大分県,15,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,44,大分県,14,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,44,大分県,13,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,45,宮崎県,8,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,45,宮崎県,9,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,45,宮崎県,8,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,46,鹿児島県,19,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,46,鹿児島県,18,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,46,鹿児島県,16,000031912675
+G,G1501,博物館数,(館:number of community centers),2008,47,沖縄県,9,000031912675
+G,G1501,博物館数,(館:number of community centers),2011,47,沖縄県,9,000031912675
+G,G1501,博物館数,(館:number of community centers),2015,47,沖縄県,13,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,00,全国,1129,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,00,全国,1048,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,00,全国,941,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,01,北海道,96,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,01,北海道,91,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,01,北海道,79,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,02,青森県,11,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,02,青森県,9,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,02,青森県,8,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,03,岩手県,7,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,03,岩手県,6,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,03,岩手県,5,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,04,宮城県,12,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,04,宮城県,13,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,04,宮城県,12,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,05,秋田県,19,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,05,秋田県,15,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,05,秋田県,15,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,06,山形県,18,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,06,山形県,18,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,06,山形県,13,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,07,福島県,29,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,07,福島県,27,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,07,福島県,26,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,08,茨城県,16,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,08,茨城県,13,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,08,茨城県,13,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,09,栃木県,13,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,09,栃木県,14,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,09,栃木県,13,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,10,群馬県,23,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,10,群馬県,20,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,10,群馬県,18,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,11,埼玉県,29,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,11,埼玉県,26,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,11,埼玉県,21,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,12,千葉県,40,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,12,千葉県,37,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,12,千葉県,37,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,13,東京都,48,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,13,東京都,46,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,13,東京都,44,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,14,神奈川県,73,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,14,神奈川県,70,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,14,神奈川県,41,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,15,新潟県,31,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,15,新潟県,28,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,15,新潟県,22,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,16,富山県,11,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,16,富山県,11,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,16,富山県,10,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,17,石川県,20,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,17,石川県,21,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,17,石川県,19,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,18,福井県,15,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,18,福井県,14,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,18,福井県,13,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,19,山梨県,16,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,19,山梨県,16,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,19,山梨県,15,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,20,長野県,31,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,20,長野県,31,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,20,長野県,31,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,21,岐阜県,27,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,21,岐阜県,22,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,21,岐阜県,21,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,22,静岡県,26,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,22,静岡県,24,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,22,静岡県,23,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,23,愛知県,34,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,23,愛知県,29,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,23,愛知県,24,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,24,三重県,12,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,24,三重県,10,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,24,三重県,9,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,25,滋賀県,18,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,25,滋賀県,16,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,25,滋賀県,14,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,26,京都府,22,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,26,京都府,21,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,26,京都府,18,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,27,大阪府,93,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,27,大阪府,82,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,27,大阪府,74,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,28,兵庫県,55,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,28,兵庫県,53,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,28,兵庫県,51,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,29,奈良県,16,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,29,奈良県,13,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,29,奈良県,13,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,30,和歌山県,8,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,30,和歌山県,6,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,30,和歌山県,6,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,31,鳥取県,11,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,31,鳥取県,12,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,31,鳥取県,12,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,32,島根県,11,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,32,島根県,10,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,32,島根県,9,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,33,岡山県,18,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,33,岡山県,14,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,33,岡山県,13,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,34,広島県,29,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,34,広島県,29,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,34,広島県,27,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,35,山口県,18,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,35,山口県,14,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,35,山口県,12,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,36,徳島県,6,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,36,徳島県,6,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,36,徳島県,6,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,37,香川県,10,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,37,香川県,9,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,37,香川県,8,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,38,愛媛県,14,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,38,愛媛県,13,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,38,愛媛県,14,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,39,高知県,15,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,39,高知県,15,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,39,高知県,13,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,40,福岡県,39,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,40,福岡県,36,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,40,福岡県,35,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,41,佐賀県,9,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,41,佐賀県,10,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,41,佐賀県,10,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,42,長崎県,15,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,42,長崎県,14,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,42,長崎県,12,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,43,熊本県,14,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,43,熊本県,14,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,43,熊本県,13,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,44,大分県,15,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,44,大分県,14,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,44,大分県,13,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,45,宮崎県,6,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,45,宮崎県,6,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,45,宮崎県,7,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,46,鹿児島県,18,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,46,鹿児島県,18,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,46,鹿児島県,17,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2008,47,沖縄県,12,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2011,47,沖縄県,12,000031912675
+G,G1602,青少年教育施設数,(施設:number of facilities),2015,47,沖縄県,12,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,00,全国,1654,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,00,全国,1490,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,00,全国,1475,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,01,北海道,67,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,01,北海道,54,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,01,北海道,52,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,02,青森県,19,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,02,青森県,18,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,02,青森県,17,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,03,岩手県,21,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,03,岩手県,18,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,03,岩手県,18,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,04,宮城県,9,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,04,宮城県,13,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,04,宮城県,13,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,05,秋田県,14,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,05,秋田県,13,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,05,秋田県,12,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,06,山形県,15,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,06,山形県,11,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,06,山形県,11,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,07,福島県,23,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,07,福島県,14,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,07,福島県,17,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,08,茨城県,38,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,08,茨城県,30,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,08,茨城県,29,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,09,栃木県,19,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,09,栃木県,17,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,09,栃木県,17,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,10,群馬県,24,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,10,群馬県,22,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,10,群馬県,21,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,11,埼玉県,34,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,11,埼玉県,30,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,11,埼玉県,28,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,12,千葉県,45,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,12,千葉県,35,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,12,千葉県,37,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,13,東京都,306,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,13,東京都,306,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,13,東京都,316,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,14,神奈川県,56,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,14,神奈川県,60,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,14,神奈川県,60,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,15,新潟県,16,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,15,新潟県,13,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,15,新潟県,13,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,16,富山県,8,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,16,富山県,5,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,16,富山県,6,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,17,石川県,8,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,17,石川県,8,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,17,石川県,9,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,18,福井県,16,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,18,福井県,13,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,18,福井県,13,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,19,山梨県,7,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,19,山梨県,5,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,19,山梨県,5,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,20,長野県,34,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,20,長野県,28,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,20,長野県,25,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,21,岐阜県,15,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,21,岐阜県,12,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,21,岐阜県,11,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,22,静岡県,48,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,22,静岡県,39,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,22,静岡県,34,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,23,愛知県,66,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,23,愛知県,52,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,23,愛知県,56,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,24,三重県,32,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,24,三重県,25,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,24,三重県,21,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,25,滋賀県,16,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,25,滋賀県,12,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,25,滋賀県,12,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,26,京都府,20,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,26,京都府,18,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,26,京都府,18,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,27,大阪府,66,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,27,大阪府,61,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,27,大阪府,62,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,28,兵庫県,84,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,28,兵庫県,67,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,28,兵庫県,67,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,29,奈良県,5,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,29,奈良県,6,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,29,奈良県,4,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,30,和歌山県,11,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,30,和歌山県,8,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,30,和歌山県,8,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,31,鳥取県,13,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,31,鳥取県,13,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,31,鳥取県,12,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,32,島根県,4,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,32,島根県,4,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,32,島根県,3,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,33,岡山県,9,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,33,岡山県,10,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,33,岡山県,10,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,34,広島県,71,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,34,広島県,57,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,34,広島県,52,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,35,山口県,20,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,35,山口県,16,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,35,山口県,16,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,36,徳島県,4,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,36,徳島県,5,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,36,徳島県,6,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,37,香川県,17,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,37,香川県,18,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,37,香川県,28,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,38,愛媛県,16,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,38,愛媛県,21,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,38,愛媛県,22,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,39,高知県,10,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,39,高知県,10,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,39,高知県,9,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,40,福岡県,187,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,40,福岡県,183,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,40,福岡県,166,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,41,佐賀県,5,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,41,佐賀県,6,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,41,佐賀県,7,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,42,長崎県,28,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,42,長崎県,28,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,42,長崎県,28,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,43,熊本県,57,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,43,熊本県,56,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,43,熊本県,56,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,44,大分県,20,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,44,大分県,15,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,44,大分県,14,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,45,宮崎県,21,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,45,宮崎県,8,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,45,宮崎県,8,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,46,鹿児島県,15,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,46,鹿児島県,13,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,46,鹿児島県,13,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2010,47,沖縄県,15,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2015,47,沖縄県,14,000031912675
+G,G5101,常設映画館数,(館:number of theaters),2017,47,沖縄県,13,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,00,全国,47925,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,00,全国,47571,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,00,全国,47536,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,01,北海道,4194,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,01,北海道,4054,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,01,北海道,3992,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,02,青森県,765,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,02,青森県,799,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,02,青森県,716,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,03,岩手県,895,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,03,岩手県,882,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,03,岩手県,899,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,04,宮城県,941,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,04,宮城県,907,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,04,宮城県,907,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,05,秋田県,945,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,05,秋田県,935,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,05,秋田県,970,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,06,山形県,646,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,06,山形県,657,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,06,山形県,655,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,07,福島県,1473,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,07,福島県,1476,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,07,福島県,1444,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,08,茨城県,1207,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,08,茨城県,1208,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,08,茨城県,1253,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,09,栃木県,979,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,09,栃木県,1058,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,09,栃木県,1052,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,10,群馬県,1239,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,10,群馬県,1201,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,10,群馬県,1216,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,11,埼玉県,1652,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,11,埼玉県,1677,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,11,埼玉県,1682,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,12,千葉県,1598,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,12,千葉県,1575,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,12,千葉県,1548,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,13,東京都,2038,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,13,東京都,2118,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,13,東京都,2138,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,14,神奈川県,1552,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,14,神奈川県,1519,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,14,神奈川県,1597,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,15,新潟県,1561,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,15,新潟県,1479,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,15,新潟県,1466,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,16,富山県,634,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,16,富山県,658,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,16,富山県,646,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,17,石川県,794,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,17,石川県,770,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,17,石川県,757,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,18,福井県,493,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,18,福井県,539,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,18,福井県,542,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,19,山梨県,639,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,19,山梨県,641,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,19,山梨県,674,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,20,長野県,2159,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,20,長野県,2040,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,20,長野県,2062,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,21,岐阜県,1151,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,21,岐阜県,1133,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,21,岐阜県,1108,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,22,静岡県,1312,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,22,静岡県,1334,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,22,静岡県,1317,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,23,愛知県,1772,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,23,愛知県,1781,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,23,愛知県,1829,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,24,三重県,633,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,24,三重県,603,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,24,三重県,598,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,25,滋賀県,648,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,25,滋賀県,640,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,25,滋賀県,576,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,26,京都府,666,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,26,京都府,636,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,26,京都府,665,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,27,大阪府,1143,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,27,大阪府,1152,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,27,大阪府,1219,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,28,兵庫県,1176,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,28,兵庫県,1167,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,28,兵庫県,1125,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,29,奈良県,454,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,29,奈良県,447,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,29,奈良県,459,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,30,和歌山県,492,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,30,和歌山県,473,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,30,和歌山県,457,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,31,鳥取県,531,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,31,鳥取県,533,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,31,鳥取県,535,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,32,島根県,590,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,32,島根県,594,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,32,島根県,550,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,33,岡山県,869,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,33,岡山県,856,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,33,岡山県,820,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,34,広島県,1086,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,34,広島県,1142,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,34,広島県,1159,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,35,山口県,720,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,35,山口県,707,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,35,山口県,727,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,36,徳島県,392,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,36,徳島県,399,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,36,徳島県,382,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,37,香川県,496,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,37,香川県,471,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,37,香川県,471,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,38,愛媛県,588,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,38,愛媛県,582,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,38,愛媛県,629,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,39,高知県,379,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,39,高知県,405,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,39,高知県,410,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,40,福岡県,1447,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,40,福岡県,1407,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,40,福岡県,1366,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,41,佐賀県,527,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,41,佐賀県,501,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,41,佐賀県,453,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,42,長崎県,839,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,42,長崎県,815,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,42,長崎県,833,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,43,熊本県,874,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,43,熊本県,875,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,43,熊本県,905,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,44,大分県,599,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,44,大分県,608,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,44,大分県,603,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,45,宮崎県,696,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,45,宮崎県,690,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,45,宮崎県,709,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,46,鹿児島県,1054,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,46,鹿児島県,1031,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,46,鹿児島県,982,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2008,47,沖縄県,387,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2011,47,沖縄県,396,000031912675
+G,G3102,社会体育施設数,(施設:number of facilities),2015,47,沖縄県,433,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,00,全国,4185080,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,00,全国,3249593,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,00,全国,4182207,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,01,北海道,110197,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,01,北海道,85840,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,01,北海道,111793,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,02,青森県,18940,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,02,青森県,13298,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,02,青森県,16565,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,03,岩手県,19455,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,03,岩手県,15066,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,03,岩手県,17700,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,04,宮城県,49057,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,04,宮城県,41685,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,04,宮城県,51278,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,05,秋田県,15937,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,05,秋田県,9861,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,05,秋田県,12235,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,06,山形県,21175,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,06,山形県,15962,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,06,山形県,19066,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,07,福島県,40353,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,07,福島県,31074,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,07,福島県,34447,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,08,茨城県,89639,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,08,茨城県,62948,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,08,茨城県,77385,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,09,栃木県,53919,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,09,栃木県,40257,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,09,栃木県,48083,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,10,群馬県,51536,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,10,群馬県,39326,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,10,群馬県,48038,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,11,埼玉県,258672,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,11,埼玉県,200300,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,11,埼玉県,247764,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,12,千葉県,247034,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,12,千葉県,183875,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,12,千葉県,234532,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,13,東京都,671634,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,13,東京都,565916,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,13,東京都,736196,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,14,神奈川県,409718,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,14,神奈川県,322424,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,14,神奈川県,401902,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,15,新潟県,50692,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,15,新潟県,36981,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,15,新潟県,44473,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,16,富山県,26716,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,16,富山県,21526,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,16,富山県,25883,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,17,石川県,30580,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,17,石川県,24634,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,17,石川県,32284,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,18,福井県,21352,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,18,福井県,15889,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,18,福井県,20588,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,19,山梨県,26085,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,19,山梨県,17739,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,19,山梨県,22022,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,20,長野県,54314,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,20,長野県,40753,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,20,長野県,51297,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,21,岐阜県,64720,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,21,岐阜県,46477,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,21,岐阜県,58821,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,22,静岡県,123828,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,22,静岡県,87971,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,22,静岡県,107098,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,23,愛知県,279921,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,23,愛知県,220316,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,23,愛知県,280253,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,24,三重県,58347,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,24,三重県,42181,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,24,三重県,52110,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,25,滋賀県,50301,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,25,滋賀県,39003,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,25,滋賀県,50915,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,26,京都府,97310,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,26,京都府,77865,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,26,京都府,100923,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,27,大阪府,326542,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,27,大阪府,261517,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,27,大阪府,350118,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,28,兵庫県,207433,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,28,兵庫県,159904,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,28,兵庫県,204881,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,29,奈良県,53269,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,29,奈良県,37582,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,29,奈良県,48010,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,30,和歌山県,26413,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,30,和歌山県,18588,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,30,和歌山県,23731,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,31,鳥取県,13081,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,31,鳥取県,9020,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,31,鳥取県,11689,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,32,島根県,12361,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,32,島根県,8577,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,32,島根県,11119,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,33,岡山県,47180,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,33,岡山県,36291,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,33,岡山県,47412,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,34,広島県,76527,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,34,広島県,60127,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,34,広島県,76197,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,35,山口県,33111,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,35,山口県,22069,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,35,山口県,29165,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,36,徳島県,18719,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,36,徳島県,12470,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,36,徳島県,15560,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,37,香川県,23756,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,37,香川県,17047,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,37,香川県,23423,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,38,愛媛県,28459,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,38,愛媛県,20457,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,38,愛媛県,26454,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,39,高知県,13044,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,39,高知県,9011,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,39,高知県,12515,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,40,福岡県,166747,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,40,福岡県,123291,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,40,福岡県,179970,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,41,佐賀県,20050,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,41,佐賀県,14230,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,41,佐賀県,20673,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,42,長崎県,29534,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,42,長崎県,21726,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,42,長崎県,29127,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,43,熊本県,41399,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,43,熊本県,32808,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,43,熊本県,45284,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,44,大分県,26108,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,44,大分県,17773,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,44,大分県,25472,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,45,宮崎県,19278,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,45,宮崎県,14807,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,45,宮崎県,19796,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,46,鹿児島県,28858,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,46,鹿児島県,21149,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,46,鹿児島県,28426,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2010,47,沖縄県,31772,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2015,47,沖縄県,31982,000031912675
+G,G5105,一般旅券発行件数,(件:number of contracts),2018,47,沖縄県,49534,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,00,全国,39072,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,00,全国,50866,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,00,全国,51604,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,01,北海道,1647,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,01,北海道,2095,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,01,北海道,2170,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,02,青森県,299,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,02,青森県,397,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,02,青森県,414,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,03,岩手県,350,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,03,岩手県,478,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,03,岩手県,494,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,04,宮城県,586,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,04,宮城県,807,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,04,宮城県,825,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,05,秋田県,264,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,05,秋田県,341,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,05,秋田県,356,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,06,山形県,358,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,06,山形県,430,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,06,山形県,444,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,07,福島県,567,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,07,福島県,875,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,07,福島県,918,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,08,茨城県,552,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,08,茨城県,784,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,08,茨城県,840,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,09,栃木県,479,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,09,栃木県,611,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,09,栃木県,651,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,10,群馬県,691,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,10,群馬県,844,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,10,群馬県,840,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,11,埼玉県,1525,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,11,埼玉県,2073,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,11,埼玉県,2162,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,12,千葉県,1603,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,12,千葉県,1983,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,12,千葉県,1992,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,13,東京都,6861,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,13,東京都,9501,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,13,東京都,9381,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,14,神奈川県,2675,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,14,神奈川県,3488,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,14,神奈川県,3620,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,15,新潟県,553,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,15,新潟県,693,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,15,新潟県,727,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,16,富山県,295,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,16,富山県,360,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,16,富山県,378,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,17,石川県,296,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,17,石川県,353,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,17,石川県,358,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,18,福井県,223,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,18,福井県,245,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,18,福井県,248,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,19,山梨県,340,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,19,山梨県,455,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,19,山梨県,477,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,20,長野県,845,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,20,長野県,974,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,20,長野県,1014,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,21,岐阜県,641,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,21,岐阜県,771,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,21,岐阜県,771,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,22,静岡県,988,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,22,静岡県,1258,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,22,静岡県,1265,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,23,愛知県,1412,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,23,愛知県,1919,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,23,愛知県,2010,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,24,三重県,554,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,24,三重県,703,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,24,三重県,743,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,25,滋賀県,505,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,25,滋賀県,603,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,25,滋賀県,591,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,26,京都府,1053,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,26,京都府,1352,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,26,京都府,1369,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,27,大阪府,2823,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,27,大阪府,3545,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,27,大阪府,3519,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,28,兵庫県,1612,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,28,兵庫県,2151,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,28,兵庫県,2206,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,29,奈良県,381,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,29,奈良県,537,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,29,奈良県,527,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,30,和歌山県,322,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,30,和歌山県,385,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,30,和歌山県,391,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,31,鳥取県,202,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,31,鳥取県,280,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,31,鳥取県,290,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,32,島根県,235,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,32,島根県,277,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,32,島根県,288,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,33,岡山県,582,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,33,岡山県,789,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,33,岡山県,790,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,34,広島県,657,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,34,広島県,861,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,34,広島県,836,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,35,山口県,376,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,35,山口県,430,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,35,山口県,430,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,36,徳島県,273,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,36,徳島県,339,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,36,徳島県,364,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,37,香川県,268,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,37,香川県,367,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,37,香川県,382,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,38,愛媛県,325,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,38,愛媛県,446,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,38,愛媛県,475,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,39,高知県,254,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,39,高知県,323,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,39,高知県,337,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,40,福岡県,1434,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,40,福岡県,1795,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,40,福岡県,1751,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,41,佐賀県,313,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,41,佐賀県,376,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,41,佐賀県,375,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,42,長崎県,417,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,42,長崎県,475,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,42,長崎県,499,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,43,熊本県,528,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,43,熊本県,740,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,43,熊本県,765,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,44,大分県,454,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,44,大分県,502,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,44,大分県,479,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,45,宮崎県,337,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,45,宮崎県,414,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,45,宮崎県,444,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,46,鹿児島県,640,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,46,鹿児島県,868,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,46,鹿児島県,878,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2010,47,沖縄県,477,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2015,47,沖縄県,573,000031912675
+G,G6120,ＮＰＯ法人認証数,(法人:number of corporations),2018,47,沖縄県,520,000031912675
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,00,全国,5676,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,00,全国,7065,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,00,全国,7299,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,01,北海道,265,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,01,北海道,327,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,01,北海道,345,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,02,青森県,84,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,02,青森県,92,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,02,青森県,89,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,03,岩手県,93,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,03,岩手県,108,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,03,岩手県,110,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,04,宮城県,105,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,04,宮城県,142,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,04,宮城県,144,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,05,秋田県,89,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,05,秋田県,109,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,05,秋田県,117,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,06,山形県,77,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,06,山形県,96,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,06,山形県,100,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,07,福島県,115,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,07,福島県,132,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,07,福島県,140,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,08,茨城県,160,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,08,茨城県,210,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,08,茨城県,218,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,09,栃木県,96,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,09,栃木県,124,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,09,栃木県,124,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,10,群馬県,114,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,10,群馬県,147,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,10,群馬県,156,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,11,埼玉県,240,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,11,埼玉県,326,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,11,埼玉県,365,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,12,千葉県,195,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,12,千葉県,306,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,12,千葉県,326,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,13,東京都,368,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,13,東京都,444,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,13,東京都,479,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,14,神奈川県,266,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,14,神奈川県,354,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,14,神奈川県,364,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,15,新潟県,148,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,15,新潟県,192,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,15,新潟県,197,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,16,富山県,57,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,16,富山県,78,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,16,富山県,79,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,17,石川県,68,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,17,石川県,74,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,17,石川県,73,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,18,福井県,52,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,18,福井県,66,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,18,福井県,66,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,19,山梨県,47,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,19,山梨県,51,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,19,山梨県,50,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,20,長野県,120,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,20,長野県,153,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,20,長野県,145,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,21,岐阜県,96,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,21,岐阜県,115,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,21,岐阜県,127,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,22,静岡県,174,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,22,静岡県,216,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,22,静岡県,225,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,23,愛知県,185,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,23,愛知県,232,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,23,愛知県,246,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,24,三重県,97,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,24,三重県,148,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,24,三重県,151,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,25,滋賀県,55,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,25,滋賀県,74,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,25,滋賀県,83,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,26,京都府,118,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,26,京都府,138,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,26,京都府,149,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,27,大阪府,320,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,27,大阪府,368,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,27,大阪府,368,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,28,兵庫県,254,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,28,兵庫県,297,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,28,兵庫県,315,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,29,奈良県,67,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,29,奈良県,91,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,29,奈良県,94,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,30,和歌山県,67,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,30,和歌山県,87,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,30,和歌山県,85,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,31,鳥取県,31,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,31,鳥取県,43,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,31,鳥取県,37,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,32,島根県,76,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,32,島根県,88,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,32,島根県,83,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,33,岡山県,108,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,33,岡山県,144,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,33,岡山県,140,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,34,広島県,152,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,34,広島県,164,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,34,広島県,166,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,35,山口県,79,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,35,山口県,92,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,35,山口県,93,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,36,徳島県,55,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,36,徳島県,61,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,36,徳島県,64,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,37,香川県,71,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,37,香川県,81,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,37,香川県,84,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,38,愛媛県,84,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,38,愛媛県,100,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,38,愛媛県,92,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,39,高知県,48,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,39,高知県,55,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,39,高知県,53,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,40,福岡県,207,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,40,福岡県,282,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,40,福岡県,295,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,41,佐賀県,52,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,41,佐賀県,53,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,41,佐賀県,47,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,42,長崎県,101,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,42,長崎県,113,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,42,長崎県,114,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,43,熊本県,111,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,43,熊本県,130,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,43,熊本県,130,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,44,大分県,66,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,44,大分県,73,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,44,大分県,76,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,45,宮崎県,73,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,45,宮崎県,86,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,45,宮崎県,87,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,46,鹿児島県,127,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,46,鹿児島県,152,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,46,鹿児島県,151,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2010,47,沖縄県,43,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2015,47,沖縄県,51,000031912678
+J,J230121,介護老人福祉施設数,(所:number of establishments),2017,47,沖縄県,57,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,00,全国,909,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,00,全国,936,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,00,全国,931,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,01,北海道,50,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,01,北海道,57,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,01,北海道,56,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,02,青森県,10,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,02,青森県,10,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,02,青森県,10,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,03,岩手県,16,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,03,岩手県,16,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,03,岩手県,17,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,04,宮城県,10,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,04,宮城県,9,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,04,宮城県,9,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,05,秋田県,16,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,05,秋田県,16,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,05,秋田県,16,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,06,山形県,12,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,06,山形県,13,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,06,山形県,13,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,07,福島県,14,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,07,福島県,14,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,07,福島県,14,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,08,茨城県,14,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,08,茨城県,13,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,08,茨城県,14,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,09,栃木県,9,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,09,栃木県,12,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,09,栃木県,12,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,10,群馬県,14,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,10,群馬県,17,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,10,群馬県,16,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,11,埼玉県,19,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,11,埼玉県,18,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,11,埼玉県,18,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,12,千葉県,21,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,12,千葉県,22,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,12,千葉県,21,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,13,東京都,30,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,13,東京都,34,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,13,東京都,32,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,14,神奈川県,18,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,14,神奈川県,18,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,14,神奈川県,18,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,15,新潟県,17,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,15,新潟県,15,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,15,新潟県,16,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,16,富山県,4,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,16,富山県,4,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,16,富山県,4,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,17,石川県,8,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,17,石川県,9,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,17,石川県,9,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,18,福井県,9,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,18,福井県,9,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,18,福井県,8,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,19,山梨県,12,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,19,山梨県,11,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,19,山梨県,12,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,20,長野県,24,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,20,長野県,26,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,20,長野県,24,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,21,岐阜県,18,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,21,岐阜県,22,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,21,岐阜県,22,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,22,静岡県,25,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,22,静岡県,25,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,22,静岡県,26,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,23,愛知県,29,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,23,愛知県,31,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,23,愛知県,31,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,24,三重県,20,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,24,三重県,21,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,24,三重県,21,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,25,滋賀県,7,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,25,滋賀県,7,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,25,滋賀県,6,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,26,京都府,15,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,26,京都府,16,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,26,京都府,18,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,27,大阪府,28,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,27,大阪府,29,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,27,大阪府,30,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,28,兵庫県,42,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,28,兵庫県,42,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,28,兵庫県,41,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,29,奈良県,11,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,29,奈良県,11,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,29,奈良県,12,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,30,和歌山県,14,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,30,和歌山県,14,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,30,和歌山県,13,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,31,鳥取県,4,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,31,鳥取県,4,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,31,鳥取県,4,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,32,島根県,23,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,32,島根県,23,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,32,島根県,22,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,33,岡山県,22,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,33,岡山県,23,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,33,岡山県,22,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,34,広島県,30,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,34,広島県,28,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,34,広島県,28,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,35,山口県,22,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,35,山口県,21,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,35,山口県,22,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,36,徳島県,18,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,36,徳島県,17,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,36,徳島県,19,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,37,香川県,10,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,37,香川県,11,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,37,香川県,11,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,38,愛媛県,23,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,38,愛媛県,22,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,38,愛媛県,22,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,39,高知県,10,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,39,高知県,10,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,39,高知県,11,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,40,福岡県,41,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,40,福岡県,40,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,40,福岡県,38,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,41,佐賀県,12,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,41,佐賀県,12,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,41,佐賀県,12,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,42,長崎県,32,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,42,長崎県,32,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,42,長崎県,32,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,43,熊本県,37,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,43,熊本県,35,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,43,熊本県,34,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,44,大分県,18,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,44,大分県,19,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,44,大分県,19,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,45,宮崎県,26,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,45,宮崎県,33,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,45,宮崎県,32,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,46,鹿児島県,40,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,46,鹿児島県,39,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,46,鹿児島県,38,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2010,47,沖縄県,5,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2015,47,沖縄県,6,000031912678
+J,J230111,養護老人ホーム数,(所:number of establishments),2017,47,沖縄県,6,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,00,全国,1964,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,00,全国,2166,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,00,全国,2198,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,01,北海道,109,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,01,北海道,118,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,01,北海道,123,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,02,青森県,26,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,02,青森県,26,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,02,青森県,27,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,03,岩手県,21,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,03,岩手県,24,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,03,岩手県,25,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,04,宮城県,41,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,04,宮城県,44,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,04,宮城県,44,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,05,秋田県,41,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,05,秋田県,42,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,05,秋田県,45,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,06,山形県,12,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,06,山形県,11,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,06,山形県,12,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,07,福島県,31,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,07,福島県,34,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,07,福島県,32,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,08,茨城県,47,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,08,茨城県,47,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,08,茨城県,49,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,09,栃木県,22,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,09,栃木県,26,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,09,栃木県,26,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,10,群馬県,12,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,10,群馬県,59,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,10,群馬県,57,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,11,埼玉県,70,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,11,埼玉県,77,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,11,埼玉県,75,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,12,千葉県,92,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,12,千葉県,92,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,12,千葉県,91,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,13,東京都,47,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,13,東京都,93,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,13,東京都,115,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,14,神奈川県,46,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,14,神奈川県,45,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,14,神奈川県,42,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,15,新潟県,58,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,15,新潟県,61,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,15,新潟県,61,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,16,富山県,23,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,16,富山県,24,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,16,富山県,24,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,17,石川県,19,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,17,石川県,26,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,17,石川県,28,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,18,福井県,20,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,18,福井県,20,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,18,福井県,19,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,19,山梨県,14,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,19,山梨県,15,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,19,山梨県,14,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,20,長野県,34,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,20,長野県,35,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,20,長野県,34,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,21,岐阜県,38,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,21,岐阜県,39,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,21,岐阜県,38,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,22,静岡県,45,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,22,静岡県,50,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,22,静岡県,55,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,23,愛知県,89,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,23,愛知県,93,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,23,愛知県,95,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,24,三重県,34,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,24,三重県,36,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,24,三重県,36,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,25,滋賀県,20,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,25,滋賀県,17,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,25,滋賀県,18,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,26,京都府,54,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,26,京都府,63,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,26,京都府,67,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,27,大阪府,120,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,27,大阪府,122,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,27,大阪府,121,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,28,兵庫県,87,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,28,兵庫県,103,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,28,兵庫県,104,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,29,奈良県,36,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,29,奈良県,38,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,29,奈良県,37,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,30,和歌山県,19,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,30,和歌山県,22,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,30,和歌山県,23,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,31,鳥取県,26,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,31,鳥取県,27,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,31,鳥取県,29,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,32,島根県,16,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,32,島根県,17,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,32,島根県,16,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,33,岡山県,65,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,33,岡山県,68,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,33,岡山県,67,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,34,広島県,64,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,34,広島県,59,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,34,広島県,64,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,35,山口県,43,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,35,山口県,47,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,35,山口県,44,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,36,徳島県,35,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,36,徳島県,37,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,36,徳島県,35,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,37,香川県,38,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,37,香川県,38,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,37,香川県,39,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,38,愛媛県,48,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,38,愛媛県,52,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,38,愛媛県,50,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,39,高知県,19,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,39,高知県,22,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,39,高知県,24,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,40,福岡県,117,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,40,福岡県,122,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,40,福岡県,117,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,41,佐賀県,24,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,41,佐賀県,26,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,41,佐賀県,24,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,42,長崎県,36,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,42,長崎県,36,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,42,長崎県,35,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,43,熊本県,34,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,43,熊本県,35,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,43,熊本県,34,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,44,大分県,19,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,44,大分県,18,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,44,大分県,18,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,45,宮崎県,15,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,45,宮崎県,19,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,45,宮崎県,21,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,46,鹿児島県,31,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,46,鹿児島県,32,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,46,鹿児島県,35,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2010,47,沖縄県,7,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2015,47,沖縄県,9,000031912678
+J,J230131,軽費老人ホーム数,(所:number of establishments),2017,47,沖縄県,9,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,00,全国,4144,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,00,全国,9053,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,00,全国,11522,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,01,北海道,118,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,01,北海道,431,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,01,北海道,713,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,02,青森県,126,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,02,青森県,272,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,02,青森県,390,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,03,岩手県,64,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,03,岩手県,130,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,03,岩手県,157,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,04,宮城県,62,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,04,宮城県,93,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,04,宮城県,119,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,05,秋田県,26,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,05,秋田県,69,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,05,秋田県,85,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,06,山形県,67,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,06,山形県,135,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,06,山形県,193,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,07,福島県,64,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,07,福島県,115,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,07,福島県,126,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,08,茨城県,33,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,08,茨城県,92,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,08,茨城県,131,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,09,栃木県,18,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,09,栃木県,64,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,09,栃木県,75,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,10,群馬県,90,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,10,群馬県,237,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,10,群馬県,364,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,11,埼玉県,157,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,11,埼玉県,379,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,11,埼玉県,487,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,12,千葉県,183,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,12,千葉県,339,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,12,千葉県,546,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,13,東京都,412,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,13,東京都,603,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,13,東京都,708,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,14,神奈川県,365,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,14,神奈川県,609,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,14,神奈川県,712,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,15,新潟県,69,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,15,新潟県,98,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,15,新潟県,114,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,16,富山県,12,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,16,富山県,62,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,16,富山県,63,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,17,石川県,19,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,17,石川県,59,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,17,石川県,95,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,18,福井県,7,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,18,福井県,15,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,18,福井県,13,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,19,山梨県,9,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,19,山梨県,15,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,19,山梨県,23,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,20,長野県,92,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,20,長野県,191,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,20,長野県,200,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,21,岐阜県,36,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,21,岐阜県,119,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,21,岐阜県,155,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,22,静岡県,78,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,22,静岡県,178,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,22,静岡県,210,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,23,愛知県,208,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,23,愛知県,524,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,23,愛知県,672,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,24,三重県,78,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,24,三重県,129,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,24,三重県,146,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,25,滋賀県,11,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,25,滋賀県,20,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,25,滋賀県,28,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,26,京都府,19,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,26,京都府,50,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,26,京都府,60,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,27,大阪府,285,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,27,大阪府,602,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,27,大阪府,807,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,28,兵庫県,109,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,28,兵庫県,173,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,28,兵庫県,212,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,29,奈良県,18,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,29,奈良県,64,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,29,奈良県,80,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,30,和歌山県,18,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,30,和歌山県,96,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,30,和歌山県,99,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,31,鳥取県,14,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,31,鳥取県,39,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,31,鳥取県,55,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,32,島根県,32,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,32,島根県,61,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,32,島根県,63,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,33,岡山県,84,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,33,岡山県,165,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,33,岡山県,160,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,34,広島県,59,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,34,広島県,106,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,34,広島県,145,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,35,山口県,86,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,35,山口県,166,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,35,山口県,207,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,36,徳島県,18,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,36,徳島県,36,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,36,徳島県,42,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,37,香川県,59,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,37,香川県,87,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,37,香川県,105,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,38,愛媛県,46,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,38,愛媛県,120,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,38,愛媛県,209,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,39,高知県,16,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,39,高知県,43,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,39,高知県,48,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,40,福岡県,287,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,40,福岡県,615,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,40,福岡県,708,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,41,佐賀県,35,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,41,佐賀県,143,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,41,佐賀県,168,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,42,長崎県,61,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,42,長崎県,125,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,42,長崎県,188,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,43,熊本県,128,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,43,熊本県,324,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,43,熊本県,412,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,44,大分県,142,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,44,大分県,262,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,44,大分県,289,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,45,宮崎県,85,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,45,宮崎県,324,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,45,宮崎県,370,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,46,鹿児島県,86,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,46,鹿児島県,238,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,46,鹿児島県,275,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2010,47,沖縄県,53,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2015,47,沖縄県,236,000031912678
+J,J230221,有料老人ホーム数,(所:number of establishments),2017,47,沖縄県,295,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,00,全国,1985,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,00,全国,2001,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,00,全国,1957,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,01,北海道,84,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,01,北海道,85,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,01,北海道,83,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,02,青森県,41,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,02,青森県,40,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,02,青森県,42,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,03,岩手県,45,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,03,岩手県,44,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,03,岩手県,45,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,04,宮城県,32,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,04,宮城県,31,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,04,宮城県,32,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,05,秋田県,18,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,05,秋田県,19,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,05,秋田県,18,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,06,山形県,23,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,06,山形県,23,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,06,山形県,24,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,07,福島県,45,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,07,福島県,42,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,07,福島県,42,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,08,茨城県,59,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,08,茨城県,57,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,08,茨城県,54,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,09,栃木県,26,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,09,栃木県,23,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,09,栃木県,22,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,10,群馬県,42,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,10,群馬県,43,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,10,群馬県,43,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,11,埼玉県,101,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,11,埼玉県,102,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,11,埼玉県,99,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,12,千葉県,72,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,12,千葉県,77,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,12,千葉県,75,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,13,東京都,175,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,13,東京都,191,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,13,東京都,192,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,14,神奈川県,59,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,14,神奈川県,62,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,14,神奈川県,64,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,15,新潟県,41,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,15,新潟県,45,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,15,新潟県,49,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,16,富山県,31,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,16,富山県,29,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,16,富山県,25,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,17,石川県,33,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,17,石川県,33,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,17,石川県,33,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,18,福井県,12,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,18,福井県,12,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,18,福井県,12,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,19,山梨県,40,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,19,山梨県,31,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,19,山梨県,26,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,20,長野県,79,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,20,長野県,79,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,20,長野県,72,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,21,岐阜県,66,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,21,岐阜県,70,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,21,岐阜県,66,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,22,静岡県,48,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,22,静岡県,47,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,22,静岡県,44,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,23,愛知県,94,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,23,愛知県,100,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,23,愛知県,97,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,24,三重県,30,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,24,三重県,31,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,24,三重県,31,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,25,滋賀県,27,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,25,滋賀県,24,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,25,滋賀県,24,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,26,京都府,43,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,26,京都府,43,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,26,京都府,41,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,27,大阪府,105,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,27,大阪府,108,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,27,大阪府,99,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,28,兵庫県,73,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,28,兵庫県,55,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,28,兵庫県,58,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,29,奈良県,20,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,29,奈良県,20,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,29,奈良県,20,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,30,和歌山県,2,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,30,和歌山県,3,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,30,和歌山県,2,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,31,鳥取県,22,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,31,鳥取県,21,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,31,鳥取県,23,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,32,島根県,23,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,32,島根県,21,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,32,島根県,19,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,33,岡山県,30,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,33,岡山県,30,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,33,岡山県,31,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,34,広島県,35,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,34,広島県,38,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,34,広島県,41,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,35,山口県,16,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,35,山口県,22,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,35,山口県,20,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,36,徳島県,26,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,36,徳島県,26,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,36,徳島県,25,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,37,香川県,21,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,37,香川県,16,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,37,香川県,14,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,38,愛媛県,21,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,38,愛媛県,22,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,38,愛媛県,16,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,39,高知県,19,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,39,高知県,20,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,39,高知県,21,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,40,福岡県,38,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,40,福岡県,41,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,40,福岡県,40,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,41,佐賀県,20,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,41,佐賀県,19,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,41,佐賀県,20,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,42,長崎県,22,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,42,長崎県,23,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,42,長崎県,21,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,43,熊本県,41,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,43,熊本県,43,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,43,熊本県,43,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,44,大分県,6,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,44,大分県,6,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,44,大分県,6,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,45,宮崎県,12,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,45,宮崎県,15,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,45,宮崎県,16,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,46,鹿児島県,46,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,46,鹿児島県,47,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,46,鹿児島県,43,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2010,47,沖縄県,21,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2015,47,沖縄県,22,000031912678
+J,J230141,老人福祉センター数,(所:number of establishments),2017,47,沖縄県,24,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,00,全国,403313,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,00,全国,484353,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,00,全国,502678,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,01,北海道,18598,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,01,北海道,21753,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,01,北海道,23075,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,02,青森県,4847,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,02,青森県,5395,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,02,青森県,5193,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,03,岩手県,5838,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,03,岩手県,6395,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,03,岩手県,6608,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,04,宮城県,6244,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,04,宮城県,8463,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,04,宮城県,8679,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,05,秋田県,5261,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,05,秋田県,6149,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,05,秋田県,6687,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,06,山形県,6023,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,06,山形県,7063,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,06,山形県,7499,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,07,福島県,7913,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,07,福島県,9302,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,07,福島県,9823,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,08,茨城県,9976,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,08,茨城県,12608,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,08,茨城県,12982,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,09,栃木県,5477,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,09,栃木県,6643,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,09,栃木県,6827,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,10,群馬県,7087,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,10,群馬県,8497,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,10,群馬県,9143,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,11,埼玉県,19235,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,11,埼玉県,26745,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,11,埼玉県,29253,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,12,千葉県,13549,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,12,千葉県,19518,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,12,千葉県,20980,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,13,東京都,32832,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,13,東京都,39141,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,13,東京都,42269,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,14,神奈川県,23054,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,14,神奈川県,30370,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,14,神奈川県,31637,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,15,新潟県,11091,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,15,新潟県,13697,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,15,新潟県,14371,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,16,富山県,4432,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,16,富山県,5226,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,16,富山県,5112,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,17,石川県,5701,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,17,石川県,5971,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,17,石川県,5889,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,18,福井県,3902,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,18,福井県,4239,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,18,福井県,4204,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,19,山梨県,2936,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,19,山梨県,3055,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,19,山梨県,3000,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,20,長野県,8121,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,20,長野県,10520,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,20,長野県,10058,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,21,岐阜県,7132,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,21,岐阜県,8849,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,21,岐阜県,9166,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,22,静岡県,12889,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,22,静岡県,15137,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,22,静岡県,15702,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,23,愛知県,16413,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,23,愛知県,19837,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,23,愛知県,21218,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,24,三重県,5963,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,24,三重県,8477,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,24,三重県,8827,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,25,滋賀県,3633,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,25,滋賀県,4718,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,25,滋賀県,5336,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,26,京都府,8307,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,26,京都府,9986,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,26,京都府,10612,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,27,大阪府,24589,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,27,大阪府,27557,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,27,大阪府,28111,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,28,兵庫県,17918,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,28,兵庫県,20286,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,28,兵庫県,21443,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,29,奈良県,4893,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,29,奈良県,6153,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,29,奈良県,6192,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,30,和歌山県,4290,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,30,和歌山県,5089,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,30,和歌山県,5123,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,31,鳥取県,2472,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,31,鳥取県,2953,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,31,鳥取県,2492,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,32,島根県,4546,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,32,島根県,4573,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,32,島根県,4308,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,33,岡山県,7531,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,33,岡山県,8863,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,33,岡山県,8899,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,34,広島県,9349,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,34,広島県,10067,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,34,広島県,10173,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,35,山口県,5690,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,35,山口県,5965,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,35,山口県,5795,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,36,徳島県,3197,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,36,徳島県,3297,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,36,徳島県,3417,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,37,香川県,4034,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,37,香川県,4661,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,37,香川県,4851,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,38,愛媛県,5063,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,38,愛媛県,5808,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,38,愛媛県,5413,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,39,高知県,3138,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,39,高知県,3886,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,39,高知県,3716,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,40,福岡県,14245,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,40,福岡県,18808,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,40,福岡県,19674,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,41,佐賀県,3248,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,41,佐賀県,3146,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,41,佐賀県,2971,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,42,長崎県,5888,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,42,長崎県,6140,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,42,長崎県,6165,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,43,熊本県,6913,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,43,熊本県,6977,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,43,熊本県,6986,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,44,大分県,4348,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,44,大分県,4387,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,44,大分県,4325,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,45,宮崎県,4591,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,45,宮崎県,5065,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,45,宮崎県,5089,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,46,鹿児島県,7716,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,46,鹿児島県,9119,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,46,鹿児島県,9116,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2010,47,沖縄県,3200,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2015,47,沖縄県,3799,000031912678
+J,J230124,介護老人福祉施設定員数,(人:person),2017,47,沖縄県,4269,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,00,全国,62307,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,00,全国,62933,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,00,全国,62040,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,01,北海道,4073,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,01,北海道,4577,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,01,北海道,4377,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,02,青森県,675,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,02,青森県,675,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,02,青森県,675,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,03,岩手県,890,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,03,岩手県,917,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,03,岩手県,967,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,04,宮城県,796,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,04,宮城県,716,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,04,宮城県,716,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,05,秋田県,1065,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,05,秋田県,1060,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,05,秋田県,1060,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,06,山形県,1000,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,06,山形県,1050,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,06,山形県,1050,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,07,福島県,1210,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,07,福島県,1210,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,07,福島県,1185,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,08,茨城県,900,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,08,茨城県,870,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,08,茨城県,920,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,09,栃木県,644,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,09,栃木県,804,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,09,栃木県,774,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,10,群馬県,860,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,10,群馬県,960,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,10,群馬県,920,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,11,埼玉県,1232,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,11,埼玉県,1204,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,11,埼玉県,1254,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,12,千葉県,1356,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,12,千葉県,1396,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,12,千葉県,1326,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,13,東京都,3794,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,13,東京都,3498,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,13,東京都,3251,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,14,神奈川県,1487,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,14,神奈川県,1480,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,14,神奈川県,1400,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,15,新潟県,1415,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,15,新潟県,1170,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,15,新潟県,1320,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,16,富山県,380,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,16,富山県,380,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,16,富山県,380,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,17,石川県,700,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,17,石川県,700,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,17,石川県,700,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,18,福井県,550,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,18,福井県,540,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,18,福井県,440,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,19,山梨県,725,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,19,山梨県,655,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,19,山梨県,725,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,20,長野県,1572,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,20,長野県,1752,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,20,長野県,1652,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,21,岐阜県,1014,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,21,岐阜県,1189,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,21,岐阜県,1183,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,22,静岡県,1588,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,22,静岡県,1648,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,22,静岡県,1688,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,23,愛知県,1820,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,23,愛知県,2076,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,23,愛知県,2076,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,24,三重県,1250,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,24,三重県,1300,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,24,三重県,1300,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,25,滋賀県,485,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,25,滋賀県,435,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,25,滋賀県,435,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,26,京都府,996,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,26,京都府,1056,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,26,京都府,1094,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,27,大阪府,2607,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,27,大阪府,2307,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,27,大阪府,2357,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,28,兵庫県,2824,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,28,兵庫県,2784,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,28,兵庫県,2549,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,29,奈良県,830,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,29,奈良県,800,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,29,奈良県,850,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,30,和歌山県,946,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,30,和歌山県,942,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,30,和歌山県,892,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,31,鳥取県,410,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,31,鳥取県,410,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,31,鳥取県,410,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,32,島根県,1241,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,32,島根県,1271,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,32,島根県,1221,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,33,岡山県,1320,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,33,岡山県,1370,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,33,岡山県,1292,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,34,広島県,1758,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,34,広島県,1638,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,34,広島県,1658,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,35,山口県,1400,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,35,山口県,1330,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,35,山口県,1395,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,36,徳島県,1020,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,36,徳島県,920,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,36,徳島県,1020,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,37,香川県,815,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,37,香川県,865,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,37,香川県,865,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,38,愛媛県,1506,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,38,愛媛県,1440,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,38,愛媛県,1470,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,39,高知県,735,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,39,高知県,735,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,39,高知県,765,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,40,福岡県,2762,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,40,福岡県,2712,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,40,福岡県,2502,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,41,佐賀県,883,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,41,佐賀県,883,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,41,佐賀県,883,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,42,長崎県,1815,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,42,長崎県,1815,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,42,長崎県,1815,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,43,熊本県,1960,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,43,熊本県,1860,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,43,熊本県,1810,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,44,大分県,1040,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,44,大分県,1090,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,44,大分県,1090,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,45,宮崎県,1413,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,45,宮崎県,1803,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,45,宮崎県,1753,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,46,鹿児島県,2315,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,46,鹿児島県,2340,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,46,鹿児島県,2275,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2010,47,沖縄県,230,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2015,47,沖縄県,300,000031912678
+J,J230112,養護老人ホーム定員数,(人:person),2017,47,沖縄県,300,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,00,全国,83845,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,00,全国,90057,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,00,全国,90779,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,01,北海道,5458,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,01,北海道,5768,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,01,北海道,6120,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,02,青森県,780,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,02,青森県,759,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,02,青森県,809,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,03,岩手県,877,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,03,岩手県,993,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,03,岩手県,995,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,04,宮城県,1263,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,04,宮城県,1319,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,04,宮城県,1357,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,05,秋田県,1021,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,05,秋田県,1094,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,05,秋田県,1153,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,06,山形県,545,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,06,山形県,495,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,06,山形県,545,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,07,福島県,1174,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,07,福島県,1284,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,07,福島県,1234,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,08,茨城県,1685,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,08,茨城県,1709,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,08,茨城県,1734,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,09,栃木県,938,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,09,栃木県,1103,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,09,栃木県,1103,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,10,群馬県,580,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,10,群馬県,1816,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,10,群馬県,1744,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,11,埼玉県,3658,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,11,埼玉県,3997,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,11,埼玉県,3877,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,12,千葉県,4363,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,12,千葉県,4016,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,12,千葉県,4016,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,13,東京都,2573,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,13,東京都,3377,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,13,東京都,3807,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,14,神奈川県,2110,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,14,神奈川県,2019,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,14,神奈川県,1990,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,15,新潟県,2229,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,15,新潟県,2397,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,15,新潟県,2417,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,16,富山県,1354,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,16,富山県,1404,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,16,富山県,1404,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,17,石川県,1283,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,17,石川県,1703,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,17,石川県,1793,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,18,福井県,949,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,18,福井県,959,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,18,福井県,909,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,19,山梨県,700,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,19,山梨県,750,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,19,山梨県,700,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,20,長野県,1387,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,20,長野県,1464,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,20,長野県,1434,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,21,岐阜県,1299,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,21,岐阜県,1310,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,21,岐阜県,1260,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,22,静岡県,2100,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,22,静岡県,2314,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,22,静岡県,2530,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,23,愛知県,3879,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,23,愛知県,3991,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,23,愛知県,3968,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,24,三重県,1435,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,24,三重県,1525,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,24,三重県,1525,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,25,滋賀県,611,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,25,滋賀県,496,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,25,滋賀県,511,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,26,京都府,2047,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,26,京都府,2308,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,26,京都府,2373,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,27,大阪府,5211,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,27,大阪府,5275,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,27,大阪府,5305,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,28,兵庫県,3503,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,28,兵庫県,4409,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,28,兵庫県,4229,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,29,奈良県,1366,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,29,奈良県,1403,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,29,奈良県,1323,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,30,和歌山県,646,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,30,和歌山県,790,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,30,和歌山県,852,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,31,鳥取県,1122,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,31,鳥取県,1108,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,31,鳥取県,1173,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,32,島根県,950,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,32,島根県,1000,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,32,島根県,950,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,33,岡山県,2482,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,33,岡山県,2580,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,33,岡山県,2615,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,34,広島県,2243,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,34,広島県,2078,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,34,広島県,2298,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,35,山口県,2300,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,35,山口県,2520,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,35,山口県,2367,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,36,徳島県,1363,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,36,徳島県,1423,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,36,徳島県,1363,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,37,香川県,1553,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,37,香川県,1533,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,37,香川県,1583,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,38,愛媛県,1520,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,38,愛媛県,1658,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,38,愛媛県,1588,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,39,高知県,1118,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,39,高知県,1226,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,39,高知県,1286,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,40,福岡県,5307,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,40,福岡県,5463,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,40,福岡県,5284,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,41,佐賀県,835,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,41,佐賀県,915,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,41,佐賀県,885,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,42,長崎県,1689,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,42,長崎県,1709,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,42,長崎県,1659,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,43,熊本県,1397,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,43,熊本県,1447,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,43,熊本県,1397,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,44,大分県,1000,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,44,大分県,950,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,44,大分県,950,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,45,宮崎県,470,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,45,宮崎県,620,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,45,宮崎県,700,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,46,鹿児島県,1150,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,46,鹿児島県,1158,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,46,鹿児島県,1242,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2010,47,沖縄県,322,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2015,47,沖縄県,422,000031912678
+J,J230132,軽費老人ホーム定員数,(人:person),2017,47,沖縄県,422,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,00,全国,195972,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,00,全国,366886,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,00,全国,447920,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,01,北海道,6783,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,01,北海道,16361,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,01,北海道,23628,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,02,青森県,3603,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,02,青森県,8104,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,02,青森県,11359,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,03,岩手県,1223,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,03,岩手県,2423,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,03,岩手県,3006,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,04,宮城県,2167,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,04,宮城県,3929,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,04,宮城県,4738,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,05,秋田県,698,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,05,秋田県,1645,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,05,秋田県,2063,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,06,山形県,1429,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,06,山形県,3369,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,06,山形県,4873,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,07,福島県,1743,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,07,福島県,3596,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,07,福島県,3876,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,08,茨城県,1957,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,08,茨城県,4209,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,08,茨城県,5421,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,09,栃木県,586,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,09,栃木県,2017,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,09,栃木県,2327,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,10,群馬県,3120,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,10,群馬県,7110,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,10,群馬県,10924,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,11,埼玉県,9357,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,11,埼玉県,21462,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,11,埼玉県,25817,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,12,千葉県,11813,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,12,千葉県,19282,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,12,千葉県,25374,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,13,東京都,26265,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,13,東京都,37181,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,13,東京都,43326,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,14,神奈川県,25178,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,14,神奈川県,37869,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,14,神奈川県,42952,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,15,新潟県,2340,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,15,新潟県,3536,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,15,新潟県,4119,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,16,富山県,397,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,16,富山県,1499,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,16,富山県,1550,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,17,石川県,1058,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,17,石川県,2663,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,17,石川県,4071,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,18,福井県,375,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,18,福井県,685,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,18,福井県,499,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,19,山梨県,536,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,19,山梨県,652,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,19,山梨県,705,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,20,長野県,2764,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,20,長野県,5645,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,20,長野県,5943,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,21,岐阜県,955,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,21,岐阜県,3184,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,21,岐阜県,4181,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,22,静岡県,5547,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,22,静岡県,9578,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,22,静岡県,10635,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,23,愛知県,9155,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,23,愛知県,19644,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,23,愛知県,23262,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,24,三重県,1720,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,24,三重県,3571,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,24,三重県,4113,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,25,滋賀県,1015,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,25,滋賀県,1352,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,25,滋賀県,1738,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,26,京都府,1990,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,26,京都府,3537,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,26,京都府,3709,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,27,大阪府,16047,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,27,大阪府,28674,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,27,大阪府,37356,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,28,兵庫県,10541,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,28,兵庫県,13170,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,28,兵庫県,15737,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,29,奈良県,1696,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,29,奈良県,3545,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,29,奈良県,4165,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,30,和歌山県,775,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,30,和歌山県,2616,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,30,和歌山県,2687,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,31,鳥取県,600,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,31,鳥取県,1253,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,31,鳥取県,1604,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,32,島根県,835,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,32,島根県,1652,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,32,島根県,1689,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,33,岡山県,3053,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,33,岡山県,5492,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,33,岡山県,5307,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,34,広島県,2975,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,34,広島県,5028,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,34,広島県,6047,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,35,山口県,2420,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,35,山口県,5120,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,35,山口県,6148,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,36,徳島県,656,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,36,徳島県,1435,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,36,徳島県,1434,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,37,香川県,1805,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,37,香川県,2721,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,37,香川県,3287,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,38,愛媛県,1562,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,38,愛媛県,3596,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,38,愛媛県,5918,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,39,高知県,619,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,39,高知県,1714,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,39,高知県,2094,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,40,福岡県,13392,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,40,福岡県,24478,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,40,福岡県,27964,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,41,佐賀県,1086,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,41,佐賀県,3966,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,41,佐賀県,4570,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,42,長崎県,1315,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,42,長崎県,3232,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,42,長崎県,4551,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,43,熊本県,2548,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,43,熊本県,7422,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,43,熊本県,10509,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,44,大分県,4006,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,44,大分県,8389,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,44,大分県,9913,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,45,宮崎県,2620,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,45,宮崎県,8397,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,45,宮崎県,9476,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,46,鹿児島県,2215,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,46,鹿児島県,5429,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,46,鹿児島県,6511,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2010,47,沖縄県,1432,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2015,47,沖縄県,5454,000031912678
+J,J230222,有料老人ホーム定員数,(人:person),2017,47,沖縄県,6744,000031912678

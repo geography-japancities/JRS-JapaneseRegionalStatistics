@@ -1,0 +1,313 @@
+﻿pref_code,pref_name,office,jurisdiction_health_pension,jurisdiction_national_pension,jurisdiction_seamen,source_url
+01,北海道,函館年金事務所,函館市 北斗市 松前郡 上磯郡 亀田郡 茅部郡 二海郡 山越郡 檜山郡 爾志郡 奥尻郡 瀬棚郡 久遠郡,函館市 北斗市 松前郡 上磯郡 亀田郡 茅部郡 二海郡 山越郡 檜山郡 爾志郡 奥尻郡 瀬棚郡 久遠郡,函館市 北斗市 松前郡 上磯郡 亀田郡 茅部郡 二海郡 山越郡 檜山郡 爾志郡 奥尻郡 瀬棚郡 久遠郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hokkaido.html
+01,北海道,北見年金事務所,北見市 網走市 紋別市 網走郡 斜里郡 常呂郡 紋別郡,北見市 網走市 紋別市 網走郡 斜里郡 常呂郡 紋別郡,北見市 網走市 紋別市 網走郡 斜里郡 常呂郡 紋別郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hokkaido.html
+01,北海道,室蘭年金事務所,室蘭市 登別市 伊達市 虻田郡のうち豊浦町及び洞爺湖町 有珠郡,室蘭市 登別市 伊達市 虻田郡のうち豊浦町及び洞爺湖町 有珠郡,室蘭市 登別市 伊達市 虻田郡のうち豊浦町及び洞爺湖町 有珠郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hokkaido.html
+01,北海道,小樽年金事務所,小樽市 島牧郡 寿都郡 磯谷郡 虻田郡（室蘭年金事務所管内の地域を除く。） 岩内郡 古宇郡 積丹郡 古平郡 余市郡,小樽市 島牧郡 寿都郡 磯谷郡 虻田郡（室蘭年金事務所管内の地域を除く。） 岩内郡 古宇郡 積丹郡 古平郡 余市郡,小樽市 札幌市 江別市 千歳市 恵庭市 北広島市 石狩市 石狩郡 島牧郡 寿都郡 磯谷郡 虻田郡（室蘭年金事務所管内の地域を除く。） 岩内郡 古宇郡 積丹郡 古平郡 余市郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hokkaido.html
+01,北海道,岩見沢年金事務所,岩見沢市 夕張市 美唄市 三笠市 空知郡のうち南幌町 夕張郡 樺戸郡のうち月形町,岩見沢市 夕張市 美唄市 三笠市 空知郡のうち南幌町 夕張郡 樺戸郡のうち月形町,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hokkaido.html
+01,北海道,帯広年金事務所,帯広市 河東郡 上川郡のうち新得町及び清水町 河西郡 広尾郡 中川郡のうち幕別町、池田町、豊頃町及び本別町 足寄郡 十勝郡,帯広市 河東郡 上川郡のうち新得町及び清水町 河西郡 広尾郡 中川郡のうち幕別町、池田町、豊頃町及び本別町 足寄郡 十勝郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hokkaido.html
+01,北海道,新さっぽろ年金事務所,厚別区 清田区 江別市 千歳市 恵庭市 北広島市,厚別区 清田区 江別市 千歳市 恵庭市 北広島市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hokkaido.html
+01,北海道,旭川年金事務所,旭川市 士別市 名寄市 富良野市 上川郡（帯広年金事務所管内の地域を除く。） 空知郡（岩見沢及び砂川年金事務所管内の地域を除く。） 勇払郡のうち占冠村 中川郡（帯広年金事務所管内の地域を除く。)雨竜郡のうち幌加内町,旭川市 士別市 名寄市 富良野市 上川郡（帯広年金事務所管内の地域を除く。） 空知郡（岩見沢及び砂川年金事務所管内の地域を除く。） 勇払郡のうち占冠村 中川郡（帯広年金事務所管内の地域を除く。)雨竜郡のうち幌加内町,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hokkaido.html
+01,北海道,札幌北年金事務所,,北区 西区 手稲区 石狩市 石狩郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hokkaido.html
+01,北海道,札幌東年金事務所,東区 白石区 豊平区,東区 白石区 豊平区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hokkaido.html
+01,北海道,札幌西年金事務所,中央区 北区 南区 西区 手稲区 石狩市 石狩郡,中央区 南区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hokkaido.html
+01,北海道,留萌年金事務所,留萌市 増毛郡 留萌郡 苫前郡,留萌市 増毛郡 留萌郡 苫前郡,留萌市 夕張市 岩見沢市 美唄市 芦別市 赤平市 三笠市 滝川市 砂川市 歌志内市 深川市 空知郡のうち南幌町、奈井江町及び上砂川町 夕張郡 樺戸郡 雨竜郡（稚内年金事務所管内の地域を除く。） 増毛郡 留萌郡 苫前郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hokkaido.html
+01,北海道,砂川年金事務所,砂川市 芦別市 赤平市 滝川市 歌志内市 深川市 空知郡のうち奈井江町及び上砂川町 樺戸郡（岩見沢年金事務所管内の地域を除く。） 雨竜郡（旭川年金事務所管内の地域を除く。）,砂川市 芦別市 赤平市 滝川市 歌志内市 深川市 空知郡のうち奈井江町及び上砂川町 樺戸郡（岩見沢年金事務所管内の地域を除く。） 雨竜郡（旭川年金事務所管内の地域を除く。）,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hokkaido.html
+01,北海道,稚内年金事務所,稚内市 天塩郡 宗谷郡 枝幸郡 礼文郡 利尻郡,稚内市 天塩郡 宗谷郡 枝幸郡 礼文郡 利尻郡,稚内市 旭川市 士別市 名寄市 富良野市 上川郡（釧路年金事務所管内の地域を除く。） 空知郡（留萌年金事務所管内の地域を除く。） 勇払郡のうち占冠村 中川郡（釧路年金事務所管内の地域を除く。） 天塩郡 宗谷郡 枝幸郡 礼文郡 利尻郡 雨竜郡のうち幌加内町,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hokkaido.html
+01,北海道,苫小牧年金事務所,苫小牧市 白老郡 勇払郡（旭川年金事務所管内の地域を除く。） 沙流郡 新冠郡 浦河郡 様似郡 幌泉郡 日高郡,苫小牧市 白老郡 勇払郡（旭川年金事務所管内の地域を除く。） 沙流郡 新冠郡 浦河郡 様似郡 幌泉郡 日高郡,苫小牧市 白老郡 勇払郡（旭川年金事務所管内の地域を除く。） 沙流郡 新冠郡 浦河郡 様似郡 幌泉郡 日高郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hokkaido.html
+01,北海道,釧路年金事務所,釧路市 根室市 釧路郡 厚岸郡 川上郡 阿寒郡 白糠郡 野付郡 標津郡 目梨郡,釧路市 根室市 釧路郡 厚岸郡 川上郡 阿寒郡 白糠郡 野付郡 標津郡 目梨郡,釧路市 帯広市 根室市 河東郡 上川郡のうち新得町及び 清水町 河西郡 広尾郡 中川郡のうち 幕別町、池田町、豊頃町及び本別町 足寄郡 十勝郡 釧路郡 厚岸郡 川上郡 阿寒郡 白糠郡 野付郡 標津郡 目梨郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hokkaido.html
+02,青森県,むつ年金事務所,むつ市 上北郡のうち横浜町及び六ケ所村 下北郡,むつ市 上北郡のうち横浜町及び六ケ所村 下北郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_aomori.html
+02,青森県,八戸年金事務所,八戸市 十和田市 三沢市 上北郡のうち六戸町及びおいらせ町 三戸郡,八戸市 十和田市 三沢市 上北郡のうち六戸町及びおいらせ町 三戸郡,八戸市 十和田市 三沢市 上北郡のうち六戸町及びおいらせ町 三戸郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_aomori.html
+02,青森県,弘前年金事務所,弘前市 黒石市 五所川原市 つがる市 平川市 西津軽郡 中津軽郡 南津軽郡 北津軽郡,弘前市 黒石市 五所川原市 つがる市 平川市 西津軽郡 中津軽郡 南津軽郡 北津軽郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_aomori.html
+02,青森県,青森年金事務所,青森市 東津軽郡 上北郡のうち野辺地町 七戸町及び東北町,青森市 東津軽郡 上北郡のうち野辺地町 七戸町及び東北町,青森県（八戸年金事務所管内の地域を除く。）,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_aomori.html
+03,岩手県,一関年金事務所,一関市 大船渡市 陸前高田市 奥州市 胆沢郡 西磐井郡 気仙郡,一関市 大船渡市 陸前高田市 奥州市 胆沢郡 西磐井郡 気仙郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_iwate.html
+03,岩手県,二戸年金事務所,二戸市 久慈市 九戸郡 二戸郡,二戸市 久慈市 九戸郡 二戸郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_iwate.html
+03,岩手県,宮古年金事務所,宮古市 釜石市 上閉伊郡 下閉伊郡,宮古市 釜石市 上閉伊郡 下閉伊郡,岩手県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_iwate.html
+03,岩手県,盛岡年金事務所,盛岡市 八幡平市 滝沢市 岩手郡 紫波郡,盛岡市 八幡平市 滝沢市 岩手郡 紫波郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_iwate.html
+03,岩手県,花巻年金事務所,花巻市 北上市 遠野市 和賀郡,花巻市 北上市 遠野市 和賀郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_iwate.html
+04,宮城県,仙台北年金事務所,,青葉区 泉区 富谷市 黒川郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_miyagi.html
+04,宮城県,仙台南年金事務所,,若林区 太白区 名取市 岩沼市 亘理郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_miyagi.html
+04,宮城県,仙台東年金事務所,仙台市 塩竈市 名取市 多賀城市 岩沼市 富谷市 亘理郡 宮城郡 黒川郡,宮城野区 塩竈市 多賀城市 宮城郡,宮城県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_miyagi.html
+04,宮城県,古川年金事務所,大崎市 登米市 栗原市 加美郡 遠田郡,大崎市 登米市 栗原市 加美郡 遠田郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_miyagi.html
+04,宮城県,大河原年金事務所,白石市 角田市 刈田郡 柴田郡 伊具郡,白石市 角田市 刈田郡 柴田郡 伊具郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_miyagi.html
+04,宮城県,石巻年金事務所,石巻市 気仙沼市 東松島市 牡鹿郡 本吉郡,石巻市 気仙沼市 東松島市 牡鹿郡 本吉郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_miyagi.html
+05,秋田県,大曲年金事務所,大仙市 横手市 湯沢市 仙北市 仙北郡 雄勝郡,大仙市 横手市 湯沢市 仙北市 仙北郡 雄勝郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_akita.html
+05,秋田県,本荘年金事務所,由利本荘市 にかほ市,由利本荘市 にかほ市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_akita.html
+05,秋田県,秋田年金事務所,秋田市 男鹿市 潟上市 山本郡のうち三種町 南秋田郡,秋田市 男鹿市 潟上市 山本郡のうち三種町 南秋田郡,秋田県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_akita.html
+05,秋田県,鷹巣年金事務所,北秋田市 能代市 大館市 鹿角市 鹿角郡 北秋田郡 山本郡(秋田年金事務所管内の地域を除く。),北秋田市 能代市 大館市 鹿角市 鹿角郡 北秋田郡 山本郡(秋田年金事務所管内の地域を除く。),,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_akita.html
+06,山形県,寒河江年金事務所,寒河江市 村山市 東根市 西村山郡,寒河江市 村山市 東根市 西村山郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_yamagata.html
+06,山形県,山形年金事務所,山形市 上山市 天童市 東村山郡,山形市 上山市 天童市 東村山郡,山形県(鶴岡年金事務所管内の地域を除く。),https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_yamagata.html
+06,山形県,新庄年金事務所,新庄市 尾花沢市 北村山郡 最上郡,新庄市 尾花沢市 北村山郡 最上郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_yamagata.html
+06,山形県,米沢年金事務所,米沢市 長井市 南陽市 東置賜郡 西置賜郡,米沢市 長井市 南陽市 東置賜郡 西置賜郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_yamagata.html
+06,山形県,鶴岡年金事務所,鶴岡市 酒田市 東田川郡 飽海郡,鶴岡市 酒田市 東田川郡 飽海郡,鶴岡市 酒田市 東田川郡 飽海郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_yamagata.html
+07,福島県,会津若松年金事務所,会津若松市 喜多方市 南会津郡 耶麻郡 河沼郡 大沼郡,会津若松市 喜多方市 南会津郡 耶麻郡 河沼郡 大沼郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_fukushima.html
+07,福島県,平年金事務所,いわき市 双葉郡,いわき市 双葉郡,福島県(相馬年金事務所管内の地域を除く。),https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_fukushima.html
+07,福島県,東北福島年金事務所,福島市 二本松市 伊達市 本宮市 伊達郡 安達郡,福島市 二本松市 伊達市 本宮市 伊達郡 安達郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_fukushima.html
+07,福島県,白河年金事務所,白河市 西白河郡 東白川郡,白河市 西白河郡 東白川郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_fukushima.html
+07,福島県,相馬年金事務所,相馬市 南相馬市 相馬郡,相馬市 南相馬市 相馬郡,相馬市 南相馬市 相馬郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_fukushima.html
+07,福島県,郡山年金事務所,郡山市 須賀川市 田村市 岩瀬郡 石川郡 田村郡,郡山市 須賀川市 田村市 岩瀬郡 石川郡 田村郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_fukushima.html
+08,茨城県,下館年金事務所,筑西市 古河市 結城市 下妻市 坂東市 桜川市 常総市 結城郡 猿島郡,筑西市 古河市 結城市 下妻市 坂東市 桜川市 常総市 結城郡 猿島郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_ibaraki.html
+08,茨城県,土浦年金事務所,土浦市 石岡市 龍ヶ崎市 取手市 牛久市 つくば市 守谷市 稲敷市 かすみがうら市 つくばみらい市 稲敷郡 北相馬郡,土浦市 石岡市 龍ヶ崎市 取手市 牛久市 つくば市 守谷市 稲敷市 かすみがうら市 つくばみらい市 稲敷郡 北相馬郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_ibaraki.html
+08,茨城県,日立年金事務所,日立市 高萩市 北茨城市,日立市 高萩市 北茨城市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_ibaraki.html
+08,茨城県,水戸北年金事務所,水戸市(水戸南年金事務所管内の地域を除く。)常陸太田市 ひたちなか市 常陸大宮市 那珂市 那珂郡 久慈郡,水戸市 常陸太田市 ひたちなか市 常陸大宮市 那珂市 那珂郡 久慈郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_ibaraki.html
+08,茨城県,水戸南年金事務所,水戸市のうち赤尾関町、秋成町、圷大野、朝日町、有賀町、飯島町、牛伏町、内原町、内原、大串町、大足町、大場町、小原町、笠原町、萱場町、川又町、瓦谷、河和田、河和田町、栗崎町、黒磯町、けやき台、小泉町、鯉淵町、小林町、小吹町、五平町、紺屋町、酒門町、柵町、桜川、塩崎町、渋井町、島田町、下入野町、下大野町、下野町、城南、白梅、杉崎町、住吉町、千波町、高田町、田島町、中央、筑地町、東野町、東前町、東前二丁目、東前三丁目 、常磐町、中大野、中原町、西大野、浜田、浜田町、東大野、東桜川、東台、姫子、平須町、平戸町、藤柄町、本町、見川、見川町、三野輪町、宮内町、三湯町、見和、元石川町、元台町、元吉田町、森戸町、谷田町、柳町、百合が丘町、吉沢町、吉田、吉沼町、米沢町及び六反田町 笠間市 鹿嶋市 潮来市 神栖市 行方市 鉾田市 小美玉市 東茨城郡,笠間市 鹿嶋市 潮来市 神栖市 行方市 鉾田市 小美玉市 東茨城郡,茨城県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_ibaraki.html
+09,栃木県,今市年金事務所,日光市 塩谷郡(宇都宮東年金事務所管内の地域を除く。),日光市 塩谷郡(宇都宮東年金事務所管内の地域を除く。),,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tochigi.html
+09,栃木県,大田原年金事務所,大田原市 矢板市 那須塩原市 那須郡(宇都宮東年金事務所管内の地域を除く。),大田原市 矢板市 那須塩原市 那須郡(宇都宮東年金事務所管内の地域を除く。),,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tochigi.html
+09,栃木県,宇都宮東年金事務所,宇都宮市のうち石井町、泉が丘、板戸町、今泉、今泉新町、今泉町、岩曽町、岩本町、インターパーク、上野町、駅前通り、海道町、上桑島町、上籠谷町、刈沼町、川田町、川俣町、川向町、清原工業団地、清原台、桑島町、越戸、越戸町、鐺山町、さるやま町、下川俣町、下桑島町、下栗、下栗町、下平出町、下横田町、宿郷、宿郷町、城東、砂田町、関堀町、竹下町、竹林町、道場宿町、東谷町、問屋町、中今泉、中久保、中島町、西刑部町、錦、野高谷町、東今泉、東刑部町、東木代町、東宿郷、東町、東峰町、東簗瀬、東横田町、氷室町、平出工業団地、平出町、平塚町、平松町、平松本町、満美穴町、瑞穂、南大通り、峰、峰町、宮みらい、御幸ヶ原町、御幸町、御幸本町、元今泉、屋板町、柳田町、簗瀬、簗瀬町、ゆいの杜及び陽東 真岡市 さくら市 那須烏山市 芳賀郡 塩谷郡のうち高根沢町 那須郡のうち那珂川町,真岡市 さくら市 那須烏山市 芳賀郡 塩谷郡のうち高根沢町 那須郡のうち那珂川町,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tochigi.html
+09,栃木県,宇都宮西年金事務所,宇都宮市(宇都宮東年金事務所管内の地域を除く。) 鹿沼市 河内郡,宇都宮市 鹿沼市 河内郡,栃木県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tochigi.html
+09,栃木県,栃木年金事務所,栃木市 足利市 佐野市 小山市 下野市 下都賀郡,栃木市 足利市 佐野市 小山市 下野市 下都賀郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tochigi.html
+10,群馬県,前橋年金事務所,前橋市 伊勢崎市 佐波郡,前橋市 伊勢崎市 佐波郡,群馬県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_gunma.html
+10,群馬県,太田年金事務所,太田市 館林市 邑楽郡,太田市 館林市 邑楽郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_gunma.html
+10,群馬県,桐生年金事務所,桐生市 みどり市,桐生市 みどり市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_gunma.html
+10,群馬県,渋川年金事務所,渋川市 沼田市 北群馬郡 吾妻郡 利根郡,渋川市 沼田市 北群馬郡 吾妻郡 利根郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_gunma.html
+10,群馬県,高崎年金事務所,高崎市 藤岡市 富岡市 安中市 多野郡 甘楽郡,高崎市 藤岡市 富岡市 安中市 多野郡 甘楽郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_gunma.html
+11,埼玉県,大宮年金事務所,西区 北区 大宮区 見沼区 中央区 鴻巣市 上尾市 桶川市 北本市 北足立郡,西区 北区 大宮区 見沼区 中央区 鴻巣市 上尾市 桶川市 北本市 北足立郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_saitama.html
+11,埼玉県,川越年金事務所,川越市 東松山市 朝霞市 志木市 和光市 新座市 富士見市 坂戸市 鶴ヶ島市 ふじみ野市 入間郡(所沢年金事務所管内の地域を除く。) 比企郡,川越市 東松山市 朝霞市 志木市 和光市 新座市 富士見市 坂戸市 鶴ヶ島市 ふじみ野市 入間郡(所沢年金事務所管内の地域を除く。) 比企郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_saitama.html
+11,埼玉県,所沢年金事務所,所沢市 飯能市 狭山市 入間市 日高市 入間郡のうち三芳町,所沢市 飯能市 狭山市 入間市 日高市 入間郡のうち三芳町,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_saitama.html
+11,埼玉県,春日部年金事務所,春日部市 さいたま市岩槻区 久喜市 蓮田市 幸手市 白岡市 南埼玉郡 北葛飾郡,春日部市 さいたま市岩槻区 久喜市 蓮田市 幸手市 白岡市 南埼玉郡 北葛飾郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_saitama.html
+11,埼玉県,浦和年金事務所,桜区 浦和区 南区 緑区 川口市 蕨市 戸田市,桜区 浦和区 南区 緑区 川口市 蕨市 戸田市,埼玉県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_saitama.html
+11,埼玉県,熊谷年金事務所,熊谷市 行田市 加須市 本庄市 羽生市 深谷市 児玉郡 大里郡,熊谷市 行田市 加須市 本庄市 羽生市 深谷市 児玉郡 大里郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_saitama.html
+11,埼玉県,秩父年金事務所,秩父市 秩父郡,秩父市 秩父郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_saitama.html
+11,埼玉県,越谷年金事務所,越谷市 草加市 八潮市 三郷市 吉川市,越谷市 草加市 八潮市 三郷市 吉川市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_saitama.html
+12,千葉県,佐原年金事務所,香取市 銚子市 成田市 旭市 匝瑳市 香取郡,香取市 銚子市 成田市 旭市 匝瑳市 香取郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_chiba.html
+12,千葉県,千葉年金事務所,中央区 若葉区 緑区 茂原市 東金市 勝浦市 山武市 いすみ市 大網白里市 山武郡 長生郡 夷隅郡,中央区 若葉区 緑区 茂原市 東金市 勝浦市 山武市 いすみ市 大網白里市 山武郡 長生郡 夷隅郡,千葉県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_chiba.html
+12,千葉県,市川年金事務所,市川市 鎌ヶ谷市 浦安市,市川市 鎌ヶ谷市 浦安市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_chiba.html
+12,千葉県,幕張年金事務所,花見川区 稲毛区 美浜区 佐倉市 習志野市 四街道市 八街市 富里市 印旛郡のうち酒々井町,花見川区 稲毛区 美浜区 佐倉市 習志野市 四街道市 八街市 富里市 印旛郡のうち酒々井町,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_chiba.html
+12,千葉県,木更津年金事務所,木更津市 館山市 市原市 鴨川市 君津市 富津市 袖ヶ浦市 南房総市 安房郡,木更津市 館山市 市原市 鴨川市 君津市 富津市 袖ヶ浦市 南房総市 安房郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_chiba.html
+12,千葉県,松戸年金事務所,松戸市 野田市 柏市 流山市 我孫子市,松戸市 野田市 柏市 流山市 我孫子市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_chiba.html
+12,千葉県,船橋年金事務所,船橋市 八千代市 印西市 白井市 印旛郡(幕張年金事務所管内の地域を除く。),船橋市 八千代市 印西市 白井市 印旛郡(幕張年金事務所管内の地域を除く。),,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_chiba.html
+13,東京都,上野年金事務所,台東区,台東区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,世田谷年金事務所,世田谷区,世田谷区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,中央年金事務所,中央区,中央区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,中野年金事務所,,中野区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,八王子年金事務所,八王子市 町田市,八王子市 町田市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,北年金事務所,北区,北区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,千代田年金事務所,千代田区,千代田区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,品川年金事務所,品川区,品川区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,墨田年金事務所,墨田区,墨田区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,大田年金事務所,大田区,大田区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,府中年金事務所,府中市 調布市 狛江市 多摩市 稲城市,府中市 調布市 狛江市 多摩市 稲城市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,文京年金事務所,文京区,文京区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,新宿年金事務所,新宿区 杉並区 中野区,新宿区,東京都,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,杉並年金事務所,,杉並区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,板橋年金事務所,板橋区,板橋区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,武蔵野年金事務所,武蔵野市 三鷹市 小平市 東村山市 清瀬市 東久留米市 西東京市,武蔵野市 三鷹市 小平市 東村山市 清瀬市 東久留米市 西東京市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,江戸川年金事務所,江戸川区,江戸川区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,江東年金事務所,江東区,江東区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,池袋年金事務所,豊島区,豊島区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,渋谷年金事務所,渋谷区,渋谷区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,港年金事務所,港区 大島支庁管内、三宅支庁管内、八丈支庁管内、小笠原支庁管内,港区 大島支庁管内、三宅支庁管内、八丈支庁管内、小笠原支庁管内,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,目黒年金事務所,目黒区,目黒区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,立川年金事務所,立川市 昭島市 小金井市 日野市 国分寺市 国立市 東大和市 武蔵村山市,立川市 昭島市 小金井市 日野市 国分寺市 国立市 東大和市 武蔵村山市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,練馬年金事務所,練馬区,練馬区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,荒川年金事務所,荒川区,荒川区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,葛飾年金事務所,葛飾区,葛飾区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,足立年金事務所,足立区,足立区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+13,東京都,青梅年金事務所,青梅市 福生市 羽村市 あきる野市 西多摩郡,青梅市 福生市 羽村市 あきる野市 西多摩郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokyo.html
+14,神奈川県,厚木年金事務所,厚木市 海老名市 座間市 綾瀬市 愛甲郡,厚木市 海老名市 座間市 綾瀬市 愛甲郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kanagawa.html
+14,神奈川県,小田原年金事務所,小田原市 南足柄市 足柄上郡 足柄下郡,小田原市 南足柄市 足柄上郡 足柄下郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kanagawa.html
+14,神奈川県,川崎年金事務所,川崎区 幸区,川崎区 幸区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kanagawa.html
+14,神奈川県,平塚年金事務所,平塚市 秦野市 伊勢原市 中郡,平塚市 秦野市 伊勢原市 中郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kanagawa.html
+14,神奈川県,横浜中年金事務所,西区 中区 南区※2 磯子区 金沢区 港南区,西区 中区,神奈川県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kanagawa.html
+14,神奈川県,横浜南年金事務所,,南区※2 磯子区 金沢区 港南区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kanagawa.html
+14,神奈川県,横浜西年金事務所,保土ケ谷区 戸塚区 旭区 瀬谷区 栄区 泉区,保土ケ谷区 戸塚区 旭区 瀬谷区 栄区 泉区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kanagawa.html
+14,神奈川県,横須賀年金事務所,横須賀市 逗子市 三浦市 三浦郡,横須賀市 逗子市 三浦市 三浦郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kanagawa.html
+14,神奈川県,港北年金事務所,港北区 緑区※1 青葉区 都筑区,港北区 緑区※1 青葉区 都筑区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kanagawa.html
+14,神奈川県,相模原年金事務所,相模原市 大和市,相模原市 大和市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kanagawa.html
+14,神奈川県,藤沢年金事務所,藤沢市 鎌倉市 茅ヶ崎市 高座郡,藤沢市 鎌倉市 茅ヶ崎市 高座郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kanagawa.html
+14,神奈川県,高津年金事務所,中原区 高津区 多摩区 宮前区 麻生区,中原区 高津区 多摩区 宮前区 麻生区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kanagawa.html
+14,神奈川県,鶴見年金事務所,鶴見区 神奈川区,鶴見区 神奈川区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kanagawa.html
+15,新潟県,三条年金事務所,三条市 加茂市 見附市 燕市 西蒲原郡 南蒲原郡,三条市 加茂市 見附市 燕市 西蒲原郡 南蒲原郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nigata.html
+15,新潟県,上越年金事務所,上越市 糸魚川市 妙高市,上越市 糸魚川市 妙高市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nigata.html
+15,新潟県,六日町年金事務所,南魚沼市 十日町市 南魚沼郡 中魚沼郡,南魚沼市 十日町市 南魚沼郡 中魚沼郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nigata.html
+15,新潟県,新潟東年金事務所,,北区 東区 江南区 秋葉区 南区 五泉市 東蒲原郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nigata.html
+15,新潟県,新潟西年金事務所,新潟市 五泉市 佐渡市 東蒲原郡,中央区 西区 西蒲区 佐渡市,新潟県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nigata.html
+15,新潟県,新発田年金事務所,新発田市 村上市 阿賀野市 胎内市 北蒲原郡 岩船郡,新発田市 村上市 阿賀野市 胎内市 北蒲原郡 岩船郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nigata.html
+15,新潟県,柏崎年金事務所,柏崎市 刈羽郡,柏崎市 刈羽郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nigata.html
+15,新潟県,長岡年金事務所,長岡市 小千谷市 魚沼市 三島郡,長岡市 小千谷市 魚沼市 三島郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nigata.html
+16,富山県,富山年金事務所,富山市,富山市,富山県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_toyama.html
+16,富山県,砺波年金事務所,砺波市 小矢部市 南砺市,砺波市 小矢部市 南砺市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_toyama.html
+16,富山県,高岡年金事務所,高岡市 氷見市 射水市,高岡市 氷見市 射水市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_toyama.html
+16,富山県,魚津年金事務所,魚津市 滑川市 黒部市 中新川郡 下新川郡,魚津市 滑川市 黒部市 中新川郡 下新川郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_toyama.html
+17,石川県,七尾年金事務所,七尾市 輪島市 珠洲市 羽咋市 羽咋郡 鹿島郡 鳳珠郡,七尾市 輪島市 珠洲市 羽咋市 羽咋郡 鹿島郡 鳳珠郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_ishikawa.html
+17,石川県,小松年金事務所,小松市 加賀市 能美市 能美郡,小松市 加賀市 能美市 能美郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_ishikawa.html
+17,石川県,金沢北年金事務所,金沢市 のうち青草町、暁町、赤土町リ、赤土町ヌ、浅丘町、朝加屋町、浅川町、朝霧台、浅野本町、朝日牧町、旭町、小豆沢町、油車、荒屋、荒屋町、荒山町、粟崎浜町、粟崎町、池田町、石黒町、石引、出雲町、磯部町、板ヶ谷町、市瀬町、茨木町、今泉町、今昭町、今町、岩出町、上野本町、上山町、魚帰町、鴬町、卯辰町、打尾町、畝田中、畝田西、畝田東、畝田町、梅沢町、梅田町、鱗町、上平町、永安町、駅西新町、駅西本町、枝町、榎尾町、小池町、扇町、大浦町、大桑新町、大桑町ワ、大桑町カ、大桑町ヨ、大桑町タ、大桑町ソ、大桑町ツ甲、大桑町ナ、大桑町ラ、大桑町サ甲、大桑町サ乙、大桑町ユ、大桑町メ、大桑町庚、大桑町鱒川渕欠、大桑町上葭島欠、大桑町下葭島欠、大桑町大道割庚、大手町、大友、大友町、大野町、大野町新町、大場町、大樋町、沖町、奥新保町、大河端西、大河端町、乙丸町、大菱池町、尾山町、折谷町、尾張町、加賀朝日町、蚊爪町、柿木畠、角間新町、角間町、笠市町、笠舞、笠舞本町、主計町、春日町、堅田町、かたつ、片町、桂町、金市町、金石相生町、金石今町、金石海原、金石上浜町、金石北、金石下寺町、金石下本町、金石新町、金石通町、金石西、金石浜町、金石東、金石本町、金石松前町、金石味噌屋町、金川町、上近江町、上柿木畠、上辰巳町、上堤町、上中町、神谷内町、上若松町、上涌波町、川岸町、河原市町、観音堂町、観音町、上原町、観法寺町、菊川、木倉町、木越、木越町、岸川町、北方町、北千石町、北寺町、北袋町、北町、北間町、北森本町、北安江、北安江町、木ノ新保町、木曳野、京町、桐山町、倉谷町、鞍月、鞍月東、車町、兼六町、兼六元町、香林坊、小金町、古郷町、御供田町、小坂町、小将町、御所町、小立野、琴坂町、琴町、湖南町、此花町、小野町、小橋町、小菱池町、小二又町、駒帰町、小嶺町、湖陽、子来町、五郎島町、才田町、西念、西念町、材木町、幸町、桜田町、桜町、里見町、醒ヶ井町、三社町、山王町、四王寺町、地代町、寺中町、十間町、芝原町、四坊高坂町、四坊町、清水谷町、清水町、示野中町、示野町、下石引町、下近江町、下柿木畠、下新町、下谷町、下堤町、下本多町、下本多町五番丁、下本多町六番丁、下松原町、下涌波町、十三間町、十三間町中丁、昌永町、城南、正部町、昭和町、白見町、神宮寺、神宮寺町、新竪町、末広町、末町、菅池町、杉浦町、須崎町、折違町、鈴見台、鈴見町、砂子坂町、西都、千木、千木町、瀬領町、千田町、千杉町、大工町、田井町、太陽が丘、平等本町、大和町、高池町、高岡町、高坂町、田上、田上さくら、田上新町、田上の里、田上本町、田上町、高柳町、宝町、滝下町、竹又町、忠縄町、舘町、舘山町、辰巳町、竪町、田中町、田島町、玉川町、俵原町、俵町、近岡町、茅原町、中央通町、銚子町、塚崎町、月浦町、月影町、土子原町、土清水、土清水町、鞁筒町、釣部町、寺津町、出羽町、天神町、伝燈寺町、戸板、戸板西、問屋町、藤六町、利屋町、常盤町、栃尾町、飛梅町、戸水、戸水町、戸室新保、戸室別所、豊国町、直江北、直江野町、直江町、中尾町、中川除町、長田、長田本町、長田町、長土塀、中橋町、長町、中山町、梨木町、七ツ屋町、七曲町、並木町、鳴瀬元町、鳴和、鳴和台、鳴和町、西市瀬町、錦町、西町三番丁、西町藪ノ内通、西町四番丁、西堀川町、二宮町、納年町、博労町、橋場町、畠尾町、八田町、花里町、花園八幡町、羽場町、日尾町、東荒屋町、東市瀬町、東蚊爪町、東兼六町、東長江町、東原町、東町、東御影町、東山、疋田、疋田町、彦三町、菱池小原町、瓢箪町、日吉町、広岡、広岡町、広坂、深谷町、福畠町、福久、福久東、福久町、袋板屋町、袋町、藤江北、藤江南、普正寺町一、普正寺町二、普正寺町三、普正寺町四、普正寺町五、普正寺町六、二口町、二ツ寺町口、二ツ屋町、二又新町、二俣町、二日市町、不動寺町、不室町、古屋谷町、法光寺町、芳斉、北陽台、堀川新町、堀川町、堀切町、本多町、本町、牧町、牧山町、曲子原町、松寺町、松根町、松村、松村町、大豆田本町、丸の内、三池栄町、三池新町、三池町、三浦町、みずき、水溜町、水元町、三口新町、三口町、三ツ屋町、湊、南御所町、南新保町、南千谷町、南町、南広岡町、南森本町、宮野町、宮保町、弥勒町、向中町、武蔵町、無量寺、無量寺町、娚杉町、元菊町、元町、百坂町、もりの里、森山、諸江町、薬師堂町、薬師町、安江町、柳橋町、柳町、山の上町、夕日寺町、柚木町、弓取町、湯谷原町、湯涌荒屋町、湯涌河内町、湯涌田子島町、湯涌曲町、湯涌町、横谷町、横枕町、横山町、吉原町、蓮如町、六枚町、若松町、若宮、若宮町、涌波、涌波町及び割出町 かほく市 河北郡,金沢市 かほく市 河北郡,石川県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_ishikawa.html
+17,石川県,金沢南年金事務所,金沢市(金沢北年金事務所管内の地域を除く。) 白山市 野々市市,白山市 野々市市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_ishikawa.html
+18,福井県,敦賀年金事務所,敦賀市 小浜市 三方郡 大飯郡 三方上中郡,敦賀市 小浜市 三方郡 大飯郡 三方上中郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_fukui.html
+18,福井県,武生年金事務所,越前市 鯖江市 今立郡 南条郡 丹生郡,越前市 鯖江市 今立郡 南条郡 丹生郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_fukui.html
+18,福井県,福井年金事務所,福井市 大野市 勝山市 あわら市 坂井市 吉田郡,福井市 大野市 勝山市 あわら市 坂井市 吉田郡,福井県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_fukui.html
+19,山梨県,大月年金事務所,大月市 富士吉田市 都留市 上野原市 南都留郡 北都留郡,大月市 富士吉田市 都留市 上野原市 南都留郡 北都留郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_yamanashi.html
+19,山梨県,甲府年金事務所,甲府市 山梨市 笛吹市 甲州市,甲府市 山梨市 笛吹市 甲州市,山梨県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_yamanashi.html
+19,山梨県,竜王年金事務所,甲斐市 韮崎市 南アルプス市 北杜市 中央市 西八代郡 南巨摩郡 中巨摩郡,甲斐市 韮崎市 南アルプス市 北杜市 中央市 西八代郡 南巨摩郡 中巨摩郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_yamanashi.html
+20,長野県,伊那年金事務所,伊那市 駒ケ根市 上伊那郡,伊那市 駒ケ根市 上伊那郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nagano.html
+20,長野県,小諸年金事務所,小諸市 上田市 佐久市 東御市 南佐久郡 北佐久郡 小県郡,小諸市 上田市 佐久市 東御市 南佐久郡 北佐久郡 小県郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nagano.html
+20,長野県,岡谷年金事務所,岡谷市 諏訪市 茅野市 諏訪郡,岡谷市 諏訪市 茅野市 諏訪郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nagano.html
+20,長野県,松本年金事務所,松本市 大町市 塩尻市 安曇野市 木曽郡 東筑摩郡 北安曇郡,松本市 大町市 塩尻市 安曇野市 木曽郡 東筑摩郡 北安曇郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nagano.html
+20,長野県,長野北年金事務所,※長野南年金事務所が管轄する区域の健康保険・厚生年金保険に関する届書の受付、相談を行います。,※長野南年金事務所が管轄する区域の国民年金に関する届書の受付、相談を行います。,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nagano.html
+20,長野県,長野南年金事務所,長野市 須坂市 中野市 飯山市 千曲市 埴科郡 上高井郡 下高井郡 上水内郡 下水内郡,長野市 須坂市 中野市 飯山市 千曲市 埴科郡 上高井郡 下高井郡 上水内郡 下水内郡,長野県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nagano.html
+20,長野県,飯田年金事務所,飯田市 下伊那郡,飯田市 下伊那郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nagano.html
+21,岐阜県,多治見年金事務所,多治見市 中津川市 瑞浪市 恵那市 土岐市,多治見市 中津川市 瑞浪市 恵那市 土岐市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_gifu.html
+21,岐阜県,大垣年金事務所,大垣市 海津市 養老郡 不破郡 安八郡 揖斐郡,大垣市 海津市 養老郡 不破郡 安八郡 揖斐郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_gifu.html
+21,岐阜県,岐阜北年金事務所,岐阜市 羽島市 各務原市 山県市 瑞穂市 本巣市 羽島郡 本巣郡,岐阜市 山県市 瑞穂市 本巣市 本巣郡,岐阜県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_gifu.html
+21,岐阜県,岐阜南年金事務所,,羽島市 各務原市 羽島郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_gifu.html
+21,岐阜県,美濃加茂年金事務所,美濃加茂市 関市 美濃市 可児市 郡上市 加茂郡 可児郡,美濃加茂市 関市 美濃市 可児市 郡上市 加茂郡 可児郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_gifu.html
+21,岐阜県,高山年金事務所,高山市 飛騨市 下呂市 大野郡,高山市 飛騨市 下呂市 大野郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_gifu.html
+22,静岡県,三島年金事務所,三島市 熱海市 伊東市 下田市 伊豆市 伊豆の国市 賀茂郡 田方郡,三島市 熱海市 伊東市 下田市 伊豆市 伊豆の国市 賀茂郡 田方郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_shizuoka.html
+22,静岡県,富士年金事務所,富士市 富士宮市,富士市 富士宮市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_shizuoka.html
+22,静岡県,島田年金事務所,島田市 焼津市 藤枝市 牧之原市 榛原郡,島田市 焼津市 藤枝市 牧之原市 榛原郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_shizuoka.html
+22,静岡県,掛川年金事務所,掛川市 袋井市 御前崎市 菊川市 周智郡,掛川市 袋井市 御前崎市 菊川市 周智郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_shizuoka.html
+22,静岡県,沼津年金事務所,沼津市 御殿場市 裾野市 駿東郡,沼津市 御殿場市 裾野市 駿東郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_shizuoka.html
+22,静岡県,浜松東年金事務所,中央区のうち青屋町、有玉北町、有玉台、有玉西町、有玉南町、安新町、安間町、飯田町、石原町、市野町、植松町、瓜内町（1番地から1813番地までに限る。）、江之島町、遠州浜、老間町、大蒲町、大島町、大瀬町、大塚町、大柳町、卸本町、恩地町、笠井上町、笠井新田町、笠井町、金折町、上新屋町、上石田町、上西町、河輪町、北島町、貴平町、国吉町、倉松町、小池町、神立町、御給町、小沢渡町、子安町、材木町、篠ケ瀬町、参野町、三新町、三和町、四本松町、下飯田町、下石田町、下江町、将監町、常光町、白鳥町、白羽町、新貝町、頭陀寺町、西伝寺町、積志町、増楽町、高塚町、田尻町、立野町、堤町、恒武町、都盛町、鶴見町、寺脇町、天王町、天龍川町、富屋町、豊西町、中郡町、中里町、中田島町、中田町、長田町、長鶴町、中野町、西ケ崎町、西島町、西塚町、西町、新橋町、鼡野町、法枝町（1番地から210番地までを除く。）、原島町、半田町、半田山、東町、東若林町、福島町、福塚町、古川町、芳川町、本郷町、松小池町、松島町、丸塚町、三島町、宮竹町、薬師町、薬新町、安松町、豊町、楊子町、米津町、龍光町、流通元町、若林町、渡瀬町及び和田町 浜名区のうち油一色、内野、内野台、大平、尾野、於呂、上島、上善地、貴布祢、小林、小松、三大地、新原、善地、染地台、高薗、高畑、寺島、道本、豊保、永島、中条、中瀬、新野、新堀、西中瀬、西美薗、沼、根堅、灰木、東美薗、平口、堀谷、本沢合、宮口、八幡、横須賀、四大地及び竜南 天竜区 磐田市,浜名区 天竜区 磐田市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_shizuoka.html
+22,静岡県,浜松西年金事務所,中央区(浜松東年金事務所管内の地域を除く。) 浜名区(浜松東年金事務所管内の地域を除く。) 湖西市,中央区 湖西市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_shizuoka.html
+22,静岡県,清水年金事務所,,清水区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_shizuoka.html
+22,静岡県,静岡年金事務所,葵区 駿河区 清水区,葵区 駿河区,静岡県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_shizuoka.html
+23,愛知県,一宮年金事務所,一宮市 犬山市 江南市 稲沢市 岩倉市 丹羽郡,一宮市 犬山市 江南市 稲沢市 岩倉市 丹羽郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_aichi.html
+23,愛知県,中村年金事務所,中村区 津島市 愛西市 弥富市 あま市 海部郡,中村区 津島市 愛西市 弥富市 あま市 海部郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_aichi.html
+23,愛知県,刈谷年金事務所,刈谷市 碧南市 安城市 西尾市 知立市 高浜市,刈谷市 碧南市 安城市 西尾市 知立市 高浜市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_aichi.html
+23,愛知県,半田年金事務所,半田市 常滑市 東海市 大府市 知多市 知多郡,半田市 常滑市 東海市 大府市 知多市 知多郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_aichi.html
+23,愛知県,名古屋北年金事務所,,北区 春日井市 小牧市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_aichi.html
+23,愛知県,名古屋西年金事務所,西区 清須市 北名古屋市 西春日井郡,西区 清須市 北名古屋市 西春日井郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_aichi.html
+23,愛知県,大曽根年金事務所,千種区 東区 北区 守山区 名東区 春日井市 小牧市,千種区 東区 守山区 名東区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_aichi.html
+23,愛知県,岡崎年金事務所,岡崎市 額田郡,岡崎市 額田郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_aichi.html
+23,愛知県,昭和年金事務所,昭和区 天白区 日進市 愛知郡,昭和区 天白区 日進市 愛知郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_aichi.html
+23,愛知県,瀬戸年金事務所,瀬戸市 尾張旭市 長久手市,瀬戸市 尾張旭市 長久手市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_aichi.html
+23,愛知県,熱田年金事務所,熱田区 中川区 港区,熱田区 中川区 港区,愛知県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_aichi.html
+23,愛知県,笠寺年金事務所,瑞穂区 南区 緑区 豊明市,瑞穂区 南区 緑区 豊明市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_aichi.html
+23,愛知県,豊川年金事務所,豊川市 新城市 北設楽郡,豊川市 新城市 北設楽郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_aichi.html
+23,愛知県,豊橋年金事務所,豊橋市 蒲郡市 田原市,豊橋市 蒲郡市 田原市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_aichi.html
+23,愛知県,豊田年金事務所,豊田市 みよし市,豊田市 みよし市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_aichi.html
+23,愛知県,鶴舞年金事務所,中区,中区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_aichi.html
+24,三重県,伊勢年金事務所,伊勢市 鳥羽市 志摩市 度会郡,伊勢市 鳥羽市 志摩市 度会郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_mie.html
+24,三重県,四日市年金事務所,四日市市 桑名市 いなべ市 桑名郡 員弁郡 三重郡,四日市市 桑名市 いなべ市 桑名郡 員弁郡 三重郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_mie.html
+24,三重県,尾鷲年金事務所,尾鷲市 熊野市 北牟婁郡 南牟婁郡,尾鷲市 熊野市 北牟婁郡 南牟婁郡,尾鷲市 熊野市 北牟婁郡 南牟婁郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_mie.html
+24,三重県,松阪年金事務所,松阪市 多気郡,松阪市 多気郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_mie.html
+24,三重県,津年金事務所,津市 鈴鹿市 名張市 亀山市 伊賀市,津市 鈴鹿市 名張市 亀山市 伊賀市,三重県(尾鷲年金事務所管内の地域を除く。),https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_mie.html
+25,滋賀県,大津年金事務所,大津市 高島市,大津市 高島市,滋賀県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_shiga.html
+25,滋賀県,彦根年金事務所,彦根市 長浜市 東近江市 米原市 愛知郡 犬上郡,彦根市 長浜市 東近江市 米原市 愛知郡 犬上郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_shiga.html
+25,滋賀県,草津年金事務所,草津市 近江八幡市 守山市 栗東市 甲賀市 野洲市 湖南市 蒲生郡,草津市 近江八幡市 守山市 栗東市 甲賀市 野洲市 湖南市 蒲生郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_shiga.html
+26,京都府,上京年金事務所,北区 上京区 左京区,北区 上京区 左京区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kyoto.html
+26,京都府,下京年金事務所,下京区 南区,下京区 南区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kyoto.html
+26,京都府,中京年金事務所,中京区 東山区 山科区,中京区 東山区 山科区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kyoto.html
+26,京都府,京都南年金事務所,伏見区 宇治市 城陽市 八幡市 京田辺市 木津川市 久世郡 綴喜郡 相楽郡,伏見区 宇治市 城陽市 八幡市 京田辺市 木津川市 久世郡 綴喜郡 相楽郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kyoto.html
+26,京都府,京都西年金事務所,右京区 西京区 亀岡市 向日市 長岡京市 南丹市 乙訓郡 船井郡,右京区 西京区 亀岡市 向日市 長岡京市 南丹市 乙訓郡 船井郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kyoto.html
+26,京都府,舞鶴年金事務所,舞鶴市 福知山市 綾部市 宮津市 京丹後市 与謝郡,舞鶴市 福知山市 綾部市 宮津市 京丹後市 与謝郡,京都府,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kyoto.html
+27,大阪府,今里年金事務所,,東成区 生野区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+27,大阪府,八尾年金事務所,八尾市 柏原市,八尾市 柏原市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+27,大阪府,吹田年金事務所,吹田市 高槻市 茨木市 摂津市 三島郡,吹田市 高槻市 茨木市 摂津市 三島郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+27,大阪府,城東年金事務所,,旭区 城東区 鶴見区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+27,大阪府,堀江年金事務所,西区※2,西区※2 大正区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+27,大阪府,堺東年金事務所,堺区 中区 東区 南区 北区※3 美原区,堺市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+27,大阪府,堺西年金事務所,西区※4 泉大津市 和泉市 高石市 泉北郡,泉大津市 和泉市 高石市 泉北郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+27,大阪府,大手前年金事務所,都島区 中央区 浪速区 東成区 生野区 旭区 城東区 鶴見区,都島区 中央区,大阪府,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+27,大阪府,天満年金事務所,北区(淀川年金事務所管内の地域を除く。)※1,北区※1,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+27,大阪府,天王寺年金事務所,天王寺区 阿倍野区 富田林市 河内長野市 松原市 羽曳野市 藤井寺市 大阪狭山市 南河内郡,天王寺区 阿倍野区 富田林市 河内長野市 松原市 羽曳野市 藤井寺市 大阪狭山市 南河内郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+27,大阪府,守口年金事務所,守口市 大東市 門真市,守口市 大東市 門真市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+27,大阪府,市岡年金事務所,此花区 港区 大正区,此花区 港区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+27,大阪府,平野年金事務所,東住吉区 平野区,東住吉区 平野区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+27,大阪府,東大阪年金事務所,東大阪市,東大阪市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+27,大阪府,枚方年金事務所,枚方市 寝屋川市 四條畷市 交野市,枚方市 寝屋川市 四條畷市 交野市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+27,大阪府,淀川年金事務所,東淀川区 淀川区 北区のうち大淀北、大淀中、大淀南、国分寺、天神橋七丁目、天神橋八丁目 、豊崎、中津、長柄中、長柄西、長柄東、本庄西及び本庄東,東淀川区 淀川区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+27,大阪府,玉出年金事務所,住吉区 西成区 住之江区,住吉区 西成区 住之江区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+27,大阪府,福島年金事務所,福島区 西淀川区,福島区 西淀川区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+27,大阪府,豊中年金事務所,豊中市 池田市 箕面市 豊能郡,豊中市 池田市 箕面市 豊能郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+27,大阪府,貝塚年金事務所,貝塚市 岸和田市 泉佐野市 泉南市 阪南市 泉南郡,貝塚市 岸和田市 泉佐野市 泉南市 阪南市 泉南郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+27,大阪府,難波年金事務所,,浪速区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_osaka.html
+28,兵庫県,三宮年金事務所,東灘区 灘区 中央区,中央区,兵庫県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hyogo.html
+28,兵庫県,兵庫年金事務所,兵庫区 北区,兵庫区 北区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hyogo.html
+28,兵庫県,加古川年金事務所,加古川市 西脇市 高砂市 加西市 多可郡 加古郡,加古川市 西脇市 高砂市 加西市 多可郡 加古郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hyogo.html
+28,兵庫県,姫路年金事務所,姫路市 相生市 赤穂市 宍粟市 たつの市 神崎郡 揖保郡 赤穂郡 佐用郡,姫路市 相生市 赤穂市 宍粟市 たつの市 神崎郡 揖保郡 赤穂郡 佐用郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hyogo.html
+28,兵庫県,尼崎年金事務所,尼崎市 伊丹市 川西市 川辺郡,尼崎市 伊丹市 川西市 川辺郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hyogo.html
+28,兵庫県,明石年金事務所,明石市 洲本市 三木市 小野市 南あわじ市 淡路市 加東市,明石市 洲本市 三木市 小野市 南あわじ市 淡路市 加東市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hyogo.html
+28,兵庫県,東灘年金事務所,,東灘区 灘区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hyogo.html
+28,兵庫県,西宮年金事務所,西宮市 芦屋市 宝塚市 三田市 丹波篠山市 丹波市,西宮市 芦屋市 宝塚市 三田市 丹波篠山市 丹波市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hyogo.html
+28,兵庫県,豊岡年金事務所,豊岡市 養父市 朝来市 美方郡,豊岡市 養父市 朝来市 美方郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hyogo.html
+28,兵庫県,須磨年金事務所,長田区 須磨区 垂水区 西区,長田区 須磨区 垂水区 西区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hyogo.html
+29,奈良県,大和高田年金事務所,大和高田市 五條市 御所市 香芝市 葛城市 北葛城郡 吉野郡(桜井年金事務所管内の地域を除く。),大和高田市 五條市 御所市 香芝市 葛城市 北葛城郡 吉野郡(桜井年金事務所管内の地域を除く。),,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nara.html
+29,奈良県,奈良年金事務所,奈良市 大和郡山市 生駒市 生駒郡,奈良市 大和郡山市 生駒市 生駒郡,奈良県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nara.html
+29,奈良県,桜井年金事務所,桜井市 天理市 橿原市 宇陀市 山辺郡 磯城郡 宇陀郡 高市郡 吉野郡のうち東吉野村,桜井市 天理市 橿原市 宇陀市 山辺郡 磯城郡 宇陀郡 高市郡 吉野郡のうち東吉野村,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nara.html
+30,和歌山県,和歌山東年金事務所,和歌山市(和歌山西年金事務所管内の地域を除く。) 橋本市 紀の川市 岩出市 伊都郡,和歌山市 橋本市 紀の川市 岩出市 伊都郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_wakayama.html
+30,和歌山県,和歌山西年金事務所,和歌山市のうち葵町、秋葉町、芦辺丁、網屋町、有田屋町、有田屋町西ノ丁、有田屋町南ノ丁、石橋丁、板屋町、一番丁、五筋目、今福、上野町、植松丁、宇治鉄砲場、宇治袋町、宇治家裏、宇治藪下、宇須、打越町、上町、岡山丁、尾崎丁、男野芝丁、小野町、雄松町、嘉家作丁、駕町、片岡町、徒町、加納町、北相生丁、北牛町、北桶屋町、北釘貫丁、北細工町、北坂ノ上丁、北甚五兵衛丁、北大工町、北田辺丁、北中間町、北土佐丁、北町、北汀丁、久右衛門丁、九番丁、金龍寺丁、九家ノ丁、久保丁、下町、源蔵馬場、五番丁、小人町、小人町南ノ丁、小松原、小松原通、米屋町、雑賀崎、雑賀町、雑賀道、雑賀屋町、雑賀屋町東ノ丁、材木丁、鷺ノ森、鷺ノ森片町、鷺ノ森新道、鷺ノ森堂前丁、鷺ノ森中ノ丁、鷺ノ森西ノ丁、鷺ノ森東ノ丁、鷺ノ森南ノ丁、鷺ノ森明神丁、作事丁、三番丁、汐見町、塩屋、七番丁、芝ノ丁、島崎町、十一番丁、十三番丁、十二番丁、十番丁、新魚町、新堀東、新和歌浦、杉ノ馬場、砂山南、住吉町、駿河町、関戸、専光寺門前丁、船場町、鷹匠町、匠町、畳屋町、谷町、田野、築港、茶屋ノ丁、出口甲賀丁、出口新端ノ丁、出口中ノ丁、出口端ノ丁、伝法橋南ノ丁、道場町、徳田木丁、土佐町、中ノ店北ノ丁、中ノ店中ノ丁、中ノ店南ノ丁、七曲り、鍋屋町、新高町、西鍛冶屋町、西河岸町、西釘貫丁、西蔵前丁、西小二里、西紺屋町、西坂ノ上丁、西大工町、西高松、西長町、西布経丁、西ノ店、西旅籠町、西浜、西汀丁、二番丁、橋丁、八番丁、東鍛冶屋町、東釘貫丁、東蔵前丁、東小二里町、東紺屋町、東坂ノ上丁、東高松、東長町、東長町中ノ丁、東布経丁、東旅籠町、一筋目、屏風丁、広瀬通丁、広瀬中ノ丁、広道、吹上、福町、二筋目、舟大工町、舟津町、弁財天丁、卜半町、堀止西、堀止東、堀止南ノ丁、本町、真砂丁、松ヶ丘、三木町台所町、三木町中ノ丁、三木町堀詰、三木町南ノ丁、三沢町、三筋目、湊（1番地から1499番地まで及び3000番地台に限る。）、湊桶屋町、湊北町、湊御殿、湊紺屋町、湊通丁北、湊通丁南、湊本町、南相生丁、南牛町、南桶屋町、南片原、南細工町、南甚五兵衛丁、南大工町、南田辺丁、南中間町、南汀丁、六筋目、元寺町、元寺町北ノ丁、元寺町西ノ丁、元寺町東ノ丁、元寺町南ノ丁、元博労町、元町奉行丁、屋形町、藪ノ丁、山陰丁、山吹丁、四筋目、寄合町、万町、四番丁、六番丁、和歌浦中、和歌浦西、和歌浦東、和歌浦南、和歌川町及び和歌町 海南市 有田市 海草郡 有田郡,海南市 有田市 海草郡 有田郡,和歌山県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_wakayama.html
+30,和歌山県,田辺年金事務所,田辺市 御坊市 新宮市 日高郡 西牟婁郡 東牟婁郡,田辺市 御坊市 新宮市 日高郡 西牟婁郡 東牟婁郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_wakayama.html
+31,鳥取県,倉吉年金事務所,倉吉市 東伯郡,倉吉市 東伯郡,倉吉市 東伯郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tottori.html
+31,鳥取県,米子年金事務所,米子市 境港市 西伯郡 日野郡,米子市 境港市 西伯郡 日野郡,米子市 境港市 西伯郡 日野郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tottori.html
+31,鳥取県,鳥取年金事務所,鳥取市 岩美郡 八頭郡,鳥取市 岩美郡 八頭郡,鳥取市 岩美郡 八頭郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tottori.html
+32,島根県,出雲年金事務所,出雲市 大田市 飯石郡,出雲市 大田市 飯石郡,出雲市 大田市 飯石郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_shimane.html
+32,島根県,松江年金事務所,松江市 安来市 雲南市 仁多郡 隠岐郡,松江市 安来市 雲南市 仁多郡 隠岐郡,松江市 安来市 雲南市 仁多郡 隠岐郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_shimane.html
+32,島根県,浜田年金事務所,浜田市 益田市 江津市 邑智郡 鹿足郡,浜田市 益田市 江津市 邑智郡 鹿足郡,浜田市 益田市 江津市 邑智郡 鹿足郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_shimane.html
+33,岡山県,倉敷東年金事務所,倉敷市のうち青江、浅原、阿知、天城台、有城、生坂、五日市、稲荷町、石見町、潮通、浦田、老松町、大内、大島、大畠、沖、沖新町、尾原、帯高、加須山、片島町、上富井、亀島、亀山、川入、川西町、神田、北畝、北浜町、木見、串田、倉敷ハイツ、栗坂、黒石、黒崎、児島赤崎、児島味野、児島味野上、児島味野城、児島味野城山、児島味野山田町、児島阿津、児島宇野津、児島駅前、児島小川、児島小川町、児島上の町、児島通生、児島唐琴、児島唐琴町、児島塩生、児島下の町、児島白尾、児島田の口、児島稗田町、児島元浜町、児島柳田町、児島由加、寿町、菰池、幸町、酒津、笹沖、四十瀬、下庄、下津井、下津井田之浦、下津井吹上、庄新町、上東、昭和、新田、祐安、曽原、高須賀、田ノ上、田ノ上新町、茶屋町、茶屋町早沖、中央、粒浦、粒江、粒江団地、連島、連島中央、連島町亀島新田、連島町連島、連島町鶴新田、連島町西之浦、連島町矢柄、鶴形、鶴の浦、徳芳、鳥羽、中帯江、中島、中庄、中庄団地、中畝、西阿知町、西阿知町新田、西阿知町西原西尾、西岡、西坂、西田、西富井、西中新田、白楽町、羽島、八王寺町、八軒屋、浜ノ茶屋、浜町、林、早高、東塚、東粒浦、東富井、東町、日ノ出町、日畑、日吉町、平田、広江、福井、福江、福島、福田町浦田、福田町古新田、福田町東塚、福田町広江、福田町福田、藤戸町天城、藤戸町藤戸、二子、二日市、船倉町、堀南、本町、松江、松島、水江、水島相生町、水島青葉町、水島海岸通、水島川崎通、水島北春日町、水島北亀島町、水島北幸町、水島北瑞穂町、水島北緑町、水島高砂町、水島中通、水島西寿町、水島西栄町、水島西千鳥町、水島西通、水島西常磐町、水島西弥生町、水島東川町、水島東寿町、水島東栄町、水島東千鳥町、水島東常磐町、水島東弥生町、水島福崎町、水島南春日町、水島南亀島町、水島南幸町、水島南瑞穂町、水島南緑町、水島明神町、三田、南畝、南町、宮前、美和、向山、安江、矢部、山地、吉岡、呼松及び呼松町 総社市 都窪郡,倉敷市 総社市 都窪郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_okayama.html
+33,岡山県,倉敷西年金事務所,倉敷市（倉敷東年金事務所管内の地域を除く。） 笠岡市 井原市 浅口市 浅口郡 小田郡,笠岡市 井原市 浅口市 浅口郡 小田郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_okayama.html
+33,岡山県,岡山東年金事務所,北区のうち旭本町、旭町、天瀬、天瀬南町、石関町、出石町、内山下、岡町、御舟入町、表町、祇園、京橋町、京橋南町、京町、岡南町、後楽園、下内田町、新道、清輝橋、清輝本町、船頭町、玉柏 (6番地から12番地まで、51番地から761番地まで、2753番地、2756番地及び2757番地に限る。)、田町、中央町、天神町、十日市中町、十日市東町、磨屋町、富田町、中山下、中原、七日市西町、七日市東町、野田屋町、蕃山町、番町、東中央町、広瀬町、二日市町、舟橋町、兵団、平和町、丸の内、南方一丁目、南方二丁目、南方三丁目、南中央町、牟佐、山科町及び弓之町 中区 東区 南区のうち海岸通一丁目、洲崎、富浜町、豊浜町、浜野、平福及び福島 備前市 瀬戸内市 赤磐市 和気郡,備前市 瀬戸内市 赤磐市 和気郡,岡山県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_okayama.html
+33,岡山県,岡山西年金事務所,北区（岡山東年金事務所管内の地域を除く。） 南区（岡山東年金事務所管内の地域を除く。） 玉野市,岡山市 玉野市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_okayama.html
+33,岡山県,津山年金事務所,津山市 真庭市 美作市 真庭郡 苫田郡 勝田郡 英田郡 久米郡,津山市 真庭市 美作市 真庭郡 苫田郡 勝田郡 英田郡 久米郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_okayama.html
+33,岡山県,高梁年金事務所,高梁市 新見市 加賀郡,高梁市 新見市 加賀郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_okayama.html
+34,広島県,三原年金事務所,三原市 尾道市 豊田郡 世羅郡,三原市 尾道市 豊田郡 世羅郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hiroshima.html
+34,広島県,三次年金事務所,三次市 庄原市 安芸高田市,三次市 庄原市 安芸高田市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hiroshima.html
+34,広島県,備後府中年金事務所,府中市 神石郡,府中市 神石郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hiroshima.html
+34,広島県,呉年金事務所,呉市 竹原市 東広島市,呉市 竹原市 東広島市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hiroshima.html
+34,広島県,広島南年金事務所,,東区 南区 安芸区 江田島市 安芸郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hiroshima.html
+34,広島県,広島東年金事務所,広島市 大竹市 廿日市市 江田島市 安芸郡 山県郡,中区 安佐南区 安佐北区,広島県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hiroshima.html
+34,広島県,広島西年金事務所,,西区 佐伯区 大竹市 廿日市市 山県郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hiroshima.html
+34,広島県,福山年金事務所,福山市,福山市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_hiroshima.html
+35,山口県,下関年金事務所,下関市,下関市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_yamaguchi.html
+35,山口県,宇部年金事務所,宇部市 美祢市 山陽小野田市,宇部市 美祢市 山陽小野田市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_yamaguchi.html
+35,山口県,山口年金事務所,山口市 防府市,山口市 防府市,山口県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_yamaguchi.html
+35,山口県,岩国年金事務所,岩国市 柳井市 大島郡 玖珂郡,岩国市 柳井市 大島郡 玖珂郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_yamaguchi.html
+35,山口県,徳山年金事務所,下松市 光市 周南市 熊毛郡,下松市 光市 周南市 熊毛郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_yamaguchi.html
+35,山口県,萩年金事務所,萩市 長門市 阿武郡,萩市 長門市 阿武郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_yamaguchi.html
+36,徳島県,徳島北年金事務所,徳島市(徳島南年金事務所管内の地域を除く。) 鳴門市 吉野川市 阿波市 名西郡 板野郡,徳島市 鳴門市 吉野川市 阿波市 名西郡 板野郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokushima.html
+36,徳島県,徳島南年金事務所,徳島市のうち秋田町、飯谷町、伊賀町、一宮町、伊月町、大谷町、大原町、大松町、大道、沖浜、沖浜町、沖浜東、籠屋町、方上町、かちどき橋、勝占町、上八万町、北山町、銀座、紺屋町、雑賀町、栄町、三軒屋町、渋野町、下町、城南町、丈六町、昭和町、新浜町、新浜本町、新町橋、勢見町、鷹匠町、多家良町、中央通、津田海岸町、津田町、津田西町、津田浜之町、津田本町、寺町、問屋町、富田橋、富田浜、富田町、中昭和町、仲之町、二軒屋町、西新浜町、西新町、西須賀町、西船場町、西大工町、西富田町、西二軒屋町、西山手町、入田町、幟町、八多町、八万町、万代町、東新町、東船場町、東大工町、東山手町、眉山町、南昭和町、南新町、南仲之町、南二軒屋町、明神町、山城町、山城西、弓町、両国橋及び論田町 小松島市 阿南市 勝浦郡 名東郡 那賀郡 海部郡,小松島市 阿南市 勝浦郡 名東郡 那賀郡 海部郡,徳島県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokushima.html
+36,徳島県,阿波半田年金事務所,美馬市 三好市 美馬郡 三好郡,美馬市 三好市 美馬郡 三好郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_tokushima.html
+37,香川県,善通寺年金事務所,善通寺市 丸亀市 観音寺市 三豊市 仲多度郡,善通寺市 丸亀市 観音寺市 三豊市 仲多度郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kagawa.html
+37,香川県,高松東年金事務所,,さぬき市 東かがわ市 小豆郡 木田郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kagawa.html
+37,香川県,高松西年金事務所,高松市 坂出市 さぬき市 東かがわ市 小豆郡 木田郡 香川郡 綾歌郡,高松市 坂出市 香川郡 綾歌郡,香川県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kagawa.html
+38,愛媛県,今治年金事務所,今治市 西条市のうち明理川、石田、石延、今在家、円海寺、大新田、大野、上市、河之内、河原津、河原津新田、喜多台、楠、国安、黒谷、桑村、実報寺、周布、新市、新町、高田、玉之江、旦之上、壬生川、広江、広岡、福成寺、北条、三津屋、三津屋東、三津屋南、宮之内、三芳、安用、安用出作、吉田、丹原町及び小松町 越智郡,今治市 越智郡,今治市 西条市のうち明理川、石田、石延、今在家、円海寺、大新田、大野、上市、河之内、河原津、河原津新田、喜多台、楠、国安、黒谷、桑村、実報寺、周布、新市、新町、高田、玉之江、旦之上、壬生川、広江、広岡、福成寺、北条、三津屋、三津屋東、三津屋南、宮之内、三芳、安用、安用出作、吉田、丹原町、小松町 越智郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_ehime.html
+38,愛媛県,宇和島年金事務所,宇和島市 八幡浜市 西予市 西宇和郡 北宇和郡 南宇和郡,宇和島市 八幡浜市 西予市 西宇和郡 北宇和郡 南宇和郡,宇和島市 八幡浜市 西予市 西宇和郡 北宇和郡 南宇和郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_ehime.html
+38,愛媛県,新居浜年金事務所,新居浜市 西条市(今治年金事務所管内の地域を除く。) 四国中央市,新居浜市 西条市 四国中央市,新居浜市 西条市(今治年金事務所管内の地域を除く。) 四国中央市,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_ehime.html
+38,愛媛県,松山東年金事務所,松山市(松山西年金事務所管内の地域を除く。) 東温市 上浮穴郡,松山市 東温市 上浮穴郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_ehime.html
+38,愛媛県,松山西年金事務所,松山市のうち愛光町、安居島、会津町、青葉台、浅海原、浅海本谷、朝日ケ丘、朝美、粟井河原、安城寺町、生石町、石風呂町、磯河内、猪木、院内、牛谷、内浜町、内宮町、馬木町、梅田町、宇和間、大浦、大可賀、大河内、大手町、大西谷、小川、尾儀原、小浜、小山田、海岸通、片山、勝岡町、門田町、鹿峰、上難波、上怒和、鴨川、鴨之池、萱町、神田町、儀式、北斎院町、北吉田町、衣山、客、木屋町、清住、空港通二丁目、空港通三丁目、空港通四丁目、空港通五丁目、空港通六丁目、空港通七丁目、九川、久保、久保田町、熊田、久万ノ台、神浦、河野高山、河野中須賀、河野別府、光洋台、小川谷、権現町、才之原、桜ヶ丘、佐古、猿川、猿川原、三番町七丁目、三番町八丁目、志津川町、清水町、下難波、庄、庄府、常保免、新浜町、須賀町、苞木、住吉、善応寺、太山寺町、高岡町、高木町、高砂町、高田、高浜町、高山町、滝本、辰巳町、立岩米之野、立岩中村、谷町、千舟町七丁目、千舟町八丁目、中央、辻町、常竹、津和地、鉄砲町、問屋町、土手内、泊町、富久町、長師、中島粟井、中島大浦、中須賀、中通、中西内、中西外、夏目、西谷、西長戸町、西垣生町、饒、野忽那、梅津寺町、萩原、畑里、八反地、祓川、春美町、東大栗町、東長戸、東垣生町、東山町、ひばりケ丘、姫原、平田町、平林、福角町、二神、府中、船ヶ谷町、麓、古三津、古三津町、文京町、平和通二丁目、平和通三丁目、平和通四丁目、平和通五丁目、平和通六丁目、別府町、北条、北条辻、堀江町、本谷、本町、正岡神田、松前町、松江町、松ノ木、味酒町、美沢、三杉町、三津、三津ふ頭、みどりケ丘、緑町、湊町七丁目、湊町八丁目、港山町、南江戸、南江戸町、南斎院町、南吉田町、宮内、宮田町、宮西、宮野、御幸、明神丘、睦月、元怒和、元町、安岡、柳原、山越、山越町、山西町、由良町、横谷、吉木、吉野町、吉藤、六軒家町、若草町、若葉町、和気町及び和田 大洲市 伊予市 伊予郡 喜多郡,大洲市 伊予市 伊予郡 喜多郡,松山市 大洲市 伊予市 東温市 上浮穴郡 伊予郡 喜多郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_ehime.html
+39,高知県,南国年金事務所,南国市 室戸市 安芸市 香南市 香美市 安芸郡 長岡郡,南国市 室戸市 安芸市 香南市 香美市 安芸郡 長岡郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kochi.html
+39,高知県,幡多年金事務所,四万十市 宿毛市 土佐清水市 幡多郡,四万十市 宿毛市 土佐清水市 幡多郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kochi.html
+39,高知県,高知東年金事務所,※高知西年金事務所が管轄する区域の厚生年金保険・健康保険に関する届書の受付、相談を行います。,※高知西年金事務所が管轄する区域の国民年金に関する届書の受付、相談を行います。,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kochi.html
+39,高知県,高知西年金事務所,高知市 土佐市 須崎市 土佐郡 吾川郡 高岡郡,高知市 土佐市 須崎市 土佐郡 吾川郡 高岡郡,高知県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kochi.html
+40,福岡県,中福岡年金事務所,中央区,中央区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_fukuoka.html
+40,福岡県,久留米年金事務所,久留米市 八女市 筑後市 大川市 小郡市 うきは市 三井郡 三潴郡 八女郡,久留米市 八女市 筑後市 大川市 小郡市 うきは市 三井郡 三潴郡 八女郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_fukuoka.html
+40,福岡県,八幡年金事務所,若松区 戸畑区 八幡東区 八幡西区 中間市 遠賀郡,若松区 戸畑区 八幡東区 八幡西区 中間市 遠賀郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_fukuoka.html
+40,福岡県,南福岡年金事務所,南区 筑紫野市 春日市 大野城市 太宰府市 朝倉市 那珂川市 朝倉郡,南区 筑紫野市 春日市 大野城市 太宰府市 朝倉市 那珂川市 朝倉郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_fukuoka.html
+40,福岡県,博多年金事務所,東区 博多区 宗像市 古賀市 福津市 糟屋郡,博多区,福岡県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_fukuoka.html
+40,福岡県,大牟田年金事務所,大牟田市 柳川市 みやま市,大牟田市 柳川市 みやま市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_fukuoka.html
+40,福岡県,小倉北年金事務所,門司区 小倉北区,門司区 小倉北区,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_fukuoka.html
+40,福岡県,小倉南年金事務所,小倉南区 行橋市 豊前市 京都郡 築上郡,小倉南区 行橋市 豊前市 京都郡 築上郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_fukuoka.html
+40,福岡県,東福岡年金事務所,,東区 宗像市 古賀市 福津市 糟屋郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_fukuoka.html
+40,福岡県,直方年金事務所,直方市 飯塚市 田川市 宮若市 嘉麻市 鞍手郡 嘉穂郡 田川郡,直方市 飯塚市 田川市 宮若市 嘉麻市 鞍手郡 嘉穂郡 田川郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_fukuoka.html
+40,福岡県,西福岡年金事務所,西区 城南区 早良区 糸島市,西区 城南区 早良区 糸島市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_fukuoka.html
+41,佐賀県,佐賀年金事務所,佐賀市 鳥栖市 多久市 小城市 神埼市 神埼郡 三養基郡,佐賀市 鳥栖市 多久市 小城市 神埼市 神埼郡 三養基郡,佐賀県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_saga.html
+41,佐賀県,唐津年金事務所,唐津市 伊万里市 東松浦郡,唐津市 伊万里市 東松浦郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_saga.html
+41,佐賀県,武雄年金事務所,武雄市 鹿島市 嬉野市 西松浦郡 杵島郡 藤津郡,武雄市 鹿島市 嬉野市 西松浦郡 杵島郡 藤津郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_saga.html
+42,長崎県,佐世保年金事務所,佐世保市 平戸市 松浦市 北松浦郡,佐世保市 平戸市 松浦市 北松浦郡,佐世保市 平戸市 松浦市 北松浦郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nagasaki.html
+42,長崎県,諫早年金事務所,諫早市 島原市 大村市 雲仙市 南島原市 東彼杵郡,諫早市 島原市 大村市 雲仙市 南島原市 東彼杵郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nagasaki.html
+42,長崎県,長崎北年金事務所,※長崎南年金事務所が管轄する区域の健康保険・厚生年金保険に関する届書の受付、相談を行います。,※長崎南年金事務所が管轄する区域の国民年金に関する届書の受付、相談を行います。,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nagasaki.html
+42,長崎県,長崎南年金事務所,長崎市 対馬市 壱岐市 五島市 西海市 西彼杵郡 南松浦郡,長崎市 対馬市 壱岐市 五島市 西海市 西彼杵郡 南松浦郡,長崎県(佐世保年金事務所管内の地域を除く。),https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_nagasaki.html
+43,熊本県,八代年金事務所,八代市 人吉市 水俣市 八代郡 葦北郡 球磨郡,八代市 人吉市 水俣市 八代郡 葦北郡 球磨郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kumamoto.html
+43,熊本県,本渡年金事務所,天草市 上天草市 天草郡,天草市 上天草市 天草郡,熊本県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kumamoto.html
+43,熊本県,熊本東年金事務所,熊本市 山鹿市 菊池市 宇土市 宇城市 阿蘇市 合志市 下益城郡 菊池郡 阿蘇郡 上益城郡,宇土市 宇城市 阿蘇市 下益城郡 阿蘇郡 上益城郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kumamoto.html
+43,熊本県,熊本西年金事務所,,熊本市 山鹿市 菊池市 合志市 菊池郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kumamoto.html
+43,熊本県,玉名年金事務所,玉名市 荒尾市 玉名郡,玉名市 荒尾市 玉名郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kumamoto.html
+44,大分県,佐伯年金事務所,佐伯市 臼杵市 津久見市,佐伯市 臼杵市 津久見市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_oita.html
+44,大分県,別府年金事務所,別府市 中津市 豊後高田市 杵築市 宇佐市 国東市 東国東郡 速見郡,別府市 中津市 豊後高田市 杵築市 宇佐市 国東市 東国東郡 速見郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_oita.html
+44,大分県,大分年金事務所,大分市 竹田市 豊後大野市 由布市,大分市 竹田市 豊後大野市 由布市,大分県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_oita.html
+44,大分県,日田年金事務所,日田市 玖珠郡,日田市 玖珠郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_oita.html
+45,宮崎県,宮崎年金事務所,宮崎市 日南市 東諸県郡,宮崎市 日南市 東諸県郡,宮崎県(延岡年金事務所管内の地域を除く。),https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_miyazaki.html
+45,宮崎県,延岡年金事務所,延岡市 日向市 東臼杵郡 西臼杵郡,延岡市 日向市 東臼杵郡 西臼杵郡,延岡市 日向市 東臼杵郡 西臼杵郡,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_miyazaki.html
+45,宮崎県,都城年金事務所,都城市 小林市 串間市 えびの市 北諸県郡 西諸県郡,都城市 小林市 串間市 えびの市 北諸県郡 西諸県郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_miyazaki.html
+45,宮崎県,高鍋年金事務所,西都市 児湯郡,西都市 児湯郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_miyazaki.html
+46,鹿児島県,加治木年金事務所,霧島市 伊佐市 姶良市 姶良郡,霧島市 伊佐市 姶良市 姶良郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kagoshima.html
+46,鹿児島県,奄美大島年金事務所,奄美市 大島郡,奄美市 大島郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kagoshima.html
+46,鹿児島県,川内年金事務所,薩摩川内市 阿久根市 出水市 いちき串木野市 薩摩郡 出水郡,薩摩川内市 阿久根市 出水市 いちき串木野市 薩摩郡 出水郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kagoshima.html
+46,鹿児島県,鹿児島北年金事務所,鹿児島市(鹿児島南年金事務所管内の地域を除く。) 西之表市 日置市 鹿児島郡 熊毛郡,鹿児島市 西之表市 日置市 鹿児島郡 熊毛郡,鹿児島県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kagoshima.html
+46,鹿児島県,鹿児島南年金事務所,鹿児島市のうち荒田、上荒田町、魚見町、宇宿町、宇宿、卸本町、小原町、上福元町、鴨池、鴨池新町、錦江台、希望ケ丘町、喜入町、喜入瀬々串町、喜入中名町、喜入生見町、喜入一倉町、喜入前之浜町、郡元町、郡元、五ケ別府町、向陽、小松原、皇徳寺台、桜ケ丘、三和町、坂之上、下荒田、下福元町、新栄町、慈眼寺町、自由ケ丘、清和、田上町、谷山港、谷山中央、中央港新町、中山町、中山、天保山町、東開町、唐湊、七ツ島、南栄、西谷山、西紫原町、東谷山、日之出町、平川町、東郡元町、光山、広木、星ケ峯、真砂町、真砂本町、南郡元町、南新町、紫原、山田町、与次郎及び和田 枕崎市 指宿市 南さつま市 南九州市,枕崎市 指宿市 南さつま市 南九州市,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kagoshima.html
+46,鹿児島県,鹿屋年金事務所,鹿屋市 垂水市 曽於市 志布志市 曽於郡 肝属郡,鹿屋市 垂水市 曽於市 志布志市 曽於郡 肝属郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_kagoshima.html
+47,沖縄県,コザ年金事務所,沖縄市 宜野湾市 うるま市 中頭郡(浦添年金事務所管内の地域を除く。),沖縄市 宜野湾市 うるま市 中頭郡(浦添年金事務所管内の地域を除く。),,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_okinawa.html
+47,沖縄県,名護年金事務所,名護市 国頭郡 島尻郡のうち伊平屋村及び伊是名村,名護市 国頭郡 島尻郡のうち伊平屋村及び伊是名村,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_okinawa.html
+47,沖縄県,平良年金事務所,宮古島市 宮古郡,宮古島市 宮古郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_okinawa.html
+47,沖縄県,浦添年金事務所,浦添市 那覇市のうち曙、字安里、安里、字安謝、安謝、字天久、天久、字上之屋、上之屋、おもろまち、首里赤田町、首里赤平町、首里池端町、首里石嶺町、首里大中町、首里大名町、首里金城町、首里儀保町、首里久場川町、首里崎山町、首里寒川町、首里末吉町、首里平良町、首里汀良町、首里当蔵町、首里桃原町、首里鳥堀町、首里真和志町、首里山川町、字大道、泊、字古島、古島、字真嘉比、真嘉比、字松川、松川、松島、港町、字銘苅及び銘苅 南城市 中頭郡のうち西原町 島尻郡のうち与那原町及び久米島町,浦添市 南城市 中頭郡のうち西原町 島尻郡のうち与那原町及び久米島町,沖縄県,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_okinawa.html
+47,沖縄県,石垣年金事務所,石垣市 八重山郡,石垣市 八重山郡,,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_okinawa.html
+47,沖縄県,那覇年金事務所,那覇市(浦添年金事務所管内の地域を除く。) 糸満市 豊見城市 島尻郡(浦添年金事務所管内及び名護年金事務所管内の地域を除く。),那覇市 糸満市 豊見城市 島尻郡(浦添年金事務所管内及び名護年金事務所管内の地域を除く。),,https://www.nenkin.go.jp/section/soudan/kankatsu/kankatsu_okinawa.html

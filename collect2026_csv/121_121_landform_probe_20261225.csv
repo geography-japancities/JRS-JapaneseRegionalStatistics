@@ -1,0 +1,7 @@
+﻿item,result,detail,source_url
+公開地域拡大,2026-09-01・2026-07-01に拡大,更新情報は公開地域の拡大のみ。属性仕様の変更（原図年次・VERSION属性追加）の告知なし,https://www.gsi.go.jp/bousaichiri/lfc_index.html
+タイル属性,codeで格納,公式ページ『オリジナルデータの地形分類をコードで格納』。stage5標本5地点×自然/人工でも属性はcodeのみ、5桁/7桁コード混在、札幌人工404,https://www.gsi.go.jp/bousaichiri/lfc_index.html
+オリジナルデータ表示,画像・ズーム9-13で確認可,各地域のオリジナルデータは図又は地理院地図ズーム9-13で確認と案内。ポリゴン単位の機械可読な原図年次・整備範囲属性ではない,https://www.gsi.go.jp/bousaichiri/lfc_index.html
+原典VERSION混在,VERSION1-4で年次・分類数相違,V1 1963-1995年等・自然47/人工10、V2 1996-2013年・20/4、V3 2010-2012年・19/6、V4 2021年から整備中・24/4。凡例は4バージョン統合,https://www.gsi.go.jp/bousaichiri/lc_cd25000.html
+原典入手条件,有料,"数値地図25000（土地条件）CD版7,857円、オンライン版1区画483円。購入・測量法手続の判断なしに範囲別集計へ進めない",https://www.gsi.go.jp/bousaichiri/lc_cd25000.html
+判定,条件待ち確定,年代・分類体系の内訳を自治体集計に付けられないため集計を作らない（推計・按分なし）,

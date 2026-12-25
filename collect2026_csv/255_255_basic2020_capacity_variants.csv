@@ -1,0 +1,21 @@
+﻿variant,encoding,tol_deg,quant,fields,basis,bytes_per_record,national_bytes,within_57mb
+A_254same_key_name_poly,JS.gz,0.0003,100000,key+name+poly,sample145_muni_extrapolated_records2139052,32.34,69166991,no
+B_key_poly,JS.gz,0.0003,100000,key+poly,sample145_muni_extrapolated_records2139052,30.3,64814229,no
+C_poly_only_tol0003,JS.gz,0.0003,100000,poly only,sample145_muni_extrapolated_records2139052,26.86,57462333,no
+D_poly_only_tol001_q1e4,JS.gz,0.001,10000,poly only,sample145_muni_extrapolated_records2139052,19.41,41527507,yes
+E_poly_only_tol0001,JS.gz,0.0001,100000,poly only,sample145_muni_extrapolated_records2139052,28.93,61880393,no
+F_json_keysuffix_tol0005,JS.gz,0.0005,100000,keysuffix+poly,sample145_muni_extrapolated_records2139052,32.41,69333115,no
+G_binary_tol0003,binary.gz,0.0003,100000,key+water+poly,sample145_muni_extrapolated_records2139052,25.44,54424219,yes
+H_json_keysuffix_tol001_q1e4,JS.gz,0.001,10000,keysuffix+poly,sample145_muni_extrapolated_records2139052,22.15,47373147,yes
+I_binary_tol0005,binary.gz,0.0005,100000,key+water+poly,sample145_muni_extrapolated_records2139052,27.51,58839526,no
+J_binary_tol001_q1e4,binary.gz,0.001,10000,key+water+poly,sample145_muni_extrapolated_records2139052,18.59,39768686,yes
+K_binary_tol0003_q2e5,binary.gz,0.0003,200000,key+water+poly,sample145_muni_extrapolated_records2139052,28.45,60864467,no
+L_binary_tol0003_iter,binary.gz,0.0003,100000,key+water+poly,sample145_muni_extrapolated_records2139052,23.12,49444826,yes
+M_binary_tol0005_iter,binary.gz,0.0005,100000,key+water+poly,sample145_muni_extrapolated_records2139052,22.11,47302843,yes
+N_binary_tol0005_q5e4_iter,binary.gz,0.0005,50000,key+water+poly,sample145_muni_extrapolated_records2139052,19.55,41820342,yes
+O_json_keysuffix_tol0005_iter,JS.gz,0.0005,100000,keysuffix+poly,sample145_muni_extrapolated_records2139052,26.2,56041602,yes
+P_binary_tol0002_iter,binary.gz,0.0002,100000,key+water+poly,sample145_muni_extrapolated_records2139052,24.28,51930307,yes
+point_alternative,CSV.gz,,,key+x+y+jinko+setai,sample145_muni_extrapolated_records2139052,11.76,25156716,yes
+L_binary_tol0003_iter_full,binary.gz,0.0003,100000,key+water+poly,full_exact,22.51,48224228,yes
+G_binary_tol0003_full,binary.gz,0.0003,100000,key+water+poly,full_exact,24.8,53132818,yes
+O_json_keysuffix_tol0005_iter_full,JS.gz,0.0005,100000,keysuffix+poly,full_exact,24.78,53101928,yes

@@ -1,0 +1,42 @@
+{
+ "L_binary_tol0003_iter": {
+  "sample_prefsplit_gz_bytes": 7507017,
+  "bytes_per_record": 23.12,
+  "extrapolated_official_bytes": 44740586,
+  "extrapolated_records_bytes": 49444826,
+  "area_err_pct_median": 1.133,
+  "area_err_pct_p90": 3.822
+ },
+ "M_binary_tol0005_iter": {
+  "sample_prefsplit_gz_bytes": 7181808,
+  "bytes_per_record": 22.11,
+  "extrapolated_official_bytes": 42802393,
+  "extrapolated_records_bytes": 47302843,
+  "area_err_pct_median": 1.146,
+  "area_err_pct_p90": 3.883
+ },
+ "N_binary_tol0005_q5e4_iter": {
+  "sample_prefsplit_gz_bytes": 6349421,
+  "bytes_per_record": 19.55,
+  "extrapolated_official_bytes": 37841504,
+  "extrapolated_records_bytes": 41820342,
+  "area_err_pct_median": 1.146,
+  "area_err_pct_p90": 3.883
+ },
+ "O_json_keysuffix_tol0005_iter": {
+  "sample_prefsplit_gz_bytes": 8508580,
+  "bytes_per_record": 26.2,
+  "extrapolated_official_bytes": 50709736,
+  "extrapolated_records_bytes": 56041602,
+  "area_err_pct_median": 1.146,
+  "area_err_pct_p90": 3.883
+ },
+ "P_binary_tol0002_iter": {
+  "sample_prefsplit_gz_bytes": 7884378,
+  "bytes_per_record": 24.28,
+  "extrapolated_official_bytes": 46989595,
+  "extrapolated_records_bytes": 51930307,
+  "area_err_pct_median": 1.035,
+  "area_err_pct_p90": 3.759
+ }
+}
