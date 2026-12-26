@@ -1075,3 +1075,97 @@ body.geo-vtabs.geo-vtabs-collapsed #geoVTabRail #subtabs a.active{
      地図ページではコメントを帯の下から始める */
   body:has(#main) #geoComments{margin-top:calc(68px + env(safe-area-inset-bottom))!important}
 }
+
+/* ===== 2026-12-26 スマホ地図優先・操作の畳み (mobilemap v1226m1) =====
+   実機報告（region_map・横タブ）: 大・中・小タブ3段＋白背景/傾き操作＋
+   フォーカスバー（折り返し3段）＋タイル選択が積み上がり、地図が画面の
+   3〜4割しか見えず、出典表示が操作・凡例ボタンと詳細シートに重なった。
+   対策（mobilepanel v1225m1 の上に重ねる）:
+   - 既定は操作類を1行の状態バー（現在の選択＋「操作を開く」）に畳む
+   - 開いた時も各行を1行横スクロール・低めの高さにそろえる
+   - 地図領域はヘッダーと下部固定ボタン帯を除いた最初の画面に収める
+   - 出典表示は詳細シートより下の層へ下げ、シートの上に置く
+   縦タブ時は左レールが担うため状態バーは出さず、畳みも効かせない。 */
+#geoMobileMapBar{display:none}
+@media (max-width:700px){
+  /* --- 状態バー（現在の選択は常時表示） --- */
+  body:has(#main) #geoMobileMapBar{
+    order:6;flex:none;display:flex;align-items:center;gap:6px;
+    box-sizing:border-box;width:100%;min-height:48px;padding:3px 6px 3px 10px;
+    background:#101d33;color:#e8eef7;border-top:1px solid #2a3d5c;
+    border-bottom:1px solid #2a3d5c}
+  html[data-theme="light"] body:has(#main) #geoMobileMapBar{
+    background:#e6ecf5;color:#16233a;border-color:#b9c9de}
+  body.geo-vtabs #geoMobileMapBar{display:none!important}
+  #geoMobileMapStatus{
+    flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:bold;line-height:1.35;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    overflow:hidden;overflow-wrap:anywhere}
+  .geoMobileMapVer{flex:none;font-size:9px;opacity:.6;white-space:nowrap}
+  #geoMobileMapToggle{
+    flex:none;min-height:44px;padding:0 12px;font-size:13.5px;font-weight:bold;
+    background:#35507a;color:#fff;border:1px solid #5b83b8;border-radius:8px;
+    cursor:pointer;white-space:nowrap}
+  html[data-theme="light"] #geoMobileMapToggle{
+    background:#35507a;color:#fff;border-color:#35507a}
+  /* --- 畳んだ状態: タブ・操作・フォーカス・凡例を隠し地図を主役に --- */
+  body.geo-mobilemap-compact:not(.geo-vtabs) #tabs,
+  body.geo-mobilemap-compact:not(.geo-vtabs) #midtabs,
+  body.geo-mobilemap-compact:not(.geo-vtabs) #subtabs,
+  body.geo-mobilemap-compact:not(.geo-vtabs) #bar,
+  body.geo-mobilemap-compact:not(.geo-vtabs) #geoFocusBar,
+  body.geo-mobilemap-compact:not(.geo-vtabs) #geoMain>#legend,
+  body.geo-mobilemap-compact:not(.geo-vtabs) #geoMain>#dtagBar,
+  body.geo-mobilemap-compact:not(.geo-vtabs)>#legend,
+  body.geo-mobilemap-compact:not(.geo-vtabs)>#dtagBar{display:none!important}
+  /* --- 地図領域を最初の画面に収める（ヘッダー＋下部帯を除く） --- */
+  body:has(#main) #geoMain{
+    height:calc(100dvh - var(--geo-header-h,0px));min-height:360px}
+  body:has(#main):has(>#geoFavBtn) #geoMain{
+    height:calc(100dvh - var(--geo-header-h,0px) - 60px - env(safe-area-inset-bottom))}
+  /* --- 共通ヘッダーを低く --- */
+  body #geoHeader{padding:2px 8px!important}
+  body #geoHeader .gh-search input,
+  body #geoHeader nav a,body #geoHeader .gh-themeBtn,
+  body #geoHeader .gh-logo{min-height:40px!important}
+  /* --- 開いた状態も各行を低く・1行に --- */
+  body #tabs,body #midtabs,body #subtabs{
+    min-height:0!important;padding:2px 6px!important}
+  body #tabs a,body #midtabs a,body #subtabs a{
+    min-height:38px!important;padding:3px 12px!important}
+  body #tabs a{font-size:13.5px!important}
+  body #midtabs a{font-size:13px!important}
+  body #subtabs a{font-size:12.5px!important}
+  body #bar{max-height:48px;padding:3px 6px!important}
+  body #bar.geo-bar-tabs,body #bar:has(>#tabs){
+    max-height:none!important;min-height:0!important}
+  body #bar button,body #themeBtn,body #docsBtn,#tiltCtl button{
+    min-height:40px!important;max-height:40px!important;padding:3px 10px!important}
+  body #bar select{min-height:40px}
+  body #geoFocusBar{
+    flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;
+    min-height:0!important;padding:3px 8px!important;scrollbar-width:none}
+  body #geoFocusBar::-webkit-scrollbar{display:none}
+  body #geoFocusBar>*{flex:0 0 auto!important}
+  body #geoFocusBar button{min-height:40px!important;padding:3px 10px!important}
+  body #geoTileSel{min-height:40px!important;max-width:170px!important}
+  body>#legend,body>#dtagBar,#geoMain>#legend,#geoMain>#dtagBar{
+    max-height:40px;padding:3px 8px!important}
+  /* --- 操作・凡例ボタンと詳細シート、出典の重なり解消 --- */
+  body #ctlPanel{max-height:min(52dvh,calc(100% - 104px))!important}
+  body.ctl-closed #ctlPanel,body #ctlPanel.closed{
+    max-width:calc(100vw - 76px)!important}
+  body #ctlPanelBtn,body #ctlPanelHead,body #ctlToggle{
+    min-height:40px!important;font-size:14px!important;padding:6px 12px!important}
+  body.geo-panel-closed #panel{max-height:46px!important}
+  /* 出典は詳細シート（z10000）・操作パネル（z9999）より下の層で、
+     閉じたシートのすぐ上に置く（帯やシートに隠れない） */
+  body .maplibregl-ctrl-bottom-left,body .maplibregl-ctrl-bottom-right,
+  body .leaflet-bottom{bottom:54px!important;z-index:900!important}
+  body .maplibregl-ctrl-attrib,body .leaflet-control-attribution{
+    max-width:calc(100vw - 24px);box-sizing:border-box;
+    white-space:normal!important;line-height:1.35;padding-right:28px!important}
+}
+@media print{
+  #geoMobileMapBar{display:none!important}
+}

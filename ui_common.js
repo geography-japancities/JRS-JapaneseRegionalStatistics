@@ -1445,3 +1445,172 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+// ---------- スマホ地図優先・操作の畳み (mobilemap v1226m1, 2026-12-26) ----------
+// 実機報告: 横タブ時に大・中・小タブ＋操作バー＋フォーカスバー（折り返しで
+// 3段）＋タイル選択が積み上がり、地図が画面の3〜4割しか見えなかった。
+// スマホでは既定で操作類を1行の状態バー（現在の選択＋「操作を開く」）に畳み、
+// 地図を主役にする。開けば従来のタブ・操作・フォーカスがそのまま出る。
+// 選択状態は状態バーに常時表示する。縦タブ時はレールが担うため出さない。
+// PC表示には影響しない（表示・畳みは css/common.css の max-width:700px 側）。
+(function () {
+  'use strict';
+  if (window.__UI_COMMON_MOBILEMAP__) return;
+  window.__UI_COMMON_MOBILEMAP__ = true;
+  function $(id) { return document.getElementById(id); }
+  function isMobile() { return window.innerWidth <= 700; }
+  var bar = null, statusEl = null, toggleBtn = null, lastText = '';
+
+  function store(v) { try { localStorage.setItem('geo_mobile_controls', v); } catch (e) { /* noop */ } }
+  function read() { try { return localStorage.getItem('geo_mobile_controls'); } catch (e) { return null; } }
+
+  function clean(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+  function trunc(s, n) { s = clean(s); return s.length > n ? s.slice(0, n) + '…' : s; }
+
+  // 畳みで隠れている分は除き、ページ側で非表示の選択欄だけを除く
+  function selectUsable(sel) {
+    if (!sel || sel.disabled || sel.id === 'geoTileSel') return false;
+    var node = sel;
+    while (node && node !== document.body) {
+      // 操作パネルを閉じている間の非表示は「現在の選択」として読む
+      if (node.id !== 'ctlPanelBody' && node.id !== 'ctlPanel' &&
+          node.style && node.style.display === 'none') return false;
+      if (node.classList && node.classList.contains('geoPanelHidden')) return false;
+      node = node.parentElement;
+    }
+    return true;
+  }
+  function statusText() {
+    var parts = [];
+    function push(s) { s = clean(s); if (s && parts.indexOf(s) < 0) parts.push(s); }
+    var mid = document.querySelector('#midtabs a.active');
+    var sub = document.querySelector('#subtabs a.active');
+    var big = document.querySelector('#tabs a.active');
+    if (mid) push(mid.textContent);
+    if (sub) push(sub.textContent);
+    if (!mid && !sub && big) push(big.textContent);
+    // 現在の指標・年次など（操作バー→操作パネルの順に最大3件）
+    var sels = [];
+    document.querySelectorAll('#bar select,#ctlPanel select').forEach(function (s) {
+      if (selectUsable(s) && sels.indexOf(s) < 0) sels.push(s);
+    });
+    sels.slice(0, 3).forEach(function (s) {
+      var o = s.options && s.selectedIndex >= 0 ? s.options[s.selectedIndex] : null;
+      if (o) push(trunc(o.textContent, 20));
+    });
+    var fb = $('geoFocusBar');
+    var focus = '';
+    if (fb) {
+      var first = fb.querySelector('span');
+      focus = first ? clean(first.textContent) : '';
+    }
+    if (!focus && window.GeoFocus && window.GeoFocus.label) {
+      try { focus = 'フォーカス：' + window.GeoFocus.label(); } catch (e) { /* noop */ }
+    }
+    if (focus) push(focus);
+    var msg = $('msg');
+    if (msg) {
+      var mt = clean(msg.textContent);
+      if (mt && mt.length <= 40 && !/読み込み中/.test(mt)) push(mt);
+    }
+    return parts.join(' ・ ');
+  }
+  function updateStatus() {
+    if (!statusEl) return;
+    var t = statusText();
+    if (t === lastText) return;
+    lastText = t;
+    statusEl.textContent = t || '地図';
+    statusEl.title = t;
+  }
+  function syncHeaderH() {
+    var h = $('geoHeader');
+    var px = h ? Math.round(h.getBoundingClientRect().height) : 0;
+    document.documentElement.style.setProperty('--geo-header-h', px + 'px');
+  }
+  function resizeMap() {
+    try {
+      if (window.map) {
+        if (window.map.invalidateSize) window.map.invalidateSize();
+        else if (window.map.resize) window.map.resize();
+      }
+    } catch (e) { /* noop */ }
+    window.dispatchEvent(new Event('resize'));
+  }
+  function syncToggle() {
+    if (!toggleBtn) return;
+    var open = !document.body.classList.contains('geo-mobilemap-compact');
+    toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggleBtn.textContent = open ? '地図を広く ▴' : '操作を開く ▾';
+    toggleBtn.title = open
+      ? 'タブ・操作・フォーカスを畳んで地図を広くする'
+      : 'タブ・操作・フォーカスを開く';
+  }
+  function applyCompact(compact, save) {
+    document.body.classList.toggle('geo-mobilemap-compact', !!compact);
+    if (save) store(compact ? 'compact' : 'open');
+    syncToggle();
+    updateStatus();
+    setTimeout(function () { syncHeaderH(); resizeMap(); updateStatus(); }, 60);
+  }
+  function build() {
+    var main = $('main'), host = $('geoMain');
+    if (!main || !host || !$('tabs')) return false; // 地図ページ以外は対象外
+    if ($('geoMobileMapBar')) return true;
+    bar = document.createElement('div');
+    bar.id = 'geoMobileMapBar';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', '現在の選択と操作の開閉');
+    statusEl = document.createElement('span');
+    statusEl.id = 'geoMobileMapStatus';
+    var ver = document.createElement('span');
+    ver.className = 'geoMobileMapVer';
+    ver.textContent = 'mobilemap v1226m1';
+    ver.title = 'スマホ地図優先の適用確認用';
+    toggleBtn = document.createElement('button');
+    toggleBtn.id = 'geoMobileMapToggle';
+    toggleBtn.type = 'button';
+    toggleBtn.setAttribute('aria-controls', 'tabs midtabs subtabs bar geoFocusBar');
+    toggleBtn.addEventListener('click', function () {
+      applyCompact(!document.body.classList.contains('geo-mobilemap-compact'), true);
+    });
+    bar.appendChild(statusEl);
+    bar.appendChild(ver);
+    bar.appendChild(toggleBtn);
+    main.parentNode.insertBefore(bar, main);
+    // 既定は畳んだ状態。前回「開く」を選んだ人だけ開いて始める
+    applyCompact(read() !== 'open', false);
+    return true;
+  }
+  function init() {
+    syncHeaderH();
+    var tries = 0;
+    var t = setInterval(function () {
+      syncHeaderH();
+      if (build() || ++tries > 50) {
+        clearInterval(t);
+        updateStatus();
+      }
+    }, 100);
+    // 選択の変化（タブ・指標・フォーカス再描画）に状態バーを追随させる
+    var timer = null;
+    function schedule() {
+      if (timer) return;
+      timer = setTimeout(function () { timer = null; syncHeaderH(); updateStatus(); }, 200);
+    }
+    document.addEventListener('change', schedule, true);
+    document.addEventListener('click', schedule, true);
+    if (window.MutationObserver) {
+      var obs = new MutationObserver(schedule);
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+    window.addEventListener('resize', function () {
+      syncHeaderH();
+      if (isMobile()) updateStatus();
+    });
+    setTimeout(function () { syncHeaderH(); updateStatus(); }, 900);
+    setTimeout(function () { syncHeaderH(); updateStatus(); }, 2500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

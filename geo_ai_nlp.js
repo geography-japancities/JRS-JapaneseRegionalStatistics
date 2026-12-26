@@ -21,20 +21,22 @@
   if (root) root.GeoAINLP = api;
 })(typeof window !== 'undefined' ? window : null, function () {
   'use strict';
-  var VERSION = 'ai-nlp v1222a';
+  var VERSION = 'ai-nlp v1226a1';
 
   var TYPE_LABELS = {
     features: '自治体の特徴', compare2: '2自治体比較',
     position: '指標の全国分布と位置', correlation: '相関の探索',
     similar: '似た自治体', timeseries: '時系列変化',
-    condition: '条件抽出と共通点', focus: 'フォーカス範囲内の特徴'
+    condition: '条件抽出と共通点', focus: 'フォーカス範囲内の特徴',
+    ranking: 'ランキング', fiscal: '財政の位置'
   };
   /* 型ごとに実行へ必要な項目。geo_ai_qa.js の QUESTION_TYPES.needs と対応。 */
   var TYPE_NEEDS = {
     features: ['code'], compare2: ['code', 'code2'],
     position: ['code', 'indicator'], correlation: ['indicator'],
     similar: ['code'], timeseries: ['code', 'indicator'],
-    condition: ['condA', 'condB'], focus: ['code', 'indicator']
+    condition: ['condA', 'condB'], focus: ['code', 'indicator'],
+    ranking: ['indicator'], fiscal: ['code']
   };
 
   /* ---------- 正規化 ---------- */
@@ -98,7 +100,22 @@
     'あきや': 'housing_graph_data:vacant_rate',
     'くうきや': 'housing_graph_data:vacant_rate',
     'しょとく': 'economy_municipal_data:income_per_capita',
-    'しゅうにゅう': 'economy_municipal_data:income_per_capita'
+    'しゅうにゅう': 'economy_municipal_data:income_per_capita',
+    /* 医療: 人口当たりで比べる（実数は人口規模に引っ張られるため） */
+    '医者': 'medical_doctors_data:doc_p100k',
+    'お医者さん': 'medical_doctors_data:doc_p100k',
+    '医師': 'medical_doctors_data:doc_p100k',
+    'いしゃ': 'medical_doctors_data:doc_p100k',
+    '歯医者': 'medical_doctors_data:dent_p100k',
+    '病院': 'medical_facility_data:hosp_p100k',
+    '病床': 'medical_facility_data:beds_total_p100k',
+    /* 財政の個別指標（「財政」全般は fiscal 型で扱う） */
+    '借金': 'finance_zaimu_data:liabilities',
+    '負債': 'finance_zaimu_data:liabilities',
+    /* 人口の変化 */
+    '人口が増え': 'census2020:population_change_rate_2015_2020_pct',
+    '人口が減っ': 'census2020:population_change_rate_2015_2020_pct',
+    '空き家率': 'housing_graph_data:vacant_rate'
   };
 
   /* 主要都市の読み仮名 → 市名（政令市は区の候補として展開する）。
@@ -260,6 +277,8 @@
 
   /* ---------- 意図キーワード ---------- */
   var INTENT_RULES = [
+    { type: 'fiscal', weight: 5, words: ['財政は健全', '財政が健全', '財政健全', '財政状況', '財政は', '財政が', '財政を', '財政の', 'ざいせい'] },
+    { type: 'ranking', weight: 4, words: ['ランキング', '上位', '下位', 'トップ', 'ワースト', '一番高い', '一番低い', '最も高い', '最も低い', '一番多い', '一番少ない', '最も多い', '最も少ない'] },
     { type: 'condition', weight: 3, words: ['条件抽出', '共通点', '条件を満たす', '満たす自治体', '抽出して'] },
     { type: 'correlation', weight: 3, words: ['相関', '関係の強い', '関係が強い', '関連の強い', '連動'] },
     { type: 'correlation', weight: 2, words: ['関係がある', '関係する', '関連する', '関係'] },
@@ -386,23 +405,42 @@
     });
     /* 構造からの加点 */
     var resolvedMunis = municipalities.filter(function (m) { return m.code; });
+    /* 政令指定都市名だけの曖昧候補（全候補が同じ市の区）は市全体として扱う */
+    var cityAggregate = null;
+    municipalities.forEach(function (m) {
+      if (!m.ambiguous || cityAggregate) return;
+      var cityNames = m.candidates.map(function (c) {
+        var mm = c.name.match(/^(.+市)(.+区)$/); return mm ? mm[1] : null;
+      });
+      if (cityNames[0] && cityNames.every(function (n) { return n === cityNames[0]; })) {
+        cityAggregate = { name: cityNames[0],
+          prefecture: m.candidates[0].prefecture,
+          codes: m.candidates.map(function (c) { return c.code; }) };
+      }
+    });
+    var hasPlace = resolvedMunis.length > 0 || !!cityAggregate;
+    /* ランキング意図: 指標＋（高い/低い/多い/少ない/増えている等）＋
+       （どこ/地域/自治体/市町村/県内/一番等）、または都道府県＋変化の聞き方 */
+    var orderWord = /(高い|高く|多い|多く|増え|上位|トップ|最高)/.test(norm) ? 'desc'
+      : /(低い|低く|少ない|少なく|減っ|下位|ワースト|最低)/.test(norm) ? 'asc' : null;
+    var rankingIntent = indicators.length >= 1 && !hasPlace &&
+      (/(ランキング|上位|下位|トップ|ワースト|一番|いちばん|最も|もっとも|最高|最低)/.test(norm) ||
+       (orderWord && /(どこ|地域|自治体|市町村|市区町村|県内|県で|県の)/.test(norm)));
+    if (rankingIntent) scores.ranking += 5;
     if (resolvedMunis.length >= 2) scores.compare2 += 4;
-    if (resolvedMunis.length === 1 && indicators.length >= 1) scores.position += 1;
-    if (resolvedMunis.length === 1 && indicators.length === 0) scores.features += 2;
-    /* 構造だけの加点は意図キーワード（重み2以上）より弱くする。
-       旧版は「空き家率と高齢化率の関係は？」が相関2点・条件2点の同点で
-       未確定になり、型ボタンを押しても実行されない行き止まりだった。 */
-    if (resolvedMunis.length === 0 && indicators.length >= 2) scores.condition += 1;
-    if (resolvedMunis.length === 0 && indicators.length === 1) scores.correlation += 1;
-    /* ランキング型の聞き方（「一番高い自治体はどこ」等）は8型に無い。
-       相関へ黙って振らず、分布と位置の型へ寄せて自治体選択へ誘導する。 */
-    var rankingIntent = resolvedMunis.length === 0 && indicators.length >= 1 &&
-      /(一番|いちばん|最も|もっとも|最高|最低|ランキング|どこ)/.test(norm);
-    if (rankingIntent) {
-      scores.position += 3;
-      notes.push('「一番高い自治体はどこ」のようなランキングそのものに答える型はありません。' +
-        '自治体を選ぶと、その自治体の全国分布での位置（順位）を示します。');
-    }
+    if (hasPlace && indicators.length >= 1 && !rankingIntent) scores.position += 1;
+    /* 自治体名だけでは「特徴」に決めつけない。主題（財政・住みやすさ等）が
+       読み取れない質問を一般的な特徴で代用すると、答えたように見えてしまう。
+       特徴は意図キーワードがあるか、自治体名ほぼだけの質問のときだけにする。 */
+    var featuresKeyword = /(特徴|プロフィール|どんな自治体|どんな市|どんな町|概要|とくちょう|どんなじちたい)/.test(norm);
+    var bareMuni = hasPlace && indicators.length === 0 &&
+      norm.replace(/は|の|について|教えて|ください|です|か|？|\?/g, '').length <=
+        Math.max.apply(null, municipalities.map(function (m) { return m.matchedText.length; }).concat([0])) + 2;
+    if (hasPlace && indicators.length === 0 && (featuresKeyword || bareMuni) &&
+        scores.fiscal === 0) scores.features += 2;
+    if (!hasPlace && indicators.length >= 2 && !rankingIntent) scores.condition += 1;
+    if (!hasPlace && indicators.length === 1 && !rankingIntent &&
+        /(関係|関連|相関|そうかん|かんけい)/.test(norm)) scores.correlation += 1;
     if (resolvedMunis.length >= 3) {
       notes.push('自治体が3つ以上見つかりました。2自治体比較では最初の2つだけを使います。');
     }
@@ -423,6 +461,17 @@
     /* 時系列: 選んだ指標に年次が無くても、同名の候補に年次のある指標が
        あればそちらへ切り替える（例: 老年人口割合は2020年単年の1次指標と
        2000〜2020年の2次指標がある）。切替は注記で明示する。 */
+    if (type === 'timeseries' && indicators.length &&
+        (indicators[0].id === 'census2020:population' ||
+         indicators[0].id === 'economy_municipal_data:population')) {
+      var longInd = catalog.indicatorById['census_graph_population:population'];
+      if (longInd) {
+        notes.push('人口の推移は国勢調査の長期系列（1980〜2020年、2020年自治体単位への組替値）で示します。');
+        indicators[0] = { id: longInd.id, label: longInd.label,
+          matchedText: indicators[0].matchedText, start: indicators[0].start,
+          alternatives: indicators[0].alternatives };
+      }
+    }
     if (type === 'timeseries' && indicators.length) {
       var cur = catalog.indicatorById[indicators[0].id];
       var curYears = cur && cur.time ? (cur.time.years || []) : [];
@@ -442,14 +491,32 @@
     }
 
     /* params 組み立て */
+    var limitMatch = norm.match(/(?:上位|下位|トップ|ワースト)?\s*(\d{1,2})\s*(?:位|件|自治体|市町村)/);
+    var prefEntry = (catalog.prefectures || []).filter(function (pf) {
+      return prefectures.indexOf(pf.name) >= 0;
+    })[0];
     var params = {
       code: resolvedMunis[0] ? resolvedMunis[0].code : null,
       code2: resolvedMunis[1] ? resolvedMunis[1].code : null,
       indicatorId: indicators[0] ? indicators[0].id : null,
       indicatorIds: indicators.map(function (i) { return i.id; }),
       candidateIds: indicators.slice(1).map(function (i) { return i.id; }),
-      condA: null, condB: null
+      condA: null, condB: null,
+      order: orderWord || 'desc',
+      limit: limitMatch ? Math.max(1, Math.min(50, parseInt(limitMatch[1], 10))) : 10,
+      prefectureCode: type === 'ranking' && prefEntry ? prefEntry.code : null,
+      prefectureName: type === 'ranking' && prefEntry ? prefEntry.name : null,
+      filterPositive: /増えている|増えてる/.test(norm),
+      filterNegative: /減っている|減ってる/.test(norm),
+      city: cityAggregate
     };
+    if (type === 'ranking' && params.prefectureName) {
+      notes.push('母数は' + params.prefectureName + '内の市区町村に限ります。');
+    }
+    if (cityAggregate && (type === 'position' || type === 'timeseries' || type === 'fiscal')) {
+      notes.push(cityAggregate.name + 'は政令指定都市のため、市全体（区の合計、' +
+        '合計できない指標は区ごと）で答えます。');
+    }
     if (type === 'condition' && indicators.length >= 2) {
       /* 指標の出現位置の間の文で大小の向きを読む */
       var segA = norm.slice(indicators[0].start, indicators[1].start);
@@ -459,7 +526,8 @@
       params.indicatorIds = []; /* 特徴セットは既定に戻す */
     }
     if (type === 'correlation') params.indicatorIds = [];
-    if (type === 'position' || type === 'timeseries' || type === 'focus') {
+    if (type === 'position' || type === 'timeseries' || type === 'focus' ||
+        type === 'ranking' || type === 'fiscal') {
       params.indicatorIds = [];
     }
 
@@ -483,6 +551,8 @@
       });
     }
     municipalities.forEach(function (m) {
+      if (m.ambiguous && cityAggregate &&
+          (type === 'position' || type === 'timeseries' || type === 'fiscal')) return;
       if (m.ambiguous) {
         unresolved.push({
           field: 'code',
@@ -493,7 +563,7 @@
     });
     if (type) {
       var needs = TYPE_NEEDS[type];
-      if (needs.indexOf('code') >= 0 && !params.code &&
+      if (needs.indexOf('code') >= 0 && !params.code && !cityAggregate &&
           !municipalities.some(function (m) { return m.ambiguous; })) {
         unresolved.push({ field: 'code',
           message: prefectures.length
@@ -528,7 +598,7 @@
       }
       /* 都道府県名だけがあって自治体が無い相関・条件は、全国計算に黙って
          化けないよう未確定にする（画面で「全国で実行」を選べば実行できる） */
-      if (prefectures.length && !resolvedMunis.length &&
+      if (prefectures.length && !resolvedMunis.length && type !== 'ranking' &&
           needs.indexOf('code') < 0) {
         unresolved.push({ field: 'prefecture',
           message: '「' + prefectures.join('・') + '」の中だけに限る計算はできません。全国を母数にして実行するか、自治体名を入れてください',
@@ -546,11 +616,29 @@
       }
     }
 
+    /* 曖昧な評価語だけでは指標の組を決められない。点数も付けない。
+       主題が読み取れないまま一般的な特徴で代用せず、聞き返す。 */
+    if (/(住みやす|暮らしやす|子育て|治安|おすすめ|一番いい|いい市|良い市)/.test(norm) &&
+        !indicators.length && type !== 'fiscal') {
+      unresolved.push({ field: 'indicator',
+        message: '「住みやすさ」「子育てしやすさ」のような言葉は、使う指標の組を決めないと答えられません。' +
+          '総合点数は付けていません。下の候補指標から選ぶか、指標名（例：老年人口割合、人口密度、所得、空き家率）を入れてください',
+        candidates: [] });
+    }
+    /* 自治体はあるが主題が読み取れない質問も聞き返す（特徴で代用しない） */
+    if (!type && hasPlace && !indicators.length && scores.fiscal === 0 &&
+        !unresolved.some(function (u) { return u.field === 'indicator'; })) {
+      unresolved.push({ field: 'indicator',
+        message: '自治体名は分かりましたが、何について聞きたいか読み取れませんでした。' +
+          '一般的な特徴で代用はしません。指標名や「特徴」「財政」「人口の推移」などを入れてください',
+        candidates: [] });
+    }
+
     /* 確信度: 意図の明確さ・自治体・指標の確定度から 0..1 */
     var confidence = 0;
     if (type) confidence += Math.min(0.45, 0.15 + ranked[0].score * 0.06);
     if (tie) confidence -= 0.15;
-    if (resolvedMunis.length) confidence += 0.25;
+    if (resolvedMunis.length || cityAggregate) confidence += 0.25;
     if (indicators.length) confidence += 0.2;
     if (municipalities.some(function (m) { return m.ambiguous; })) confidence -= 0.2;
     if (!unresolved.length) confidence += 0.1;
@@ -564,7 +652,7 @@
       confidenceLabel: confidence >= 0.75 ? '高' : confidence >= 0.5 ? '中' : '低',
       params: params, municipalities: municipalities, indicators: indicators,
       intent: { matchedKeywords: matchedKeywords, scores: scores },
-      unresolved: unresolved, notes: notes, prefectures: prefectures,
+      unresolved: unresolved, notes: notes, prefectures: prefectures, city: cityAggregate,
       candidates: {
         types: ranked.slice(0, 3),
         municipalities: municipalities.reduce(function (acc, m) {

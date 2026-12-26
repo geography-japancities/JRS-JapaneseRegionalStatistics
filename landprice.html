@@ -25,7 +25,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261222m1">
+<link rel="stylesheet" href="css/common.css?v=20261226r2">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7}
@@ -785,13 +785,22 @@ function showGenericPrefPanel(p, info){
 }
 
 let unitMode = 'muni', prefReadyLp = false, PREF_ELEV = null;
-function loadPrefGeoLp(){
-  if (window.PREF_GJ) return Promise.resolve();
+function loadPrefFileLp(f){
   return new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'pref_geo.js';
-    s.onload = res; s.onerror = () => rej(new Error('データファイル pref_geo.js が見つかりません。HTMLと同じフォルダに置いてください。'));
+    const s = document.createElement('script'); s.src = f;
+    s.onload = res; s.onerror = () => rej(new Error('データファイル ' + f + ' が見つかりません。HTMLと同じフォルダに置いてください。'));
     document.head.appendChild(s);
   });
+}
+async function loadPrefGeoLp(){
+  const jobs = [];
+  if (!window.PREF_GJ) jobs.push(loadPrefFileLp('pref_geo.js'));
+  if (!window.PREF_STATS) jobs.push(loadPrefFileLp('pref_stats.js'));
+  await Promise.all(jobs);
+  if (!PREF_ELEV && window.PREF_STATS && PREF_STATS.elev){
+    PREF_ELEV = {};
+    for (const [pc, e] of Object.entries(PREF_STATS.elev)) PREF_ELEV[pc] = [e.mean, e.max, e.min, e.slope, ...e.classes, e.hab, e.hab_share, e.bld, e.did_area, e.did_pop];
+  }
 }
 async function setUnit(u){
   if (u === unitMode) return;
@@ -815,6 +824,7 @@ function refreshAfterUnit(){
   if (mode === 'koji' || mode === 'chosa') updateLandprice();
   else if (mode === 'long') updateLpLong();
   else if (mode === 'rosenka') updateRosenka();
+  else if (mode === 'elev') updateElev();
 }
 /* 県内自治体（現行1896自治体のみ。XX900林地集計行と浜松市旧区行は含めない） */
 function lpPrefCodes(pc){ return prefMuni(pc).map(f => f.properties.code); }
@@ -957,7 +967,19 @@ function lpPrefInfo(pc){
   return { label: selText('lpMetric') + '（' + selText('lpSrc').value + '・' + lpYear + '年）',
     text: fmtPrefVal(v, unit === '%' || unit === ' 倍' ? 2 : 0) + unit, note: note };
 }
-function showPrefPanel(p){ showGenericPrefPanel(p, lpPrefInfo(p.code)); }
+function showPrefPanel(p){
+  if (mode === 'elev'){
+    const m = $('elevMetric').value;
+    const v = elevValue(p.code);
+    const unit = (m === 'mean' || m === 'max') ? ' m' : m === 'slope' ? '°' : '%';
+    showGenericPrefPanel(p, m === 'none' || v == null
+      ? { label: '標高・傾斜（都道府県集計）', excluded: true, note: '塗り分けなし、またはこの都道府県の標高集計がありません（0では埋めていません）。' }
+      : { label: selText('elevMetric') + '（都道府県集計）', text: fmtPrefVal(v, m === 'max' ? 0 : 1) + unit,
+          note: 'pref_stats.js の都道府県集計です（自治体集計の合計として検証済みの値）。標高・傾斜は国土数値情報 標高・傾斜度3次メッシュ（2009年時点）、可住地率は土地利用細分メッシュ（2021年）由来です。' });
+    return;
+  }
+  showGenericPrefPanel(p, lpPrefInfo(p.code));
+}
 
 function updateLandprice(){
   if (unitMode === 'pref'){
@@ -1192,7 +1214,7 @@ const ELEV_SCALES = {
   hab: { stops: [20, 40, 60, 80, 90, 95], colors: ['#5a000f', '#d73027', '#f46d43', '#fdae61', '#a6d854', '#66bb6a', '#eaffea'], fmt: v => v + '%' }
 };
 function elevValue(code){
-  const e = ELEV[code];
+  const e = (unitMode === 'pref' ? (PREF_ELEV || {}) : ELEV)[code];
   if (!e) return null;
   const m = $('elevMetric').value;
   if (m === 'mean') return e[0];
@@ -1212,7 +1234,7 @@ function updateElev(){
   }
   const sc = ELEV_SCALES[m];
   const expr = ['match', ['get', 'code']];
-  for (const code of Object.keys(ELEV)) expr.push(code, stepped(elevValue(code), sc.stops, sc.colors));
+  for (const code of Object.keys(unitMode === 'pref' ? (PREF_ELEV || {}) : ELEV)) expr.push(code, stepped(elevValue(code), sc.stops, sc.colors));
   expr.push(NODATA);
   map.setPaintProperty('muni-fill', 'fill-color', expr);
   map.setPaintProperty('muni-fill', 'fill-opacity', 0.55);
@@ -3063,8 +3085,8 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="ui_common.js?v=20261222m1"></script>
-<script src="geo_focus.js?v=20261222m1"></script>
+<script src="ui_common.js?v=20261226r2"></script>
+<script src="geo_focus.js?v=20261224m1"></script>
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261220";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 
 <script>
@@ -3083,5 +3105,6 @@ document.addEventListener('geo-focus-change', function(){
 });
 </script>
 </main>
+<!-- reflect2026 v1226r2 --><script src="reflect2026_registry.js?v=20261226r2"></script><script src="reflect2026_engine.js?v=20261226r2"></script>
 </body>
 </html>

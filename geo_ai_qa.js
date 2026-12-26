@@ -18,7 +18,7 @@
 })(typeof window !== 'undefined' ? window : null, function (GeoAI) {
   'use strict';
   if (!GeoAI) throw new Error('geo_ai_core.js が先に必要です');
-  var VERSION = 'ai-qa v1219b';
+  var VERSION = 'ai-qa v1226a1';
 
   var QUESTION_TYPES = [
     { id: 'features', label: '自治体の特徴', needs: ['code', 'set'],
@@ -36,7 +36,11 @@
     { id: 'condition', label: '条件抽出と共通点', needs: ['condA', 'condB', 'set'],
       desc: '2条件を満たす自治体を抽出し、満たさない自治体との平均的な違いを示します。' },
     { id: 'focus', label: 'フォーカス範囲内の特徴', needs: ['code', 'indicator'],
-      desc: 'フォーカス範囲（未設定時は同県）を母数にした位置と、全国を母数にした位置を比べます。' }
+      desc: 'フォーカス範囲（未設定時は同県）を母数にした位置と、全国を母数にした位置を比べます。' },
+    { id: 'ranking', label: 'ランキング', needs: ['indicator', 'ranking'],
+      desc: '1指標の上位・下位を全国または都道府県内で示します。欠測は除き、nと欠測件数を併記します。' },
+    { id: 'fiscal', label: '財政の位置', needs: ['code'],
+      desc: '財政力指数・経常収支比率・実質公債費比率・将来負担比率等の位置を示します。健全かどうかの総合判定・点数は付けません。' }
   ];
 
   /* 特徴・比較・類似・条件の既定指標セット。分野をまたぐ代表指標で、
@@ -130,6 +134,45 @@
     var list = (ids && ids.length ? ids : DEFAULT_SET)
       .filter(function (id) { return catalog.indicatorById[id]; });
     return list.length ? list : DEFAULT_SET.filter(function (id) { return catalog.indicatorById[id]; });
+  }
+
+  /* データファイルの遅延読み込み（カタログ外の財政指標・国勢調査履歴用）。
+     ブラウザではscriptタグ、Node検証ではopts.loaderがファイルを読む。 */
+  var loadedFiles = {};
+  function loadFile(opts, file, globalName) {
+    var loader = (opts && opts.loader) || null;
+    var getGlobal = (opts && opts.getGlobal) || function (name) {
+      return typeof window !== 'undefined' ? window[name] : undefined;
+    };
+    if (!loader) {
+      /* geo_ai_core の既定ローダーは公開されていないため、ここでも同じ方式で読む */
+      loader = function (f) {
+        return new Promise(function (resolve, reject) {
+          if (typeof document === 'undefined') { reject(new Error('loader が必要です')); return; }
+          /* 履歴ファイルは既存グローバルへ後付けする形式のため、
+             グローバル存在で読み込みを省略しない（ファイル単位で管理） */
+          if (loadedFiles[f]) { resolve(); return; }
+          var sc = document.createElement('script');
+          sc.src = f;
+          sc.onload = function () { loadedFiles[f] = 1; resolve(); };
+          sc.onerror = function () { reject(new Error(f + ' が読み込めません')); };
+          document.head.appendChild(sc);
+        });
+      };
+    }
+    return Promise.resolve(loader(file)).then(function () { return getGlobal(globalName); });
+  }
+  /* 政令指定都市の区コード一覧（カタログの自治体名から機械的に作る） */
+  function wardCodesOf(catalog, cityName, prefecture) {
+    return catalog.municipalities.filter(function (m) {
+      return m.name.indexOf(cityName) === 0 && /区$/.test(m.name) &&
+        (!prefecture || m.prefecture === prefecture);
+    }).map(function (m) { return m.code; });
+  }
+  function isSummable(ind) {
+    var units = ['人', '世帯', '戸', '件', '円', '千円', '万円', '億円', '台', '事業所', '経営体', '施設', '床', 't', 'ha'];
+    if (units.indexOf(ind.unit) < 0) return false;
+    return !/(率|割合|比率|指数|当たり|密度|平均|中央値)/.test(ind.label);
   }
 
   /* ---------- 1. 自治体の特徴 ---------- */
@@ -238,6 +281,7 @@
 
   /* ---------- 3. 指標の全国分布と位置 ---------- */
   function qPosition(catalog, p, opts) {
+    if (p.city && p.city.name) return qCityTotal(catalog, p, opts);
     return loadMany(catalog, [p.indicatorId], opts).then(function (loaded) {
       var ex = loaded.list[0], ind = catalog.indicatorById[p.indicatorId];
       var nat = allCodes(catalog);
@@ -284,6 +328,68 @@
         bins: hist.bins, marker: isNum(r.value) ? r.value : null,
         markerLabel: shortName(catalog, p.code), unit: ind.unit || '' };
       return finish(catalog, ans, loaded.list, 'summarize+rankOf+histogram');
+    });
+  }
+
+
+  /* 政令指定都市の市全体合計。合計できる指標（人数・件数等の実数）だけを
+     区の公表値の合計で答える。欠測区があれば合計を出さない（0で埋めない）。
+     率・割合・1人当たり等は合計できないため区ごとの値を示す。 */
+  function qCityTotal(catalog, p, opts) {
+    var ind = catalog.indicatorById[p.indicatorId];
+    var codes = (p.city.codes && p.city.codes.length)
+      ? p.city.codes : wardCodesOf(catalog, p.city.name, p.city.prefecture);
+    return loadMany(catalog, [p.indicatorId], opts).then(function (loaded) {
+      var ex = loaded.list[0];
+      var nat = allCodes(catalog);
+      var s = GeoAI.summarize(ex.values, nat);
+      var rows = codes.map(function (code) {
+        return { code: code, name: nameOf(catalog, code),
+          value: isNum(ex.values[code]) ? ex.values[code] : null };
+      });
+      var present = rows.filter(function (r) { return r.value != null; });
+      var ans = baseAnswer('position',
+        p.city.name + '全体の' + ind.label + '（区の合計）');
+      if (!isSummable(ind)) {
+        ans.paragraphs.push(p.city.name + 'の' + ind.label + 'は' +
+          '率・割合・1人当たり等の指標のため、区の値を合計しても市全体の値にはなりません。' +
+          '区ごとの値を示します。市全体の値が必要な場合は、原典の市単位公表値を参照してください。');
+        ans.table = { caption: p.city.name + 'の区ごとの' + ind.label,
+          head: ['区', ind.label],
+          rows: rows.map(function (r) {
+            return [r.name, r.value == null ? '欠測' : fmt(r.value, ind)];
+          }) };
+        return finish(catalog, ans, loaded.list, 'city-wards(not summable)');
+      }
+      if (present.length < rows.length) {
+        ans.paragraphs.push(p.city.name + 'の' + ind.label + 'は、' + rows.length +
+          '区のうち' + (rows.length - present.length) + '区に値がないため、' +
+          '市全体の合計は出しません（欠測を0で埋めていません）。値のある区だけを示します。');
+        ans.table = { caption: p.city.name + 'の区ごとの' + ind.label,
+          head: ['区', ind.label],
+          rows: rows.map(function (r) {
+            return [r.name, r.value == null ? '欠測' : fmt(r.value, ind)];
+          }) };
+        return finish(catalog, ans, loaded.list, 'city-total(missing wards)');
+      }
+      var total = present.reduce(function (a, r) { return a + r.value; }, 0);
+      var shareText = (s.sum > 0 && s.min >= 0)
+        ? '全国の市区町村合計（値のある' + s.n + '件、政令市は区単位）に占める割合は' +
+          (total / s.sum * 100).toFixed(2) + '%です。' : '';
+      ans.paragraphs.push(p.city.name + '全体の' + ind.label + 'は' + fmt(total, ind) +
+        'です（' + rows.length + '区の公表値の合計、時点：' + timeText(ind, ex) +
+        '、出典：' + (ind.source || '不明') + '）。' + shareText);
+      ans.paragraphs.push('このデータベースの市区町村単位では政令指定都市は区ごとに収録しているため、' +
+        '市全体の値は区の合計として計算しています。原典に市単位の公表値がある場合はそちらが正です。');
+      ans.table = { caption: p.city.name + 'の区ごとの' + ind.label + 'と合計',
+        head: ['区', ind.label],
+        rows: rows.map(function (r) { return [r.name, fmt(r.value, ind)]; })
+          .concat([[p.city.name + '全体（合計）', fmt(total, ind)]]) };
+      ans.chart = { kind: 'bar', title: p.city.name + 'の区ごとの' + ind.label,
+        items: rows.map(function (r) {
+          return { label: shortName(catalog, r.code), value: r.value };
+        }) };
+      return finish(catalog, ans, loaded.list, 'city-total(sum of wards)');
     });
   }
 
@@ -390,8 +496,105 @@
   }
 
   /* ---------- 6. 時系列変化 ---------- */
+  /* 国勢調査グラフ系列は履歴ファイル（1980〜1995年）を読み込むと
+     1980〜2020年の9時点になる。カタログの年次（2000〜2020年）だけで
+     添字を引くと年ずれするため、実データの years を正として直接抽出する。 */
+  var HIST_FILES = {
+    census_graph_population: 'census_graph_population_hist.js',
+    census_graph_household: 'census_graph_household_hist.js',
+    census_graph_foreign: 'census_graph_foreign_hist.js',
+    census_graph_work: 'census_graph_work_hist.js',
+    census_graph_commute: 'census_graph_commute_hist.js'
+  };
+  function qTimeseriesLong(catalog, p, opts, ind) {
+    var ds = catalog.datasets[ind.datasetId];
+    return loadFile(opts, ds.file, ds.globalName).then(function (base) {
+      var hist = HIST_FILES[ind.datasetId];
+      return hist ? loadFile(opts, hist, ds.globalName) : base;
+    }).then(function (data) {
+      if (!data || !data.muni) throw new Error('時系列データを読み込めませんでした');
+      var years = data.years || [];
+      var key = ind.key;
+      var codes = (p.city && p.city.codes && p.city.codes.length)
+        ? p.city.codes : [p.code];
+      var cityName = p.city && p.city.name ? p.city.name : null;
+      function seriesOf(code) {
+        var e = data.muni[code];
+        var arr = e && e.s ? e.s[key] : null;
+        return years.map(function (_, i) {
+          return arr && isNum(arr[i]) ? arr[i] : null;
+        });
+      }
+      var series;
+      if (cityName) {
+        var perWard = codes.map(seriesOf);
+        series = years.map(function (_, i) {
+          var vals = perWard.map(function (a) { return a[i]; });
+          return vals.every(function (v) { return v != null; })
+            ? vals.reduce(function (a, v) { return a + v; }, 0) : null;
+        });
+      } else {
+        series = seriesOf(p.code);
+      }
+      var medians = [], ns = [], missings = [];
+      years.forEach(function (_, i) {
+        var values = {};
+        Object.keys(data.muni).forEach(function (code) {
+          var e = data.muni[code];
+          var v = e && e.s && e.s[key] ? e.s[key][i] : null;
+          if (isNum(v)) values[code] = v;
+        });
+        var sum = GeoAI.summarize(values, allCodes(catalog));
+        medians.push(sum.median); ns.push(sum.n); missings.push(sum.missingCount);
+      });
+      var ts = GeoAI.timeSeriesChange(series, years);
+      var placeName = cityName || nameOf(catalog, p.code);
+      var ans = baseAnswer('timeseries', placeName + 'の' + ind.label + 'の変化');
+      if (ts.change == null) {
+        ans.paragraphs.push(placeName + 'には' + ind.label +
+          'の値のある時点が2つ未満のため、変化を計算できませんでした。');
+      } else {
+        ans.paragraphs.push(placeName + 'の' + ind.label + 'は' + ts.first.year + '年の' +
+          fmt(ts.first.value, ind) + 'から' + ts.last.year + '年の' + fmt(ts.last.value, ind) +
+          'へ、' + fmt(ts.change, ind) + '（' + fmtSignedPct(ts.rate) + '）の変化でした。' +
+          (ts.cagr != null ? '年平均成長率は' + fmtSignedPct(ts.cagr) + 'です。' : ''));
+        var missYears = years.filter(function (y, i) { return series[i] == null; });
+        if (missYears.length) {
+          ans.paragraphs.push(missYears.join('年・') +
+            '年は値がありません（欠測。合併前の分割等で組替できない場合を含み、按分・推計はしていません）。' +
+            '変化は値のある最初と最後の時点で計算しています。');
+        }
+        ans.paragraphs.push('全国中央値は同じ期間に' + fmt(medians[ts.first.index], ind) +
+          'から' + fmt(medians[ts.last.index], ind) + 'へ変わっています。' +
+          '過去年次の値は2020年自治体単位への組替値で、自治体の境界や調査定義が変わった期間では系列の接続に注意してください。' +
+          (cityName ? '市全体の値は全区に値のある年だけ区の合計で示しています。' : ''));
+      }
+      ans.table = { caption: '年次ごとの値（国勢調査、' + years[0] + '〜' + years[years.length - 1] + '年）',
+        head: ['年', placeName, '全国中央値', 'n', '欠測'],
+        rows: years.map(function (y, i) {
+          return [y + '年', isNum(series[i]) ? fmt(series[i], ind) : '欠測',
+            fmt(medians[i], ind), ns[i] + '件', missings[i] + '件'];
+        }) };
+      ans.chart = { kind: 'line', title: ind.label + 'の推移', years: years.slice(),
+        series: [{ label: placeName, values: series },
+                 { label: '全国中央値', values: medians }], unit: ind.unit || '' };
+      var lastIdx = years.length - 1;
+      var finished = finish(catalog, ans, [{ indicatorId: ind.id, year: years[lastIdx],
+        n: ns[lastIdx], missingCount: missings[lastIdx],
+        scopeCount: catalog.municipalities.length }],
+        'timeSeriesChange(census long series ' + years[0] + '-' + years[lastIdx] + ')');
+      if (finished.sources[0]) {
+        finished.sources[0].time = years[0] + '〜' + years[lastIdx] +
+          '年（国勢調査、過去年次は2020年自治体単位への組替値）';
+      }
+      return finished;
+    });
+  }
   function qTimeseries(catalog, p, opts) {
     var ind = catalog.indicatorById[p.indicatorId];
+    if (HIST_FILES[ind.datasetId] || ind.datasetId === 'census_graph_age') {
+      return qTimeseriesLong(catalog, p, opts, ind);
+    }
     var years = ind.time.years || [];
     if (years.length < 2) {
       return Promise.reject(new Error('この指標には年次が2つ以上ありません。年次のある指標を選んでください'));
@@ -591,20 +794,216 @@
     });
   }
 
+
+  /* ---------- 9. ランキング ---------- */
+  function qRanking(catalog, p, opts) {
+    var ind = catalog.indicatorById[p.indicatorId];
+    var order = p.order === 'asc' ? 'asc' : 'desc';
+    var limit = Math.max(1, Math.min(50, p.limit || 10));
+    return loadMany(catalog, [p.indicatorId], opts).then(function (loaded) {
+      var ex = loaded.list[0];
+      var scope = p.prefectureCode ? prefCodes(catalog, p.prefectureCode) : allCodes(catalog);
+      var scopeLabel = p.prefectureName || (p.prefectureCode ? '都道府県内' : '全国');
+      var r = GeoAI.ranking(ex.values, scope, order);
+      var entries = r.entries;
+      var filterNote = '';
+      if (p.filterPositive) {
+        var pos = entries.filter(function (e) { return e.value > 0; });
+        filterNote = '値がプラスの自治体は' + pos.length + '件／' + r.n + '件でした。';
+        entries = pos;
+      }
+      if (p.filterNegative) {
+        var neg = entries.filter(function (e) { return e.value < 0; });
+        filterNote = '値がマイナスの自治体は' + neg.length + '件／' + r.n + '件でした。';
+        entries = neg;
+      }
+      var top = entries.slice(0, limit);
+      var ans = baseAnswer('ranking',
+        scopeLabel + 'の' + ind.label + (order === 'desc' ? ' 上位' : ' 下位') + top.length + '件');
+      if (!top.length) {
+        ans.paragraphs.push(scopeLabel + 'では' + ind.label + 'の値のある自治体がありませんでした（欠測' +
+          (scope.length - r.n) + '件）。順位は付けていません。');
+        return finish(catalog, ans, [Object.assign({}, ex, { n: r.n,
+          scopeCount: scope.length, missingCount: scope.length - r.n })],
+          'ranking', scopeLabel + '（市区町村単位）');
+      }
+      ans.paragraphs.push(scopeLabel + 'で' + ind.label + 'が' +
+        (order === 'desc' ? '最も高い' : '最も低い') + 'のは' + nameOf(catalog, top[0].code) +
+        'の' + fmt(top[0].value, ind) + 'です（' + ind.tagLabel + '、時点：' + timeText(ind, ex) +
+        '、出典：' + (ind.source || '不明') + '）。' + filterNote);
+      var tieCount = entries.filter(function (e) { return e.value === top[0].value; }).length;
+      if (tieCount > 1) {
+        ans.paragraphs.push('同じ値の自治体が' + tieCount + '件あり、同順位です。表はその一部（自治体コード順）を示しています。');
+      }
+      ans.paragraphs.push('母数は' + scopeLabel + 'の' + scope.length + '市区町村のうち値のある' + r.n +
+        '件で、欠測' + (scope.length - r.n) + '件は除いています（0で埋めていません）。同値は同順位です。' +
+        '政令指定都市は区単位の値です。高い・低いこと自体の良し悪しは指標ごとに異なります。');
+      ans.table = { caption: ind.label + 'の' + (order === 'desc' ? '大きい順' : '小さい順') +
+          '（' + scopeLabel + '、n=' + r.n + '件）',
+        head: ['順位', '自治体', ind.label],
+        rows: top.map(function (e) {
+          return [e.rank + '位', nameOf(catalog, e.code), fmt(e.value, ind)];
+        }) };
+      ans.chart = { kind: 'bar', title: ind.label + '（' + scopeLabel + '）',
+        items: top.map(function (e) {
+          return { label: shortName(catalog, e.code), value: e.value };
+        }) };
+      var scopedEx = Object.assign({}, ex, { n: r.n, scopeCount: scope.length,
+        missingCount: scope.length - r.n });
+      return finish(catalog, ans, [scopedEx], 'ranking(' + order + ')',
+        scopeLabel + '（市区町村単位）');
+    });
+  }
+
+  /* ---------- 10. 財政の位置 ---------- */
+  /* 使う指標の組を明示し、健全かどうかの総合判定・点数は付けない。
+     データは財政タブの市町村別決算状況調（最新年度、finance_shihyo_2024.js）。
+     政令指定都市は区単位の公表がないため市全体（cityAgg）で示す。 */
+  /* 最新年度ファイル（finance_shihyo_2024.js）に値が入っている財政指標・比率の組。
+     自主財源比率・地方債現在高比等は別グループの時系列ファイル収録のため、
+     ここでは使わない（値なしを欠測として並べない）。 */
+  var FISCAL_KEYS = ['zaiseiryoku', 'keijo', 'jisshitsu_kosai', 'shorai_futan',
+    'jisshitsu_akaji', 'renketsu_akaji'];
+  function qFiscal(catalog, p, opts) {
+    return loadFile(opts, 'finance_shihyo_2024.js', 'FINANCE_SHIHYO').then(function (d) {
+      if (!d || !d.muni) throw new Error('財政指標データを読み込めませんでした');
+      var year = (d._split && d._split.latestYear) || d.years[d.years.length - 1];
+      var meta = (d.yearMeta && d.yearMeta[String(year)]) || {};
+      var metrics = {};
+      (d.metrics || []).forEach(function (m) { metrics[m.key] = m; });
+      /* 対象の決定: 市全体指定 > 区コードからの市全体 > 自治体コード */
+      var target = null, targetName = null, cityNote = '';
+      if (p.city && p.city.name) {
+        Object.keys(d.cityAgg || {}).forEach(function (code) {
+          if (d.cityAgg[code].name === p.city.name) {
+            target = d.cityAgg[code]; targetName = p.city.name;
+          }
+        });
+        cityNote = '政令指定都市は区単位の財政指標の公表がないため、市全体の値で示しています。';
+      } else if (p.code && d.muni[p.code] && d.muni[p.code].f &&
+                 Object.keys(d.muni[p.code].f).length) {
+        target = d.muni[p.code]; targetName = nameOf(catalog, p.code);
+      } else if (p.code) {
+        var muni = muniOf(catalog, p.code);
+        var ward = muni && muni.name.match(/^(.+市)(.+区)$/);
+        if (ward) {
+          Object.keys(d.cityAgg || {}).forEach(function (code) {
+            if (d.cityAgg[code].name === ward[1]) {
+              target = d.cityAgg[code]; targetName = ward[1];
+            }
+          });
+          cityNote = '政令指定都市は区単位の財政指標の公表がないため、市全体（' +
+            ward[1] + '）の値で示しています。';
+        }
+      }
+      var ans = baseAnswer('fiscal', (targetName || '対象自治体') + 'の財政指標の位置');
+      if (!target) {
+        ans.paragraphs.push('対象自治体の財政指標の値が見つかりませんでした。' +
+          '東京都特別区など公表のない団体では値を出しません（欠測を0で埋めていません）。');
+        ans.sources = [];
+        ans.evidence = { method: 'fiscal-position', scopeLabel: '全国（市区町村単位）',
+          indicators: [], cautions: ['欠測は0で埋めていない'] };
+        ans.cautions = ans.evidence.cautions;
+        return ans;
+      }
+      var rows = FISCAL_KEYS.filter(function (k) { return metrics[k]; }).map(function (key) {
+        var m = metrics[key];
+        var values = {};
+        Object.keys(d.muni).forEach(function (code) {
+          var f = d.muni[code].f;
+          if (f && isNum(f[key])) values[code] = f[key];
+        });
+        Object.keys(d.cityAgg || {}).forEach(function (code) {
+          var f = d.cityAgg[code].f;
+          if (f && isNum(f[key])) values[code] = f[key];
+        });
+        var codes = Object.keys(values);
+        var sum = GeoAI.summarize(values, codes);
+        var v = target.f && isNum(target.f[key]) ? target.f[key] : null;
+        var rankDesc = v == null ? null : GeoAI.rankOf(values, '__target__', codes.concat(['__target__']));
+        /* 対象が母数に含まれていない場合（市全体等）は値を入れて順位を取る */
+        if (v != null) {
+          var withTarget = Object.assign({}, values);
+          var selfCode = Object.keys(values).filter(function (c) {
+            return (d.muni[c] && d.muni[c] === target) ||
+              (d.cityAgg && d.cityAgg[c] === target);
+          })[0];
+          if (!selfCode) { withTarget['__target__'] = v; selfCode = '__target__'; }
+          rankDesc = GeoAI.rankOf(withTarget, selfCode, Object.keys(withTarget));
+        }
+        var indLike = { unit: m.unit || '', decimals: m.dec == null ? 1 : m.dec };
+        return { key: key, m: m, value: v, median: sum.median, n: sum.n,
+          scopeCount: Object.keys(d.muni).length + Object.keys(d.cityAgg || {}).length,
+          rank: rankDesc ? rankDesc.rank : null,
+          rankN: rankDesc ? rankDesc.n : sum.n, indLike: indLike };
+      });
+      var present = rows.filter(function (r) { return r.value != null; });
+      ans.paragraphs.push(targetName + 'の財政が健全かどうかは、1つの指標では判定できません。' +
+        '順位と中央値の母数は、値のある市区町村と政令指定都市全体です' +
+        '（将来負担比率は比率が算出された団体のみ）。' +
+        'ここでは財政指標' + rows.length + '件（うち値のある' + present.length + '件）の' +
+        '全国での位置を示します。総合点数は付けていません。' + cityNote);
+      present.slice(0, 4).forEach(function (r) {
+        ans.paragraphs.push(r.m.label + 'は' + fmt(r.value, r.indLike) + 'で、全国中央値' +
+          fmt(r.median, r.indLike) + '、大きい順で' + r.rank + '位／' + r.rankN + '件です。' +
+          (r.m.better === 'high' ? 'この指標は高いほど財源等に余裕があるとされます。'
+            : r.m.better === 'low' ? 'この指標は低いほど負担が小さいとされます。' : ''));
+      });
+      var missingRows = rows.filter(function (r) { return r.value == null; });
+      if (missingRows.length) {
+        ans.paragraphs.push('値のない指標は' + missingRows.map(function (r) { return r.m.label; }).join('、') +
+          'です。実質赤字比率・連結実質赤字比率・将来負担比率の「―」は、赤字がない／充当可能財源等が' +
+          '将来負担額を上回る団体で比率が算出されないもので、0ではありません。');
+      }
+      ans.table = { caption: '財政指標の位置（' + year + '年度、' +
+          (meta.survey || '市町村別決算状況調（地方財政状況調査）') + '）',
+        head: ['指標', targetName, '全国中央値', '大きい順の順位', 'n'],
+        rows: rows.map(function (r) {
+          return [r.m.label + '（1次）',
+            r.value == null ? '―（算出なし・欠測）' : fmt(r.value, r.indLike),
+            fmt(r.median, r.indLike),
+            r.rank ? r.rank + '位／' + r.rankN + '件' : '—', r.n + '件'];
+        }) };
+      ans.chart = { kind: 'bar', title: '財政力指数・比率の全国中央値との比較は表を参照',
+        items: present.filter(function (r) { return r.m.unit === '%'; }).slice(0, 6)
+          .map(function (r) { return { label: r.m.label, value: r.value }; }) };
+      ans.sources = rows.map(function (r) {
+        return { indicatorId: 'finance_shihyo:' + r.key, label: r.m.label,
+          tagLabel: '1次', unit: r.m.unit || 'なし',
+          source: meta.survey || '市町村別決算状況調（地方財政状況調査）',
+          time: year + '年度' + (meta.date ? '（' + meta.date + '）' : ''),
+          definition: r.m.def || '不明', n: r.n,
+          missingCount: r.scopeCount - r.n, scopeCount: r.scopeCount };
+      });
+      ans.evidence = { method: 'fiscal-position(no composite score)',
+        scopeLabel: '全国（市区町村＋政令市全体、値のある団体）',
+        indicators: rows.map(function (r) {
+          return { id: 'finance_shihyo:' + r.key, label: r.m.label,
+            definition: r.m.def || '不明', tagLabel: '1次' };
+        }),
+        cautions: ['欠測は0で埋めていない', '健全かどうかの総合判定・点数は付けていない',
+          '時点が異なる指標同士は同年比較にならない'] };
+      ans.cautions = ans.evidence.cautions;
+      return ans;
+    });
+  }
+
   var RUNNERS = {
     features: qFeatures, compare2: qCompare2, position: qPosition,
     correlation: qCorrelation, similar: qSimilar, timeseries: qTimeseries,
-    condition: qCondition, focus: qFocus
+    condition: qCondition, focus: qFocus, ranking: qRanking, fiscal: qFiscal
   };
 
   function run(catalog, type, params, opts) {
     params = params || {}; opts = opts || {};
     var fn = RUNNERS[type];
     if (!fn) return Promise.reject(new Error('未知の質問型です: ' + type));
-    if ((type !== 'correlation' && type !== 'condition') && !params.code) {
+    if ((type !== 'correlation' && type !== 'condition' && type !== 'ranking') &&
+        !params.code && !(params.city && params.city.name)) {
       return Promise.reject(new Error('自治体を選んでください'));
     }
-    if ((type === 'position' || type === 'correlation' || type === 'timeseries' || type === 'focus') &&
+    if ((type === 'position' || type === 'correlation' || type === 'timeseries' ||
+         type === 'focus' || type === 'ranking') &&
         !catalog.indicatorById[params.indicatorId]) {
       return Promise.reject(new Error('指標を選んでください'));
     }
@@ -613,6 +1012,6 @@
 
   return {
     VERSION: VERSION, QUESTION_TYPES: QUESTION_TYPES, DEFAULT_SET: DEFAULT_SET,
-    run: run, nameOf: nameOf
+    run: run, nameOf: nameOf, wardCodesOf: wardCodesOf, isSummable: isSummable
   };
 });

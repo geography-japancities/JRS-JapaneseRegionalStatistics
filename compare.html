@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="市区町村の統計指標を数値比較・相関・分布・似た自治体・時系列・ランキングで比較し、CSV・JSON出力もできる地理データベースの比較ページ。">
 <meta name="twitter:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="css/common.css?v=20261226m8">
+<link rel="stylesheet" href="css/common.css?v=20261226r2">
 <style>
 :root{--bg:#0b1220;--surface:#0e1a29;--surface2:#12253c;--border:#1e3a56;--text:#d7e5f2;--muted:#9db8d2;--faint:#7d99b5;--accent:#1b7f9e;--warn:#e8a33d;--good:#3fa7d6}
 html[data-theme="light"]{--bg:#f4f6fa;--surface:#fff;--surface2:#eef3f9;--border:#c3d2e2;--text:#16324a;--muted:#3d5a74;--faint:#5a7692;--accent:#1f7fa8;--warn:#9a6206}
@@ -330,6 +330,44 @@ async function getValuesRaw(indId,yearIdx,unit){
      if(typeof v==='number'&&isFinite(v))out[code]=v;}}
    else{(obj.codes||[]).forEach((code,i)=>{const v=(metric.values||[])[i];
      if(typeof v==='number'&&isFinite(v))out[code]=v;});}
+  }
+ }else if(ds.kind==='c2026'){
+  /* reflect2026 v1226r2 c2026: collect2026_data / reflect2026_data (表示用抽出・圧縮) の表から、生成時に確定した
+     テーブル/列/年度/区分スライスで値を抽出。欠測・秘匿・対象外は0で埋めない。 */
+  const c=ind.c2026||{};
+  const wantPref=(c.codeKind!=='muni');
+  if((u==='pref')===wantPref){
+   let tables=[];
+   if(ds.c2026Display){
+    if(!window.__R26_COMP__||!window.__R26_COMP__[ds.c2026Display])await loadScript(ds.file);
+    const alpha='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>?@^_`{|}~';
+    const map={};for(let i=0;i<alpha.length;i++)map[alpha[i]]=i;
+    const str=window.__R26_COMP__[ds.c2026Display];const out=[];
+    for(let i=0;i<str.length;i+=5){const chunk=str.slice(i,i+5);let val=0;for(let j=0;j<5;j++)val=val*85+(j<chunk.length?map[chunk[j]]:84);const bytes=[(val>>>24)&255,(val>>>16)&255,(val>>>8)&255,val&255];const nn=chunk.length===5?4:chunk.length-1;for(let j=0;j<nn;j++)out.push(bytes[j]);}
+    const stream=new Blob([new Uint8Array(out)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    tables=JSON.parse(await new Response(stream).text());
+   }else tables=Array.isArray(data)?data.slice():[];
+   if(ds.c2026Js4){window.__C2026_TABLES__=null;
+    await loadScript('collect2026_data/'+ds.c2026Js4);
+    tables=tables.concat(window.__C2026_TABLES__||[]);}
+   const t=tables[c.table];
+   if(t){const PREFN={'北海道':'01','青森':'02','岩手':'03','宮城':'04','秋田':'05','山形':'06','福島':'07','茨城':'08','栃木':'09','群馬':'10','埼玉':'11','千葉':'12','東京':'13','神奈川':'14','新潟':'15','富山':'16','石川':'17','福井':'18','山梨':'19','長野':'20','岐阜':'21','静岡':'22','愛知':'23','三重':'24','滋賀':'25','京都':'26','大阪':'27','兵庫':'28','奈良':'29','和歌山':'30','鳥取':'31','島根':'32','岡山':'33','広島':'34','山口':'35','徳島':'36','香川':'37','愛媛':'38','高知':'39','福岡':'40','佐賀':'41','長崎':'42','熊本':'43','大分':'44','宮崎':'45','鹿児島':'46','沖縄':'47'};
+    for(const row of (t.rows||[])){
+     if(c.yearCol!=null&&c.year!=null&&String(row[c.yearCol]).trim()!==String(c.year))continue;
+     let ok=true;
+     for(const ci in (c.cats||{})){if(String(row[ci]==null?'':row[ci]).trim()!==String(c.cats[ci])){ok=false;break;}}
+     if(!ok)continue;
+     if(c.metricCol!=null&&String(row[c.metricCol]).trim()!==String(c.metric))continue;
+     let code=String(row[c.codeCol]==null?'':row[c.codeCol]).trim();
+     if(c.codeKind==='prefname')code=PREFN[code.replace(/[\s　]/g,'').replace(/[都府県]$/,'')]||null;
+     else if(c.codeKind==='pref'&&/^\d{1,2}$/.test(code))code=code.padStart(2,'0');
+     if(!code)continue;
+     const raw=String(row[c.col]==null?'':row[c.col]).trim().replace(/,/g,'').replace(/−/g,'-').replace(/[▲△]/g,'-');
+     if(['','-','x','X','…','***','秘匿','対象外'].includes(raw))continue;
+     const v=parseFloat(raw.replace(/%$/,''));
+     if(isFinite(v))out[code]=v;
+    }
+   }
   }
  }
  if(ds.years.length===1&&Object.keys(out).length)recordAvailYears(indId,u,new Set([0]));
