@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script>/*FOUC対策:描画前にテーマ確定*/try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<style>html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更新履歴｜地理データベース</title>
+<meta name="description" content="地理データベースの主な追加・修正の履歴。日付は各更新の記録日で、統計データ自体の時点とは異なります。">
+<link rel="canonical" href="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/changelog.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="地理データベース">
+<meta property="og:title" content="更新履歴｜地理データベース">
+<meta property="og:description" content="地理データベースの主な追加・修正の履歴。">
+<meta property="og:url" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/changelog.html">
+<meta property="og:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
+<meta property="og:locale" content="ja_JP">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/common.css?v=20261226m8">
+<style>
+  :root{--bg:#0b1220;--surface:#0e1a29;--surface2:#12253c;--border:#1e3a56;
+    --text:#d7e5f2;--muted:#9db8d2;--faint:#7d99b5;--accent:#2ea6c8;--accent-text:#7fd4f2}
+  html[data-theme="light"]{--bg:#f4f6fa;--surface:#ffffff;--surface2:#eef3f9;--border:#c3d2e2;
+    --text:#16324a;--muted:#3d5a74;--faint:#5a7692;--accent:#1f7fa8;--accent-text:#14607f}
+  html,body{height:auto;overflow:visible}
+  body{display:block;margin:0;background:var(--bg);color:var(--text);
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;line-height:1.8}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 20px 64px;box-sizing:border-box}
+  .version{font-size:11px;color:var(--faint)}
+  h1{font-size:26px;margin:4px 0 8px;letter-spacing:.04em}
+  .lead{color:var(--muted);font-size:14px;margin:0 0 8px}
+  .note{background:var(--surface);border:1px solid var(--border);border-radius:8px;
+    padding:12px 16px;font-size:13px;color:var(--muted);margin:16px 0 8px}
+  .note a,.back a,footer a{color:var(--accent-text)}
+  h2{font-size:17px;margin:36px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
+  ul.log{list-style:none;margin:0;padding:0}
+  ul.log li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px 16px;
+    padding:12px 0;border-bottom:1px solid var(--border)}
+  .date{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums;padding-top:2px}
+  .t{font-size:15px;font-weight:bold}
+  .mark{font-size:11px;color:var(--faint);font-weight:normal;margin-left:8px;white-space:nowrap}
+  .d{font-size:13.5px;color:var(--muted)}
+  .d a{color:var(--accent-text)}
+  .back{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}
+  .back a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;box-sizing:border-box;
+    border:1px solid var(--border);border-radius:8px;background:var(--surface);text-decoration:none;font-size:13px}
+  .back a:hover{border-color:var(--accent)}
+  footer{margin-top:28px;font-size:12px;color:var(--faint)}
+  @media(max-width:700px){
+    .wrap{padding:20px 14px 48px}
+    h1{font-size:22px}
+    ul.log li{grid-template-columns:minmax(0,1fr);gap:2px}
+    .mark{margin-left:6px}
+  }
+</style>
+</head>
+<body>
+<main id="geoMain">
+<div class="wrap">
+  <span class="version">changelog v1226c1</span>
+  <h1>更新履歴</h1>
+  <p class="lead">地理データベースの主な追加・修正を、新しい順にまとめています。</p>
+  <div class="note">
+    日付は各更新の記録日です。統計データ自体の時点・定義・出典とは別で、それらは各ページの「データについて」と<a href="sources.html">出典一覧</a>に記載しています。
+    この一覧は、サイト内の記録と各ページの版表示から確認できる主な変更をまとめたもので、細かな修正は省略しています。
+    対象外・欠測の自治体を0で埋める扱いや、1次・2次・推計の区別は、更新のたびに変えていません。
+  </div>
+
+  <h2>2026年12月26日</h2>
+  <ul class="log">
+    <li><span class="date">2026-12-26</span><div><span class="t">更新履歴ページを追加</span><span class="mark">changelog v1226c1</span>
+      <div class="d">このページです。ホームと共通ヘッダーから入れるようにしました。各ページの小さな版表示はそのまま残しています。</div></div></li>
+    <li><span class="date">2026-12-26</span><div><span class="t">ホーム整理</span><span class="mark">homeorg v1226o1</span>
+      <div class="d">ホーム上部に大きな検索窓、テーマ14件への入口、注目の地図を置きました。</div></div></li>
+    <li><span class="date">2026-12-26</span><div><span class="t">共通ヘッダーと統合検索</span><span class="mark">header v1226h1</span>
+      <div class="d">全ページ共通の上部バーから、自治体名と指標名を同時に検索できるようにしました。言い換え（例：高齢化率）や平仮名入力にも対応します。</div></div></li>
+    <li><span class="date">2026-12-26</span><div><span class="t">メッシュ高齢化率の異常値を修正</span><span class="mark">agingfix v1226a1</span>
+      <div class="d">秘匿メッシュの年齢内訳の扱いが原因で高齢化率が異常な値になっていた問題を直しました。</div></div></li>
+  </ul>
+
+  <h2>2026年12月25日</h2>
+  <ul class="log">
+    <li><span class="date">2026-12-25</span><div><span class="t">メッシュの500m／250m切り替え</span><span class="mark">mesh v1225m250</span>
+      <div class="d">人口・世帯と標高・傾斜で、500mメッシュと250mメッシュを切り替えられるようにしました。推計で250mの値を作ることはしていません。</div></div></li>
+    <li><span class="date">2026-12-25</span><div><span class="t">スマホ表示と比較の選択まわりを修正</span><span class="mark">mobilepanel v1225m1 / selfix v1225s1</span>
+      <div class="d">スマホでのパネル配置と、比較ページで選択がリセットされる問題を直しました。</div></div></li>
+  </ul>
+
+  <h2>2026年12月24日</h2>
+  <ul class="log">
+    <li><span class="date">2026-12-24</span><div><span class="t">比較ページの改善</span><span class="mark">compareui v1224u1</span>
+      <div class="d">他の統計比較サイトも参考に、比較ページの操作と表示を見直しました。</div></div></li>
+  </ul>
+
+  <h2>2026年12月23日</h2>
+  <ul class="log">
+    <li><span class="date">2026-12-23</span><div><span class="t">メッシュ統計を追加</span><span class="mark">mesh v1223</span>
+      <div class="d">経済センサス、農業集落・農林業・漁業集落、土地利用、標高、気候平年値、人口集中地区、大規模盛土などのメッシュ・集落単位の統計を<a href="mesh.html">メッシュ・町丁統計</a>に追加しました。初期表示は軽いまま、選んだときに読み込みます。</div></div></li>
+  </ul>
+
+  <h2>2026年12月22日</h2>
+  <ul class="log">
+    <li><span class="date">2026-12-22</span><div><span class="t">ホームの縦長化</span><span class="mark">homelong v1222h1</span>
+      <div class="d">分野ごとの紹介、探し方・使い方、収録規模、データの読み方をホームに追加しました。</div></div></li>
+    <li><span class="date">2026-12-22</span><div><span class="t">タブの縦配置切り替え</span><span class="mark">vtabs v1222v2</span>
+      <div class="d">中タブ・小タブを縦に並べる表示へ切り替えられるようにしました。</div></div></li>
+    <li><span class="date">2026-12-22</span><div><span class="t">フロー試作とその修正</span><span class="mark">flows v1222od2</span>
+      <div class="d">物流・通勤通学・エネルギー・財政の流れを見る<a href="flows.html">フロー試作</a>を追加し、地図の拡大縮小・移動などの描画を直しました。</div></div></li>
+    <li><span class="date">2026-12-22</span><div><span class="t">グラフと地価の不具合修正</span><span class="mark">chartfix v1222</span>
+      <div class="d">合併内訳グラフのラベル重なりと、地価ページが都道府県表示で止まる問題を直しました。</div></div></li>
+  </ul>
+
+  <h2>2026年12月21日</h2>
+  <ul class="log">
+    <li><span class="date">2026-12-21</span><div><span class="t">統計の追加（財政の長期系列・6統計・植生自然度など）</span>
+      <div class="d">財政の古い年度、港湾2024年版などの6統計、地形詳細の植生自然度、自治体の変遷の年代選択と年代別行政区域を追加しました。年代の異なるデータは時点を明記して並べています。</div></div></li>
+    <li><span class="date">2026-12-21</span><div><span class="t">比較ページの強化と修正</span><span class="mark">katex v1221k2 ほか</span>
+      <div class="d">散布図で囲んだ自治体だけに絞り込む連動ブラッシング、グラフの上下レイアウト、残りのグラフの描画方式の統一、計算式表示の拡張を行い、比較タブの不具合13件を直しました。</div></div></li>
+    <li><span class="date">2026-12-21</span><div><span class="t">ホームの見せ方と入口の整理</span><span class="mark">home v1221d1 / sitemap v1221s2 / bg v1221b1 / focusmap v1221f1</span>
+      <div class="d">大タブから中タブ・小タブへ展開できる階層表示、背景の日本・都道府県輪郭、地図と候補ボタンで選ぶ地域フォーカスを入れました。指標数の数え方も、分類の掛け算まで開いた数から、少なく／多くカウントの2通りへ改めました。</div></div></li>
+    <li><span class="date">2026-12-21</span><div><span class="t">操作まわりの改善</span>
+      <div class="d">平仮名でも探せる自治体検索、表の大量行の軽量化、全ページの重なり点検と修正、スマホ固定ボタンの重なり修正などを行いました。</div></div></li>
+    <li><span class="date">2026-12-21</span><div><span class="t">公開準備</span>
+      <div class="d">災害ポリゴンの小分けによる軽量化など、公開に向けた整理を行いました。</div></div></li>
+  </ul>
+
+  <h2>2026年12月20日</h2>
+  <ul class="log">
+    <li><span class="date">2026-12-20</span><div><span class="t">サイト内検索</span><span class="mark">search v1220s2</span>
+      <div class="d">指標名・用語・ページを<a href="search.html">サイト内検索</a>から探せるようにしました。</div></div></li>
+    <li><span class="date">2026-12-20</span><div><span class="t">比較グラフの描画強化</span><span class="mark">echarts v1220e1</span>
+      <div class="d">比較ページのグラフ描画を強化し、スマホ幅での確認に基づく修正も入れました。</div></div></li>
+    <li><span class="date">2026-12-20</span><div><span class="t">自治体の変遷</span><span class="mark">region v1220t</span>
+      <div class="d">地域区分に「自治体の変遷」を追加し、最終合併・編入年、前身自治体数などの指標と変遷イベント一覧を見られるようにしました。</div></div></li>
+    <li><span class="date">2026-12-20</span><div><span class="t">軽量化と共通UI修正</span><span class="mark">light v1220l1〜l3 / ui v1220p0</span>
+      <div class="d">読み込みの分割による軽量化を3段階で行い、共通UIの不具合とアイコンの容量も直しました。収録データを削る軽量化はしていません。</div></div></li>
+  </ul>
+
+  <h2>2026年12月19日</h2>
+  <ul class="log">
+    <li><span class="date">2026-12-19</span><div><span class="t">比較・相関性等確認</span>
+      <div class="d">数値比較、相関、マップ重ね、分布、似た自治体、時系列、プロフィール、ランキング表を持つ<a href="compare.html">比較ページ</a>を追加しました。</div></div></li>
+    <li><span class="date">2026-12-19</span><div><span class="t">地域フォーカス</span><span class="mark">focus v1219f</span>
+      <div class="d">地方・小地方・都道府県で見たい範囲を絞り、選んだ範囲と母数を全ページへ引き継げるようにしました。</div></div></li>
+    <li><span class="date">2026-12-19</span><div><span class="t">ホーム改良と大タブ円状配置</span>
+      <div class="d">大タブ14件を円状に並べ、選ぶと詳細と入口が吹き出しで開く形にしました。スマホでは丸型ボタンの一覧になります。</div></div></li>
+    <li><span class="date">2026-12-19</span><div><span class="t">統計から地域分析を行うAI（試作）</span>
+      <div class="d">質問の型を選ぶと統計を計算して根拠付きの回答文を出す<a href="ai.html">試作</a>を追加しました。数値はプログラムで計算し、根拠なしに作りません。</div></div></li>
+    <li><span class="date">2026-12-19</span><div><span class="t">スマホ版対応と地域区分の追加</span>
+      <div class="d">タブの横スクロール、操作・凡例の折りたたみ、右パネルの下部シートなどスマホ表示を整え、地域区分・都市圏・指定都市の方式と自然・地形の小タブを追加しました。</div></div></li>
+  </ul>
+
+  <h2>2026年12月18日</h2>
+  <ul class="log">
+    <li><span class="date">2026-12-18</span><div><span class="t">6分野の追加実装</span>
+      <div class="d">医療・人口・住宅・経済・農林漁業・財政の統計を追加し、財政の中タブを市区町村と都道府県・大都市に分けました。</div></div></li>
+  </ul>
+
+  <h2>2026年12月11日</h2>
+  <ul class="log">
+    <li><span class="date">2026-12-11</span><div><span class="t">公開用ファイル一式</span>
+      <div class="d">大タブ12ページと遅延読み込みのデータ、アイコン類を含む公開用一式をまとめました。その後の追加で大タブは14件になっています。</div></div></li>
+  </ul>
+
+  <nav class="back" aria-label="戻り先">
+    <a href="index.html">ホームへ戻る</a>
+    <a href="search.html">サイト内検索</a>
+    <a href="sources.html">出典一覧</a>
+    <a href="compare.html">比較・相関性等確認</a>
+  </nav>
+  <footer>データ出典：国土交通省国土数値情報ダウンロードサイト（https://nlftp.mlit.go.jp/ksj/index.html）の各データを加工して作成。使用データセット・使用許諾条件（非商用データを含む）は<a href="sources.html">出典一覧</a>にまとめています。自治体境界は2020年時点の1,896市区町村。</footer>
+</div>
+</main>
+<script src="geo_header.js?v=20261226h1"></script>
+</body>
+</html>

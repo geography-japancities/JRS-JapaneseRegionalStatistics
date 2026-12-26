@@ -41,11 +41,8 @@
     sec.appendChild(h);
 
     if (!configured()) {
-      var p = document.createElement('p');
-      p.style.cssText = 'font-size:13px;line-height:1.7;margin:0';
-      p.textContent = 'コメント欄は準備中です（GitHub アカウントで書き込める形を予定しています）。';
-      sec.appendChild(p);
-      place(sec, main, host);
+      /* 2026-12-26 censusbug E-2: 未設定（公開前）は準備中表示も出さず、
+         地図を狭めない。CONFIG設定後に自動で表示される。 */
       return;
     }
 

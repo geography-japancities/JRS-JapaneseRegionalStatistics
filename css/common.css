@@ -844,36 +844,75 @@ h1,h2,h3{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","MS PM
 #graphNotes .note,#graphLegend{overflow-wrap:anywhere;word-break:break-word}
 #graphChart svg{display:block;max-width:100%}
 
-/* ===== 2026-12-22 大・中・小タブ縦並び (vtabs v1222v1) =====
-   ui_common.js が #tabs/#midtabs/#subtabs を左レール #geoVTabRail へ移し、
-   body.geo-vtabs を付けたページだけ左縦タブ＋右（操作バー/フォーカス/地図）になる。
-   操作類は従来どおり地図左上の操作パネルと上部バーに格納し、タブだけを左へ寄せる。
-   スマホは細い帯（選択中タブのみ縦書き）＋タップで重ねて展開し、地図を潰さない。 */
+/* ===== 2026-12-22 大・中・小タブ 横／縦切り替え (vtabs v1222v2) =====
+   既定は従来の横タブ。ui_common.js の「縦タブ」ボタンで body.geo-vtabs が付き、
+   #tabs/#midtabs/#subtabs が左レール #geoVTabRail の別々の列（大→中→小）へ移る。
+   各列は独立スクロール＋列ごと畳み可。選択はブラウザに保持され全統計ページ共通。
+   スマホは細い帯（選択中タブのみ縦書き）＋タップで3列を重ねて展開し、地図を潰さない。 */
+#geoVTabRail{display:none}
+#geoVTabScrim{display:none}
+#geoTabLayoutToggle{
+  min-height:36px;padding:4px 10px;margin-left:6px;
+  background:#1d2f45;color:#cfe3f5;border:1px solid #3a5a80;border-radius:6px;
+  cursor:pointer;font-size:13px;font-weight:bold;white-space:nowrap;vertical-align:middle}
+#geoTabLayoutToggle:hover{background:#274a6b}
+#geoFocusBar #geoTabLayoutToggle{min-height:36px;margin-left:6px}
+html[data-theme="light"] #geoTabLayoutToggle{background:#fff;color:#24405f;border-color:#8fb4d6}
 body.geo-vtabs #geoMain{
   display:grid!important;
-  grid-template-columns:188px minmax(0,1fr);
+  grid-template-columns:auto minmax(0,1fr);
   grid-template-rows:auto auto auto minmax(0,1fr);
   min-height:0;min-width:0}
-body.geo-vtabs.geo-vtabs-collapsed #geoMain{grid-template-columns:54px minmax(0,1fr)}
 body.geo-vtabs #geoMain>*{grid-column:2;min-width:0}
 body.geo-vtabs #geoVTabRail{
   grid-column:1;grid-row:1/-1;min-height:0;min-width:0;
-  display:flex;flex-direction:column;gap:10px;
-  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  display:flex;flex-direction:column;gap:6px;
   padding:6px;background:#0d1626;border-right:1px solid #2a3d5c;box-sizing:border-box}
 html[data-theme="light"] body.geo-vtabs #geoVTabRail{background:#e6ecf5;border-right-color:#b9c9de}
 body.geo-vtabs #geoVTabHead{flex:none;display:flex;align-items:center;gap:6px}
 body.geo-vtabs #geoVTabToggle{
-  flex:1 1 auto;min-height:44px;max-height:none;padding:4px 8px;
+  flex:0 0 auto;min-height:44px;max-height:none;padding:4px 8px;
   background:#1d2f45;color:#cfe3f5;border:1px solid #3a5a80;border-radius:6px;
   cursor:pointer;font-size:13px;font-weight:bold;white-space:nowrap}
 body.geo-vtabs #geoVTabToggle:hover{background:#274a6b}
 html[data-theme="light"] body.geo-vtabs #geoVTabToggle{background:#fff;color:#24405f;border-color:#8fb4d6}
+body.geo-vtabs #geoVTabHead #geoTabLayoutToggle{flex:1 1 auto;min-height:44px;margin-left:0}
 body.geo-vtabs #bar{grid-row:1;min-height:0!important;max-height:none}
 body.geo-vtabs #geoFocusBar{grid-row:2}
 body.geo-vtabs #geoFocusBar.gfPad{padding-left:10px}
 body.geo-vtabs #legend{grid-row:3}
 body.geo-vtabs #main,body.geo-vtabs #graphMain{grid-row:4;min-height:0;min-width:0}
+/* 3列（大→中→小）。各列が独立スクロールする */
+body.geo-vtabs #geoVTabCols{
+  flex:1 1 auto;min-height:0;display:flex;flex-direction:row;gap:6px;align-items:stretch}
+body.geo-vtabs .geoVTabCol{
+  display:flex;flex-direction:column;gap:4px;min-height:0;min-width:0;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  padding:2px;box-sizing:border-box}
+body.geo-vtabs .geoVTabCol[data-level="tabs"]{width:136px;flex:0 0 136px}
+body.geo-vtabs .geoVTabCol[data-level="midtabs"]{width:128px;flex:0 0 128px}
+body.geo-vtabs .geoVTabCol[data-level="subtabs"]{width:156px;flex:0 0 156px}
+body.geo-vtabs .geoVTabCol.geo-vtab-col-empty{display:none}
+body.geo-vtabs .geoVTabColHead{
+  flex:none;display:flex;align-items:center;gap:4px;
+  position:sticky;top:0;z-index:1;background:#0d1626;padding:2px 0}
+html[data-theme="light"] body.geo-vtabs .geoVTabColHead{background:#e6ecf5}
+body.geo-vtabs .geoVTabColLabel{
+  flex:1 1 auto;font-size:11px;font-weight:bold;letter-spacing:.08em;color:#9db4d0}
+html[data-theme="light"] body.geo-vtabs .geoVTabColLabel{color:#4a6484}
+body.geo-vtabs .geoVTabColToggle{
+  flex:0 0 auto;width:28px;min-height:28px;padding:2px 0;
+  background:#1d2f45;color:#cfe3f5;border:1px solid #3a5a80;border-radius:5px;
+  cursor:pointer;font-size:11px}
+html[data-theme="light"] body.geo-vtabs .geoVTabColToggle{background:#fff;color:#24405f;border-color:#8fb4d6}
+/* 列を畳んだ状態: 細い帯＋列名を縦書き、タブは隠す */
+body.geo-vtabs .geoVTabCol.geo-vtab-col-collapsed{width:40px!important;flex:0 0 40px!important}
+body.geo-vtabs .geoVTabCol.geo-vtab-col-collapsed #tabs,
+body.geo-vtabs .geoVTabCol.geo-vtab-col-collapsed #midtabs,
+body.geo-vtabs .geoVTabCol.geo-vtab-col-collapsed #subtabs{display:none!important}
+body.geo-vtabs .geoVTabCol.geo-vtab-col-collapsed .geoVTabColHead{flex-direction:column}
+body.geo-vtabs .geoVTabCol.geo-vtab-col-collapsed .geoVTabColLabel{
+  writing-mode:vertical-rl;letter-spacing:.2em;padding:4px 0}
 body.geo-vtabs #geoVTabRail #tabs,
 body.geo-vtabs #geoVTabRail #midtabs,
 body.geo-vtabs #geoVTabRail #subtabs{
@@ -881,19 +920,6 @@ body.geo-vtabs #geoVTabRail #subtabs{
   gap:4px!important;width:100%!important;max-width:100%;min-height:0!important;
   max-height:none!important;overflow:visible!important;padding:0!important;
   background:transparent!important;box-sizing:border-box;flex:none}
-body.geo-vtabs #geoVTabRail #tabs:empty,
-body.geo-vtabs #geoVTabRail #midtabs:empty,
-body.geo-vtabs #geoVTabRail #subtabs:empty{display:none!important}
-body.geo-vtabs #geoVTabRail #tabs::before,
-body.geo-vtabs #geoVTabRail #midtabs::before,
-body.geo-vtabs #geoVTabRail #subtabs::before{
-  font-size:11px;font-weight:bold;letter-spacing:.08em;color:#9db4d0;padding:2px 2px 0}
-body.geo-vtabs #geoVTabRail #tabs::before{content:"大タブ"}
-body.geo-vtabs #geoVTabRail #midtabs::before{content:"中タブ"}
-body.geo-vtabs #geoVTabRail #subtabs::before{content:"小タブ"}
-html[data-theme="light"] body.geo-vtabs #geoVTabRail #tabs::before,
-html[data-theme="light"] body.geo-vtabs #geoVTabRail #midtabs::before,
-html[data-theme="light"] body.geo-vtabs #geoVTabRail #subtabs::before{color:#4a6484}
 body.geo-vtabs #geoVTabRail #tabs a,
 body.geo-vtabs #geoVTabRail #midtabs a,
 body.geo-vtabs #geoVTabRail #subtabs a{
@@ -914,12 +940,15 @@ body.geo-vtabs #geoVTabRail #midtabs a[style*="display:none"],
 body.geo-vtabs #geoVTabRail #midtabs a[style*="display: none"],
 body.geo-vtabs #geoVTabRail #subtabs a[style*="display:none"],
 body.geo-vtabs #geoVTabRail #subtabs a[style*="display: none"]{display:none!important}
-/* 畳んだ状態（PC）: 細い帯＋選択中タブだけ縦書きで残す */
-body.geo-vtabs.geo-vtabs-collapsed #geoVTabRail{padding:6px 4px;align-items:stretch}
-body.geo-vtabs.geo-vtabs-collapsed #geoVTabToggle .geoVTabToggleLabel{display:none}
-body.geo-vtabs.geo-vtabs-collapsed #geoVTabRail #tabs::before,
-body.geo-vtabs.geo-vtabs-collapsed #geoVTabRail #midtabs::before,
-body.geo-vtabs.geo-vtabs-collapsed #geoVTabRail #subtabs::before{display:none}
+/* レール全体を畳んだ状態（PC）: 細い帯＋選択中タブだけ縦書きで残す */
+body.geo-vtabs.geo-vtabs-collapsed #geoVTabRail{width:54px;padding:6px 4px;align-items:stretch}
+body.geo-vtabs.geo-vtabs-collapsed #geoVTabHead{flex-direction:column}
+body.geo-vtabs.geo-vtabs-collapsed #geoVTabToggle .geoVTabToggleLabel,
+body.geo-vtabs.geo-vtabs-collapsed #geoTabLayoutToggle .geoTabLayoutLabel{display:none}
+body.geo-vtabs.geo-vtabs-collapsed #geoVTabCols{flex-direction:column;gap:8px}
+body.geo-vtabs.geo-vtabs-collapsed .geoVTabCol{
+  width:100%!important;flex:0 0 auto!important;overflow:visible;padding:0}
+body.geo-vtabs.geo-vtabs-collapsed .geoVTabColHead{display:none}
 body.geo-vtabs.geo-vtabs-collapsed #geoVTabRail #tabs a:not(.active),
 body.geo-vtabs.geo-vtabs-collapsed #geoVTabRail #midtabs a:not(.active),
 body.geo-vtabs.geo-vtabs-collapsed #geoVTabRail #subtabs a:not(.active){display:none!important}
@@ -929,15 +958,19 @@ body.geo-vtabs.geo-vtabs-collapsed #geoVTabRail #subtabs a.active{
   writing-mode:vertical-rl;min-height:44px!important;max-height:190px;
   justify-content:center!important;text-align:center!important;
   overflow:hidden!important;text-overflow:ellipsis!important;padding:8px 2px!important}
-#geoVTabScrim{display:none}
 @media (max-width:700px){
-  /* スマホ: 既定は54pxの細い帯。展開時は地図の上に重ね、下部固定ボタン帯は覆わない */
+  #geoTabLayoutToggle,#geoFocusBar #geoTabLayoutToggle{min-height:44px}
+  /* スマホ縦選択時: 既定は54pxの細い帯。展開時は3列を地図の上に重ね、
+     下部固定ボタン帯は覆わない */
   body.geo-vtabs #geoMain{grid-template-columns:54px minmax(0,1fr)}
-  body.geo-vtabs #geoVTabRail{padding:6px 4px}
-  body.geo-vtabs #geoVTabToggle .geoVTabToggleLabel{display:none}
-  body.geo-vtabs #geoVTabRail #tabs::before,
-  body.geo-vtabs #geoVTabRail #midtabs::before,
-  body.geo-vtabs #geoVTabRail #subtabs::before{display:none}
+  body.geo-vtabs #geoVTabRail{width:54px;padding:6px 4px}
+  body.geo-vtabs #geoVTabHead{flex-direction:column}
+  body.geo-vtabs #geoVTabToggle .geoVTabToggleLabel,
+  body.geo-vtabs #geoTabLayoutToggle .geoTabLayoutLabel{display:none}
+  body.geo-vtabs:not(.geo-vtabs-open) #geoVTabCols{flex-direction:column;gap:8px}
+  body.geo-vtabs:not(.geo-vtabs-open) .geoVTabCol{
+    width:100%!important;flex:0 0 auto!important;overflow:visible;padding:0}
+  body.geo-vtabs:not(.geo-vtabs-open) .geoVTabColHead{display:none}
   body.geo-vtabs:not(.geo-vtabs-open) #geoVTabRail #tabs a:not(.active),
   body.geo-vtabs:not(.geo-vtabs-open) #geoVTabRail #midtabs a:not(.active),
   body.geo-vtabs:not(.geo-vtabs-open) #geoVTabRail #subtabs a:not(.active){display:none!important}
@@ -949,34 +982,40 @@ body.geo-vtabs.geo-vtabs-collapsed #geoVTabRail #subtabs a.active{
     overflow:hidden!important;text-overflow:ellipsis!important;padding:8px 2px!important}
   body.geo-vtabs.geo-vtabs-open #geoVTabRail{
     position:fixed;left:0;top:0;z-index:10003;
-    width:min(264px,84vw);height:auto;
+    width:min(430px,94vw);height:auto;
     bottom:calc(60px + env(safe-area-inset-bottom));
     padding:8px;box-shadow:6px 0 24px rgba(0,0,0,.45)}
-  body.geo-vtabs.geo-vtabs-open #geoVTabToggle .geoVTabToggleLabel{display:inline}
-  body.geo-vtabs.geo-vtabs-open #geoVTabRail #tabs::before,
-  body.geo-vtabs.geo-vtabs-open #geoVTabRail #midtabs::before,
-  body.geo-vtabs.geo-vtabs-open #geoVTabRail #subtabs::before{display:block}
+  body.geo-vtabs.geo-vtabs-open #geoVTabHead{flex-direction:row}
+  body.geo-vtabs.geo-vtabs-open #geoVTabToggle .geoVTabToggleLabel,
+  body.geo-vtabs.geo-vtabs-open #geoTabLayoutToggle .geoTabLayoutLabel{display:inline}
+  body.geo-vtabs.geo-vtabs-open #geoVTabCols{flex-direction:row}
+  body.geo-vtabs.geo-vtabs-open .geoVTabCol{
+    width:auto!important;flex:1 1 0!important;min-width:0;padding:2px}
+  body.geo-vtabs.geo-vtabs-open .geoVTabCol.geo-vtab-col-collapsed{flex:0 0 40px!important}
+  body.geo-vtabs.geo-vtabs-open .geoVTabColHead{display:flex}
   body.geo-vtabs.geo-vtabs-open #geoVTabRail #tabs a,
   body.geo-vtabs.geo-vtabs-open #geoVTabRail #midtabs a,
   body.geo-vtabs.geo-vtabs-open #geoVTabRail #subtabs a{
     writing-mode:horizontal-tb;min-height:44px!important;max-height:none;
-    justify-content:flex-start!important;text-align:left!important;padding:6px 10px!important}
+    justify-content:flex-start!important;text-align:left!important;padding:6px 8px!important;
+    font-size:12.5px}
   body.geo-vtabs.geo-vtabs-open #geoVTabScrim{
     display:block;position:fixed;inset:0;z-index:10002;background:rgba(0,0,0,.45)}
   /* 操作パネル・下部シートは展開レールより下（レールが最前面） */
   body.geo-vtabs #ctlPanel{max-width:calc(100vw - 70px)!important}
 }
 @media print{
-  #geoVTabRail,#geoVTabScrim{display:none!important}
+  #geoVTabRail,#geoVTabScrim,#geoTabLayoutToggle{display:none!important}
   body.geo-vtabs #geoMain{display:block!important}
 }
 /* vtabs追補: 操作パネルが body 直下 fixed のページ（人口・財政等）は、
    ページ側が「小タブの下」に置く計算をするためレール下端へ落ちてしまう。
-   レールの右・地図上端に固定し直す（--geo-vtab-main-top は ui_common.js が実測）。
+   レールの右・地図上端に固定し直す（--geo-vtab-main-top / --geo-vtab-rail-w は
+   ui_common.js が実測。列の畳み・中列なしでも実幅に追随する）。
    地図内 absolute のページ（地域区分等）は従来どおり左上。 */
 @media (min-width:701px){
   body.geo-vtabs>#ctlPanel{
-    left:calc(188px + 10px)!important;
+    left:calc(var(--geo-vtab-rail-w,446px) + 10px)!important;
     top:var(--geo-vtab-main-top,96px)!important}
   body.geo-vtabs.geo-vtabs-collapsed>#ctlPanel{left:calc(54px + 10px)!important}
 }
@@ -995,4 +1034,44 @@ body.geo-vtabs.geo-vtabs-collapsed #geoVTabRail #subtabs a.active{
     min-height:0!important;scrollbar-width:none}
   body.geo-vtabs #geoFocusBar::-webkit-scrollbar{display:none}
   body.geo-vtabs #geoFocusBar>*{flex:0 0 auto!important}
+}
+
+/* ===== 2026-12-25 スマホ地図優先 (mobilepanel v1225m1) =====
+   実機報告の真因: コメント欄が body の flex 子として最初の画面に入り、
+   #geoMain（地図）を約100px押し縮めていた。さらに詳細シート上限44dvhが
+   縮んだ地図領域とほぼ同高で、開くと地図がほぼ消え、操作・凡例ボタン
+   (z10001) がシート(z10000)の検索欄へ重なっていた。
+   対策: 地図ページは最初の画面を地図に充て、コメントは下へスクロールして
+   見る。詳細シートは地図上部（操作ボタン分）を残す高さまで。 */
+@media (max-width:700px){
+  html:has(#main),body:has(#main){
+    height:auto!important;max-height:none!important;overflow-y:auto!important}
+  body:has(#main) #geoMain{
+    flex:none!important;height:calc(100dvh - 60px - env(safe-area-inset-bottom));
+    min-height:420px}
+  body:has(#main) #geoComments{flex:none}
+  /* 詳細シート: 開いても地図上部と操作ボタンが残る高さまで */
+  body #panel{max-height:min(38dvh,calc(100% - 72px))!important}
+  body.geo-panel-closed #panel{max-height:48px!important}
+  /* 操作・凡例はシートより下の層へ（検索欄へ重ならない）。
+     シートを閉じれば再び押せる */
+  body #ctlPanel{z-index:9999!important}
+  /* 上部操作（傾き・白背景等）の窮屈さ緩和 */
+  body #bar button,body #themeBtn,#tiltCtl button{
+    padding:4px 9px!important;font-size:13.5px!important}
+  #tiltCtl button{min-width:40px}
+  body #bar{gap:4px!important}
+}
+@media (max-width:700px){
+  /* 横タブ時も地図を主役に: CLS用の予約高さ(204px/70px)が実高より大きく
+     地図を押し縮めていたため、スマホでは実高に寄せる */
+  body #bar:has(>#tabs){min-height:0!important}
+  #geoFocusBar{min-height:48px!important}
+  body #tabs,body #midtabs,body #subtabs{padding:2px 6px!important}
+  body #tabs a,body #midtabs a,body #subtabs a{min-height:40px!important}
+}
+@media (max-width:700px){
+  /* dvhと実表示高の差でコメント見出しが固定ボタン帯の上に覗くため、
+     地図ページではコメントを帯の下から始める */
+  body:has(#main) #geoComments{margin-top:calc(68px + env(safe-area-inset-bottom))!important}
 }

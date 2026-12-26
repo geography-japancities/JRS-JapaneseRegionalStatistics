@@ -24,7 +24,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="css/common.css?v=20261224m1">
+<link rel="stylesheet" href="css/common.css?v=20261226m8">
 <style>
   :root{
     --bg:#0b1220; --surface:#0e1a29; --surface2:#12253c; --border:#1e3a56;
@@ -296,6 +296,26 @@
   .guide-btn{min-height:44px;padding:0 18px;border:1px solid var(--border);border-radius:8px;
     background:var(--bg);color:var(--accent-text);font-size:14px;cursor:pointer;font-family:inherit}
   .guide-btn:hover{border-color:var(--accent)}
+
+  /* ホーム整理（2026-12-26 homeorg v1226o1）: 上部に検索・テーマ・注目の地図 */
+  .home-search{position:relative;z-index:10003;max-width:760px;margin:0 0 10px}
+  #homeSearch #ghResults{z-index:10003}
+  .home-search input{width:100%;box-sizing:border-box;min-height:56px;padding:0 18px;
+    border-radius:12px;border:1px solid var(--border);background:var(--surface);
+    color:var(--text);font-size:17px;font-family:inherit}
+  .home-search input:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .home-search-note{font-size:12.5px;color:var(--faint);margin:0 0 20px;line-height:1.7}
+  .theme-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+  .theme-chips a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;
+    border:1px solid var(--border);border-radius:999px;color:var(--accent-text);
+    text-decoration:none;font-size:14px;background:var(--surface)}
+  .theme-chips a:hover{border-color:var(--accent)}
+  .featured-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  @media(max-width:700px){.featured-grid{grid-template-columns:1fr}}
+  .scale-line{font-size:13px;color:var(--muted);line-height:1.8;margin:14px 0 0}
+  .scale-line a{color:var(--accent-text)}
+  details.ver-fold{font-size:11px;color:var(--faint)}
+  details.ver-fold summary{cursor:pointer;min-height:24px;display:inline-flex;align-items:center}
 </style>
 </head>
 <body>
@@ -303,21 +323,26 @@
 <main id="geoMain">
 <div class="wrap">
   <div id="bar">
-    <span class="version">home v1221d1 / sitemap v1221s2 / bg v1221b1 / focusmap v1221f1 / homelong v1222h1</span>
+    <details class="ver-fold"><summary>版</summary><span class="version">home v1221d1 / sitemap v1221s2 / bg v1221b1 / focusmap v1221f1 / homelong v1222h1 / homeorg v1226o1</span></details>
     <span class="spacer"></span>
   </div>
 
   <div class="hero">
     <h1><img src="favicon.svg" alt="" width="44" height="44">地理データベース</h1>
     <p class="lead">全国の市区町村を対象に、国土数値情報や政府統計などの公的データを自治体単位で集計し、地図で見比べられるようにした個人データベースです。テーマを選ぶか、地域を絞ってから入ってください。</p>
-    <p class="stats-label">収録規模</p>
-    <div class="stats">
-      <div class="stat"><div class="n" data-count="1896" data-format="comma">1,896</div><div class="l">市区町村・行政区（2020年時点の境界）</div></div>
-      <div class="stat"><div class="n" data-count="47">47</div><div class="l">都道府県（都道府県単位の統計も収録）</div></div>
-      <div class="stat"><div class="n" data-count="14">14</div><div class="l">大タブ（テーマ別の入口）</div></div>
-      <div class="stat"><div class="n" data-count="3203" data-format="comma">3,203</div><div class="l">比較できる指標（1次1,698・2次1,110・推計395。年度・男女・年齢・分類の切り口はまとめた数で、年度・分類で分けて数えると12,914）</div></div>
+    <div class="home-search" id="homeSearch">
+      <input id="homeSearchInput" type="search" autocomplete="off" placeholder="自治体・指標を検索（例：水戸、みと、空き家、高齢化率）" aria-label="自治体と指標の統合検索">
     </div>
+    <p class="home-search-note">自治体名（平仮名可）と指標名を同時に探せます。候補は上の共通ヘッダーの統合検索と同じ表示です。</p>
+    <nav class="theme-chips" aria-label="テーマ14件"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html">環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a></nav>
+    <p class="scale-line">対象は1,896市区町村・行政区（2020年時点の境界）と47都道府県、比較できる指標は3,203件（少なくカウント。1次1,698・2次1,110・推計395）です。数え方の詳細は<a href="#h-scale">収録規模</a>へ。</p>
   </div>
+
+  <section aria-labelledby="h-featured">
+    <h2 id="h-featured">注目の地図</h2>
+    <p class="sec-lead">まず見てほしい地図と入口を6つ置きました。出典・時点・定義は各ページの「データについて」に記載しています。</p>
+    <div class="featured-grid"><a class="card" href="census.html"><div class="t">人口・世帯の地図</div><div class="d">国勢調査の人口・年齢構成・世帯を市区町村ごとに色分けして見比べられます。</div></a><a class="card" href="disaster.html"><div class="t">災害の地図</div><div class="d">洪水・土砂・津波などの被災区域と避難施設を地図で確認できます。</div></a><a class="card" href="terrain.html"><div class="t">標高・傾斜の地図</div><div class="d">平均標高や傾斜など、地形の性質を市区町村ごとに比べられます。</div></a><a class="card" href="landprice.html"><div class="t">地価の地図</div><div class="d">公示地価などの地点と市区町村集計を地図で見られます。</div></a><a class="card" href="mesh.html"><div class="t">メッシュ・町丁の地図</div><div class="d">500m・250mメッシュや町丁単位の人口などを細かい単位で見られます。</div></a><a class="card" href="compare.html"><div class="t">指標同士を比べる</div><div class="d">3,203指標から選んで、数値比較・相関・地図重ね・ランキングで比べられます。</div></a></div>
+  </section>
 
     <nav class="home-nav" aria-label="ホーム内の案内">
       <a href="#h-tabs">大タブの一覧</a>
@@ -498,6 +523,7 @@
       <a href="sources.html">出典一覧</a>
       <a href="mesh.html">メッシュ・町丁統計</a>
       <a href="flows.html">フロー試作</a>
+      <a href="changelog.html">更新履歴</a>
     </div>
   </div>
 
@@ -642,8 +668,8 @@
   window.addEventListener('scroll',place,{passive:true});
 })();
 </script>
-<script src="ui_common.js?v=20261224m1"></script>
-<script src="geo_focus.js?v=20261224m1"></script>
+<script src="ui_common.js?v=20261220l3"></script>
+<script src="geo_focus.js?v=20261220p0"></script>
 <script>/* focusmap v1221f1: ホームのフォーカス地図選択（地方/小地方/都道府県×単体/複数＋検索） */
 (function(){
   if(!window.GeoFocus)return;
@@ -969,6 +995,33 @@
   else setTimeout(load,300);
 })();
 </script>
-<nav style="margin:24px auto;text-align:center"><a href="mesh.html">メッシュ・町丁統計</a> ／ <a href="flows.html">フロー試作（物流・通勤通学・エネルギー・財政）</a> ／ <a href="collect2026.html">新規収録データ2026（採用305件・第1段階73件）</a></nav>
+<nav style="margin:24px auto;text-align:center"><a href="mesh.html">メッシュ・町丁統計</a> ／ <a href="flows.html">フロー試作（物流・通勤通学・エネルギー・財政）</a></nav>
+
+<script>
+/* homeorg v1226o1: ホーム大きな検索窓をヘッダー統合検索に連動（候補表示を共有） */
+(function(){
+  var box=document.getElementById('homeSearch'), input=document.getElementById('homeSearchInput');
+  if(!box||!input) return;
+  function parts(){return {gh:document.getElementById('ghInput'),res:document.getElementById('ghResults')};}
+  function toHome(){var p=parts(); if(p.res && p.res.parentNode!==box) box.appendChild(p.res);}
+  function toHeader(){var p=parts(); if(p.res && p.gh && p.res.parentNode!==p.gh.parentNode) p.gh.parentNode.appendChild(p.res);}
+  box.addEventListener('click',function(ev){ev.stopPropagation();});
+  input.addEventListener('focus',toHome);
+  input.addEventListener('input',function(){
+    var p=parts(); if(!p.gh) return; toHome();
+    p.gh.value=input.value;
+    p.gh.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  input.addEventListener('keydown',function(ev){
+    var p=parts(); if(!p.res) return;
+    if(ev.key==='Escape'){p.res.hidden=true; input.blur();}
+    if(ev.key==='Enter'){var f=p.res.querySelector('a.gh-hit'); if(f){ev.preventDefault(); location.href=f.getAttribute('href');}}
+  });
+  document.addEventListener('focusin',function(ev){
+    if(ev.target && ev.target.id==='ghInput') toHeader();
+  });
+})();
+</script>
+<nav style="margin:24px auto;text-align:center"><a href="collect2026.html">新規収録データ2026（採用305件・第6段階262件）</a></nav>
 </body>
 </html>

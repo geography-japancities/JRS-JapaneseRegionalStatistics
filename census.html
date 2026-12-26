@@ -25,7 +25,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261222m1">
+<link rel="stylesheet" href="css/common.css?v=20261226m8">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7}
@@ -168,6 +168,13 @@ html,body{height:100dvh;overflow:hidden}
 
 </style>
 <script src="geo_pref_scale.js?v=20261220"></script>
+<style>
+/* 2026-12-26 censusbug v1226b1 */
+#ctlPanelBody{max-height:calc(100dvh - 170px)}
+#ctlPanel #legend.legendHidden{display:none!important}
+#ctlPanelBody .note,#legend span{overflow-wrap:anywhere;word-break:break-word}
+@media(max-width:700px){#ctlPanel{max-width:calc(100vw - 16px)}#panel{max-width:100vw}}
+</style>
 </head>
 <body>
 <main id="geoMain">
@@ -335,7 +342,7 @@ const TABS = {
    {key:'population_15plus_female',label:'15歳以上人口（女・第2面）',unit:'人',dec:0},{key:'labour_force_female',label:'労働力人口（女）',unit:'人',dec:0},{key:'labour_force_rate_female_pct',label:'労働力率（女）',unit:'%',dec:2},{key:'labour_force_rate_gender_gap',label:'労働力率男女差（男−女）',unit:'ポイント',dec:2},{key:'employed_per_working_age_pct',label:'就業者数／生産年齢人口',unit:'%',dec:2},{key:'employed_per_labour_force_pct',label:'就業者割合（就業者数÷労働力人口）',unit:'%',dec:2}]},
  'census-commute': {label:'通勤・通学', metrics:[
    {key:'daytime_population',label:'昼間人口',unit:'人',dec:0},{key:'day_night_population_ratio',label:'昼夜間人口比率',unit:'',dec:2},
-   {key:'inflow_population',label:'流入人口',unit:'人',dec:0},{key:'outflow_population',label:'流出人口',unit:'人',dec:0},
+   {key:'inflow_population',label:'流入人口（他市区町村から）',unit:'人',dec:0},{key:'outflow_population',label:'流出人口（他市区町村へ）',unit:'人',dec:0},
    {key:'commuters_out_of_home_workers_15plus',label:'自宅外通勤者（15歳以上就業者）',unit:'人',dec:0},
    {key:'students_15plus',label:'通学者（15歳以上）',unit:'人',dec:0},{key:'day_night_diff',label:'昼夜間人口差（昼間−夜間）',unit:'人',dec:0},{key:'net_inflow',label:'流入超過数（流入−流出）',unit:'人',dec:0},{key:'net_inflow_rate_pct',label:'流入超過率（総人口比）',unit:'%',dec:2},{key:'daytime_density_per_km2',label:'昼間人口密度',unit:'人/km²',dec:1},{key:'total_flow_rate_pct',label:'総流動率（（流入＋流出）÷総人口）',unit:'%',dec:2},{key:'completion_worker',label:'自市区町村内完結率（就業者）［2次］',unit:'%',dec:2},{key:'completion_student15',label:'自市区町村内完結率（15歳以上通学者）［2次］',unit:'%',dec:2},{key:'completion_student_all',label:'自市区町村内完結率（通学者・15歳未満含む）［2次］',unit:'%',dec:2},{key:'within_worker',label:'自市区町村内就業者数',unit:'人',dec:0},{key:'outflow_worker',label:'他市区町村への流出就業者数',unit:'人',dec:0}]}
 ,
@@ -477,18 +484,22 @@ const HIST_MAP_KEYS={'census-pop':{population:'population',population_density_pe
 'census-commute':{daytime_population:'daytime_population',day_night_population_ratio:'day_night_ratio',inflow_population:'inflow_population',outflow_population:'outflow_population',commuters_out_of_home_workers_15plus:'commuters_out',students_15plus:'students_out',net_inflow:'net_inflow',daytime_density_per_km2:'daytime_density_per_km2'}};
 function isPre1980Year(){return curTab==='census-pop'&&PRE1980_YEARS.has(curYear);}
 function isHistMapYear(){
-  if(curTab==='census-pop'||curTab==='census-age')return HIST_MAP_YEARS.has(curYear);
+  if(curTab==='census-pop')return HIST_MAP_YEARS.has(curYear);
+  if(curTab==='census-age')return HIST_MAP_YEARS.has(curYear)||curYear==='2015';
   if(HIST_FILE[curTab])return curYear!=='2020'&&TAB_YEARS[curTab]&&TAB_YEARS[curTab].includes(curYear);
   return false;
 }
 function ensureHistMap(){
   const fv=HIST_FILE[curTab],f=fv[0],v=fv[1];
-  if(window[v]&&window[v]._histApplied)return Promise.resolve();
+  if(window[v]&&(window[v]._histApplied||f==='age'))return Promise.resolve();
   if(!dataPromises['histmap_'+f])dataPromises['histmap_'+f]=(window[v]?Promise.resolve():loadScript('census_graph_'+f+'.js'))
-    .then(()=>window[v]._histApplied?null:loadScript('census_graph_'+f+'_hist.js'));
+    .then(()=>(window[v]._histApplied||f==='age')?null:loadScript('census_graph_'+f+'_hist.js'));
   return dataPromises['histmap_'+f];
 }
+const _curDataCache={};
 function histMapData(){
+  const ck='hist|'+curTab+'|'+curYear+'|'+unitMode;
+  if(_curDataCache[ck])return _curDataCache[ck];
   const v=HIST_FILE[curTab][1];
   const d=window[v];if(!d)return undefined;
   if(typeof injectGraphDerived==='function')injectGraphDerived(d,curTab);
@@ -496,6 +507,7 @@ function histMapData(){
   const src=unitMode==='pref'?d.pref:d.muni,keys=HIST_MAP_KEYS[curTab],out={};
   for(const c in src){const e=src[c],row={};for(const mk in keys)row[mk]=e.s[keys[mk]]?e.s[keys[mk]][yi]:null;out[c]=row;}
   injectAgeIndices(out);
+  _curDataCache[ck]=out;
   return out;
 }
 /* ===== 1980年以前確定分（人口・世帯タブへ移植 2026-12-22） =====
@@ -554,18 +566,20 @@ function pre1980Identified(d){
   return out;
 }
 function pre1980MapData(){
+  const ck='pre1980|'+curYear+'|'+unitMode;
+  if(_curDataCache[ck])return _curDataCache[ck];
   const data=window.CENSUS_PRE1980;if(!data)return undefined;
   const out={};
   if(unitMode==='pref'){
     for(const d of data){if(String(d.year)!==curYear)continue;
       out[String(d.pref_code).padStart(2,'0')]={population:d.total,_preKind:d.kind,_preBoundary:d.boundary,_preSource:d.source_url,_prePref:d.pref,_preRows:d.rows.length};}
-    return out;
+    _curDataCache[ck]=out;return out;
   }
   for(const d of data){if(String(d.year)!==curYear)continue;
     const idf=pre1980Identified(d);
     for(const code in idf)out[code]={population:idf[code].pop,_preName:idf[code].name,_preVia:idf[code].via,_preKind:d.kind,_preBoundary:d.boundary,_preSource:d.source_url,_prePref:d.pref,_preTotal:d.total,_preRows:d.rows.length};
   }
-  return out;
+  _curDataCache[ck]=out;return out;
 }
 function pre1980Coverage(){
   const data=window.CENSUS_PRE1980||[];
@@ -597,11 +611,50 @@ function applyCensusInject(){if(__cinjDone||!window.CENSUS_INJECT)return;__cinjD
   put(window.CENSUS,I.commute);put(window.CENSUS_PREF,I.commute_pref);
   const putMig=(all,src)=>{if(!all||!src)return;for(const c in src){for(const y in src[c]){if(all[y]&&all[y][c])Object.assign(all[y][c],src[c][y]);}}};
   putMig(window.MIG,I.migration_age);putMig(window.MIG_PREF,I.migration_age_pref);}
-function curData(){if(NEW_TABS.has(curTab)){const d=window.CENSUS_NEW?window.CENSUS_NEW[curTab]:null;if(!d)return undefined;const yi=d.years.indexOf(Number(curYear));if(yi<0)return {};const src=unitMode==='pref'?d.pref:d.muni;const out={};for(const c in src){const e=src[c],row={};for(const k in d.metrics)row[k]=e.s[k]?e.s[k][yi]:null;out[c]=row;}return out;}if(curTab==='census-projection')return (unitMode==='pref'?window.PROJ_PREF:window.PROJ)?(unitMode==='pref'?window.PROJ_PREF[curYear]:window.PROJ[curYear]):undefined;if(curTab==='census-migration')return (unitMode==='pref'?window.MIG_PREF:window.MIG)?(unitMode==='pref'?window.MIG_PREF[curYear]:window.MIG[curYear]):undefined;if(curTab==='census-vital')return window.VIT_YEAR?(unitMode==='pref'?window.VIT_YEAR.pref:window.VIT_YEAR.muni):undefined;if(isPre1980Year())return pre1980MapData();if(isHistMapYear())return histMapData();return curYear==='2015'?(unitMode==='pref'?window.CENSUS_PREF_2015:window.CENSUS_2015):(unitMode==='pref'?window.CENSUS_PREF:window.CENSUS);}
+function curData(){if(NEW_TABS.has(curTab)){const ck='new|'+curTab+'|'+curYear+'|'+unitMode;if(_curDataCache[ck])return _curDataCache[ck];const d=window.CENSUS_NEW?window.CENSUS_NEW[curTab]:null;if(!d)return undefined;const yi=d.years.indexOf(Number(curYear));if(yi<0)return {};const src=unitMode==='pref'?d.pref:d.muni;const out={};for(const c in src){const e=src[c],row={};for(const k in d.metrics)row[k]=e.s[k]?e.s[k][yi]:null;out[c]=row;}_curDataCache[ck]=out;return out;}if(curTab==='census-projection')return (unitMode==='pref'?window.PROJ_PREF:window.PROJ)?(unitMode==='pref'?window.PROJ_PREF[curYear]:window.PROJ[curYear]):undefined;if(curTab==='census-migration')return (unitMode==='pref'?window.MIG_PREF:window.MIG)?(unitMode==='pref'?window.MIG_PREF[curYear]:window.MIG[curYear]):undefined;if(curTab==='census-vital')return window.VIT_YEAR?(unitMode==='pref'?window.VIT_YEAR.pref:window.VIT_YEAR.muni):undefined;if(isPre1980Year())return pre1980MapData();if(isHistMapYear())return histMapData();return curYear==='2015'?(unitMode==='pref'?window.CENSUS_PREF_2015:window.CENSUS_2015):(unitMode==='pref'?window.CENSUS_PREF:window.CENSUS);}
 function rowOf(code){const d=curData();const r=d?d[code]:undefined;if(!r||!CENSUS_TABS.has(curTab)||curYear!=='2020'||valueMode!=='orig')return r;const o=(unitMode==='pref'?window.CENSUS_ORIG_PREF:window.CENSUS_ORIG);const orow=o?o[code]:undefined;if(!orow)return r;return Object.assign({},r,orow);}
 function curFeatures(){return unitMode==='pref'?window.PREF_GJ.features:GJ.features;}
-function visibleMetrics(){let ms=TABS[curTab].metrics.slice();if(curTab==='census-limited')return ms;if(CENSUS_TABS.has(curTab)&&curYear==='2015'&&!isHistMapYear())ms=ms.filter(m=>AVAIL_2015.has(m.key));if(isPre1980Year())ms=ms.filter(m=>m.key==='population');else if(isHistMapYear())ms=ms.filter(m=>HIST_MAP_KEYS[curTab][m.key]||['youth_dep_index','elderly_dep_index','dependency_index','aging_index'].includes(m.key));if(unitMode==='pref'){const d=curData();if(d){const rows=Object.values(d);ms=ms.filter(m=>rows.some(r=>r[m.key]!==null&&r[m.key]!==undefined));}}return ms;}
-function buildMetricSelect(){const ms=visibleMetrics();if(curMetric>=ms.length)curMetric=0;$('metric').innerHTML=ms.map((m,i)=>'<option value="'+i+'">'+escS(m.label)+(curTab==='census-limited'?'［'+m.tag+'次］':'')+'</option>').join('');$('metric').value=curMetric;}
+function candidateMetrics(){let ms=TABS[curTab].metrics.slice();if(curTab==='census-limited')return ms;if(CENSUS_TABS.has(curTab)&&curYear==='2015'&&!isHistMapYear())ms=ms.filter(m=>AVAIL_2015.has(m.key));if(isPre1980Year())ms=ms.filter(m=>m.key==='population');else if(isHistMapYear())ms=ms.filter(m=>HIST_MAP_KEYS[curTab][m.key]||['youth_dep_index','elderly_dep_index','dependency_index','aging_index'].includes(m.key));return ms;}
+/* 2026-12-26 censusbug D: 全自治体で値のない指標は選択肢を無効化する（理由付き） */
+function metricHasData(m){
+  if(curTab==='census-limited'){
+    if(!limData)return true;
+    const rows=Object.values((limData.data||{})[curYear]||{});
+    return rows.some(r=>r[m.key]!==null&&r[m.key]!==undefined);
+  }
+  const d=curData();if(!d)return true;
+  const rows=Object.values(d);
+  if(!rows.length)return false;
+  return rows.some(r=>r&&r[m.key]!==null&&r[m.key]!==undefined);
+}
+function visibleMetrics(){return candidateMetrics().filter(metricHasData);}
+function buildMetricSelect(){
+  const cand=candidateMetrics(),ms=visibleMetrics();
+  if(curMetric>=ms.length)curMetric=0;
+  const idx=new Map(ms.map((m,i)=>[m.key,i]));
+  $('metric').innerHTML=cand.map(m=>{
+    const i=idx.get(m.key);
+    const label=escS(m.label)+(curTab==='census-limited'?'［'+m.tag+'次］':'');
+    return i===undefined
+      ?'<option value="" disabled>'+label+'（この年次・表示単位はデータなし）</option>'
+      :'<option value="'+i+'">'+label+'</option>';
+  }).join('');
+  $('metric').value=ms.length?curMetric:'';
+}
+/* 年次そのものに表示対象データがない場合は年次選択肢を無効化する */
+const YEAR_NO_DATA={
+ 'census-age':{'1980':'年齢構成の1980〜1995年系列は未収録','1985':'年齢構成の1980〜1995年系列は未収録','1990':'年齢構成の1980〜1995年系列は未収録','1995':'年齢構成の1980〜1995年系列は未収録'},
+ 'census-foreigner':{'2000':'外国人の2000・2005年市区町村値は系列に未収録','2005':'外国人の2000・2005年市区町村値は系列に未収録'},
+ 'census-work':{'2000':'就業・産業の2000年値は系列に未収録'},
+ 'census-commute':{'2000':'通勤・通学の2000年値は系列に未収録'}
+};
+function yearOptionsHtml(view,yrs){
+  const no=YEAR_NO_DATA[view]||{};
+  return yrs.map(y=>no[y]
+    ?'<option value="'+y+'" disabled>'+y+'年（データなし：'+escS(no[y])+'）</option>'
+    :'<option value="'+y+'">'+y+'年</option>').join('');
+}
+function firstEnabledYear(view,yrs){const no=YEAR_NO_DATA[view]||{};return yrs.find(y=>!no[y])||yrs[0];}
 
 /* ===== 限定分類(対象地域限定・分類詳細) A群 2026-12-12 =====
    調査→表→指標の3段階カスケード。表データは census_limited_<id>.js を遅延読み込み。
@@ -680,12 +733,21 @@ async function draw(){
   try{if(NEW_TABS.has(curTab))await ensureCensusNew();else if(curTab==='census-limited')await ensureLimited();else if(curTab==='census-projection')await ensureProj();else if(curTab==='census-migration'){await ensureMig();await ensureCensusInject();}else if(curTab==='census-vital')await ensureVitalYear();else{await ensureStats();if(curTab==='census-household'||curTab==='census-commute')await ensureCensusInject();await ensureYear();if(isHistMapYear())await ensureHistMap();if(isPre1980Year())await ensurePre1980();await ensureOrig();if(curTab==='census-age'&&curYear==='2020')await ensureAgeDerived();}if(unitMode==='pref')await ensurePref();}catch(e){if(seq===drawSeq)$('msg').textContent=e.message;return;}
   if(seq!==drawSeq)return;
   buildMetricSelect();
+  if(!window.__censusFitDone){
+    window.__censusFitDone=true;
+    try{
+      const ctl=document.getElementById('ctlPanel');
+      const wide=window.innerWidth>700;
+      const leftPad=(wide&&ctl&&!ctl.classList.contains('closed'))?330:16;
+      map.fitBounds([[30.8,128.8],[45.8,146.2]],{paddingTopLeft:[leftPad,16],paddingBottomRight:[16,16]});
+    }catch(e){}
+  }
   const ms=visibleMetrics();const m=ms[curMetric];
   if(muniLayer){map.removeLayer(muniLayer);muniLayer=null;}
   if(!m){
     muniLayer=L.geoJSON(unitMode==='pref'?window.PREF_GJ:GJ,{style:()=>({color:'#0d1626',weight:0.4,fillColor:'#1a2436',fillOpacity:0.5}),onEachFeature:(f,layer)=>layer.on('click',()=>{lastFeature=f;showInfo(f);})}).addTo(map);
     $('legend').innerHTML='<span>灰色はデータなし</span>';
-    $('msg').textContent=curYear+'年'+(TABS[curTab].src||'国勢調査')+' '+TABS[curTab].label+'：この小タブには'+curYear+'年の表示対象指標がありません'+(CENSUS_TABS.has(curTab)?'（2015年は組替値のある総人口・総世帯数・人口密度のみ表示）':'');
+    $('msg').textContent=curYear+'年'+(TABS[curTab].src||'国勢調査')+' '+TABS[curTab].label+'：この小タブには'+curYear+'年の表示対象指標がありません'+(curYear==='2015'&&CENSUS_TABS.has(curTab)?'（2015年は組替値のある総人口・総世帯数・人口密度のみ表示）':(unitMode==='pref'&&isHistMapYear()?'（都道府県の過去年次値は未収録のため欠測です。市区町村表示では表示できます）':''));
     if(lastFeature)showInfo(lastFeature);
     return;
   }
@@ -702,7 +764,12 @@ async function draw(){
   }).addTo(map);
   let lg='';
   if(hasNeg){lg='<span>'+(window.GeoPrefScale?GeoPrefScale.legendNote(cls,v=>fmt(v,m.dec),m.unit):'発散スケール：負（青）〜 0 〜 正（赤）')+'</span>';}else{lg=window.GB.legend(RAMP,gbSc,m,fmt);}
-  $('legend').innerHTML=lg+(window.GeoFocus&&GeoFocus.isActive()?'<span>'+escS(GeoFocus.motherLabel(arr.length,'件'))+'／色スケール：'+(GeoFocus.getState().scale==='national'?'全国':'範囲内')+'</span>':'')+'<span style="margin-left:8px">'+m.label+'（'+m.unit+'）／灰色はデータなし</span>'+(isPre1980Year()?(()=>{const c=pre1980Coverage();return '<span style="flex:1 1 100%">'+curYear+'年・1980年以前確定分（'+c.kinds.join('・')+'、収録'+c.prefs+'都道府県・'+c.rows.toLocaleString('ja-JP')+'行、市区町村合計＝県計・差0を確認済み）。市区町村表示で色が付くのは現行自治体と同定できた行のみで、当時境界の値は当時自治体の人口です（現在の区域の人口ではありません）。灰色は同定できない旧自治体・未収録県（0ではありません）。自治体をクリックするとその県の全行表が出ます。</span>';})():'')+(curTab==='census-limited'&&limCurTableMeta()?'<span style="flex:1 1 100%">対象範囲：'+escS(limCurTableMeta().scope)+'。灰色は対象外（0埋めなし）。［'+m.tag+'次データ］</span>':'');
+  $('legend').innerHTML=lg+(window.GeoFocus&&GeoFocus.isActive()?'<span>'+escS(GeoFocus.motherLabel(arr.length,'件'))+'／色スケール：'+(GeoFocus.getState().scale==='national'?'全国':'範囲内')+'</span>':'')+'<span style="margin-left:8px">'+m.label+'（'+m.unit+'）／灰色はデータなし</span>'+(isPre1980Year()?(()=>{const c=pre1980Coverage();return '<span style="flex:1 1 100%">'+curYear+'年・1980年以前確定分（'+c.kinds.join('・')+'、収録'+c.prefs+'都道府県・'+c.rows.toLocaleString('ja-JP')+'行、市区町村合計＝県計・差0を確認済み）。市区町村表示で色が付くのは現行自治体と同定できた行のみで、当時境界の値は当時自治体の人口です（現在の区域の人口ではありません）。灰色は同定できない旧自治体・未収録県（0ではありません）。自治体をクリックするとその県の全行表が出ます。</span>';})():'')+(curTab==='census-limited'&&limCurTableMeta()?'<span style="flex:1 1 100%">対象範囲：'+escS(limCurTableMeta().scope)+'。灰色は対象外（0埋めなし）。［'+m.tag+'次データ］</span>':'')
+    +(isHistMapYear()&&unitMode==='muni'?'<span style="flex:1 1 100%">灰色には、旧自治体が複数の現自治体に分割された自治体（政令指定都市への移行で区に分かれた市等）を含みます。分割分は按分せず欠測にしています。都道府県値は原典の県計で、市区町村合計とは一致しません。</span>':'')
+    +((curTab==='census-juki'||curTab==='census-migration')&&(curYear==='2024'||curYear==='2025'||curYear==='2026')?'<span style="flex:1 1 100%">浜松市は2024年1月の区再編のため旧7区は欠測で、新3区は現行自治体マスターに無いため地図では灰色です（按分なし）。都道府県値には浜松市分が含まれます。</span>':'')
+    +(curTab==='census-commute'&&m.key==='day_night_diff'?'<span style="flex:1 1 100%">昼夜間人口差の都道府県値は県計の昼間人口−総人口です。福島県双葉町は総人口が原典で「-」（県計では0人扱い）・昼間人口1,226人のため、市区町村の差の合計とは1,226人ずれます。</span>':'')
+    +(curTab==='census-commute'&&(m.key==='inflow_population'||m.key==='outflow_population')?'<span style="flex:1 1 100%">流入・流出人口は他市区町村との移動です。都道府県値は市区町村合計で、「県外からの流入／県外への流出」はグラフ表示の別指標です。</span>':'')
+    +'<span style="opacity:.65">censusbug v1226b1</span>';
   const n=arr.length;
   $('msg').textContent=curYear+'年'+(TABS[curTab].src||'国勢調査')+' '+TABS[curTab].label+'：'+(unitMode==='pref'?'都道府県':'市区町村')+'表示／データあり '+n.toLocaleString('ja-JP')+' 件'+(window.GeoFocus&&GeoFocus.isActive()&&GeoFocus.getState().scale!=='national'?'（フォーカス範囲内）':'')+(isPre1980Year()?'（1980年以前確定分・総人口のみ。同定できた自治体だけ色付け）':(CENSUS_TABS.has(curTab)?(curYear==='2015'&&!isHistMapYear()?'（2015年は組替値のある指標のみ表示）':(curYear==='2020'?'／2020年の※印項目は'+(valueMode==='orig'?'原数値':'不詳補完値')+'で表示':(isHistMapYear()?'（2020年自治体単位への組替値）':''))):(curTab==='census-vital'?'（値は2020年境界への組替集計）':(curTab==='census-projection'?(curYear==='2020'?'（2020年は基準人口＝国勢調査・不詳補完値。2025年以降が推計値）':'（推計値。浜通り地域13市町村は個別推計なしで灰色）'):''))));
   if(lastFeature)showInfo(lastFeature);
@@ -800,7 +867,7 @@ function showInfo(f){
   if(unitMode==='pref'){$('panel').innerHTML='<h2>'+escS(p.name)+'</h2><div class="sub">都道府県／面積 '+fmt(p.area_km2,2)+' km²</div>'+buildRows(f);return;}
   $('panel').innerHTML='<h2>'+escS(p.name)+'</h2><div class="sub">'+escS(p.pref)+'／面積 '+fmt(p.area,2)+' km²</div>'+buildRows(f);
 }
-function setTab(view){const prevTab=curTab;curTab=view;curMetric=0;$('limCtl').style.display=(view==='census-limited')?'':'none';if(view==='census-limited'){document.querySelectorAll('#subtabs a').forEach(a=>a.classList.toggle('active',a.dataset.view===view));$('valSel').disabled=true;ensureLimited().then(()=>{buildLimSelects();onTabOrMetric();}).catch(e=>{$('msg').textContent=e.message;});return;}document.querySelectorAll('#subtabs a').forEach(a=>a.classList.toggle('active',a.dataset.view===view));const ys=$('yearSel');const yrs=TAB_YEARS[view];if(yrs){ys.innerHTML=yrs.map(y=>'<option value="'+y+'">'+y+'年</option>').join('');if(!TAB_YEARS[prevTab]||!yrs.includes(curYear))curYear=yrs[0];ys.value=curYear;$('valSel').disabled=!(curYear==='2020'&&CENSUS_TABS.has(view));}else{ys.innerHTML='<option value="2020">2020年</option><option value="2015">2015年</option>';if(curYear!=='2020'&&curYear!=='2015')curYear='2020';ys.value=curYear;$('valSel').disabled=false;}onTabOrMetric();}
+function setTab(view){const prevTab=curTab;curTab=view;curMetric=0;$('limCtl').style.display=(view==='census-limited')?'':'none';if(view==='census-limited'){document.querySelectorAll('#subtabs a').forEach(a=>a.classList.toggle('active',a.dataset.view===view));$('valSel').disabled=true;ensureLimited().then(()=>{buildLimSelects();onTabOrMetric();}).catch(e=>{$('msg').textContent=e.message;});return;}document.querySelectorAll('#subtabs a').forEach(a=>a.classList.toggle('active',a.dataset.view===view));const ys=$('yearSel');const yrs=TAB_YEARS[view];if(yrs){ys.innerHTML=yearOptionsHtml(view,yrs);if(!TAB_YEARS[prevTab]||!yrs.includes(curYear)||(YEAR_NO_DATA[view]||{})[curYear])curYear=firstEnabledYear(view,yrs);ys.value=curYear;$('valSel').disabled=!(curYear==='2020'&&CENSUS_TABS.has(view));}else{ys.innerHTML='<option value="2020">2020年</option><option value="2015">2015年</option>';if(curYear!=='2020'&&curYear!=='2015')curYear='2020';ys.value=curYear;$('valSel').disabled=false;}onTabOrMetric();}
 document.querySelectorAll('#subtabs a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();setTab(a.dataset.view);}));
 $('metric').addEventListener('change',()=>{curMetric=Number($('metric').value);onTabOrMetric();});
 $('limGroup').addEventListener('change',()=>{limGroup=$('limGroup').value;limTable=null;curMetric=0;ensureLimited().then(()=>onTabOrMetric());});
@@ -812,8 +879,8 @@ $('docsBtn').addEventListener('click',()=>{$('docsDrawer').classList.add('open')
 const closeDocs=()=>{$('docsDrawer').classList.remove('open');$('docsOverlay').classList.remove('open');};
 $('docsClose').addEventListener('click',closeDocs);
 $('docsOverlay').addEventListener('click',closeDocs);
-if(location.hash==='#census-pre1980'){curTab='census-pop';curYear='1975';$('yearSel').innerHTML=TAB_YEARS['census-pop'].map(y=>'<option value="'+y+'">'+y+'年</option>').join('');$('yearSel').value=curYear;$('valSel').disabled=true;}
-if(location.hash){const v='census-'+location.hash.replace('#census-','');if(TABS[v]){curTab=v;document.querySelectorAll('#subtabs a').forEach(a=>a.classList.toggle('active',a.dataset.view===v));if(TAB_YEARS[v]){curYear=TAB_YEARS[v][0];$('yearSel').innerHTML=TAB_YEARS[v].map(y=>'<option value="'+y+'">'+y+'年</option>').join('');$('yearSel').value=curYear;$('valSel').disabled=true;}}}
+if(location.hash==='#census-pre1980'){curTab='census-pop';curYear='1975';$('yearSel').innerHTML=yearOptionsHtml('census-pop',TAB_YEARS['census-pop']);$('yearSel').value=curYear;$('valSel').disabled=true;}
+if(location.hash){const v='census-'+location.hash.replace('#census-','');if(TABS[v]){curTab=v;document.querySelectorAll('#subtabs a').forEach(a=>a.classList.toggle('active',a.dataset.view===v));if(TAB_YEARS[v]){curYear=firstEnabledYear(v,TAB_YEARS[v]);$('yearSel').innerHTML=yearOptionsHtml(v,TAB_YEARS[v]);$('yearSel').value=curYear;$('valSel').disabled=true;}}}
 buildMetricSelect();
 draw();
 </script>
@@ -868,14 +935,14 @@ function mergePre1980IntoGraph(data){
   }
   return data;
 }
-function ensureGraph(){if(NEW_TABS.has(curTab))return ensureCensusNew().then(()=>window.CENSUS_NEW[curTab]);if(curTab==='census-limited')return ensureLimited().then(()=>limGraphData());const f=GTAB[curTab][0],v=GTAB[curTab][1];const finish=()=>{const d=injectGraphDerived(window[v],curTab);return curTab==='census-pop'?ensurePre1980().then(()=>mergePre1980IntoGraph(d)).catch(()=>d):d;};if(window[v]&&window[v]._histApplied)return Promise.resolve(finish());if(!graphPromises[v])graphPromises[v]=loadScript('census_graph_'+f+'.js').then(()=>{if((f==='population'||f==='age'||f==='commute'||f==='household'||f==='foreign'||f==='work')&&!window[v]._histApplied)return loadScript('census_graph_'+f+'_hist.js').catch(()=>{});}).then(finish);return graphPromises[v];}
+function ensureGraph(){if(NEW_TABS.has(curTab))return ensureCensusNew().then(()=>window.CENSUS_NEW[curTab]);if(curTab==='census-limited')return ensureLimited().then(()=>limGraphData());const f=GTAB[curTab][0],v=GTAB[curTab][1];const finish=()=>{const d=injectGraphDerived(window[v],curTab);return curTab==='census-pop'?ensurePre1980().then(()=>mergePre1980IntoGraph(d)).catch(()=>d):d;};if(window[v]&&window[v]._histApplied)return Promise.resolve(finish());if(!graphPromises[v])graphPromises[v]=loadScript('census_graph_'+f+'.js').then(()=>{if((f==='population'||f==='commute'||f==='household'||f==='foreign'||f==='work')&&!window[v]._histApplied)return loadScript('census_graph_'+f+'_hist.js').catch(()=>{});}).then(finish);return graphPromises[v];}
 function onTabOrMetric(){if(viewMode==='map')draw();else renderGraph();}
 function setView(mode){
   viewMode=mode;curMetric=0;
   document.querySelectorAll('.viewBtn[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===mode));
   const isMap=mode==='map';
   $('main').style.display=isMap?'':'none';
-  $('legend').style.display=isMap?'':'none';
+  $('legend').style.display=isMap?'':'none';$('legend').classList.toggle('legendHidden',!isMap);
   $('graphMain').style.display=isMap?'none':'flex';
   $('yearSel').disabled=!isMap;$('unitSel').disabled=!isMap;
   if(isMap){buildMetricSelect();draw();}
@@ -2376,8 +2443,8 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="ui_common.js?v=20261222m1"></script>
-<script src="geo_focus.js?v=20261222m1"></script>
+<script src="ui_common.js?v=20261226b1"></script>
+<script src="geo_focus.js?v=20261226b1"></script>
 <script>/* focus v1219f: census接続 */
 document.addEventListener('geo-focus-change',function(){
   try{

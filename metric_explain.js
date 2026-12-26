@@ -168,7 +168,7 @@ function buildHtml(label){
   if(info.note)note=esc(info.note)+' '+note;
   var tagChip=info.tag?(' <span class="geoExplainTag">'+info.tag+'次データ</span>'):'';
   return '<summary>指標の説明：'+esc(label)+tagChip+
-    '<span class="geoExplainHint">（かみ砕き・定義・出典・時点・計算方法・注釈）</span> <span class="geoExplainVer">v1217</span></summary>'+
+    '<span class="geoExplainHint">（かみ砕き・定義・出典・時点・計算方法・注釈）</span></summary>'+
     '<dl class="geoDoc geoExplainDoc">'+
     '<dt>かみ砕くと</dt><dd>'+plain+'</dd>'+
     '<dt>定義</dt><dd>'+def+'</dd>'+
@@ -256,7 +256,7 @@ function refresh(){
   }
 }
 document.addEventListener('change',function(ev){showForSelect(ev.target);},true);
-ensureBox().innerHTML='<summary>指標の説明<span class="geoExplainHint">（指標が読み込まれると、かみ砕き・定義・出典・時点・計算方法・注釈を表示します）</span> <span class="geoExplainVer">v1217</span></summary>';
+ensureBox().innerHTML='<summary>指標の説明<span class="geoExplainHint">（指標が読み込まれると、かみ砕き・定義・出典・時点・計算方法・注釈を表示します）</span></summary>';
 refresh();
 // 小タブ切替で指標セレクトがプログラム的に差し替わるページがあるため、
 // 表示中の指標ラベルが変わったときだけ軽く追随する（1.5秒間隔・セレクト走査のみ）。

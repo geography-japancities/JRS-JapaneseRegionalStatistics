@@ -1138,17 +1138,31 @@
 })();
 // UI-FIX-20261219 END
 
-// ---------- 大・中・小タブ縦並び (vtabs v1222v1, 2026-12-22) ----------
-// #tabs/#midtabs/#subtabs を左レールへ移すだけ。タブの選択・小タブ保持・
-// ページ側スクリプトはノード移動後もそのまま効く（リスナーは保持される）。
-// 後から生成される中タブ等も MutationObserver でレールへ取り込む。
+// ---------- 大・中・小タブ 横／縦切り替え (vtabs v1222v2, 2026-12-22) ----------
+// 既定は従来の横タブ（ノードを動かさない）。「縦タブ」ボタンで左レールへ移し、
+// 大・中・小を別々の列（左から大→中→小、各列独立スクロール・列ごと畳み可）にする。
+// 選択は localStorage 'geo_tab_layout' に保持し全統計ページ共通。
+// 横へ戻す時は記録した元の親・位置へ完全復帰する。後から生成される中タブ等も
+// MutationObserver で追随する（縦の時は列へ取り込み、横の時は元の位置を記録）。
 (function () {
   'use strict';
   if (window.__UI_COMMON_VTABS__) return;
   window.__UI_COMMON_VTABS__ = true;
   function $(id) { return document.getElementById(id); }
   function isMobile() { return window.innerWidth <= 700; }
-  var rail = null, toggle = null, scrim = null;
+  var LEVELS = [
+    { id: 'tabs', label: '大タブ' },
+    { id: 'midtabs', label: '中タブ' },
+    { id: 'subtabs', label: '小タブ' }
+  ];
+  var rail = null, head = null, toggle = null, layoutBtn = null, scrim = null;
+  var cols = {};       // level id -> 列要素
+  var homes = {};      // level id -> {parent, next} 横配置での元の位置
+  var mode = 'h';      // 'h'=横（既定） / 'v'=縦
+  var colCollapsed = {}; // level id -> true（列を畳んだ状態、保持する）
+
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* noop */ } }
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
   function resizeMap() {
     try {
@@ -1159,55 +1173,155 @@
     } catch (e) { /* noop */ }
     window.dispatchEvent(new Event('resize'));
   }
+
+  // 横配置での元の位置を記録する（レール内にある間は記録しない）
+  function recordHome(id) {
+    var nav = $(id);
+    if (!nav || !nav.parentElement) return;
+    if (rail && rail.contains(nav)) return;
+    homes[id] = { parent: nav.parentElement, next: nav.nextSibling };
+  }
+  function recordHomes() { LEVELS.forEach(function (l) { recordHome(l.id); }); }
+
+  function syncLayoutBtn() {
+    if (!layoutBtn) return;
+    var v = mode === 'v';
+    layoutBtn.setAttribute('aria-pressed', v ? 'true' : 'false');
+    layoutBtn.title = v ? 'タブを横並びに戻す' : 'タブを縦並び（大・中・小の3列）にする';
+    layoutBtn.innerHTML = '<span aria-hidden="true">' + (v ? '⇤' : '⇥') +
+      '</span> <span class="geoTabLayoutLabel">' + (v ? '横タブ' : '縦タブ') + '</span>';
+  }
   function syncToggle() {
     if (!toggle) return;
     var open = isMobile()
       ? document.body.classList.contains('geo-vtabs-open')
       : !document.body.classList.contains('geo-vtabs-collapsed');
     toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    toggle.title = open ? 'タブを畳む' : 'タブを開く';
+    toggle.title = open ? 'タブ列を畳む' : 'タブ列を開く';
     toggle.innerHTML = '<span aria-hidden="true">' + (open ? '◀' : '▶') +
       '</span> <span class="geoVTabToggleLabel">タブ</span>';
   }
-  function adopt() {
-    if (!rail) return;
-    ['tabs', 'midtabs', 'subtabs'].forEach(function (id) {
-      var nav = $(id);
-      if (nav && nav.parentElement !== rail) rail.appendChild(nav);
-    });
-    // 大→中→小の順を保つ（後から取り込んだ中タブが小タブの下に行かないように）
-    ['tabs', 'midtabs', 'subtabs'].forEach(function (id) {
-      var nav = $(id);
-      if (nav && nav.parentElement === rail) rail.appendChild(nav);
+  function syncColBtns() {
+    LEVELS.forEach(function (l) {
+      var col = cols[l.id];
+      if (!col) return;
+      var btn = col.querySelector('.geoVTabColToggle');
+      var collapsed = !!colCollapsed[l.id];
+      col.classList.toggle('geo-vtab-col-collapsed', collapsed);
+      if (btn) {
+        btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        btn.title = l.label + 'の列を' + (collapsed ? '開く' : '畳む');
+        btn.innerHTML = '<span aria-hidden="true">' + (collapsed ? '▶' : '◀') + '</span>';
+      }
     });
   }
+  // 中タブが無いページでは中列ごと隠す（空列で幅を取らない）
+  function syncColVisibility() {
+    LEVELS.forEach(function (l) {
+      var col = cols[l.id];
+      if (!col) return;
+      var nav = $(l.id);
+      var has = !!(nav && nav.querySelector('a'));
+      col.classList.toggle('geo-vtab-col-empty', !has);
+    });
+  }
+
+  // 縦: 各タブを対応する列へ移す
+  function adopt() {
+    if (!rail || mode !== 'v') return;
+    LEVELS.forEach(function (l) {
+      var nav = $(l.id), col = cols[l.id];
+      if (nav && col && nav.parentElement !== col) col.appendChild(nav);
+    });
+    syncColVisibility();
+  }
+  // 横: 記録した元の位置へ戻す
+  function restore() {
+    // 大→中→小の順に戻すと、next が後続タブでも順序が保たれる
+    LEVELS.forEach(function (l) {
+      var nav = $(l.id);
+      if (!nav) return;
+      var home = homes[l.id];
+      if (home && home.parent && home.parent.isConnected && !rail.contains(home.parent)) {
+        if (home.next && home.next.parentElement === home.parent) {
+          home.parent.insertBefore(nav, home.next);
+        } else {
+          home.parent.appendChild(nav);
+        }
+      } else {
+        // 元の位置が不明（縦の間に生成された等）: 小タブの前、無ければ操作バーの前へ
+        var host = $('geoMain');
+        var anchor = (l.id !== 'subtabs' && $('subtabs') && !rail.contains($('subtabs')))
+          ? $('subtabs') : $('bar');
+        if (host) host.insertBefore(nav, anchor && anchor.parentElement === host ? anchor : null);
+        recordHome(l.id);
+      }
+    });
+  }
+
+  function placeLayoutBtn() {
+    if (!layoutBtn) return;
+    if (mode === 'v' && head) {
+      head.appendChild(layoutBtn);
+    } else {
+      // 横の時はフォーカスバー末尾（#bar は操作パネルへ移されて空になるページがある）
+      var fb = $('geoFocusBar') || $('bar');
+      if (fb) fb.appendChild(layoutBtn);
+      else if ($('geoMain')) $('geoMain').insertBefore(layoutBtn, $('geoMain').firstChild);
+    }
+  }
+
+  function applyMode(next, save) {
+    if (next !== 'v') next = 'h';
+    if (next === 'v' && mode !== 'v') recordHomes();
+    mode = next;
+    if (save) store('geo_tab_layout', mode);
+    document.body.classList.toggle('geo-vtabs', mode === 'v');
+    if (mode === 'v') {
+      adopt();
+    } else {
+      document.body.classList.remove('geo-vtabs-open');
+      restore();
+    }
+    placeLayoutBtn();
+    syncLayoutBtn();
+    syncToggle();
+    syncColBtns();
+    syncMainTop();
+    setTimeout(function () { syncMainTop(); scrollColsToActive(); resizeMap(); }, 60);
+  }
+
   function syncMainTop() {
     var main = $('main') || $('graphMain');
     if (!main) return;
-    var top = Math.round(main.getBoundingClientRect().top + window.scrollY + 8);
-    // fixed操作パネル用: ビューポート基準（スクロール量を除く）
+    var top = Math.round(main.getBoundingClientRect().top + 8);
     document.documentElement.style.setProperty(
-      '--geo-vtab-main-top', Math.max(8, top - window.scrollY) + 'px');
-  }
-  function scrollRailToActive() {
-    if (!rail || isMobile()) return;
-    var a = rail.querySelector('#subtabs a.active') ||
-            rail.querySelector('#midtabs a.active') ||
-            rail.querySelector('#tabs a.active');
-    if (!a) return;
-    var rr = rail.getBoundingClientRect(), ar = a.getBoundingClientRect();
-    if (ar.top < rr.top + 52 || ar.bottom > rr.bottom) {
-      rail.scrollTop += (ar.top - rr.top) - 64;
+      '--geo-vtab-main-top', Math.max(8, top) + 'px');
+    // レール実幅（列の畳み・中列なしで変わる）を操作パネル位置に渡す
+    if (rail && mode === 'v' && !isMobile()) {
+      document.documentElement.style.setProperty(
+        '--geo-vtab-rail-w', Math.round(rail.getBoundingClientRect().width) + 'px');
     }
   }
-  function init() {
-    var tabs = $('tabs'), host = $('geoMain');
-    if (!tabs || !host || !($('main') || $('graphMain'))) return; // 統計ページ以外は対象外
-    if ($('geoVTabRail')) return;
+  function scrollColsToActive() {
+    if (!rail || mode !== 'v' || isMobile()) return;
+    LEVELS.forEach(function (l) {
+      var col = cols[l.id];
+      if (!col || colCollapsed[l.id]) return;
+      var a = col.querySelector('a.active');
+      if (!a) return;
+      var cr = col.getBoundingClientRect(), ar = a.getBoundingClientRect();
+      if (ar.top < cr.top + 52 || ar.bottom > cr.bottom) {
+        col.scrollTop += (ar.top - cr.top) - 64;
+      }
+    });
+  }
+
+  function buildRail(host) {
     rail = document.createElement('aside');
     rail.id = 'geoVTabRail';
     rail.setAttribute('aria-label', '大・中・小タブ');
-    var head = document.createElement('div');
+    head = document.createElement('div');
     head.id = 'geoVTabHead';
     toggle = document.createElement('button');
     toggle.id = 'geoVTabToggle';
@@ -1215,26 +1329,70 @@
     toggle.setAttribute('aria-controls', 'geoVTabRail');
     head.appendChild(toggle);
     rail.appendChild(head);
+    var colsWrap = document.createElement('div');
+    colsWrap.id = 'geoVTabCols';
+    LEVELS.forEach(function (l) {
+      var col = document.createElement('div');
+      col.className = 'geoVTabCol';
+      col.dataset.level = l.id;
+      col.setAttribute('aria-label', l.label);
+      var ch = document.createElement('div');
+      ch.className = 'geoVTabColHead';
+      var lab = document.createElement('span');
+      lab.className = 'geoVTabColLabel';
+      lab.textContent = l.label;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'geoVTabColToggle';
+      btn.setAttribute('aria-label', l.label + 'の列の開閉');
+      btn.addEventListener('click', function () {
+        colCollapsed[l.id] = !colCollapsed[l.id];
+        store('geo_vtab_cols', JSON.stringify(colCollapsed));
+        syncColBtns();
+        setTimeout(function () { syncMainTop(); resizeMap(); }, 60);
+      });
+      ch.appendChild(lab);
+      ch.appendChild(btn);
+      col.appendChild(ch);
+      cols[l.id] = col;
+      colsWrap.appendChild(col);
+    });
+    rail.appendChild(colsWrap);
     host.insertBefore(rail, host.firstChild);
     scrim = document.createElement('div');
     scrim.id = 'geoVTabScrim';
     scrim.setAttribute('aria-hidden', 'true');
     document.body.appendChild(scrim);
-    document.body.classList.add('geo-vtabs');
+  }
+
+  function init() {
+    var tabs = $('tabs'), host = $('geoMain');
+    if (!tabs || !host || !($('main') || $('graphMain'))) return; // 統計ページ以外は対象外
+    if ($('geoVTabRail')) return;
+    buildRail(host);
+    layoutBtn = document.createElement('button');
+    layoutBtn.id = 'geoTabLayoutToggle';
+    layoutBtn.type = 'button';
     try {
-      if (localStorage.getItem('geo_vtabs_collapsed') === '1') {
+      if (read('geo_vtabs_collapsed') === '1') {
         document.body.classList.add('geo-vtabs-collapsed');
       }
-    } catch (e) { /* 保持不可なら既定の開いた状態 */ }
-    adopt();
-    syncToggle();
+      colCollapsed = JSON.parse(read('geo_vtab_cols') || '{}') || {};
+    } catch (e) { colCollapsed = {}; }
+    recordHomes();
+    // 既定は横。保持された選択が縦の時だけ縦で開く
+    applyMode(read('geo_tab_layout') === 'v' ? 'v' : 'h', false);
+
+    layoutBtn.addEventListener('click', function () {
+      applyMode(mode === 'v' ? 'h' : 'v', true);
+    });
     toggle.addEventListener('click', function () {
       if (isMobile()) {
         document.body.classList.toggle('geo-vtabs-open');
       } else {
         var collapsed = document.body.classList.toggle('geo-vtabs-collapsed');
-        try { localStorage.setItem('geo_vtabs_collapsed', collapsed ? '1' : '0'); } catch (e) { /* noop */ }
-        setTimeout(resizeMap, 60);
+        store('geo_vtabs_collapsed', collapsed ? '1' : '0');
+        setTimeout(function () { syncMainTop(); resizeMap(); }, 60);
       }
       syncToggle();
     });
@@ -1256,14 +1414,33 @@
       }
     });
     if (window.MutationObserver) {
-      var obs = new MutationObserver(function () { adopt(); });
+      var obs = new MutationObserver(function () {
+        if (mode === 'v') adopt();
+        else recordHomes();
+        syncColVisibility();
+      });
       obs.observe(host, { childList: true });
       var bar = $('bar');
       if (bar) obs.observe(bar, { childList: true });
+      // フォーカスバーは innerHTML で再描画されるため、切り替えボタンが
+      // 消えたら付け直す（横の時だけ。縦の時はレール見出しにある）
+      var fb = $('geoFocusBar');
+      if (fb) {
+        var fobs = new MutationObserver(function () {
+          if (mode === 'h' && layoutBtn && layoutBtn.parentElement !== fb) fb.appendChild(layoutBtn);
+        });
+        fobs.observe(fb, { childList: true });
+      }
     }
     window.addEventListener('resize', function () { syncToggle(); syncMainTop(); });
-    setTimeout(function () { adopt(); syncMainTop(); scrollRailToActive(); resizeMap(); }, 120);
-    setTimeout(function () { adopt(); syncMainTop(); scrollRailToActive(); }, 800);
+    setTimeout(function () {
+      if (mode === 'v') adopt(); else recordHomes();
+      syncMainTop(); scrollColsToActive();
+    }, 120);
+    setTimeout(function () {
+      if (mode === 'v') adopt(); else recordHomes();
+      syncMainTop(); scrollColsToActive();
+    }, 800);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

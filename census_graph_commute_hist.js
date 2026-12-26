@@ -21,5 +21,8 @@ if(e.oc)e.oc=h.oc.concat(e.oc);if(e.sp)e.sp=h.sp.concat(e.sp);});
 Object.keys(H.pref).forEach(function(pc){var e=D.pref[pc];if(!e||!e.s)return;var h=H.pref[pc];
 Object.keys(h.s).forEach(function(k){if(e.s[k])e.s[k]=h.s[k].concat(e.s[k]);});});
 if(D.nat&&D.nat.s)Object.keys(H.nat.s).forEach(function(k){if(D.nat.s[k])D.nat.s[k]=H.nat.s[k].concat(D.nat.s[k]);});
+/* 2026-12-26 censusbug: 履歴に無い系列（県外流入等）はnullを前置して年数を揃える */
+[D.muni,D.pref].forEach(function(sec){if(!sec)return;Object.keys(sec).forEach(function(c){var e=sec[c];if(!e||!e.s)return;Object.keys(e.s).forEach(function(k){while(e.s[k].length<D.years.length)e.s[k]=[null].concat(e.s[k]);});});});
+if(D.nat&&D.nat.s)Object.keys(D.nat.s).forEach(function(k){while(D.nat.s[k].length<D.years.length)D.nat.s[k]=[null].concat(D.nat.s[k]);});
 D._histApplied=true;
 })();

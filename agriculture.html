@@ -25,7 +25,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261222m1">
+<link rel="stylesheet" href="css/common.css?v=20261226m8">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7;display:flex;flex-direction:column;height:100vh}
@@ -215,7 +215,7 @@ html,body{height:100dvh;overflow:hidden}
 <dt>定義断絶</dt><dd>対象範囲・区分・母集団が変わる区間はグラフで破線にし、指標の定義に明記する。断絶区間の増減を実態の変化として読まないこと。</dd>
 <dt>順位</dt><dd>パネルの県内・全国順位は、このページ用に2020年境界へ再構成した系列の中での参考順位。漁業は対象市区町村のみ（政令指定都市は市単位）で順位を付ける。</dd></dl>
 <h3>農業（小タブ）</h3><dl>
-<dt>農業経営体</dt><dd>経営耕地面積30a以上、または作付面積・飼養頭羽数・販売金額50万円相当等の外形基準に該当する者。2020年に属性区分が変わり、法人化した家族経営体と組織経営体を合わせて団体経営体、非法人の家族経営体を個人経営体とした（2010・2015年は家族経営体・組織経営体）。法人経営は2020年のみ収録。</dd>
+<dt>農業経営体</dt><dd>経営耕地面積30a以上、または作付面積・飼養頭羽数・販売金額50万円相当等の外形基準に該当する者。2020年に属性区分が変わり、法人化した家族経営体と組織経営体を合わせて団体経営体、非法人の家族経営体を個人経営体とした（2010・2015年は家族経営体・組織経営体）。法人経営は2005・2020・2025年収録（2010・2015年は欠測）。</dd>
 <dt>労働力の母集団</dt><dd>農業従事者数・基幹的農業従事者数・主副業別は、2010・2015年が販売農家、2020年が個人経営体の世帯員を母集団とするため2020年への区間は破線。農業就業人口は2020年に調査項目が削減され公表がない。耕作放棄地も2020年に項目が削減され欠測（0ではない）。土地持ち非農家数も2020年は公表がない。</dd>
 <dt>秘匿の出方</dt><dd>経営体数が2以下の市区町村では総数以外が秘匿になる。総農家の経営耕地面積などは、自給的農家が少ない市区町村でも差引き秘匿で欠測になる場合がある（特に北海道）。</dd></dl>
 <h3>林業（小タブ）</h3><dl>
@@ -1486,8 +1486,8 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="ui_common.js?v=20261222m1"></script>
-<script src="geo_focus.js?v=20261222m1"></script>
+<script src="ui_common.js?v=20261220l3"></script>
+<script src="geo_focus.js?v=20261222c2"></script>
 <script>/* focus v1220m: 母数連動 (色スケール母数・順位・凡例母数) */
 document.addEventListener('geo-focus-change',function(){
   try{
