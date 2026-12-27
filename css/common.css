@@ -1169,3 +1169,114 @@ body.geo-vtabs.geo-vtabs-collapsed #geoVTabRail #subtabs a.active{
 @media print{
   #geoMobileMapBar{display:none!important}
 }
+
+/* ===== 2026-12-26 スマホ下パネルの情報表示 (mobilemap v1226m2) =====
+   実機報告: 下パネルに絞り込みとボタンと先頭1行しか見えず、指標の値が
+   見えない。真因は開いたシート上限38dvhに対し、見出し＋絞り込み欄
+   (検索56px＋ボタン2段)が大半を占め、値の表示域が1〜3行しか無かったこと。
+   対策: シートを50dvhへ、絞り込み欄を1段＋横スクロールへ圧縮し、
+   値の表示域を確保する。閉じた時は従来どおり46pxで地図が主役。
+   パネル内スクロールは pan-y 明示＋末尾余白で最後まで読めるようにする。 */
+@media (max-width:700px){
+  body #panel{
+    max-height:min(50dvh,calc(100% - 64px))!important;
+    overflow-y:auto!important;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;touch-action:pan-y;
+    padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
+  body.geo-panel-closed #panel{max-height:46px!important;overflow:hidden!important}
+  body #graphPanel{max-height:min(50dvh,calc(100% - 64px))!important;
+    overflow-y:auto!important;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;touch-action:pan-y}
+  /* 絞り込み欄の圧縮: 検索1段＋ボタン1段（横スクロール） */
+  body #panel .rpBar{padding:4px 0!important;margin:0 0 4px!important;top:-8px!important}
+  body #panel .rpBar .rpRow{
+    flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;
+    scrollbar-width:none;margin-top:3px!important}
+  body #panel .rpBar .rpRow::-webkit-scrollbar{display:none}
+  body #panel .rpSearch{min-height:40px!important;height:40px;font-size:16px!important;
+    padding:4px 10px!important;flex:1 1 auto!important;min-width:0!important}
+  body #panel .rpCount{font-size:11.5px;white-space:nowrap}
+  body #panel .rpBtn{min-height:36px!important;height:36px;padding:2px 10px!important;
+    font-size:12.5px!important;flex:none!important}
+  /* 見出しまわりを詰めて値を早く見せる */
+  body #panel h2{font-size:17px!important;margin:0!important}
+  body #panel .sub{margin-bottom:4px!important;font-size:12px!important}
+  body #panel td{padding-top:4px!important;padding-bottom:4px!important}
+  #geoPanelToggle{top:-8px!important}
+}
+
+/* ===== 2026-12-26 GPTスマホ監査 MBL-001〜006 (mobilemap v1226m3) =====
+   既存 mobilemap v1226m1/m2 の上に重ねる。畳んだ既定は維持し、
+   開いた時のタブ・パネル・タップ領域を320px幅でも使える形にする。 */
+@media (max-width:700px){
+  /* MBL-001: 開いた時の大・中・小タブは横一列・横スクロールを最終確定
+     （grid!important との競合を後段・高詳細度で解消） */
+  body:not(.geo-vtabs) #tabs,body:not(.geo-vtabs) #midtabs,body:not(.geo-vtabs) #subtabs{
+    display:flex!important;flex-wrap:nowrap!important;grid-template-columns:none!important;
+    overflow-x:auto!important;overflow-y:hidden!important;max-height:none!important;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  body:not(.geo-vtabs) #tabs a,body:not(.geo-vtabs) #midtabs a,body:not(.geo-vtabs) #subtabs a{
+    flex:0 0 auto!important;min-height:44px!important;padding:6px 14px!important;
+    white-space:nowrap!important;scroll-margin-inline:24px}
+  /* MBL-002: 操作パネルは320pxでも地図を残す幅・高さに。閉じれば最小化 */
+  body #ctlPanel{left:8px!important;right:auto!important;
+    width:min(340px,calc(100vw - 64px))!important;max-width:calc(100vw - 64px)!important;
+    max-height:min(48dvh,calc(100% - 120px))!important}
+  body.ctl-closed #ctlPanel,body #ctlPanel.closed{
+    width:auto!important;max-width:calc(100vw - 76px)!important;max-height:48px!important}
+  body #ctlPanelBody{max-height:calc(min(48dvh,100% - 120px) - 48px)!important}
+  /* MBL-003: 主要ボタン・選択欄・入力欄のタップ領域44px */
+  body button,body select,body input[type="text"],body input[type="search"],
+  body input[type="number"],body #geoPanelToggle,body #panel .rpBtn,
+  body #panel .rpSearch{min-height:44px!important}
+  body #panel .rpBtn{height:auto!important}
+  body #bar button,body #themeBtn,body #docsBtn,#tiltCtl button,
+  body #geoFocusBar button,body #ctlPanelBtn,body #ctlPanelHead,body #ctlToggle{
+    min-height:44px!important;max-height:none!important}
+  body #geoHeader .gh-search input,body #geoHeader nav a,
+  body #geoHeader .gh-themeBtn,body #geoHeader .gh-logo{min-height:44px!important}
+  /* MBL-004: 比較ページ 表は独立横スクロール＋先頭列固定、グラフは幅内 */
+  body .tblwrap{overflow:auto!important;max-width:100%!important;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  body .tblwrap table{min-width:max-content}
+  body .tblwrap th:first-child,body .tblwrap td:first-child{
+    position:sticky;left:0;z-index:2;background:var(--panel,#12203a)}
+  body .tblwrap thead th:first-child{z-index:3}
+  body canvas,body svg{max-width:100%!important}
+  /* MBL-005: 検索ページ 検索欄全幅・結果の縦整理・はみ出し防止 */
+  body #search,body .pagefind-ui{width:100%!important;max-width:100%!important;box-sizing:border-box}
+  body .pagefind-ui__form{position:sticky;top:0;z-index:5;background:inherit;padding:6px 0}
+  body .pagefind-ui__search-input{width:100%!important;min-height:48px!important;
+    font-size:16px!important;box-sizing:border-box}
+  body .pagefind-ui__search-clear{min-height:44px!important;min-width:44px}
+  body .pagefind-ui__result{overflow-wrap:anywhere;word-break:break-word}
+  body .pagefind-ui__result-title,body .pagefind-ui__result-excerpt{
+    overflow-wrap:anywhere;word-break:break-word}
+  body .pagefind-ui__message{position:sticky;top:60px;z-index:4}
+  /* MBL-006: セーフエリアとアドレスバー変動への追随 */
+  body:has(#main) #geoMain{min-height:320px}
+  body #panel{padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
+  body .maplibregl-ctrl-bottom-left,body .maplibregl-ctrl-bottom-right,
+  body .leaflet-bottom{bottom:calc(54px + env(safe-area-inset-bottom))!important}
+}
+@media (max-width:700px) and (orientation:landscape){
+  /* 横向き: 地図面積を優先し、シートとパネルを低く抑える */
+  body:has(#main) #geoMain{min-height:0!important}
+  body #panel{max-height:min(42dvh,calc(100% - 56px))!important}
+  body.geo-panel-closed #panel{max-height:46px!important}
+  body #ctlPanel{max-height:min(62dvh,calc(100% - 72px))!important}
+  body #geoMobileMapBar{min-height:44px}
+}
+@media (max-width:700px) and (orientation:landscape){
+  /* 横向きで操作を開いても地図が0pxにならないよう行を圧縮する */
+  body:not(.geo-vtabs) #tabs a,body:not(.geo-vtabs) #midtabs a,
+  body:not(.geo-vtabs) #subtabs a{min-height:40px!important;padding:2px 12px!important}
+  body #geoHeader{padding:0 8px!important}
+  body #geoHeader .gh-search input,body #geoHeader nav a,
+  body #geoHeader .gh-themeBtn,body #geoHeader .gh-logo{min-height:40px!important}
+  body:has(#main) #geoMain{height:auto!important;flex:1 1 auto!important;min-height:120px!important}
+  body>#legend,body>#dtagBar,#geoMain>#legend,#geoMain>#dtagBar{max-height:36px}
+}
+@media (max-width:700px) and (orientation:landscape){
+  body #main{min-height:160px!important;flex:1 0 160px!important}
+}

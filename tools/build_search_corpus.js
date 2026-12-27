@@ -1,5 +1,5 @@
 // サイト内検索（Pagefind）用コーパス生成 (2026-12-20)
-// 比較カタログ指標3,527件・用語集204語・各ページの説明文・出典一覧を
+// 比較カタログ指標3,531件・用語集204語・各ページの説明文・出典一覧を
 // search/ 配下の読めるHTMLとして生成し、Pagefindで索引化する。
 const fs = require('fs'), path = require('path');
 const ROOT = process.argv[2] ? path.resolve(process.argv[2])

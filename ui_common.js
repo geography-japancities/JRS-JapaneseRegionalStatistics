@@ -676,6 +676,7 @@
           }) || m.removedNodes.length > 0;
         });
         ensureBtn();
+        if (external && isMobile()) panel.scrollTop = 0;
         if (external && isMobile() && Date.now() - lastMapTouch < 10000) {
           document.body.classList.remove('geo-panel-closed');
           updateBtn();
@@ -1446,7 +1447,7 @@
   else init();
 })();
 
-// ---------- スマホ地図優先・操作の畳み (mobilemap v1226m1, 2026-12-26) ----------
+// ---------- スマホ地図優先・操作の畳み (mobilemap v1226m2, 2026-12-26) ----------
 // 実機報告: 横タブ時に大・中・小タブ＋操作バー＋フォーカスバー（折り返しで
 // 3段）＋タイル選択が積み上がり、地図が画面の3〜4割しか見えなかった。
 // スマホでは既定で操作類を1行の状態バー（現在の選択＋「操作を開く」）に畳み、
@@ -1546,12 +1547,23 @@
       ? 'タブ・操作・フォーカスを畳んで地図を広くする'
       : 'タブ・操作・フォーカスを開く';
   }
+  // MBL-001: 開いた時、選択中タブが見える位置へ横スクロールする
+  function scrollActiveTabs() {
+    if (!isMobile() || document.body.classList.contains('geo-mobilemap-compact')) return;
+    ['tabs', 'midtabs', 'subtabs'].forEach(function (id) {
+      var row = $(id); if (!row) return;
+      var a = row.querySelector('a.active'); if (!a) return;
+      try {
+        row.scrollLeft = Math.max(0, a.offsetLeft - (row.clientWidth - a.offsetWidth) / 2);
+      } catch (e) { /* noop */ }
+    });
+  }
   function applyCompact(compact, save) {
     document.body.classList.toggle('geo-mobilemap-compact', !!compact);
     if (save) store(compact ? 'compact' : 'open');
     syncToggle();
     updateStatus();
-    setTimeout(function () { syncHeaderH(); resizeMap(); updateStatus(); }, 60);
+    setTimeout(function () { syncHeaderH(); resizeMap(); updateStatus(); scrollActiveTabs(); }, 60);
   }
   function build() {
     var main = $('main'), host = $('geoMain');
@@ -1565,7 +1577,7 @@
     statusEl.id = 'geoMobileMapStatus';
     var ver = document.createElement('span');
     ver.className = 'geoMobileMapVer';
-    ver.textContent = 'mobilemap v1226m1';
+    ver.textContent = 'mobilemap v1226m3';
     ver.title = 'スマホ地図優先の適用確認用';
     toggleBtn = document.createElement('button');
     toggleBtn.id = 'geoMobileMapToggle';

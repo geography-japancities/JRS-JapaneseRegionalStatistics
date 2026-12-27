@@ -1,7 +1,11 @@
-/* 地理DB 新規収録262件 タブ反映 共通エンジン reflect2026 v1226r2 (2026-12-26)
+/* 地理DB 新規収録262件 タブ反映 共通エンジン reflect2026 v1226r3 (2026-12-27)
    アドオン方式: 本体HTMLには registry+engine の script 2行だけ追加。
    collect2026_index.js と collect2026_data/*.js を遅延読み込みし、コード列・数値列を判定して
    市区町村/都道府県コロプレス(既存ジオメトリ再利用)・ランキング・表を表示する。
+   表示は全画面オーバーレイではなく既存ページと同じ配置: 大・中・小タブを残したまま
+   #main/#graphMain を隠し、左上操作パネル(300px)・中央地図・右パネル(360px)を出す。
+   既存小タブクリックで元の表示へ戻る。日本語ラベルは reflect2026_labels.js
+   (window.__R26_LABELS__ = {列名:[日本語名,単位]}) を遅延読み込みし、無ければ列名+単位推定。
    判定できないものは表+説明のみ。欠測・秘匿・対象外は0で埋めない。按分で市区町村値を作らない。 */
 (function(){
 'use strict';
@@ -30,58 +34,197 @@ function loadScript(src){if(loadedScripts[src])return loadedScripts[src];
     document.head.appendChild(s);});
   return loadedScripts[src];}
 
-/* ---------- スタイル ---------- */
+/* ---------- スタイル (既存ページと同じ配置) ---------- */
 var style=document.createElement('style');
 style.textContent=[
 '.r26-badge{display:inline-block;margin-left:4px;padding:0 5px;border-radius:8px;background:#14508c;color:#cfe8ff;font-size:10px;line-height:1.7;vertical-align:1px;cursor:pointer}',
 '.r26-badge:hover{background:#1f7fc1;color:#fff}',
+'.r26-badge.r26-on{background:#f39c12;color:#16233a;font-weight:bold}',
 'a.r26-newtab::after{content:"新規";margin-left:4px;padding:0 4px;border-radius:6px;background:#14508c;color:#cfe8ff;font-size:9px;vertical-align:1px}',
-'#r26panel{position:fixed;inset:0;z-index:30000;background:var(--bg,#101418);color:var(--text,#e8eef4);display:none;flex-direction:column}',
-'#r26panel.open{display:flex}',
-'#r26head{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--border,#2a3542);flex-wrap:wrap}',
-'#r26head h2{font-size:16px;margin:0}',
-'#r26close{margin-left:auto;padding:6px 14px;border-radius:6px;border:1px solid var(--border,#2a3542);background:var(--surface,#1a222c);color:inherit;cursor:pointer}',
-'#r26body{overflow:auto;padding:10px 12px 40px;-webkit-overflow-scrolling:touch}',
-'.r26-items{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}',
-'.r26-items button{padding:5px 10px;border-radius:14px;border:1px solid var(--border,#2a3542);background:var(--surface,#1a222c);color:inherit;cursor:pointer;font-size:12px;text-align:left}',
-'.r26-items button.active{background:#14508c;color:#fff;border-color:#1f7fc1}',
-'.r26-meta{font-size:12px;line-height:1.7;color:var(--muted,#9fb0c0);max-width:1100px}',
-'.r26-meta b{color:var(--text,#e8eef4)}',
-'.r26-warn{background:#3a2c10;border:1px solid #8a6d1f;color:#f0d48a;border-radius:6px;padding:6px 10px;font-size:12px;margin:8px 0;max-width:1100px}',
-'.r26-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:10px 0}',
-'.r26-ctl label{font-size:11px;color:var(--muted,#9fb0c0);display:flex;flex-direction:column;gap:2px}',
-'.r26-ctl select{max-width:260px;padding:5px;border-radius:6px;background:var(--surface,#1a222c);color:inherit;border:1px solid var(--border,#2a3542)}',
-'.r26-flex{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}',
-'.r26-mapbox{flex:1 1 420px;min-width:280px;max-width:760px}',
-'.r26-rank{flex:1 1 300px;min-width:260px;max-width:520px;font-size:12px}',
-'.r26-rank h3,.r26-tablewrap h3{font-size:13px;margin:4px 0 8px}',
-'.r26-bar{display:grid;grid-template-columns:110px 1fr 84px;gap:6px;align-items:center;margin:2px 0}',
+/* 新規表示中は既存の地図/グラフ/操作類だけを隠し、大・中・小タブは残す */
+'body.r26-open #main,body.r26-open #graphMain,body.r26-open #layout,body.r26-open #geoFocusBar,body.r26-open #dtagBar,body.r26-open #ctlPanel,body.r26-open #blPanel,body.r26-open #geoFavBtn{display:none!important}',
+/* #bar内にタブが入っているページ(region_map等)があるため、タブ以外だけを隠す */
+'body.r26-open #bar:not(:has(>#tabs)){display:none!important}',
+'body.r26-open #bar>*:not(#tabs):not(#midtabs):not(#subtabs){display:none!important}',
+'body.r26-open #geoMain>#legend,body.r26-open>#legend,body.r26-open #geoMain>#dtagBar{display:none!important}',
+'#r26view{display:none;order:6;flex:1 1 auto;min-height:0;position:relative;background:#0b1220;color:#e8eef7;font-size:13px}',
+'body.r26-open #r26view{display:flex}',
+'body.geo-vtabs #r26view{grid-row:4;min-width:0;min-height:0}',
+'#r26mapwrap{flex:1 1 auto;min-width:0;position:relative;background:#0b1220;padding-left:322px;box-sizing:border-box}',
+'#r26view.r26-ctlclosed #r26mapwrap{padding-left:0}',
+'#r26map{width:100%;height:100%}',
+'#r26map svg{width:100%;height:100%;display:block}',
+'.r26-mapmsg{height:100%;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}',
+'.r26-mapmsg>div{max-width:480px;background:rgba(10,18,32,.92);border:1px solid #35507a;border-radius:10px;padding:16px 18px;line-height:1.7;font-size:13px;color:#cfe0f4}',
+'#r26ctl{position:absolute;top:10px;left:10px;width:300px;max-width:calc(100% - 20px);max-height:calc(100% - 20px);display:flex;flex-direction:column;background:rgba(10,18,32,.92);color:#e8eef7;border:1px solid #35507a;border-radius:10px;z-index:1000;box-shadow:0 4px 18px rgba(0,0,0,.5);box-sizing:border-box;font-size:13px}',
+'#r26ctlHead{display:block;width:100%;text-align:left;background:rgba(22,35,58,.95);color:#fff;border:0;padding:9px 12px;font-size:15px;font-weight:bold;cursor:pointer;border-radius:10px 10px 0 0;flex:none}',
+'#r26view.r26-ctlclosed #r26ctlHead{border-radius:10px}',
+'#r26ctlBody{padding:10px 12px;display:flex;flex-direction:column;gap:9px;overflow-y:auto;overflow-x:hidden;min-height:0;overscroll-behavior:contain}',
+'#r26view.r26-ctlclosed #r26ctlBody{display:none}',
+'.r26-ctlTitle{font-size:14px;font-weight:bold;line-height:1.5;overflow-wrap:anywhere}',
+'.r26-field{display:block;font-size:12px;color:#9db4d0}',
+'.r26-field select{display:block;width:100%;max-width:100%;box-sizing:border-box;padding:4px 6px;margin-top:2px;background:#0d1626;color:#e8eef7;border:1px solid #35507a;border-radius:4px;font-size:13px}',
+'.r26-docsbtn{align-self:flex-start;background:#1d2f45;color:#cfe3f5;border:1px solid #3a5a80;border-radius:6px;padding:4px 12px;cursor:pointer;font-size:12px;white-space:nowrap}',
+'.r26-docsbtn:hover{background:#274a6b}',
+'#r26side{width:360px;max-width:44vw;flex:none;overflow-y:auto;overflow-x:hidden;background:#0d1626;border-left:1px solid #35507a;padding:14px;box-sizing:border-box;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}',
+'#r26side h2{margin:0 0 2px;font-size:18px;line-height:1.4;overflow-wrap:anywhere}',
+'#r26side h3{margin:16px 0 6px;font-size:15px;color:#f39c12;border-bottom:1px solid #2a3d5f;padding-bottom:3px}',
+'.r26-sub{color:#9db4d0;font-size:12px;line-height:1.6;margin-bottom:8px;overflow-wrap:anywhere}',
+'.r26-meta{font-size:12px;line-height:1.7;color:#9db4d0;overflow-wrap:anywhere}',
+'.r26-meta b{color:#e8eef7}',
+'.r26-meta a{color:#7cc7e8}',
+'.r26-warn{background:#3a2c10;border:1px solid #8a6d1f;color:#f0d48a;border-radius:6px;padding:6px 10px;font-size:12px;line-height:1.6;margin:8px 0;overflow-wrap:anywhere}',
+'.r26-bar{display:grid;grid-template-columns:96px 1fr 76px;gap:6px;align-items:center;margin:2px 0;font-size:12px}',
 '.r26-bar .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}',
 '.r26-bar .tr{background:rgba(127,160,190,.15);height:13px;border-radius:3px;position:relative}',
 '.r26-bar .fl{position:absolute;top:0;bottom:0;left:0;background:#3fa7d6;border-radius:3px}',
 '.r26-bar .fl.neg{background:#d66a3f}',
-'.r26-legend{font-size:11px;color:var(--muted,#9fb0c0);display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}',
-'.r26-legend i{display:inline-block;width:14px;height:10px;margin-right:3px;border:1px solid rgba(255,255,255,.25);vertical-align:-1px}',
-'.r26-tablewrap{overflow:auto;max-height:520px;border:1px solid var(--border,#2a3542);border-radius:6px;margin-top:14px}',
+'.r26-legend{font-size:12px;color:#cfe0f4;display:flex;flex-wrap:wrap;gap:6px 10px;line-height:1.6;border-top:1px solid #2a3d5f;padding-top:8px}',
+'.r26-legend i{display:inline-block;width:12px;height:12px;margin-right:4px;border:1px solid #666;vertical-align:-1px}',
+'.r26-tablewrap{overflow-x:auto;overflow-y:hidden;border:1px solid #35507a;border-radius:6px;margin-top:6px;max-width:100%;-webkit-overflow-scrolling:touch}',
 '.r26-tablewrap table{border-collapse:collapse;font-size:11px;white-space:nowrap}',
 '.r26-tablewrap th,.r26-tablewrap td{border-bottom:1px solid rgba(127,160,190,.18);padding:3px 7px;text-align:right}',
-'.r26-tablewrap th{position:sticky;top:0;background:var(--surface,#1a222c);text-align:center}',
+'.r26-tablewrap th{background:#16233a;text-align:center;color:#cfe0f4}',
+'.r26-tablewrap th .r26-unit{font-weight:normal;color:#9db4d0;font-size:10px}',
 '.r26-tablewrap td:first-child,.r26-tablewrap th:first-child{text-align:left}',
-'@media(max-width:640px){.r26-bar{grid-template-columns:84px 1fr 72px}.r26-ctl select{max-width:170px}#r26head h2{font-size:14px}}'
+'html[data-theme="light"] #r26view{background:#eef3fa;color:#16233a}',
+'html[data-theme="light"] #r26side{background:#ffffff;border-left-color:#b9c9de}',
+'html[data-theme="light"] #r26side h3{color:#8a5a00;border-bottom-color:#d7e2ef}',
+'html[data-theme="light"] .r26-sub,html[data-theme="light"] .r26-meta{color:#4a6484}',
+'html[data-theme="light"] .r26-meta b{color:#16233a}',
+'html[data-theme="light"] #r26ctl{background:rgba(255,255,255,.96);border-color:#b9c9de;color:#16233a;box-shadow:0 4px 18px rgba(22,35,58,.18)}',
+'html[data-theme="light"] #r26ctlHead{background:#dbe7f5;color:#16233a}',
+'html[data-theme="light"] .r26-field{color:#24405f}',
+'html[data-theme="light"] .r26-field select{background:#fff;color:#16233a;border-color:#8fb4d6}',
+'html[data-theme="light"] .r26-legend{color:#24405f;border-top-color:#d7e2ef}',
+'html[data-theme="light"] .r26-tablewrap{border-color:#b9c9de}',
+'html[data-theme="light"] .r26-tablewrap th{background:#dbe7f5;color:#16233a}',
+'@media(max-width:1100px){#r26side{width:320px}#r26mapwrap{padding-left:302px}#r26ctl{width:280px}}',
+'@media(max-width:700px){',
+'#r26mapwrap{padding-left:0!important;padding-bottom:50dvh}',
+'#r26ctl{top:8px;left:8px;right:8px;width:auto;max-width:none;max-height:56dvh;z-index:1100}',
+'#r26view.r26-ctlclosed #r26ctl{right:auto;width:auto;max-width:calc(100vw - 16px)}',
+'#r26ctlHead{min-height:44px;font-size:15px;padding:8px 14px}',
+'.r26-field select{font-size:16px;min-height:44px}',
+'.r26-docsbtn{min-height:40px}',
+'#r26side{position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;max-height:50dvh;z-index:1050;border-left:0;border-top:1px solid #35507a;border-radius:14px 14px 0 0;padding:10px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(0,0,0,.45)}',
+'.r26-bar{grid-template-columns:84px 1fr 72px}',
+'}'
 ].join('\n');
 document.head.appendChild(style);
 
-/* ---------- パネル ---------- */
-var panel=document.createElement('div');panel.id='r26panel';
-panel.innerHTML='<div id="r26head"><h2 id="r26title"></h2><span class="r26-meta">新規収録262件タブ反映 reflect2026 v1226r2</span>'+
-  '<button id="r26close" type="button">閉じる（元の表示へ）</button></div><div id="r26body"></div>';
-document.body.appendChild(panel);
-var bodyEl=panel.querySelector('#r26body'), titleEl=panel.querySelector('#r26title');
-panel.querySelector('#r26close').addEventListener('click',closePanel);
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.classList.contains('open'))closePanel();});
-function closePanel(){panel.classList.remove('open');
-  document.querySelectorAll('#subtabs a.r26-newtab.active').forEach(function(a){a.classList.remove('active');});
-  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
+/* ---------- 日本語ラベル (reflect2026_labels.js を遅延読み込み。無くても壊れない) ---------- */
+var UNIT_SUFFIX=[
+  [/_thousand_yen$/i,'千円'],[/_million_yen$/i,'百万円'],
+  [/_ten_thousand_yen$/i,'万円'],[/(_100_million_yen|_oku_yen)$/i,'億円'],
+  [/_yen$/i,'円'],[/(_pct|_percent)$/i,'%'],
+  [/_per_100k$|_per_100000$/i,'人口10万対'],[/_per_1000$|_per_1k$/i,'人口千対'],
+  [/_km2$/i,'km²'],[/_m2$/i,'m²'],[/_ha$/i,'ha'],[/_km$/i,'km'],
+  [/_kg$/i,'kg'],[/_t$/i,'t'],[/_m$/i,'m'],[/_k$/i,'千'],
+  [/(_persons?|_people)$/i,'人'],[/_households?$/i,'世帯'],[/_cases?$/i,'件']
+];
+function inferUnit(col){
+  for(var i=0;i<UNIT_SUFFIX.length;i++)if(UNIT_SUFFIX[i][0].test(col))return UNIT_SUFFIX[i][1];
+  return '';
+}
+function labelOf(col){
+  var d=window.__R26_LABELS__,e=d&&d[col];
+  if(e){
+    if(Object.prototype.toString.call(e)==='[object Array]')
+      return{name:e[0]||col,unit:e[1]||inferUnit(col)};
+    return{name:String(e),unit:inferUnit(col)};
+  }
+  return{name:col,unit:inferUnit(col)};
+}
+function labelText(col){
+  var l=labelOf(col);
+  return l.name+(l.unit?'（'+l.unit+'）':'');
+}
+var labelsPromise=null;
+function ensureLabels(){
+  if(window.__R26_LABELS__)return Promise.resolve();
+  if(!labelsPromise)labelsPromise=loadScript('reflect2026_labels.js').catch(function(){});
+  return Promise.race([labelsPromise,
+    new Promise(function(res){setTimeout(res,2000);})]);
+}
+
+/* ---------- ビュー (既存 #main と同じ場所・同じ配置) ---------- */
+var view=document.createElement('div');view.id='r26view';
+view.innerHTML=
+  '<div id="r26mapwrap"><div id="r26map"></div>'+
+  '<div id="r26ctl"><button id="r26ctlHead" type="button" aria-expanded="true">操作・凡例 ▾</button>'+
+  '<div id="r26ctlBody">'+
+  '<div><div class="r26-ctlTitle" id="r26-ctlTitle"></div><div class="r26-sub" id="r26-ctlSub"></div></div>'+
+  '<div id="r26-meshnav"></div>'+
+  '<label class="r26-field" for="r26-dataset">データセット（新規収録）<select id="r26-dataset"></select></label>'+
+  '<div id="r26-controls" style="display:flex;flex-direction:column;gap:9px"></div>'+
+  '<div id="r26-legend"></div>'+
+  '<div class="r26-meta" id="r26-src"></div>'+
+  '<button id="r26-docs" class="r26-docsbtn" type="button">データについて</button>'+
+  '<div class="r26-meta">新規収録262件タブ反映 reflect2026 v1226r3</div>'+
+  '</div></div></div>'+
+  '<aside id="r26side" tabindex="0" aria-label="詳細パネル"></aside>';
+var anchor=document.getElementById('graphMain')||document.getElementById('main')||
+           document.getElementById('layout');
+if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(view,anchor.nextSibling);
+else document.body.appendChild(view);
+if(window.innerWidth<=700){
+  view.classList.add('r26-ctlclosed');
+  view.querySelector('#r26ctlHead').setAttribute('aria-expanded','false');
+  view.querySelector('#r26ctlHead').textContent='操作・凡例 ▸';
+}
+view.querySelector('#r26ctlHead').addEventListener('click',function(){
+  var closed=view.classList.toggle('r26-ctlclosed');
+  this.setAttribute('aria-expanded',String(!closed));
+  this.textContent='操作・凡例 '+(closed?'▸':'▾');
+});
+var docsBtnEl=view.querySelector('#r26-docs');
+if(!document.getElementById('docsDrawer'))docsBtnEl.style.display='none';
+docsBtnEl.addEventListener('click',function(){
+  var d=document.getElementById('docsDrawer'),o=document.getElementById('docsOverlay');
+  if(d)d.classList.add('open');
+  if(o)o.classList.add('open');
+});
+var currentSubtab=null,currentItemN=null,prevActiveLink=null;
+function isOpen(){return document.body.classList.contains('r26-open');}
+function openView(){
+  if(page==='mesh.html'){
+    var layout=document.getElementById('layout');
+    if(layout&&!isOpen()){
+      var top=layout.getBoundingClientRect().top;
+      view.style.height=Math.max(320,window.innerHeight-top)+'px';
+    }
+  }
+  document.body.classList.add('r26-open');
+}
+function closeView(){
+  if(!isOpen())return;
+  document.body.classList.remove('r26-open');
+  currentSubtab=null;currentItemN=null;
+  document.querySelectorAll('#subtabs a.r26-newtab.active').forEach(function(a){
+    a.classList.remove('active');});
+  document.querySelectorAll('.r26-badge.r26-on').forEach(function(b){
+    b.classList.remove('r26-on');});
+  var subtabsEl0=document.getElementById('subtabs');
+  if(prevActiveLink&&subtabsEl0&&!subtabsEl0.querySelector('a[data-view].active'))
+    prevActiveLink.classList.add('active');
+  prevActiveLink=null;
+  if(location.hash.indexOf('#r26-')===0){
+    try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  }
+  /* 隠していた既存地図(MapLibre/Leaflet)に再表示時の大きさを伝え直す */
+  if(window.requestAnimationFrame)requestAnimationFrame(function(){
+    window.dispatchEvent(new Event('resize'));});
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&isOpen())closeView();});
+window.addEventListener('resize',function(){
+  if(page==='mesh.html'&&isOpen()){
+    var header=document.querySelector('header');
+    var top=header?header.getBoundingClientRect().bottom:0;
+    view.style.height=Math.max(320,window.innerHeight-top)+'px';
+  }
+});
 
 /* ---------- 表の判定 (build_reflect2.py と同じ規則 v2) ---------- */
 var CODE_HINT=/(code|muni|pref|city|town|area|region|自治体|市区町村|都道府県|コード)/i;
@@ -283,13 +426,17 @@ function colorScale(vals){
       var k=0;while(k<breaks.length&&v>breaks[k])k++;
       return RAMP[Math.min(k,RAMP.length-1)];}};
 }
-function renderMap(el,kind,values,names,unit){
+function renderMap(el,legendEl,kind,values,names,unit){
   return loadGeo(kind).then(function(geo){
     var vals=Object.keys(values).map(function(k){return values[k];});
-    if(!vals.length){el.innerHTML='<div class="r26-warn">この条件では地図に載る値がありません（対象外・欠測を0で埋めていません）。</div>';return;}
+    if(!vals.length){
+      el.innerHTML='<div class="r26-mapmsg"><div>この条件では地図に載る値がありません（対象外・欠測を0で埋めていません）。</div></div>';
+      legendEl.innerHTML='';
+      return;
+    }
     var sc=colorScale(vals);
     var cityNote=false;
-    var svg=['<svg viewBox="0 0 '+geo.W+' '+geo.H+'" style="width:100%;height:auto;display:block" role="img">'];
+    var svg=['<svg viewBox="0 0 '+geo.W+' '+geo.H+'" preserveAspectRatio="xMidYMid meet" role="img">'];
     geo.paths.forEach(function(p){
       var v=values[p.code];
       if(v==null&&p.city&&values[p.city]!=null){v=values[p.city];cityNote=true;}
@@ -298,15 +445,19 @@ function renderMap(el,kind,values,names,unit){
         esc(nm)+'：'+(v==null?'データなし/対象外':fmt(v)+(unit?' '+esc(unit):''))+'</title></path>');
     });
     svg.push('</svg>');
-    var legend='<div class="r26-legend"><span>小</span>'+
+    el.innerHTML=svg.join('');
+    legendEl.innerHTML='<div class="r26-legend"><span>小</span>'+
       RAMP.map(function(c){return'<span><i style="background:'+c+'"></i></span>';}).join('')+
       '<span>大（黒背景のため大きい方を明るく表示）</span>'+
       (sc.hasNeg?'<span><i style="background:'+RAMP_NEG[2]+'"></i>負の値</span>':'')+
-      '<span><i style="background:#262c33"></i>データなし/対象外（0ではない）</span></div>';
-    el.innerHTML=svg.join('')+legend+
-      (cityNote?'<div class="r26-meta">政令指定都市は市単位の公表値を行政区に表示しています。</div>':'')+
-      '<div class="r26-meta">値のある地域 '+vals.length+'件'+(unit?'／単位: '+esc(unit):'／単位は原典列名・注記参照')+'</div>';
-  }).catch(function(e){el.innerHTML='<div class="r26-warn">地図ジオメトリを読み込めませんでした: '+esc(e.message)+'</div>';});
+      '<span><i style="background:#262c33"></i>データなし/対象外（0ではない）</span></div>'+
+      '<div class="r26-meta">値のある地域 '+vals.length+'件'+
+      (unit?'／単位: '+esc(unit):'／単位は原典列名・注記参照')+
+      (cityNote?'<br>政令指定都市は市単位の公表値を行政区に表示しています。':'')+'</div>';
+  }).catch(function(e){
+    el.innerHTML='<div class="r26-mapmsg"><div>地図ジオメトリを読み込めませんでした: '+esc(e.message)+'</div></div>';
+    legendEl.innerHTML='';
+  });
 }
 function renderRank(el,values,names,unit){
   var arr=Object.keys(values).map(function(k){return{code:k,v:values[k],name:names[k]||k};})
@@ -392,8 +543,25 @@ function loadItemTables(item){
   return tableCache[item.n];
 }
 
-function metaHtml(item){
-  var h='<div class="r26-meta">';
+function warnHtml(item){
+  var h='';
+  if(item.trunc)h+='<div class="r26-warn">表示用JSは先頭6,000行で打ち切られています。地図・ランキングは打ち切り範囲内のみで、全行はCSV（collect2026ページ）を確認してください。</div>';
+  if(/推計|按分|ベイズ|モデル/.test((item.name+item.compareKind+item.note).replace(/按分しない|按分で市区町村値を作らない|推計ではない/g,'')))
+    h+='<div class="r26-warn">推計・按分・モデル推定を含むデータです。実績値とは分けて読んでください。</div>';
+  return h;
+}
+function srcSummaryHtml(item){
+  var h='';
+  if(item.provider)h+='提供: '+esc(item.provider)+'<br>';
+  if(item.years)h+='時点: '+esc(item.years)+'<br>';
+  if(item.gran)h+='粒度: '+esc(item.gran)+'<br>';
+  if(item.url)h+='出典: <a href="'+esc(item.url)+'" target="_blank" rel="noopener">原典ページ</a>　';
+  h+='<a href="collect2026.html" target="_blank" rel="noopener">収録一覧（collect2026）</a>';
+  h+='<br>注記・突合・利用条件は右パネルと「データについて」を確認してください。';
+  return h;
+}
+function metaFullHtml(item){
+  var h='<h3>出典・注記</h3><div class="r26-meta">';
   h+='<b>'+esc(item.name)+'</b>（収録番号 '+esc(item.n)+'）<br>';
   if(item.provider)h+='提供: '+esc(item.provider)+'　';
   if(item.years)h+='時点: '+esc(item.years)+'　';
@@ -406,26 +574,58 @@ function metaHtml(item){
   h+='地図化判定: '+esc(item.mapKind)+'／比較カタログ: '+esc(item.compareKind)+'／年度切替: '+esc(item.yearSwitch)+'<br>';
   if(item.url)h+='出典: <a href="'+esc(item.url)+'" target="_blank" rel="noopener">'+esc(item.url)+'</a>　';
   h+='<a href="collect2026.html" target="_blank" rel="noopener">収録一覧（collect2026）で全ファイルを見る</a>';
-  h+='</div>';
-  if(item.trunc)h+='<div class="r26-warn">表示用JSは先頭6,000行で打ち切られています。地図・ランキングは打ち切り範囲内のみで、全行はCSV（collect2026ページ）を確認してください。</div>';
-  if(/推計|按分|ベイズ|モデル/.test((item.name+item.compareKind+item.note).replace(/按分しない|按分で市区町村値を作らない|推計ではない/g,'')))
-    h+='<div class="r26-warn">推計・按分・モデル推定を含むデータです。実績値とは分けて読んでください。</div>';
+  h+='<br>欠測・秘匿・対象外は0で埋めていません。表の見出しは日本語ラベルで、元の列名は見出しにカーソルを合わせると確認できます。単位・定義は出典と注記を確認してください。';
+  h+='<br>新規収録262件タブ反映 reflect2026 v1226r3</div>';
   return h;
 }
+function sideHeadHtml(item,st){
+  return '<h2>'+esc(item.name)+'</h2><div class="r26-sub">収録番号 '+esc(item.n)+
+    '／'+esc(st.mid)+' ＞ '+esc(st.label)+
+    (item.gran?'／粒度: '+esc(item.gran):'')+
+    (item.years?'／時点: '+esc(item.years):'')+'</div>';
+}
+function mapMsgHtml(text){
+  return '<div class="r26-mapmsg"><div>'+esc(text)+'</div></div>';
+}
 
-function showItem(item,container){
-  container.innerHTML=metaHtml(item)+'<div class="r26-meta">読み込み中…</div>';
+function showItem(item,st){
+  var ctlTitle=view.querySelector('#r26-ctlTitle'),
+      ctlSub=view.querySelector('#r26-ctlSub'),
+      controls=view.querySelector('#r26-controls'),
+      legendEl=view.querySelector('#r26-legend'),
+      srcEl=view.querySelector('#r26-src'),
+      mapEl=view.querySelector('#r26map'),
+      side=view.querySelector('#r26side');
+  ctlTitle.textContent=st.label+'（新規収録 '+st.items.length+'件）';
+  ctlSub.textContent='中タブ: '+st.mid+'／'+
+    (st.isNew?'新規小タブ':'既存小タブへの新規収録セクション');
+  srcEl.innerHTML=srcSummaryHtml(item);
+  legendEl.innerHTML='';
+  controls.innerHTML='<div class="r26-meta">読み込み中…</div>';
+  mapEl.innerHTML=mapMsgHtml('読み込み中…');
+  side.innerHTML=sideHeadHtml(item,st)+warnHtml(item)+
+    '<div class="r26-meta">読み込み中…</div>'+metaFullHtml(item);
+  side.scrollTop=0;
   if(item.mode==='explain'||(!item.js&&!item.js4&&!item.displayJs)){
-    container.innerHTML=metaHtml(item)+
-      '<div class="r26-warn">この収録は表示用表がなく、説明のみ表示します。'+
+    var reason='この収録は表示用表がなく、説明のみ表示します。'+
       (item.comp?'圧縮ファイル'+item.comp+'件':'')+(item.raw?'／県分割ファイル'+item.raw+'件':'')+
       (item.csv?'／CSV'+item.csv+'件':'')+
-      'の実データは収録一覧（collect2026）から参照してください。'+
-      esc(item.modeReason||'')+'</div>';
+      'の実データは収録一覧（collect2026）から参照してください。'+(item.modeReason||'');
+    controls.innerHTML='<div class="r26-meta">表示用表がないため、指標選択はありません。</div>';
+    mapEl.innerHTML=mapMsgHtml(reason);
+    side.innerHTML=sideHeadHtml(item,st)+warnHtml(item)+
+      '<div class="r26-warn">'+esc(reason)+'</div>'+metaFullHtml(item);
     return;
   }
   loadItemTables(item).then(function(tables){
-    if(!tables.length){container.innerHTML=metaHtml(item)+'<div class="r26-warn">表を読み込めませんでした。</div>';return;}
+    if(currentItemN!==item.n||!isOpen())return;
+    if(!tables.length){
+      controls.innerHTML='';
+      mapEl.innerHTML=mapMsgHtml('表を読み込めませんでした。');
+      side.innerHTML=sideHeadHtml(item,st)+warnHtml(item)+
+        '<div class="r26-warn">表を読み込めませんでした。</div>'+metaFullHtml(item);
+      return;
+    }
     var infos=tables.map(detectTable);
     var bestI=-1,bestScore=-1;
     infos.forEach(function(info,i){
@@ -443,40 +643,42 @@ function showItem(item,container){
     initState();
     function draw(){
       var t=tables[state.ti],info=infos[state.ti];
-      var h=metaHtml(item);
-      /* コントロール */
-      h+='<div class="r26-ctl">';
+      /* 左上操作パネル: 表・年度・区分・指標 */
+      var h='';
       if(tables.length>1){
-        h+='<label>表<select id="r26-table">'+tables.map(function(tt,i){
+        h+='<label class="r26-field">表<select id="r26-table">'+tables.map(function(tt,i){
           return'<option value="'+i+'"'+(i===state.ti?' selected':'')+'>'+esc(tt.file||('表'+(i+1)))+
             '（'+(tt.rowcount!=null?tt.rowcount:(tt.rows||[]).length)+'行）</option>';}).join('')+'</select></label>';
       }
       if(info.years.length>1){
-        h+='<label>年度<select id="r26-year">'+info.years.map(function(y){
+        h+='<label class="r26-field">年度<select id="r26-year">'+info.years.map(function(y){
           return'<option value="'+y+'"'+(String(state.year)===y?' selected':'')+'>'+y+'年</option>';}).join('')+'</select></label>';
       }else if(info.years.length===1){
-        h+='<label>年度<span>'+info.years[0]+'年（単年）</span></label>';
+        h+='<div class="r26-field">年度<div class="r26-meta">'+info.years[0]+'年（単年）</div></div>';
       }
       info.catCols.forEach(function(ci){
         var vals={};(t.rows||[]).forEach(function(r){vals[String(r[ci]==null?'':r[ci]).trim()]=1;});
         var keys=Object.keys(vals);if(keys.length<=1)return;
-        h+='<label>'+esc(info.cols[ci])+'<select data-r26cat="'+ci+'">'+keys.map(function(v){
+        h+='<label class="r26-field" title="'+esc(info.cols[ci])+'">'+esc(labelText(info.cols[ci]))+
+          '<select data-r26cat="'+ci+'" title="'+esc(info.cols[ci])+'">'+keys.map(function(v){
           return'<option value="'+esc(v)+'"'+(String(state.cats[ci])===v?' selected':'')+'>'+esc(v)+'</option>';}).join('')+'</select></label>';
       });
       if(info.long){
-        h+='<label>指標<select id="r26-metric">'+info.long.metrics.map(function(m){
-          var lab=m;
+        h+='<label class="r26-field">指標<select id="r26-metric">'+info.long.metrics.map(function(m){
+          var lab=null;
           if(info.long.labelCol!=null){
             for(var i=0;i<(t.rows||[]).length;i++){
               if(String(t.rows[i][info.long.metricCol]).trim()===m&&String(t.rows[i][info.long.labelCol]).trim()){
                 lab=String(t.rows[i][info.long.labelCol]).trim();break;}}
           }
-          return'<option value="'+esc(m)+'"'+(state.metric===m?' selected':'')+'>'+esc(lab)+'</option>';}).join('')+'</select></label>';
+          if(!lab)lab=labelText(m);
+          return'<option value="'+esc(m)+'" title="'+esc(m)+'"'+(state.metric===m?' selected':'')+'>'+esc(lab)+'</option>';}).join('')+'</select></label>';
       }else if(info.numCols.length){
-        h+='<label>指標（列）<select id="r26-col">'+info.numCols.map(function(ci){
-          return'<option value="'+ci+'"'+(state.col===ci?' selected':'')+'>'+esc(info.cols[ci])+'</option>';}).join('')+'</select></label>';
+        h+='<label class="r26-field">指標<select id="r26-col">'+info.numCols.map(function(ci){
+          return'<option value="'+ci+'" title="'+esc(info.cols[ci])+'"'+(state.col===ci?' selected':'')+'>'+
+            esc(labelText(info.cols[ci]))+'</option>';}).join('')+'</select></label>';
       }
-      h+='</div>';
+      controls.innerHTML=h||'<div class="r26-meta">選択できる指標がありません。</div>';
       /* 値の抽出 */
       var rows=sliceRows(t,info,state.year,state.cats);
       var values={},names={},dup=false,unit='';
@@ -491,71 +693,123 @@ function showItem(item,container){
           values[code]=v;
         });
       }
-      var canMap=(item.mode==='muni'||item.mode==='pref')&&info.codeCol!=null&&state.col!=null&&!dup&&Object.keys(values).length>=5;
-      if(item.mode==='table'&&item.modeReason)
-        h+='<div class="r26-warn">'+esc(item.modeReason)+'</div>';
-      else if(info.codeCol==null)
-        h+='<div class="r26-warn">自治体/都道府県コード列を判定できないため地図化しません（管轄・団体・地点・台帳等。按分で市区町村値を作りません）。表のみ表示します。</div>';
-      else if(dup)
-        h+='<div class="r26-warn">同じ地域コードに複数の値が残るため、この条件では地図化しません。区分の選択を変えてください。表のみ表示します。</div>';
-      else if(state.col==null)
-        h+='<div class="r26-warn">数値列を判定できないため表のみ表示します。</div>';
-      if(canMap){
-        h+='<div class="r26-flex"><div class="r26-mapbox" id="r26-map"></div>'+
-           '<div class="r26-rank" id="r26-rank"></div></div>';
+      if(!unit){
+        if(info.long&&state.metric)unit=labelOf(state.metric).unit;
+        if(!unit&&state.col!=null)unit=labelOf(info.cols[state.col]).unit;
       }
-      /* 表 */
+      var canMap=(item.mode==='muni'||item.mode==='pref')&&info.codeCol!=null&&state.col!=null&&!dup&&Object.keys(values).length>=5;
+      var noMapReason='';
+      if(item.mode==='table'&&item.modeReason)noMapReason=item.modeReason;
+      else if(info.codeCol==null)
+        noMapReason='自治体/都道府県コード列を判定できないため地図化しません（管轄・団体・地点・台帳等。按分で市区町村値を作りません）。表のみ表示します。';
+      else if(dup)
+        noMapReason='同じ地域コードに複数の値が残るため、この条件では地図化しません。区分の選択を変えてください。表のみ表示します。';
+      else if(state.col==null)
+        noMapReason='数値列を判定できないため表のみ表示します。';
+      else if(!canMap)
+        noMapReason='この条件では地図に載る値が少ないため、表のみ表示します（対象外・欠測を0で埋めていません）。';
+      /* 中央地図 / 右パネル */
       var showRows=rows.slice(0,200);
-      h+='<div class="r26-tablewrap"><h3>表（条件に合う'+rows.length+'行中 先頭'+showRows.length+'行'+
-         (info.truncated?'／表示用JS打ち切りあり':'')+'）</h3><table><thead><tr>'+
-         info.cols.map(function(c){return'<th>'+esc(c)+'</th>';}).join('')+'</tr></thead><tbody>'+
+      var sh=sideHeadHtml(item,st)+warnHtml(item);
+      if(canMap)sh+='<div id="r26-rank"></div>';
+      else sh+='<div class="r26-warn">'+esc(noMapReason)+'</div>';
+      sh+='<h3>表（条件に合う'+rows.length+'行中 先頭'+showRows.length+'行'+
+         (info.truncated?'／表示用JS打ち切りあり':'')+'）</h3>'+
+         '<div class="r26-tablewrap"><table><thead><tr>'+
+         info.cols.map(function(c){
+           var l=labelOf(c);
+           return'<th title="'+esc(c)+'">'+esc(l.name)+
+             (l.unit?'<br><span class="r26-unit">（'+esc(l.unit)+'）</span>':'')+'</th>';
+         }).join('')+'</tr></thead><tbody>'+
          showRows.map(function(r){return'<tr>'+info.cols.map(function(_,i){
            return'<td>'+esc(r[i]==null?'':r[i])+'</td>';}).join('')+'</tr>';}).join('')+
          '</tbody></table></div>';
-      h+='<div class="r26-meta">欠測・秘匿・対象外は0で埋めていません。列名は原典整形CSVの列名そのままで、単位・定義は出典と注記を確認してください。</div>';
-      container.innerHTML=h;
+      sh+=metaFullHtml(item);
+      side.innerHTML=sh;
       if(canMap){
-        renderMap(container.querySelector('#r26-map'),
-                  info.codeKind==='muni'?'muni':'pref',values,names,unit);
-        renderRank(container.querySelector('#r26-rank'),values,names,unit);
+        renderMap(mapEl,legendEl,info.codeKind==='muni'?'muni':'pref',values,names,unit);
+        renderRank(side.querySelector('#r26-rank'),values,names,unit);
+      }else{
+        mapEl.innerHTML=mapMsgHtml(noMapReason);
+        legendEl.innerHTML='<div class="r26-legend"><span><i style="background:#262c33"></i>'+
+          'データなし/対象外（0ではない）</span></div>'+
+          (unit?'<div class="r26-meta">単位: '+esc(unit)+'</div>':'');
       }
-      var selT=container.querySelector('#r26-table');
+      var selT=controls.querySelector('#r26-table');
       if(selT)selT.addEventListener('change',function(){state.ti=+selT.value;initState();draw();});
-      var selY=container.querySelector('#r26-year');
+      var selY=controls.querySelector('#r26-year');
       if(selY)selY.addEventListener('change',function(){state.year=selY.value;draw();});
-      container.querySelectorAll('[data-r26cat]').forEach(function(sel){
+      controls.querySelectorAll('[data-r26cat]').forEach(function(sel){
         sel.addEventListener('change',function(){state.cats[sel.getAttribute('data-r26cat')]=sel.value;draw();});});
-      var selM=container.querySelector('#r26-metric');
+      var selM=controls.querySelector('#r26-metric');
       if(selM)selM.addEventListener('change',function(){state.metric=selM.value;draw();});
-      var selC=container.querySelector('#r26-col');
+      var selC=controls.querySelector('#r26-col');
       if(selC)selC.addEventListener('change',function(){state.col=+selC.value;draw();});
     }
     draw();
   }).catch(function(e){
-    container.innerHTML=metaHtml(item)+'<div class="r26-warn">読み込みに失敗しました: '+esc(e.message)+'</div>';
+    if(currentItemN!==item.n||!isOpen())return;
+    controls.innerHTML='';
+    legendEl.innerHTML='';
+    mapEl.innerHTML=mapMsgHtml('読み込みに失敗しました: '+e.message);
+    side.innerHTML=sideHeadHtml(item,st)+warnHtml(item)+
+      '<div class="r26-warn">読み込みに失敗しました: '+esc(e.message)+'</div>'+metaFullHtml(item);
   });
 }
 
-function openSubtab(st){
-  titleEl.textContent=st.label+'（新規収録 '+st.items.length+'件）';
-  var h='<div class="r26-meta">'+(st.isNew?'新規小タブ':'既存小タブ「'+esc(st.label)+'」への新規収録セクション')+
-        '／中タブ: '+esc(st.mid)+'</div><div class="r26-items">'+
-        st.items.map(function(n){var it=P.items[n];
-          return'<button type="button" data-r26item="'+esc(n)+'">'+esc(n)+'. '+esc(it.name)+'</button>';}).join('')+
-        '</div><div id="r26-detail"></div>';
-  bodyEl.innerHTML=h;
-  panel.classList.add('open');
-  bodyEl.scrollTop=0;
-  var detail=bodyEl.querySelector('#r26-detail');
-  function pick(n){
-    bodyEl.querySelectorAll('[data-r26item]').forEach(function(b){
-      b.classList.toggle('active',b.getAttribute('data-r26item')===n);});
-    showItem(P.items[n],detail);
-    try{history.replaceState(null,'','#r26-'+encodeURIComponent(st.label)+'-'+encodeURIComponent(n));}catch(e){}
+function openSubtab(st,itemN){
+  if(!st)return;
+  if(!isOpen()){
+    var subtabsEl0=document.getElementById('subtabs');
+    prevActiveLink=subtabsEl0?subtabsEl0.querySelector('a[data-view].active'):null;
   }
-  bodyEl.querySelectorAll('[data-r26item]').forEach(function(b){
-    b.addEventListener('click',function(){pick(b.getAttribute('data-r26item'));});});
-  pick(st.items[0]);
+  currentSubtab=st;
+  if(window.__R26_ACTIVATE_MID_FOR__)window.__R26_ACTIVATE_MID_FOR__(st.label);
+  openView();
+  /* タブの選択状態: 新規小タブはそのタブを、既存小タブ内セクションはバッジを目立たせる */
+  document.querySelectorAll('#subtabs a.r26-newtab.active').forEach(function(a){
+    a.classList.remove('active');});
+  document.querySelectorAll('.r26-badge.r26-on').forEach(function(b){
+    b.classList.remove('r26-on');});
+  if(st.isNew){
+    var link=document.querySelector('#subtabs a[data-r26-new="'+st.label+'"]');
+    document.querySelectorAll('#subtabs a[data-view].active').forEach(function(a){
+      a.classList.remove('active');});
+    if(link)link.classList.add('active');
+  }else{
+    document.querySelectorAll('.r26-badge').forEach(function(badge){
+      if(badge.getAttribute('data-r26-badge')===st.label)badge.classList.add('r26-on');
+    });
+  }
+  /* meshはタブが無いため、操作パネル内にセクション切替と元の選択への戻り先を置く */
+  var meshNav=view.querySelector('#r26-meshnav');
+  if(page==='mesh.html'){
+    meshNav.innerHTML=
+      '<label class="r26-field">新規収録セクション<select id="r26-meshsec">'+
+      P.subtabs.map(function(s){
+        return'<option value="'+esc(s.label)+'"'+(s.label===st.label?' selected':'')+'>'+
+          esc(s.label)+'（'+s.items.length+'件）</option>';}).join('')+'</select></label>'+
+      '<button id="r26-meshback" class="r26-docsbtn" type="button" style="margin-top:6px">メッシュ・町丁のデータセット選択へ</button>';
+    meshNav.querySelector('#r26-meshsec').addEventListener('change',function(){
+      openSubtab(subtabByLabel(this.value));});
+    meshNav.querySelector('#r26-meshback').addEventListener('click',closeView);
+  }else{
+    meshNav.innerHTML='';
+  }
+  var dataset=view.querySelector('#r26-dataset');
+  dataset.innerHTML=st.items.map(function(n){
+    return'<option value="'+esc(n)+'">'+esc(n)+'. '+esc(P.items[n].name)+'</option>';
+  }).join('');
+  function pick(n){
+    currentItemN=n;
+    dataset.value=n;
+    try{history.replaceState(null,'','#r26-'+encodeURIComponent(st.label)+'-'+encodeURIComponent(n));}catch(e){}
+    ensureLabels().then(function(){
+      if(currentSubtab===st&&currentItemN===n&&isOpen())showItem(P.items[n],st);
+    });
+  }
+  dataset.onchange=function(){pick(dataset.value);};
+  pick(st.items.indexOf(itemN)>=0?itemN:st.items[0]);
 }
 
 /* ---------- タブ登録 ---------- */
@@ -580,6 +834,17 @@ if(page==='mesh.html'){
       b.addEventListener('click',function(){openSubtab(subtabByLabel(b.getAttribute('data-r26mesh')));});});
   }
 }else if(subtabsEl){
+  subtabsEl.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest?e.target.closest('a[data-view]'):null;
+    if(a&&isOpen()&&!e.target.closest('.r26-badge'))closeView();
+  });
+  if(midtabsEl&&!REG.reorg[page]){
+    midtabsEl.addEventListener('click',function(e){
+      var a=e.target&&e.target.closest?e.target.closest('a'):null;
+      if(a&&isOpen()&&(a.hasAttribute('data-mid')||(a.getAttribute('href')||'').charAt(0)==='#'))
+        closeView();
+    });
+  }
   /* 既存小タブへのバッジ */
   subtabsEl.querySelectorAll('a[data-view]').forEach(function(a){
     var label=a.textContent.trim();
@@ -587,12 +852,12 @@ if(page==='mesh.html'){
     if(st&&!st.isNew){
       var badge=document.createElement('span');
       badge.className='r26-badge';badge.textContent='新規'+st.items.length;
+      badge.setAttribute('data-r26-badge',st.label);
       badge.title='新規収録セクションを開く';
       badge.addEventListener('click',function(e){
         e.preventDefault();e.stopPropagation();openSubtab(st);},true);
       a.appendChild(badge);
     }
-    a.addEventListener('click',function(){if(panel.classList.contains('open'))closePanel();});
   });
   /* 新規小タブリンク生成 */
   var newLinks={};
@@ -603,8 +868,6 @@ if(page==='mesh.html'){
     a.setAttribute('data-r26-new',st.label);
     a.addEventListener('click',function(e){
       e.preventDefault();
-      subtabsEl.querySelectorAll('a.active').forEach(function(x){x.classList.remove('active');});
-      a.classList.add('active');
       openSubtab(st);
     });
     newLinks[st.label]=a;
@@ -667,6 +930,11 @@ if(page==='mesh.html'){
     /* addonの小タブ生成を待ってから初期表示をそろえる */
     setTimeout(function(){activateMid(initGi,false);},350);
     window.__R26_ACTIVATE_MID__=activateMid;
+    window.__R26_ACTIVATE_MID_FOR__=function(label){
+      for(var gi=0;gi<reorg.length;gi++)
+        for(var i=0;i<reorg[gi][1].length;i++)
+          if(reorg[gi][1][i]['new']===label){activateMid(gi,false);return;}
+    };
   }else{
     /* 非再編: 方式Aは対応spanへ、方式Bは末尾へ追加し中タブで出し入れ */
     var midLabelToId={};
@@ -706,20 +974,44 @@ if(page==='mesh.html'){
 var drawer=document.getElementById('docsDrawer');
 if(drawer){
   var sec=document.createElement('div');
-  sec.innerHTML='<h3>新規収録（2026）タブ反映 reflect2026 v1226r2</h3><p>このページには新規収録 '+
+  sec.innerHTML='<h3>新規収録（2026）タブ反映 reflect2026 v1226r3</h3><p>このページには新規収録 '+
     P.subtabs.reduce(function(s,st){return s+st.items.length;},0)+'件を登録しています。'+
     P.subtabs.map(function(st){return esc(st.label)+'（'+st.items.length+'件'+(st.isNew?'・新規小タブ':'')+'）';}).join('、')+
-    '。既存小タブ内の「新規n」バッジ、または新規小タブから開けます。データは collect2026_data と表示用抽出 (reflect2026_data) を遅延読み込みし、'+
+    '。既存小タブ内の「新規n」バッジ、または新規小タブから開けます。表示は既存ページと同じ配置（左上操作パネル・中央地図・右パネル）で、大・中・小タブはそのまま見え、既存小タブをクリックすると元の表示に戻ります。表の見出しは日本語ラベル（reflect2026_labels.js、元の列名は見出しのtitle）です。データは collect2026_data と表示用抽出 (reflect2026_data) を遅延読み込みし、'+
     '欠測・秘匿・対象外は0で埋めず、判定できないものは表のみ表示します。</p>';
   drawer.appendChild(sec);
 }
 
-/* ハッシュ直リンク #r26-小タブ名-番号 */
-if(location.hash.indexOf('#r26-')===0){
-  var parts=decodeURIComponent(location.hash.slice(5)).split('-');
-  var num=parts.pop(),label=parts.join('-');
-  var st0=subtabByLabel(label);
-  if(st0)setTimeout(function(){openSubtab(st0);},400);
+/* ハッシュ直リンク #r26-小タブ名-番号
+   ページ側初期化がエンジン実行前に未知ハッシュを既定ビューへ書き換えるページ
+   (medical/region_map等)があるため、現在のハッシュに無ければ遷移元URL
+   (PerformanceNavigationTiming.name、Chromeで元のハッシュが残る)から復元する。
+   HTML側で window.__R26_HASH__ に退避されていればそれを優先する。 */
+function openFromHash(hash){
+  if(!hash||hash.indexOf('#r26-')!==0)return false;
+  var raw;
+  try{raw=decodeURIComponent(hash.slice(5));}catch(e){return false;}
+  var parts=raw.split('-'),num=parts.pop(),label=parts.join('-');
+  var st=subtabByLabel(label);
+  if(st){openSubtab(st,num);return true;}
+  st=subtabByLabel(raw);
+  if(st){openSubtab(st);return true;}
+  return false;
 }
-window.__R26_OPEN__=function(label){var st=subtabByLabel(label);if(st)openSubtab(st);};
+var initialHash=window.__R26_HASH__||location.hash;
+if(!initialHash||initialHash.indexOf('#r26-')!==0){
+  try{
+    var nav=performance.getEntriesByType('navigation')[0];
+    if(nav&&nav.name&&nav.name.indexOf('#r26-')>=0)
+      initialHash=nav.name.slice(nav.name.indexOf('#r26-'));
+  }catch(e){}
+}
+if(initialHash&&initialHash.indexOf('#r26-')===0)
+  setTimeout(function(){openFromHash(initialHash);},400);
+window.addEventListener('hashchange',function(){
+  if(location.hash.indexOf('#r26-')===0)openFromHash(location.hash);
+  else if(isOpen())closeView();
+});
+window.__R26_OPEN__=function(label,itemN){var st=subtabByLabel(label);if(st)openSubtab(st,itemN);};
+window.__R26_CLOSE__=closeView;
 })();
