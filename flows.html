@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>フロー（物流・通勤通学・エネルギー・財政）flows v1222od</title>
+<title>フロー（物流・通勤通学・エネルギー・財政）</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script>try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <style>
 :root{--bg:#0b1220;--panel:#111c30;--panel2:#16233c;--text:#e8eef7;--muted:#9fb0c7;--border:#2a3a57;--accent:#5dade2;--out:#f39c3c;--in:#4db6e2;--warn:#f4d03f}
 *{box-sizing:border-box}
@@ -12,7 +14,7 @@ header{padding:14px 18px 6px}h1{font-size:19px;margin:0 0 4px}
 .badge{display:inline-block;background:var(--warn);color:#222;border-radius:4px;padding:0 7px;font-size:12px;font-weight:700}
 .sub{color:var(--muted);font-size:12.5px;max-width:1020px}
 nav.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 18px 0}
-nav.tabs button{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px 8px 0 0;padding:8px 14px;cursor:pointer;font-size:14px}
+nav.tabs button{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px 8px 0 0;padding:8px 14px;cursor:pointer;font-size:14px;min-height:44px}
 nav.tabs button[aria-selected="true"]{background:var(--panel);color:var(--accent);font-weight:700}
 main{padding:0 18px 28px}
 section.panel{display:none;background:var(--panel);border:1px solid var(--border);border-radius:0 10px 10px 10px;padding:16px;max-width:1240px}
@@ -23,7 +25,7 @@ h2{font-size:16px;margin:0 0 6px}h3{font-size:14px;margin:14px 0 6px}
 .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
 select,input{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:14px}
 .seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
-.seg button{background:var(--panel2);color:var(--muted);border:0;padding:6px 12px;cursor:pointer;font-size:13px}
+.seg button{background:var(--panel2);color:var(--muted);border:0;padding:6px 12px;cursor:pointer;font-size:13px;min-height:44px}
 .seg button.on{color:#fff;font-weight:700}
 .seg button[data-dir="out"].on{background:#b96a1e}.seg button[data-dir="in"].on{background:#24749c}.seg button[data-dir="both"].on{background:#3d5a80}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin:6px 0}
@@ -49,12 +51,31 @@ th{background:var(--panel2);text-align:center}td.l,th.l{text-align:left}
 .bar-val{text-align:right;color:var(--muted)}
 .note{color:var(--muted);font-size:12px}
 .status{color:var(--muted);font-size:12.5px;padding:6px 18px}
-a{color:var(--accent)}
+a{color:#8ec5ff}html[data-theme="light"] a{color:#0b4f9e}
+html[data-theme="light"]{--bg:#f4f6fa;--panel:#ffffff;--panel2:#eef3f9;--text:#16233a;--muted:#3d5a74;--border:#b9c9de;--accent:#14607f}
+html[data-theme="light"] .mapwrap svg{background:#eef3fa}
+html[data-theme="light"] svg .halo{stroke:#ffffff}
+html[data-theme="light"] .bar-track{background:#dbe7f5}
+html[data-theme="light"] .mapctl button{background:rgba(255,255,255,.94)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+button,select,input{min-height:44px}
+.mapctl button{min-width:44px;height:44px}
+#bgBtn{min-height:44px;padding:0 16px;border-radius:8px;cursor:pointer;border:1px solid var(--border);background:var(--panel2);color:var(--text);font:inherit}
+.mapwrap{position:relative}
+.mapwrap svg{display:block;touch-action:none;cursor:grab;background:#0d1728;border:1px solid var(--border);border-radius:8px}
+.mapwrap svg:active{cursor:grabbing}
+.mapctl{position:absolute;top:8px;right:8px;display:flex;gap:4px;z-index:2}
+.mapctl button{min-width:44px;height:44px;padding:0 8px;background:rgba(22,35,60,.92);color:var(--text);border:1px solid var(--border);border-radius:6px;font-size:15px;cursor:pointer}
+.mapctl button:hover{border-color:var(--accent)}
+svg .labbg{fill:rgba(8,14,26,.82);stroke:rgba(120,150,190,.35);stroke-width:.5}
+svg .leader{stroke:rgba(200,215,235,.55);stroke-width:.7}
+.sankeywrap{overflow-x:auto}
+.sankeywrap svg{min-width:720px}
 </style>
 </head>
 <body>
 <header>
-<h1>フロー <span class="badge">flows v1222od</span></h1>
+<h1>フロー <span class="badge">flows v1222od2 / audit-m v1227m1 / audit-l v1227l1</span> <button type="button" id="bgBtn">白背景</button></h1>
 <p class="sub">物流・エネルギーは都道府県単位（行政区域ポリゴン地図）、通勤・財政は市区町村単位です。地図の県・自治体を押すと、相手先・量・最大の相手を地図の矢印（太さ＝量、橙＝出ていく流れ、青＝入ってくる流れ）＋棒グラフ＋表で表示します。公式公表のない相手先は推計で埋めていません。</p>
 </header>
 <nav class="tabs" role="tablist">
@@ -74,7 +95,7 @@ a{color:var(--accent)}
 <label>矢印の本数 <select id="logiN"><option selected>5</option><option>8</option><option>12</option></select></label></div>
 <div class="legend"><span><span class="sw" style="background:var(--out)"></span>輸出＝この県から相手県へ（矢印は外向き）</span><span><span class="sw" style="background:var(--in)"></span>輸入＝相手県からこの県へ（矢印は内向き）</span><span>矢印の太さ＝量（平方根スケール）</span></div>
 <div id="logiCards" class="cards"></div>
-<div class="grid2"><div><h3>地図（行政区域・矢印）</h3><div id="logiMap"></div><p class="note">県をクリックするとその県に切り替わります。ラベルは相手県名と量（百万トン）。県内流動は矢印にせずカード・表に表示します。</p></div>
+<div class="grid2"><div><h3>地図（行政区域・矢印）</h3><div id="logiMap"></div><p class="note">県をクリックするとその県に切り替わります。地図はドラッグで移動、ホイール・ピンチ・右上ボタンで拡大縮小できます。ラベルは「出／入＋相手県名＋量（百万トン）」。県内流動は矢印にせずカード・表に表示します。</p></div>
 <div><h3>相手先ランキング（棒グラフ）</h3><div id="logiBars"></div><h3>表（上位10件）</h3><div id="logiTable"></div></div></div>
 </section>
 
@@ -96,7 +117,7 @@ a{color:var(--accent)}
 <span class="seg" id="commDir"><button data-dir="both" class="on">両方</button><button data-dir="out">流出先</button><button data-dir="in">流入元</button></span></div>
 <div class="legend"><span><span class="sw" style="background:var(--out)"></span>流出＝この自治体から相手先へ</span><span><span class="sw" style="background:var(--in)"></span>流入＝相手先からこの自治体へ</span><span>矢印の太さ＝人数（平方根スケール）</span></div>
 <div id="commCards" class="cards"></div>
-<div class="grid2"><div><h3>地図（都道府県境界＋矢印）</h3><div id="commMap"></div><p class="note">矢印は自治体の代表点同士を結んだ直線です。ラベルは相手先名と人数。</p></div>
+<div class="grid2"><div><h3>地図（都道府県境界＋矢印）</h3><div id="commMap"></div><p class="note">矢印は自治体の代表点同士を結んだ曲線です。地図はドラッグで移動、ホイール・ピンチ・右上ボタンで拡大縮小できます。ラベルは各方向上位4件まで（全件は棒グラフ・表）。</p></div>
 <div><h3>相手先ランキング（棒グラフ）</h3><div id="commBars"></div><h3>表（上位10件）</h3><div id="commTable"></div></div></div>
 </section>
 
@@ -139,40 +160,117 @@ function buildPrefPaths(){
     prefPaths[code]=d;
   });
 }
-function mapSVG(fillFn,selCode,arrows,onPick,zoom){
+var mapState={};
+function mapSVG(fillFn,selCode,arrows,onPick,zoom,mapId,clientW){
   buildPrefPaths();
   if(!prefPaths)return '<p class="note">地図データ（pref_geo.js）を読み込めませんでした。</p>';
-  var vb='0 0 '+MW+' '+MH;
+  var fit={x:0,y:0,w:MW,h:MH};
   if(zoom&&arrows.length){var xs=[],ys=[];arrows.forEach(function(a){xs.push(a.x1,a.x2);ys.push(a.y1,a.y2);});
-    var x0=Math.max(0,Math.min.apply(null,xs)-90),x1=Math.min(MW,Math.max.apply(null,xs)+90);
-    var y0=Math.max(0,Math.min.apply(null,ys)-70),y1=Math.min(MH,Math.max.apply(null,ys)+70);
-    if(x1-x0<220){var cx=(x0+x1)/2;x0=Math.max(0,cx-110);x1=x0+220;}
-    if(y1-y0<220){var cy=(y0+y1)/2;y0=Math.max(0,cy-110);y1=y0+220;}
-    vb=x0+' '+y0+' '+(x1-x0)+' '+(y1-y0);}
-  var h='<svg width="100%" viewBox="'+vb+'" role="img" aria-label="地図">';
-  h+='<defs><marker id="ah-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f39c3c"/></marker>'
-    +'<marker id="ah-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4db6e2"/></marker></defs>';
+    var x0=Math.max(0,Math.min.apply(null,xs)-42),x1=Math.min(MW,Math.max.apply(null,xs)+42);
+    var y0=Math.max(0,Math.min.apply(null,ys)-36),y1=Math.min(MH,Math.max.apply(null,ys)+36);
+    if(x1-x0<120){var cx=(x0+x1)/2;x0=Math.max(0,cx-60);x1=x0+120;}
+    if(y1-y0<120){var cy=(y0+y1)/2;y0=Math.max(0,cy-60);y1=y0+120;}
+    fit={x:x0,y:y0,w:x1-x0,h:y1-y0};}
+  var st=mapState[mapId];
+  if(!st||st.key!==selCode+'|'+arrows.length+'|'+(arrows[0]?arrows[0].label:'')){
+    st=mapState[mapId]={key:selCode+'|'+arrows.length+'|'+(arrows[0]?arrows[0].label:''),fit:fit,vb:{x:fit.x,y:fit.y,w:fit.w,h:fit.h}};
+  }
+  var vb=st.vb;
+  // ラベル・線の太さは画面上の大きさが一定になるよう viewBox 幅に比例させる
+  var cw=clientW&&clientW>50?clientW:640, unit=vb.w/cw;
+  var fs=11.5*unit, lh=17*unit;
+  var h='<div class="mapwrap"><div class="mapctl"><button type="button" data-z="in" aria-label="拡大">＋</button><button type="button" data-z="out" aria-label="縮小">−</button><button type="button" data-z="fit">全体</button></div>';
+  h+='<svg width="100%" viewBox="'+vb.x+' '+vb.y+' '+vb.w+' '+vb.h+'" role="img" aria-label="地図（ドラッグで移動、ホイール・ピンチで拡大縮小）" data-mapid="'+mapId+'">';
+  h+='<defs><marker id="ah-out-'+mapId+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="2.8" markerHeight="2.8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f39c3c"/></marker>'
+    +'<marker id="ah-in-'+mapId+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="2.8" markerHeight="2.8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4db6e2"/></marker></defs>';
   for(var i=0;i<47;i++){var c=pc(i);
-    h+='<path class="pref'+(c===selCode?' sel':'')+'" data-pref="'+c+'" d="'+prefPaths[c]+'" fill="'+fillFn(c)+'"><title>'+esc(PREFS[i])+'</title></path>';}
-  // 矢印（太い順に下→上へ描き、細い矢印が隠れないように逆順）
+    h+='<path class="pref'+(c===selCode?' sel':'')+'" data-pref="'+c+'" d="'+prefPaths[c]+'" fill="'+fillFn(c)+'" stroke-width="'+(0.7*unit).toFixed(2)+'"><title>'+esc(PREFS[i])+'</title></path>';}
   var sorted=arrows.slice().sort(function(a,b){return b.w-a.w;});
   sorted.forEach(function(a){
-    var mx=(a.x1+a.x2)/2,my=(a.y1+a.y2)/2,dx=a.x2-a.x1,dy=a.y2-a.y1,len=Math.hypot(dx,dy)||1;
-    var bend=Math.min(26,len*0.12)*a.bend;
-    var cx=mx-dy/len*bend,cy=my+dx/len*bend;
-    a.lx=a.x2+(a.dir==='out'?10:-10);a.ly=a.y2-8;
-    h+='<path d="M'+a.x1.toFixed(1)+' '+a.y1.toFixed(1)+' Q'+cx.toFixed(1)+' '+cy.toFixed(1)+' '+a.x2.toFixed(1)+' '+a.y2.toFixed(1)+'" fill="none" stroke="'+a.color+'" stroke-width="'+a.w.toFixed(1)+'" opacity="0.75" marker-end="url(#ah-'+a.dir+')"><title>'+esc(a.title)+'</title></path>';
+    var dx=a.x2-a.x1,dy=a.y2-a.y1,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
+    var trim=Math.min(14*unit,len*0.25);
+    var sx=a.x1+ux*trim*0.4,sy=a.y1+uy*trim*0.4,ex=a.x2-ux*trim,ey=a.y2-uy*trim;
+    var mx=(sx+ex)/2,my=(sy+ey)/2;
+    var bend=Math.min(22,len*0.14)*a.bend;
+    var cx=mx-uy*bend,cy=my+ux*bend;
+    a.px=a.dir==='out'?a.x2:a.x1;a.py=a.dir==='out'?a.y2:a.y1; // 相手先の点
+    a.ox=a.dir==='out'?a.x1:a.x2;a.oy=a.dir==='out'?a.y1:a.y2; // 自分側の点
+    var wpx=Math.max(1.2,Math.min(6,a.w));
+    h+='<path d="M'+sx.toFixed(1)+' '+sy.toFixed(1)+' Q'+cx.toFixed(1)+' '+cy.toFixed(1)+' '+ex.toFixed(1)+' '+ey.toFixed(1)+'" fill="none" stroke="'+a.color+'" stroke-width="'+(wpx*unit).toFixed(2)+'" data-wpx="'+wpx+'" opacity="0.8" marker-end="url(#ah-'+a.dir+'-'+mapId+')"><title>'+esc(a.title)+'</title></path>';
+    h+='<path d="M'+sx.toFixed(1)+' '+sy.toFixed(1)+' Q'+cx.toFixed(1)+' '+cy.toFixed(1)+' '+ex.toFixed(1)+' '+ey.toFixed(1)+'" fill="none" stroke="transparent" stroke-width="'+(16*unit).toFixed(1)+'" pointer-events="stroke"><title>'+esc(a.title)+'</title></path>';
   });
-  // ラベル：重なり回避（近いラベルは縦にずらす）
+  // 自分側の中心点
+  if(arrows.length){var a0=arrows[0];
+    h+='<circle cx="'+a0.ox+'" cy="'+a0.oy+'" r="'+(4*unit).toFixed(1)+'" fill="#fff" stroke="#0b1220" stroke-width="'+(1.5*unit).toFixed(1)+'"/>';
+  }
+  // ラベル：相手先の点から外向きに置き、重なったら縦に逃がして引き出し線を引く
+  var lab=arrows.filter(function(a){return a.showLabel!==false;}).slice().sort(function(a,b){return b.v-a.v;});
   var placed=[];
-  arrows.slice().sort(function(a,b){return b.v-a.v;}).forEach(function(a){
-    var x=a.lx,y=a.ly;
-    for(var t=0;t<placed.length;t++){if(Math.abs(placed[t][0]-x)<86&&Math.abs(placed[t][1]-y)<15)y=placed[t][1]+15;}
-    placed.push([x,y]);
-    h+='<text class="halo" x="'+x.toFixed(0)+'" y="'+y.toFixed(0)+'" text-anchor="middle" font-size="11" font-weight="700" fill="'+a.color+'">'+esc(a.label)+'</text>';
+  lab.forEach(function(a){
+    var dx=a.px-a.ox,dy=a.py-a.oy,len=Math.hypot(dx,dy)||1;
+    var x=a.px+dx/len*10*unit,y=a.py+dy/len*10*unit;
+    var tw=(a.label.length*fs*0.62+10*unit);x+=(a.dir==='out'?1:-1)*tw*0.42;
+    x=Math.max(vb.x+tw/2+2*unit,Math.min(vb.x+vb.w-tw/2-2*unit,x));
+    y=Math.max(vb.y+lh/2,Math.min(vb.y+vb.h-lh/2,y));
+    var guard=0;
+    while(guard++<40&&placed.some(function(p){return Math.abs(p[0]-x)<(p[2]+tw)/2&&Math.abs(p[1]-y)<lh;})){
+      y+=lh*0.92;
+      if(y>vb.y+vb.h-lh/2){y=vb.y+lh/2;x+=tw*0.4;if(x>vb.x+vb.w-tw/2)x=vb.x+tw/2;}
+    }
+    placed.push([x,y,tw]);
+    if(Math.hypot(x-a.px,y-a.py)>16*unit)
+      h+='<line class="leader" x1="'+a.px+'" y1="'+a.py+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'"/>';
+    h+='<rect class="labbg" x="'+(x-tw/2).toFixed(1)+'" y="'+(y-lh/2).toFixed(1)+'" width="'+tw.toFixed(1)+'" height="'+lh.toFixed(1)+'" rx="'+(4*unit).toFixed(1)+'"/>';
+    h+='<text x="'+x.toFixed(1)+'" y="'+(y+fs*0.36).toFixed(1)+'" text-anchor="middle" font-size="'+fs.toFixed(1)+'" font-weight="700" style="fill:'+a.color+';font-size:'+fs.toFixed(1)+'px;font-variant-numeric:tabular-nums">'+esc(a.label)+'</text>';
   });
-  h+='</svg>';
+  h+='</svg></div>';
   return h;
+}
+function attachMapZoom(el,mapId){
+  var svg=el.querySelector('svg[data-mapid]');if(!svg)return;
+  var st=mapState[mapId];if(!st)return;
+  function apply(){
+    var vb=st.vb,cw=svg.clientWidth||640,unit=vb.w/cw;
+    svg.setAttribute('viewBox',vb.x+' '+vb.y+' '+vb.w+' '+vb.h);
+    svg.querySelectorAll('text').forEach(function(t){t.style.fontSize=(11.5*unit)+'px';});
+    svg.querySelectorAll('path[data-wpx]').forEach(function(p){p.setAttribute('stroke-width',(parseFloat(p.dataset.wpx)*unit).toFixed(2));});
+  }
+  function zoomAt(f,cxp,cyp){
+    var vb=st.vb,r=svg.getBoundingClientRect();
+    var mx=vb.x+(cxp==null?0.5:(cxp-r.left)/r.width)*vb.w;
+    var my=vb.y+(cyp==null?0.5:(cyp-r.top)/r.height)*vb.h;
+    var nw=Math.max(60,Math.min(MW*1.15,vb.w*f)),k=nw/vb.w;
+    vb.x=mx-(mx-vb.x)*k;vb.y=my-(my-vb.y)*k;vb.w=nw;vb.h*=k;apply();
+  }
+  el.querySelectorAll('.mapctl button').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(b.dataset.z==='in')zoomAt(0.7);
+      else if(b.dataset.z==='out')zoomAt(1/0.7);
+      else{st.vb={x:st.fit.x,y:st.fit.y,w:st.fit.w,h:st.fit.h};apply();}
+    });
+  });
+  svg.addEventListener('wheel',function(e){e.preventDefault();zoomAt(e.deltaY<0?0.85:1/0.85,e.clientX,e.clientY);},{passive:false});
+  svg.addEventListener('dblclick',function(e){zoomAt(0.6,e.clientX,e.clientY);});
+  var pts=new Map(),moved=0,lastDist=0;
+  svg.addEventListener('pointerdown',function(e){pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;svg.setPointerCapture(e.pointerId);});
+  svg.addEventListener('pointermove',function(e){
+    if(!pts.has(e.pointerId))return;
+    var prev=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+    var r=svg.getBoundingClientRect(),vb=st.vb;
+    if(pts.size===1){
+      var dx=(e.clientX-prev[0])/r.width*vb.w,dy=(e.clientY-prev[1])/r.height*vb.h;
+      moved+=Math.abs(e.clientX-prev[0])+Math.abs(e.clientY-prev[1]);
+      vb.x-=dx;vb.y-=dy;apply();
+    }else if(pts.size===2){
+      var a=[...pts.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);
+      if(lastDist)zoomAt(lastDist/d,(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2);
+      lastDist=d;moved+=10;
+    }
+  });
+  function up(e){pts.delete(e.pointerId);if(pts.size<2)lastDist=0;}
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  svg.addEventListener('click',function(e){if(moved>6){e.stopPropagation();e.preventDefault();moved=0;}},true);
+  apply();
 }
 function bindMap(el,onPick){el.querySelectorAll('.pref').forEach(function(p){p.addEventListener('click',function(){onPick(p.dataset.pref);});});}
 function cards(el,items){el.innerHTML=items.map(function(c){return '<div class="card"><div class="k">'+esc(c[0])+'</div><div class="v">'+c[1]+'</div></div>';}).join('');}
@@ -209,14 +307,14 @@ function renderLogistics(){
       var from=d==='out'?a:b,to=d==='out'?b:a;
       arrows.push({x1:from[0],y1:from[1],x2:to[0],y2:to[1],v:r[1],w:1+7*Math.sqrt(r[1]/maxV),
         color:color,dir:d,bend:d==='out'?1:-1,
-        label:PREFS[r[0]].replace(/[都道府県]$/,'')+' '+fmt(r[1],1),
+        label:(d==='out'?'出 ':'入 ')+PREFS[r[0]].replace(/[都道府県]$/,'')+' '+fmt(r[1],1),
         title:(d==='out'?PREFS[idx]+'→'+PREFS[r[0]]:PREFS[r[0]]+'→'+PREFS[idx])+' '+fmt(r[1],2)+'百万トン'});
     });
   }
   buildPrefPaths();
   if(dir!=='in')addArrows(out,'out','#f39c3c');
   if(dir!=='out')addArrows(inn,'in','#4db6e2');
-  $('logiMap').innerHTML=mapSVG(function(c){return c===code?'#3d5a80':'#1b2a44';},code,arrows);
+  $('logiMap').innerHTML=mapSVG(function(c){return c===code?'#3d5a80':'#1b2a44';},code,arrows,null,false,'logi',$('logiMap').clientWidth);attachMapZoom($('logiMap'),'logi');
   bindMap($('logiMap'),function(c){$('logiPref').value=c;renderLogistics();});
   var barRows=[];
   if(dir!=='in')out.slice(0,8).forEach(function(r){barRows.push(['輸出→'+PREFS[r[0]],r[1],'#f39c3c']);});
@@ -244,7 +342,7 @@ function renderEnergy(){
   $('energyMap').innerHTML=mapSVG(function(c){
     var v=OD.energy[c][key],r=Math.sqrt(Math.abs(v)/maxAbs);
     return v>=0?'rgba(243,156,60,'+(0.15+0.8*r)+')':'rgba(77,182,226,'+(0.15+0.8*r)+')';
-  },code,[]);
+  },code,[],null,false,'energy',$('energyMap').clientWidth);attachMapZoom($('energyMap'),'energy');
   bindMap($('energyMap'),function(c){$('energyPref').value=c;renderEnergy();});
   bars($('energyBars'),[
     ['発電量',e.gen,'#f39c3c'],['需要電力量',e.dem,'#4db6e2'],['逆潮流量',e.rev,'#58d68d']],' TWh',1);
@@ -283,17 +381,17 @@ function renderCommute(){
   var arrows=[],maxV=Math.max(d.o.length?d.o[0][1]:0,d.i.length?d.i[0][1]:0,1);
   var a0=proj(me[2],me[3]);
   function add(list,dd,color){
-    list.forEach(function(r){
+    list.forEach(function(r,ri){
       var m=OD.muni[r[0]];if(!m)return;
       var b=proj(m[2],m[3]),from=dd==='out'?a0:b,to=dd==='out'?b:a0;
       arrows.push({x1:from[0],y1:from[1],x2:to[0],y2:to[1],v:r[1],w:1+7*Math.sqrt(r[1]/maxV),
-        color:color,dir:dd,bend:dd==='out'?1:-1,label:m[0]+' '+fmt(r[1]),
+        color:color,dir:dd,bend:dd==='out'?1:-1,showLabel:ri<4,label:(dd==='out'?'出 ':'入 ')+m[0]+' '+fmt(r[1]),
         title:(dd==='out'?me[0]+'→'+m[0]:m[0]+'→'+me[0])+' '+fmt(r[1])+'人'});
     });
   }
   if(dir!=='in')add(d.o,'out','#f39c3c');
   if(dir!=='out')add(d.i,'in','#4db6e2');
-  $('commMap').innerHTML=mapSVG(function(c){return c===code.slice(0,2)?'#24365a':'#16233c';},code.slice(0,2),arrows,null,true);
+  $('commMap').innerHTML=mapSVG(function(c){return c===code.slice(0,2)?'#24365a':'#16233c';},code.slice(0,2),arrows,null,true,'comm',$('commMap').clientWidth);attachMapZoom($('commMap'),'comm');
   bindMap($('commMap'),function(c){$('commPref').value=c;muniOptions($('commPref'),$('commMuni'));renderCommute();});
   var barRows=[];
   if(dir!=='in')d.o.slice(0,8).forEach(function(r){barRows.push(['流出→'+OD.muni[r[0]][0],r[1],'#f39c3c']);});
@@ -341,11 +439,11 @@ function sankey(el,rev,exp,revTotal,expTotal){
       var tx=side==='left'?n.x-6:side==='right'?n.x+20:n.x+7;
       var anchor=side==='left'?'end':side==='right'?'start':'middle';
       if(side==='mid')ty=Math.max(14,n.y-6);
-      labels+='<text class="halo" x="'+tx+'" y="'+ty+'" text-anchor="'+anchor+'">'+esc(n.name)+' <tspan class="val">'+fmt(n.v/100000,1)+'億円</tspan></text>';
+      var showV=n.h>=9;labels+='<text class="halo" x="'+tx+'" y="'+ty+'" text-anchor="'+anchor+'" font-size="12">'+esc(n.name)+(showV?' <tspan class="val">'+fmt(n.v/100000,1)+'億円</tspan>':'')+'</text>';
     });
   }
   draw(left,'left');draw(mid,'mid');draw(right,'right');
-  el.innerHTML='<svg width="100%" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="財政フロー図">'+paths+rects+labels+'</svg>';
+  el.innerHTML='<div class="sankeywrap"><svg width="100%" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="財政フロー図">'+paths+rects+labels+'</svg></div>';
 }
 function renderFinance(){
   if(!OD)return;
@@ -405,7 +503,7 @@ function init(){
   $('finMuni').addEventListener('change',renderFinance);
   bindSeg('logiDir',renderLogistics);bindSeg('energyMode',renderEnergy);bindSeg('commDir',renderCommute);
   renderAll();
-  $('status').textContent='読み込み済み（flows v1222od）。物流は都道府県間OD、通勤は市区町村上位10件、財政は市区町村別、エネルギーは相手先公表なしのため差引表示です。';
+  $('status').textContent='読み込み済み（flows v1222od2）。物流は都道府県間OD、通勤は市区町村上位10件、財政は市区町村別、エネルギーは相手先公表なしのため差引表示です。';
 }
 var loaded=0;
 function loadScript(src,cb){
@@ -425,5 +523,7 @@ loadScript('pref_geo.js',function(){loaded++;if(loaded===2){OD=window.FLOWS_OD;i
 loadScript('flows_od_data.js',function(){loaded++;if(loaded===2){OD=window.FLOWS_OD;init();}});
 })();
 </script>
+<script src="geo_header.js?v=20261227m1"></script>
+<script>/* 背景入れ替え（geo_theme連動） */(function(){var b=document.getElementById("bgBtn");function cur(){return document.documentElement.getAttribute("data-theme")==="light"?"light":"dark";}function sync(){b.textContent=cur()==="light"?"黒背景":"白背景";}b.addEventListener("click",function(){var t=cur()==="light"?"dark":"light";if(t==="light")document.documentElement.setAttribute("data-theme","light");else document.documentElement.removeAttribute("data-theme");try{localStorage.setItem("geo_theme",t);}catch(e){}sync();});sync();})();</script>
 </body>
 </html>

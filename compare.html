@@ -21,8 +21,9 @@
 <meta name="twitter:title" content="比較・相関性等確認｜地理データベース">
 <meta name="twitter:description" content="市区町村の統計指標を数値比較・相関・分布・似た自治体・時系列・ランキングで比較し、CSV・JSON出力もできる地理データベースの比較ページ。">
 <meta name="twitter:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="css/common.css?v=20261227m10">
+<link rel="stylesheet" href="css/common.css?v=20261227m1">
 <style>
 :root{--bg:#0b1220;--surface:#0e1a29;--surface2:#12253c;--border:#1e3a56;--text:#d7e5f2;--muted:#9db8d2;--faint:#7d99b5;--accent:#1b7f9e;--warn:#e8a33d;--good:#3fa7d6}
 html[data-theme="light"]{--bg:#f4f6fa;--surface:#fff;--surface2:#eef3f9;--border:#c3d2e2;--text:#16324a;--muted:#3d5a74;--faint:#5a7692;--accent:#1f7fa8;--warn:#9a6206}
@@ -47,10 +48,10 @@ button,select,input{font:inherit;font-size:13px;color:var(--text);background:var
 button{cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}
 button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:bold}
 .layout #geoFocusBar{grid-column:1/-1;border-radius:8px}
-.midtabs{display:flex;gap:4px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:thin}
+.midtabs{display:flex;gap:4px;overflow-x:auto;padding:12px 28px 4px 0;scrollbar-width:thin;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}.condbar{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
 .midtabs button{flex:0 0 auto;min-height:40px;padding:6px 14px;border-radius:8px 8px 0 0}
 .midtabs button.active{background:var(--accent);color:#fff;font-weight:bold;border-color:var(--accent)}
-.midtabs button{text-align:left;line-height:1.35}.midtabs button small{display:block;font-size:10.5px;font-weight:normal;opacity:.85;white-space:nowrap}
+.midtabs button{text-align:left;line-height:1.35}.midtabs button small{display:block;font-size:11.5px;font-weight:normal;opacity:.85;white-space:nowrap}
 .indrow{display:flex;align-items:stretch;border-bottom:1px solid var(--border)}
 .indrow>button[data-id]{flex:1;border-bottom:none;min-width:0}
 .indrow .favbtn{flex:0 0 44px;border:none;border-left:1px solid var(--border);border-radius:0;background:transparent;font-size:17px;color:var(--faint)}
@@ -77,10 +78,18 @@ input[type=range]{width:100%;padding:0;border:none;background:transparent}
 .seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{flex:1;padding:5px 4px;min-height:36px}
 .seg button.active{background:var(--accent);color:#fff;font-weight:bold}
 .indlist{max-height:300px;overflow:auto;border:1px solid var(--border);border-radius:6px;margin-top:6px}
-.indlist button{display:block;width:100%;text-align:left;border:none;border-bottom:1px solid var(--border);border-radius:0;padding:7px 9px;min-height:40px;background:transparent}
+/* audit-l v1227l1 L-02: 自治体リストの境目・選択状態・スクロール可能を明示 */
+#baseList,#customList{border:2px solid var(--border);border-radius:8px;background:var(--surface2);box-shadow:inset 0 -14px 14px -14px rgba(0,0,0,.55);scrollbar-width:thin;overscroll-behavior:contain}
+#baseList .indhead{position:sticky;top:0;z-index:1}
+#baseList button[data-code],#customList button[data-add]{border-bottom:1px solid var(--border);padding-left:28px;position:relative}
+#baseList button[data-code].sel{background:var(--accent);color:#fff;font-weight:700;outline:none}
+#baseList button[data-code].sel .meta{color:#fff;opacity:.9}
+#baseList button[data-code].sel::before{content:'✓';position:absolute;left:9px;font-weight:700}
+#baseList:focus-visible,#customList:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.indlist button{display:block;width:100%;text-align:left;overflow-wrap:anywhere;border:none;border-bottom:1px solid var(--border);border-radius:0;padding:7px 9px;min-height:40px;background:transparent}
 .indlist button:hover{background:var(--surface2)}.indlist button.sel{background:var(--surface2);outline:2px solid var(--accent);outline-offset:-2px}
 .indlist .meta{font-size:11px;color:var(--faint)}
-.tag{display:inline-block;padding:0 6px;border-radius:3px;font-size:10.5px;font-weight:bold;color:#fff;vertical-align:1px}
+.tag{display:inline-block;padding:0 6px;border-radius:3px;font-size:11.5px;font-weight:bold;color:#fff;vertical-align:1px}
 .tag.t1{background:#1f6fb2}.tag.t2{background:#c2410c}.tag.test{background:#7d3c98}
 .note{font-size:12px;color:var(--muted);line-height:1.7}.warn{color:var(--warn);font-size:12px;line-height:1.7}
 .kv{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:12.5px}
@@ -108,7 +117,7 @@ details{margin-top:10px}summary{cursor:pointer;font-size:13px;color:var(--muted)
 @media(max-width:1100px){.layout{grid-template-columns:280px 1fr}.rightcol{grid-column:1/-1}.layout.stacked{grid-template-columns:280px minmax(0,1fr)}.layout.stacked .rightcol{grid-column:2}}
 .condbar{position:sticky;top:0;z-index:30;display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px 8px;margin-top:8px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
 .condchip{display:inline-flex;gap:5px;align-items:center;max-width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:4px 9px;font-size:12px;line-height:1.35}
-.condchip b{color:var(--muted);font-weight:600;white-space:nowrap}.condchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:340px}
+.condchip b{color:var(--muted);font-weight:600;white-space:nowrap}.condchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(340px,70vw)}
 .condbar button{min-height:32px;padding:4px 10px}.condmsg{font-size:12px;color:var(--muted)}
 .pointdetail{display:none;border:2px solid var(--accent);background:var(--surface);border-radius:10px;padding:10px 12px;margin-top:8px}
 .pointdetail.show{display:block}.pointdetail h2{font-size:16px;margin:0 0 4px}.pointdetail .vals{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:6px 0}
@@ -129,14 +138,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-v
 <main id="geoMain">
 <div class="wrap">
  <div class="topbar">
-  <a href="index.html">← ホーム</a><h1>比較・相関性等確認</h1><span class="version">compare v1220a / echarts v1221e3 / katex v1221k2 / export v1221x1 / fix v1221c1 / layout v1221l1 / overlap v1221o1 / plus v1221p1 / plugins3 v1221p3 / compareui v1224u1 / selfix v1225s1 / comparepurpose v1226p1</span>
+  <a href="index.html">← ホーム</a><h1>比較・相関性等確認</h1><span class="version">compare v1220a / echarts v1221e3 / katex v1221k2 / export v1221x1 / fix v1221c1 / layout v1221l1 / overlap v1221o1 / plus v1221p1 / plugins3 v1221p3 / compareui v1224u1 / selfix v1225s1 / comparepurpose v1226p1 / audit-m v1227m1 / audit-l v1227l1</span>
   <span class="spacer"></span>
   <div class="topctl" role="group" aria-label="表示設定">
    <span class="topctl-label" aria-hidden="true">表示設定</span>
    <span class="seg" role="group" aria-label="表示単位">
     <button id="unitMuni" class="active" type="button">市区町村</button><button id="unitPref" type="button">都道府県</button>
    </span>
-   <button id="themeBtn" type="button">白黒切替</button>
+   <button id="themeBtn" type="button">白背景</button>
   </div>
  </div>
  <p class="note" id="catalogNote">指標カタログを読み込んでいます…</p>
@@ -330,44 +339,6 @@ async function getValuesRaw(indId,yearIdx,unit){
      if(typeof v==='number'&&isFinite(v))out[code]=v;}}
    else{(obj.codes||[]).forEach((code,i)=>{const v=(metric.values||[])[i];
      if(typeof v==='number'&&isFinite(v))out[code]=v;});}
-  }
- }else if(ds.kind==='c2026'){
-  /* reflect2026 v1226r2 c2026: collect2026_data / reflect2026_data (表示用抽出・圧縮) の表から、生成時に確定した
-     テーブル/列/年度/区分スライスで値を抽出。欠測・秘匿・対象外は0で埋めない。 */
-  const c=ind.c2026||{};
-  const wantPref=(c.codeKind!=='muni');
-  if((u==='pref')===wantPref){
-   let tables=[];
-   if(ds.c2026Display){
-    if(!window.__R26_COMP__||!window.__R26_COMP__[ds.c2026Display])await loadScript(ds.file);
-    const alpha='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>?@^_`{|}~';
-    const map={};for(let i=0;i<alpha.length;i++)map[alpha[i]]=i;
-    const str=window.__R26_COMP__[ds.c2026Display];const out=[];
-    for(let i=0;i<str.length;i+=5){const chunk=str.slice(i,i+5);let val=0;for(let j=0;j<5;j++)val=val*85+(j<chunk.length?map[chunk[j]]:84);const bytes=[(val>>>24)&255,(val>>>16)&255,(val>>>8)&255,val&255];const nn=chunk.length===5?4:chunk.length-1;for(let j=0;j<nn;j++)out.push(bytes[j]);}
-    const stream=new Blob([new Uint8Array(out)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-    tables=JSON.parse(await new Response(stream).text());
-   }else tables=Array.isArray(data)?data.slice():[];
-   if(ds.c2026Js4){window.__C2026_TABLES__=null;
-    await loadScript('collect2026_data/'+ds.c2026Js4);
-    tables=tables.concat(window.__C2026_TABLES__||[]);}
-   const t=tables[c.table];
-   if(t){const PREFN={'北海道':'01','青森':'02','岩手':'03','宮城':'04','秋田':'05','山形':'06','福島':'07','茨城':'08','栃木':'09','群馬':'10','埼玉':'11','千葉':'12','東京':'13','神奈川':'14','新潟':'15','富山':'16','石川':'17','福井':'18','山梨':'19','長野':'20','岐阜':'21','静岡':'22','愛知':'23','三重':'24','滋賀':'25','京都':'26','大阪':'27','兵庫':'28','奈良':'29','和歌山':'30','鳥取':'31','島根':'32','岡山':'33','広島':'34','山口':'35','徳島':'36','香川':'37','愛媛':'38','高知':'39','福岡':'40','佐賀':'41','長崎':'42','熊本':'43','大分':'44','宮崎':'45','鹿児島':'46','沖縄':'47'};
-    for(const row of (t.rows||[])){
-     if(c.yearCol!=null&&c.year!=null&&String(row[c.yearCol]).trim()!==String(c.year))continue;
-     let ok=true;
-     for(const ci in (c.cats||{})){if(String(row[ci]==null?'':row[ci]).trim()!==String(c.cats[ci])){ok=false;break;}}
-     if(!ok)continue;
-     if(c.metricCol!=null&&String(row[c.metricCol]).trim()!==String(c.metric))continue;
-     let code=String(row[c.codeCol]==null?'':row[c.codeCol]).trim();
-     if(c.codeKind==='prefname')code=PREFN[code.replace(/[\s　]/g,'').replace(/[都府県]$/,'')]||null;
-     else if(c.codeKind==='pref'&&/^\d{1,2}$/.test(code))code=code.padStart(2,'0');
-     if(!code)continue;
-     const raw=String(row[c.col]==null?'':row[c.col]).trim().replace(/,/g,'').replace(/−/g,'-').replace(/[▲△]/g,'-');
-     if(['','-','x','X','…','***','秘匿','対象外'].includes(raw))continue;
-     const v=parseFloat(raw.replace(/%$/,''));
-     if(isFinite(v))out[code]=v;
-    }
-   }
   }
  }
  if(ds.years.length===1&&Object.keys(out).length)recordAvailYears(indId,u,new Set([0]));
@@ -719,7 +690,7 @@ function basePickerHtml(){
   '<label>基準自治体（かな検索）</label><input type="search" id="baseQ" placeholder="自治体名で検索（平仮名でも可）" value="'+esc(S.base?nameOf(S.base):'')+'">'+
   (S.unit==='muni'?'<label>都道府県で絞る</label><select id="basePref"><option value="">すべての都道府県</option>'+
    PREFS.map(p=>'<option value="'+p.code+'"'+(_basePref===p.code?' selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select>':'')+
-  '<div class="indlist" id="baseList" style="max-height:190px"></div>';}
+  '<div class="indlist" id="baseList" style="max-height:190px" tabindex="0" role="listbox" aria-label="基準自治体の候補（上下にスクロールできます）"></div><div class="note">候補は枠の中で上下にスクロールできます。選択中は✓と色で示します。</div>';}
 function bindBasePicker(onChange){
  const render=async()=>{const q=($('baseQ').value||'').trim();if(/[ぁ-ん]/.test(q))await ensureMuniReadings();
   const prefSel=$('basePref');_basePref=prefSel?prefSel.value:'';
@@ -1328,7 +1299,7 @@ async function drawScatterE(pts,xi,yi,inds){
    renderItem:(params,api)=>{const pts=bandPts.map(d=>api.coord([d[0],d[1]]))
      .concat(bandPts.slice().reverse().map(d=>api.coord([d[0],d[2]])));
     return{type:'polygon',shape:{points:pts},
-     style:{fill:'rgba(228,87,46,.16)',stroke:'none'}};},
+     style:{fill:'rgba(228,87,46,.07)',stroke:'rgba(228,87,46,.45)',lineWidth:1}};},
    data:bandPts});
   opt.series.push({name:'回帰直線',type:'line',silent:true,z:2,showSymbol:false,
    lineStyle:{color:'#e4572e',width:2},data:line});
@@ -2479,12 +2450,17 @@ function init(){
   '人口は'+CAT.popYear+'年国勢調査、RESAS付加価値額は'+CAT.resasYear+'年（推計）を集合定義に使います。';
  $('midtabs').innerHTML=TABS.map(t=>'<button type="button" data-tab="'+t[0]+'" title="'+esc(t[2])+'">'+esc(t[1])+'<small>'+esc(t[2])+'</small></button>').join('');
  document.querySelectorAll('#midtabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;render();});
+ const actTab=document.querySelector('#midtabs button.active');if(actTab)actTab.scrollIntoView({block:'nearest',inline:'center'});
  $('unitMuni').onclick=()=>{S.unit='muni';render();};
  $('unitPref').onclick=()=>{S.unit='pref';if(S.base&&S.base.length===5)S.base=S.base.slice(0,2);render();};
+ const syncThemeBtn=()=>{$('themeBtn').textContent=
+   document.documentElement.getAttribute('data-theme')==='light'?'黒背景':'白背景';};
+ syncThemeBtn();
  $('themeBtn').onclick=()=>{const el=document.documentElement;
   const light=el.getAttribute('data-theme')==='light';
   if(light)el.removeAttribute('data-theme');else el.setAttribute('data-theme','light');
-  try{localStorage.setItem('geo_theme',light?'dark':'light');}catch(e){}render();};
+  try{localStorage.setItem('geo_theme',light?'dark':'light');}catch(e){}
+  syncThemeBtn();render();};
  document.addEventListener('geo-focus-change',()=>render());
  let _lastW=window.innerWidth;
  window.addEventListener('resize',()=>{clearTimeout(window.__cmpRz);
@@ -2501,8 +2477,7 @@ function init(){
 init();
 </script>
 </main>
-<script src="guide_data.js?v=20261221g1"></script>
-<script src="guide.js?v=20261221g1"></script>
+<script>/* audit-m M-10: ガイドは初回表示時に遅延読み込み */window.__loadGuide=function(){if(window.GeoGuide)return Promise.resolve();return new Promise(function(res){var a=document.createElement("script");a.src="guide_data.js?v=20261221g1";a.onload=function(){var b=document.createElement("script");b.src="guide.js?v=20261221g1";b.onload=res;b.onerror=res;document.head.appendChild(b);};a.onerror=res;document.head.appendChild(a);});};</script>
 <script>/* 使い方ボタンを表示設定のまとまりへ (2026-12-21 uifix3) */
 document.addEventListener('DOMContentLoaded',function(){var b=document.querySelector('.topbar .geoGuideBtn'),c=document.querySelector('.topctl');if(b&&c)c.appendChild(b);});</script>
 </body>

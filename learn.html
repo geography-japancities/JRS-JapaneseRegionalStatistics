@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script>/*FOUC対策:描画前にテーマ確定*/try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<style>html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学びの入口｜地理データベース</title>
+<meta name="description" content="まちの謎クイズ、ことば図鑑、指標カルテ、計算ラボで、統計と地図を楽しく学ぶ入口です。">
+<link rel="canonical" href="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/learn.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="地理データベース">
+<meta property="og:title" content="学びの入口｜地理データベース">
+<meta property="og:description" content="まちの謎クイズ、ことば図鑑、指標カルテ、計算ラボで、統計と地図を楽しく学ぶ入口です。">
+<meta property="og:url" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/learn.html">
+<meta property="og:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
+<meta property="og:locale" content="ja_JP">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/common.css?v=20261227m1">
+<style>
+:root{--bg:#0b1220;--text:#d7e5f2;--border:#1e3a56;--surface:#16233a;--surface2:#12253c;--ink:#d7e5f2;--muted:#9db8d2;--line:#1e3a56;--accent:#1f7fa8;--accent-text:#7fd4f2;--accent2:#12253c;--warn:#ffd97a;--warnbg:#3a2f14;--warnline:#6b5518;--okbg:#14301e;--okline:#2f6b45;--ngbg:#3a1a1a;--ngline:#7a3a3a;--track:#1a2c44;--relbg:#12253c;--relline:#1e3a56}
+html[data-theme="light"]{--bg:#f7f9fa;--text:#1c2733;--border:#d8e0e7;--surface:#ffffff;--surface2:#fcfdfe;--ink:#1c2733;--muted:#5a6a78;--line:#d8e0e7;--accent:#256d85;--accent-text:#256d85;--accent2:#e8f2f5;--warn:#8a5a12;--warnbg:#fdf3e0;--warnline:#ecd9ae;--okbg:#e6f4ea;--okline:#7fb98e;--ngbg:#fdecec;--ngline:#e0a3a3;--track:#eef3f6;--relbg:#e8f2f5;--relline:#c4dbe3}
+*{box-sizing:border-box}
+html,body{overflow-x:clip;max-width:100%}
+body{margin:0;overflow-x:clip;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
+main{width:100%;min-width:0;max-width:880px;margin:0 auto;padding:20px 16px 64px}
+main>*{min-width:0;max-width:100%}
+h1{font-size:28px;margin:8px 0 4px}
+.lead{color:var(--muted);margin:0 0 16px}
+.draft{display:inline-block;background:var(--warnbg);color:var(--warn);border:1px solid var(--warnline);border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+.controls .group{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.controls .label{font-size:13px;color:var(--muted);font-weight:700;padding:0 4px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px}
+button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+nav.entrances{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0 28px}
+nav.entrances a{position:relative;display:block;background:var(--surface);border:2px solid var(--line);border-left:6px solid var(--accent);border-radius:16px;padding:18px 76px 18px 18px;text-decoration:none;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+nav.entrances a::after{content:'開く →';position:absolute;right:14px;bottom:14px;color:var(--accent-text);font-size:14px;font-weight:700;white-space:nowrap}
+nav.entrances a:hover,nav.entrances a:focus-visible{border-color:var(--accent);outline:3px solid var(--warnline);outline-offset:2px}
+nav.entrances a strong{display:block;font-size:19px;margin-bottom:4px}
+nav.entrances a span{color:var(--muted);font-size:14px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0}
+section h2{margin:0 0 6px;font-size:22px}
+section .sub{color:var(--muted);margin:0 0 14px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;background:var(--surface2)}
+.card h3{margin:0 0 6px;font-size:19px;overflow-wrap:anywhere;word-break:break-all}
+.labctl label{min-width:0;max-width:100%}
+.labctl select{width:100%}
+.card p{margin:6px 0}
+.card .tag{font-size:12px;color:var(--warn);background:var(--warnbg);border-radius:999px;padding:1px 10px;font-weight:700}
+.card dl{margin:8px 0}
+.card dt{font-weight:700;margin-top:10px}
+.card dd{margin:2px 0 0}
+.choices{display:grid;gap:10px;margin:14px 0}
+.choices button{text-align:left;font-size:17px;padding:14px 16px;border-radius:14px}
+.choices button.correct{background:var(--okbg);border-color:var(--okline);font-weight:700}.choices button:disabled{opacity:1;color:inherit}.choices button .mark{font-weight:700;margin-left:8px;white-space:nowrap}
+.choices button.wrong{background:var(--ngbg);border-color:var(--ngline)}
+.result{background:var(--accent2);border-radius:14px;padding:16px;margin-top:14px}
+.result[hidden]{display:none}
+.big{font-size:20px;font-weight:700}
+a.maplink{display:inline-block;margin-top:10px;background:var(--accent);color:#fff;text-decoration:none;border-radius:10px;padding:10px 16px;font-weight:700}
+.progress{color:var(--muted);font-size:14px}
+ruby rt{font-size:11px;color:var(--muted)}
+body.no-ruby ruby rt{display:none}
+footer{color:var(--muted);font-size:13px;margin-top:28px}
+.labctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.labctl input[type=range]{flex:1 1 200px;min-height:44px}
+.labctl select{max-width:100%;font:inherit;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface);color:var(--ink)}
+.bars{display:grid;gap:6px;margin:12px 0}
+.bar-row{display:grid;grid-template-columns:110px 1fr 90px;gap:8px;align-items:center;font-size:14px}
+.bar-track{background:var(--track);border-radius:6px;height:20px;overflow:hidden}
+.bar-fill{height:100%;background:var(--accent)}
+.swatch{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:6px;border:1px solid var(--line)}
+.midgroup{margin:14px 0}
+.midgroup h3{margin:0 0 8px;font-size:17px}
+.midbtns{display:flex;flex-wrap:wrap;gap:8px}
+.midbtns button{border-radius:999px;padding:8px 16px}
+.subchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.subchips a{font-size:13px;background:var(--accent2);border-radius:999px;padding:3px 12px;text-decoration:none;color:var(--accent-text)}
+.labcanvas{width:100%;height:auto;display:block;background:var(--surface2);border:1px solid var(--line);border-radius:10px}
+.bars.wide .bar-row{grid-template-columns:minmax(0,150px) minmax(0,1fr) 96px}
+.bars.wide .bar-row>span:first-child{overflow-wrap:anywhere}
+.relchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.relchips button{border-radius:999px;padding:4px 12px;min-height:36px;font-size:14px;background:var(--relbg);color:var(--accent-text);border-color:var(--relline)}
+.relchips .reltype{font-size:11px;color:var(--muted);margin-right:4px}
+.card.highlight{outline:3px solid var(--accent);outline-offset:2px}
+.fieldtag{font-size:12px;color:var(--accent-text);background:var(--accent2);border-radius:999px;padding:1px 10px;font-weight:700}
+.gloss-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.gloss-tools input{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;flex:1 1 200px;min-width:0;max-width:100%;background:var(--surface);color:var(--ink)}
+.wordmap details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;background:var(--surface2)}
+.wordmap summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+#bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:44px;background:none!important}
+/* 共通CSSの地図ページ用レイアウト（#geoMain flex・#midtabs grid・#bar order）を学習ページでは通常の縦並びに戻す */
+#geoMain{display:block}
+#geoMain>*{order:0}
+main section#midtabs{display:block!important;background:var(--surface)!important}
+main section#midtabs a{display:inline-block;min-height:0!important}
+html[data-theme="light"] #bar{background:none!important}
+@media (max-width:520px){h1{font-size:24px}section{padding:16px}.choices button{font-size:16px}.card h3{font-size:16px}}
+</style>
+</head>
+<body>
+<main id="geoMain">
+<div id="bar" aria-label="表示設定"></div>
+<p class="draft">文章は確認中です（learn v1227l7 / audit-m v1227m1 / audit-l v1227l1）</p>
+<h1>学びの入口</h1>
+<p class="lead">読む前に、まず触ってみよう。予想して、地図で確かめて、理由を知るための入口です。</p>
+
+<div class="controls" aria-label="読み方の設定">
+  <div class="group"><span class="label">説明の段階（ことば・指標・ラボ）</span>
+    <button type="button" data-level="child" aria-pressed="true">小中学生向け</button>
+    <button type="button" data-level="general" aria-pressed="false">知識がない人向け</button>
+    <button type="button" data-level="full" aria-pressed="false">定義重視の完全版</button>
+  </div>
+  <div class="group"><span class="label">ふりがな</span>
+    <button type="button" id="rubyToggle" aria-pressed="true">あり</button>
+  </div>
+  <span class="progress" id="progressText"></span>
+</div>
+
+<nav class="entrances" aria-label="学びの入口">
+  <a href="#quiz"><strong>まちの謎クイズ</strong><span>予想してから、地図で確かめよう</span></a>
+  <a href="#glossary"><strong>ことば図鑑</strong><span>地図の言葉の意味を知ろう</span></a>
+  <a href="#indicators"><strong>指標カルテ</strong><span>数字で何が分かり、何が分からないか</span></a>
+  <a href="#lab"><strong>計算ラボ</strong><span>数字を動かす小さな実験</span></a>
+  <a href="#midtabs"><strong>中タブから学ぶ</strong><span>テーマごとの学習ページ</span></a>
+</nav>
+
+<section id="midtabs">
+  <h2>中タブから学ぶ</h2>
+  <p class="sub">サイトの大タブ・中タブごとに、ことば・指標カルテ・クイズ・計算ラボをまとめました。気になるテーマを選んでください。クイズは小中学生向け、説明は上の段階切り替えに対応します。</p>
+  <div id="midtabNav"><p>読み込んでいます…</p></div>
+  <div id="midtabBody"></div>
+</section>
+
+<section id="quiz">
+  <h2>まちの謎クイズ</h2>
+  <p class="sub">小中学生向けです。まず予想してみよう。答えはサイトの実データから出します。説明の段階の切り替えはクイズには効きません。</p>
+  <div id="quizBody"><p>読み込んでいます…</p></div>
+</section>
+
+<section id="glossary">
+  <h2>ことば図鑑</h2>
+  <p class="sub">地図やグラフに出てくる言葉330語を、短く説明します。カードの下の「結びつき」から、対になる語・計算で使う語・間違えやすい語へ辿れます。</p>
+  <div class="gloss-tools">
+    <input type="search" id="glossarySearch" placeholder="言葉を探す（例：平均、財政、避難）" aria-label="言葉を探す">
+    <span id="glossaryCount" class="progress"></span>
+  </div>
+  <div id="glossaryFields" class="midbtns" aria-label="分野で絞る"></div>
+  <div class="wordmap" id="wordMap"></div>
+  <div id="glossaryBody"><p>読み込んでいます…</p></div>
+</section>
+
+<section id="indicators">
+  <h2>指標カルテ</h2>
+  <p class="sub">数字の意味と、読み違えやすい点をまとめます。</p>
+  <div id="indicatorsBody"><p>読み込んでいます…</p></div>
+</section>
+
+<section id="lab">
+  <h2>計算ラボ</h2>
+  <p class="sub">数字を動かすと結果が変わる、小さな実験です。まちの実データを使います。</p>
+  <div id="labBody"><p>読み込んでいます…</p></div>
+</section>
+
+<footer>
+  <p>このページの文章は確認中の下書きです。数値は既存データから読み込んで表示し、文章には書き込んでいません。進み具合はこの端末の中にだけ保存されます。ログインや個人情報の入力はありません。</p>
+  <p><a href="index.html">地理データベースのホームへ戻る</a></p>
+</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var level = localStorage.getItem("learn_level") || "child";
+if (level === "easy") level = "child";
+if (level === "normal") level = "general";
+if (level === "detailed") level = "full";
+if (["child","general","full"].indexOf(level) < 0) level = "child";
+var rubyOn = localStorage.getItem("learn_ruby") !== "off";
+var progress = {};
+try { progress = JSON.parse(localStorage.getItem("learn_progress") || "{}"); } catch(e) { progress = {}; }
+var glossaryData = [];
+
+function saveProgress(){ localStorage.setItem("learn_progress", JSON.stringify(progress)); renderProgress(); }
+function renderProgress(){
+  var done = Object.keys(progress).filter(function(k){ return progress[k]; }).length;
+  document.getElementById("progressText").textContent = done ? ("この端末での進み具合：" + done + "件") : "";
+}
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function ruby(term, reading){ return "<ruby>" + esc(term) + "<rt>" + esc(reading) + "</rt></ruby>"; }
+
+function applyControls(){
+  document.querySelectorAll("[data-level]").forEach(function(b){
+    b.setAttribute("aria-pressed", b.dataset.level === level ? "true" : "false");
+  });
+  var t = document.getElementById("rubyToggle");
+  t.setAttribute("aria-pressed", rubyOn ? "true" : "false");
+  t.textContent = rubyOn ? "あり" : "なし";
+  document.body.classList.toggle("no-ruby", !rubyOn);
+}
+document.querySelectorAll("[data-level]").forEach(function(b){
+  b.addEventListener("click", function(){
+    level = b.dataset.level;
+    localStorage.setItem("learn_level", level);
+    applyControls(); renderGlossary(); renderIndicators(); renderLabTexts(); renderModule();
+  });
+});
+document.getElementById("rubyToggle").addEventListener("click", function(){
+  rubyOn = !rubyOn;
+  localStorage.setItem("learn_ruby", rubyOn ? "on" : "off");
+  applyControls();
+});
+
+var glossaryField = "";
+var glossaryQuery = "";
+function relatedChips(g){
+  if (!g.relatedTerms || !g.relatedTerms.length) return "";
+  return '<dt>結びつき</dt><dd><div class="relchips">' + g.relatedTerms.map(function(r){
+    return '<button type="button" data-goto-term="' + esc(r.id) + '"><span class="reltype">' + esc(r.type) + '</span>' + esc(r.term) + '</button>';
+  }).join("") + "</div></dd>";
+}
+function gotoTerm(id){
+  glossaryField = ""; glossaryQuery = "";
+  var inp = document.getElementById("glossarySearch"); if (inp) inp.value = "";
+  renderGlossary();
+  var el = document.getElementById("term-" + id);
+  if (el) {
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    el.classList.add("highlight");
+    setTimeout(function(){ el.classList.remove("highlight"); }, 2400);
+  }
+}
+function renderGlossary(){
+  var el = document.getElementById("glossaryBody");
+  if (!glossaryData.length) { el.innerHTML = "<p>ことばを読み込めませんでした。</p>"; return; }
+  var fields = [];
+  glossaryData.forEach(function(g){ if (g.field && fields.indexOf(g.field) < 0) fields.push(g.field); });
+  var fel = document.getElementById("glossaryFields");
+  if (fel && !fel.dataset.done) {
+    fel.dataset.done = "1";
+    fel.innerHTML = '<button type="button" data-field="" aria-pressed="true">すべて</button>' + fields.map(function(f){
+      return '<button type="button" data-field="' + esc(f) + '" aria-pressed="false">' + esc(f) + "</button>";
+    }).join("");
+    fel.querySelectorAll("[data-field]").forEach(function(b){
+      b.addEventListener("click", function(){ glossaryField = b.dataset.field; renderGlossary(); });
+    });
+    var inp = document.getElementById("glossarySearch");
+    if (inp) inp.addEventListener("input", function(){ glossaryQuery = inp.value.trim(); renderGlossary(); });
+    var wm = document.getElementById("wordMap");
+    if (wm) wm.innerHTML = "<h3>言葉の地図（分野ごとのまとまり）</h3>" + fields.map(function(f){
+      var ts = glossaryData.filter(function(g){ return g.field === f; });
+      return "<details><summary>" + esc(f) + "（" + ts.length + '語）</summary><div class="relchips">'
+        + ts.map(function(g){ return '<button type="button" data-goto-term="' + esc(g.id) + '">' + esc(g.term) + "</button>"; }).join("")
+        + "</div></details>";
+    }).join("");
+  }
+  if (fel) fel.querySelectorAll("[data-field]").forEach(function(b){
+    b.setAttribute("aria-pressed", b.dataset.field === glossaryField ? "true" : "false");
+  });
+  var list = glossaryData.filter(function(g){
+    if (glossaryField && g.field !== glossaryField) return false;
+    if (glossaryQuery && (g.term + g.reading + (g.field || "")).indexOf(glossaryQuery) < 0) return false;
+    return true;
+  });
+  var cnt = document.getElementById("glossaryCount");
+  if (cnt) cnt.textContent = list.length + "語を表示中（全" + glossaryData.length + "語）";
+  el.innerHTML = list.length ? list.map(function(g){
+    return '<article class="card" id="term-' + esc(g.id) + '"><h3>' + ruby(g.term, g.reading)
+      + ' <span class="fieldtag">' + esc(g.field || "") + '</span> <span class="tag">' + esc(g.status) + '</span></h3>'
+      + "<p>" + esc(g.explain[level] || g.explain.child) + "</p>"
+      + "<dl><dt>たとえ話</dt><dd>" + esc((g.analogy && g.analogy[level]) || g.analogy) + "</dd>"
+      + "<dt>よくある勘違い</dt><dd>" + esc((g.misconception && g.misconception[level]) || g.misconception) + "</dd>"
+      + relatedChips(g) + "</dl></article>";
+  }).join("") : "<p>見つかりませんでした。別の言葉で探してみてください。</p>";
+  document.querySelectorAll("[data-goto-term]").forEach(function(b){
+    b.onclick = function(){ gotoTerm(b.dataset.gotoTerm); };
+  });
+}
+
+var indicatorsData = [];
+function renderIndicators(data){
+  if (data) indicatorsData = data;
+  var el = document.getElementById("indicatorsBody");
+  if (!indicatorsData.length) return;
+  el.innerHTML = indicatorsData.map(function(d){
+    var v = (d.levels && (d.levels[level] || d.levels.child)) || d;
+    return '<article class="card"><h3>' + esc(d.label) + ' <span class="tag">' + esc(d.status) + '</span></h3><dl>'
+      + (v.definition ? "<dt>定義・分母・時点・出典</dt><dd>" + esc(v.definition) + "</dd>" : "")
+      + "<dt>何がわかるか</dt><dd>" + esc(v.know) + "</dd>"
+      + "<dt>何はわからないか</dt><dd>" + esc(v.unknown) + "</dd>"
+      + "<dt>足し算できるか</dt><dd>" + esc(v.summable) + "</dd>"
+      + "<dt>どの年と比べられるか</dt><dd>" + esc(v.comparableYears) + "</dd>"
+      + "<dt>読み違えやすい点</dt><dd>" + esc(v.caution) + "</dd></dl></article>";
+  }).join("");
+}
+
+function loadScript(src){
+  return new Promise(function(resolve, reject){
+    if (window.CENSUS) { resolve(); return; }
+    var s = document.createElement("script");
+    s.src = src; s.onload = resolve; s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+function rowsOf(){
+  var data = window.CENSUS || {};
+  return Object.keys(data).map(function(code){
+    var v = data[code]; var r = { code: code };
+    Object.keys(v).forEach(function(k){ r[k] = v[k]; });
+    return r;
+  });
+}
+function num(v){ return typeof v === "number" && isFinite(v); }
+function fmt(v, digits){ return Number(v).toLocaleString("ja-JP", { maximumFractionDigits: digits == null ? 0 : digits }); }
+function shuffle(a){
+  a = a.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function place(r){ return r.pref + " " + r.name; }
+
+function quizCard(quiz){
+  return '<article class="card" id="quiz-' + esc(quiz.id) + '"><h3>' + esc(quiz.question)
+    + ' <span class="tag">' + esc(quiz.status) + '</span></h3>'
+    + '<div class="quiz-slot"></div></article>';
+}
+
+function finishQuiz(card, quiz, correct, detailHtml){
+  progress["quiz_" + quiz.id] = true; saveProgress();
+  var res = card.querySelector(".result");
+  res.hidden = false;
+  res.innerHTML = '<p class="big">' + (correct ? "正解！そのとおりです。" : "おしい！正解の選択肢に印を付けました。") + "</p>"
+    + detailHtml
+    + "<p>" + esc(quiz.explanation) + "</p>"
+    + (quiz.anomalyNote ? "<p>" + esc(quiz.anomalyNote) + "</p>" : "")
+    + '<p class="progress">' + esc(quiz.sourceNote) + "</p>"
+    + '<a class="maplink" href="' + esc(quiz.mapLink) + '">地図と比較で確かめる</a>';
+}
+
+function choiceButtons(card, quiz, choices, answerKey, detailFn){
+  var slot = card.querySelector(".quiz-slot");
+  slot.innerHTML = '<div class="choices"></div><div class="result" hidden></div>';
+  var box = slot.querySelector(".choices");
+  shuffle(choices).forEach(function(c){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = c.label;
+    b.addEventListener("click", function(){
+      var correct = c.key === answerKey;
+      box.querySelectorAll("button").forEach(function(x){
+        x.disabled = true;
+        if (x.textContent === choices.filter(function(y){ return y.key === answerKey; })[0].label) {
+          x.classList.add("correct");
+          x.innerHTML += '<span class="mark">○ 正解</span>';
+        }
+      });
+      if (!correct) { b.classList.add("wrong"); b.innerHTML += '<span class="mark">× 選んだ答え</span>'; }
+      else b.setAttribute("aria-label", b.textContent + "（正解）");
+      finishQuiz(card, quiz, correct, detailFn());
+    });
+    box.appendChild(b);
+  });
+}
+
+function startQuiz(card, quiz){
+  var slot = card.querySelector(".quiz-slot");
+  slot.innerHTML = '<div class="choices"><button type="button">選択肢を見る（データを読み込みます）</button></div>';
+  var btn = slot.querySelector("button");
+  btn.addEventListener("click", function(){
+    btn.disabled = true; btn.textContent = "データを読み込んでいます…";
+    loadScript(quiz.dataFile).then(function(){ buildQuiz(card, quiz); })
+      .catch(function(){ btn.disabled = false; btn.textContent = "データを読み込めませんでした。もう一度押してください"; });
+  });
+}
+
+function buildQuiz(card, quiz){
+  var rows = rowsOf();
+  if (quiz.type === "top") {
+    var sorted = rows.filter(function(r){ return num(r[quiz.valueKey]); })
+      .sort(function(a, b){ return b[quiz.valueKey] - a[quiz.valueKey]; });
+    var answer = sorted[0], second = sorted[1];
+    var medianRow = sorted[Math.floor(sorted.length / 2)];
+    var lowRow = sorted[Math.floor(sorted.length * 0.9)];
+    var choices = [answer, second, medianRow, lowRow].map(function(r){
+      return { key: r.code, label: place(r) };
+    });
+    choiceButtons(card, quiz, choices, answer.code, function(){
+      return "<p>" + esc(place(answer)) + "の昼夜間人口比率は " + fmt(answer.day_night_population_ratio, 2)
+        + "%、つまり昼の人口は夜の約" + fmt(answer.day_night_population_ratio / 100, 1) + "倍です。"
+        + "昼間人口 " + fmt(answer.daytime_population) + "人、住んでいる人 " + fmt(answer.population) + "人です。</p>"
+        + "<p>2位は" + esc(place(second)) + "で " + fmt(second.day_night_population_ratio, 2) + "%、昼間人口 "
+        + fmt(second.daytime_population) + "人、住んでいる人 " + fmt(second.population) + "人です。</p>";
+    });
+  } else if (quiz.type === "compare_top") {
+    var topA = rows.filter(function(r){ return num(r[quiz.valueKey]); })
+      .sort(function(a, b){ return b[quiz.valueKey] - a[quiz.valueKey]; })[0];
+    var topB = rows.filter(function(r){ return num(r[quiz.valueKey2]); })
+      .sort(function(a, b){ return b[quiz.valueKey2] - a[quiz.valueKey2]; })[0];
+    var same = topA.code === topB.code;
+    var labels = quiz.id === "pop_vs_density"
+      ? { a: "総人口", b: "人口密度", unitB: "人/km²" }
+      : { a: "老年人口割合", b: "65歳以上の人数", unitB: "人" };
+    choiceButtons(card, quiz, [
+      { key: "yes", label: "はい、同じまち" },
+      { key: "no", label: "いいえ、違うまち" }
+    ], same ? "yes" : "no", function(){
+      return "<p>" + labels.a + "が一番大きいのは" + esc(place(topA)) + "（" + fmt(topA[quiz.valueKey], 2) + "）、"
+        + labels.b + "が一番大きいのは" + esc(place(topB)) + "（" + fmt(topB[quiz.valueKey2], 1) + labels.unitB + "）です。</p>";
+    });
+  } else if (quiz.type === "similar") {
+    var slot = card.querySelector(".quiz-slot");
+    var refs = quiz.referenceCodes.map(function(code){
+      return rows.filter(function(r){ return r.code === code; })[0];
+    }).filter(Boolean);
+    slot.innerHTML = '<div class="labctl"><label>基準のまち <select class="refSel">'
+      + refs.map(function(r){ return '<option value="' + esc(r.code) + '">' + esc(place(r)) + "</option>"; }).join("")
+      + '</select></label><button type="button" class="goBtn">選択肢を見る</button></div>'
+      + '<div class="choices"></div><div class="result" hidden></div>';
+    slot.querySelector(".goBtn").addEventListener("click", function(){
+      var refCode = slot.querySelector(".refSel").value;
+      var ref = rows.filter(function(r){ return r.code === refCode; })[0];
+      var cand = rows.filter(function(r){
+        return r.code !== refCode && num(r.population) && r.population > 0 && num(r.age_65plus_share_pct);
+      }).map(function(r){
+        return { r: r, dist: Math.abs(Math.log(r.population / ref.population))
+          + Math.abs(r.age_65plus_share_pct - ref.age_65plus_share_pct) / 10 };
+      }).sort(function(a, b){ return a.dist - b.dist; });
+      var picks = [cand[0], cand[4], cand[Math.floor(cand.length / 2)], cand[Math.floor(cand.length * 0.9)]];
+      var box = slot.querySelector(".choices");
+      box.innerHTML = "";
+      shuffle(picks).forEach(function(c){
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = place(c.r);
+        b.addEventListener("click", function(){
+          var correct = c.r.code === cand[0].r.code;
+          box.querySelectorAll("button").forEach(function(x){
+            x.disabled = true;
+            if (x.textContent === place(cand[0].r)) {
+              x.classList.add("correct");
+              x.innerHTML += '<span class="mark">○ 正解</span>';
+            }
+          });
+          if (!correct) { b.classList.add("wrong"); b.innerHTML += '<span class="mark">× 選んだ答え</span>'; }
+          finishQuiz(card, quiz, correct,
+            "<p>基準の" + esc(place(ref)) + "は人口 " + fmt(ref.population) + "人、老年人口割合 " + fmt(ref.age_65plus_share_pct, 2) + "%です。"
+            + "一番似ていたのは" + esc(place(cand[0].r)) + "で、人口 " + fmt(cand[0].r.population) + "人、老年人口割合 "
+            + fmt(cand[0].r.age_65plus_share_pct, 2) + "%でした。</p>");
+        });
+        box.appendChild(b);
+      });
+    });
+  } else if (quiz.type === "missing") {
+    var missing = rows.filter(function(r){ return !num(r[quiz.valueKey]); });
+    var example = missing[0];
+    choiceButtons(card, quiz, [
+      { key: "zero", label: "はい、0という意味" },
+      { key: "missing", label: "いいえ、値が分からない・対象外という意味" }
+    ], "missing", function(){
+      return "<p>この指標では、値がないまちが " + fmt(missing.length) + "件あります。"
+        + (example ? "たとえば" + esc(place(example)) + "は、昼間人口 " + fmt(example.daytime_population)
+          + "人は分かりますが、住んでいる人の数が公表されていないため比率は出せません。" : "")
+        + "</p>";
+    });
+  }
+}
+
+function renderQuizzes(quizzes){
+  var el = document.getElementById("quizBody");
+  el.innerHTML = quizzes.map(quizCard).join("");
+  quizzes.forEach(function(quiz){
+    startQuiz(document.getElementById("quiz-" + quiz.id), quiz);
+  });
+}
+
+/* 計算ラボ（説明は3段階。クイズは小中学生向け固定） */
+var LAB_TEXT = {
+  lab1: {
+    child: "65歳以上の人数は変えずに、全体の人口だけを動かすと、高齢化率はどうなるでしょう。",
+    general: "65歳以上の人数（分子）はそのままに、全体の人口（分母）だけを変えると、割合はどう動くでしょう。割合の変化が、人数の変化とは限らないことが分かります。",
+    full: "老年人口割合＝65歳以上人口÷総人口×100です。分子を固定し分母（総人口）だけを変化させ、割合の分母依存性を確認します。分母が分子を下回らない範囲で表示します。"
+  },
+  lab2: {
+    child: "人口の一番多いまちを1つ抜くと、平均と中央値はどちらが大きく動くでしょう。",
+    general: "人口のとても多いまちを1つ除くと、平均と中央値のどちらが大きく変わるでしょう。代表値の選び方で見え方が変わることを確かめます。",
+    full: "全市区町村の人口について算術平均と中央値を求め、最大値を除いた場合の変化を比べます。平均は外れ値の影響を受け、中央値は順位の中央であるため影響が小さいことを確認します。欠測自治体は母数から除きます。"
+  },
+  lab3: {
+    child: "老年人口割合を色分けするとき、区切り方を変えると、色の付き方がどう変わるでしょう。",
+    general: "老年人口割合を5色に分けるとき、「同じ数ずつ」と「同じ幅」のどちらで区切るかで、色の付き方がどう変わるでしょう。地図の印象は区切り方で変わります。",
+    full: "老年人口割合の分布を5階級に分割し、分位分割（各階級の件数がほぼ等しい）と等間隔分割（値の幅が等しい）を比べます。階級境界と各階級の件数を示し、色の違いが値の差の大きさと一致しない場合があることを確認します。"
+  },
+  lab4: {
+    child: "外国人の人数を、そのままの数で見るのと、人口千人あたりに直して見るのとでは、一番多いまちが変わるでしょうか。",
+    general: "人数（実数）の多さは、まちの人口の大きさにも左右されます。人口千人あたりに換算すると、並び順がどう変わるか確かめます。どちらが正しいのではなく、知りたいことに合わせて使い分けます。",
+    full: "外国人人口の実数と、人口千人あたり（外国人人口÷総人口×1000）を比べます。実数は規模、人口あたりは構成の濃さを表します。分母の小さい自治体では人口あたりの値が大きく振れるため、実数と併記して読みます。"
+  },
+  lab5: {
+    child: "老年人口割合を小さい順に並べたとき、下から何割くらいの位置に、どんな値があるでしょう。スライダーを動かしてみよう。",
+    general: "順位は「何番目か」だけを表し、値の差の大きさは表しません。分位（下から何％の位置か）と値を合わせて見ると、まちが集まっている範囲と、離れている範囲が分かります。",
+    full: "老年人口割合の経験分布について、パーセンタイル（下から数えた位置）とその値、順位を示します。順位の差が同じでも値の差は分布の密度で変わるため、順位だけで差の大きさを語らないことが大切です。欠測自治体は母数から除きます。"
+  },
+  lab6: {
+    child: "二つの数字が、いっしょに増えたり減ったりしているかを見てみよう。ただし、いっしょに動くからといって、一方がもう一方の原因とは限りません。",
+    general: "散らばり図と相関係数で、二つの指標の関係の強さと向きを見ます。相関があることは、原因と結果の関係があることとは別です。第三の要因や、計算の仕組み自体が関係を作っている場合もあります。",
+    full: "市区町村単位の二変量について散布図とピアソンの相関係数（欠測を除く）を示します。相関は直線的な共変動の要約であり、因果の証拠ではありません。構成比同士では合計が一定になる制約自体が負の相関を生む点、外れ値が係数を動かす点に注意します。"
+  },
+  lab7: {
+    child: "値がないまちと、値が0のまちは、同じでしょうか。平均の出し方を変えて確かめてみよう。",
+    general: "「データがない（欠測・対象外・秘匿）」と「0であることが分かっている」は別の意味です。欠測を0として平均に入れると、結果と順位の見え方がどう変わるか確かめます。",
+    full: "欠測を0で置換して平均・順位を計算した場合と、欠測を母数から除いた場合を比べます。欠測の理由（対象外・未公表・秘匿）を確認せずに0で埋めると、存在しない最下位や水準の低下を作ってしまいます。このデータベースでは欠測は無色と注記で示します。"
+  },
+  lab8: {
+    child: "二つのまちの高齢化率を、ただ足して2で割ると、合わせた全体の高齢化率と同じになるでしょうか。",
+    general: "割合の平均は、まちの人口の大きさを考えないと全体の割合とは合いません。二つのまちを合わせた割合を、人数から計算し直して比べます。",
+    full: "老年人口割合の単純平均と、合算した老年人口÷合算した総人口による加重平均を比べます。割合は分母の大きさで重み付けしないと全体の値にならず、自治体割合の平均と全国・県全体の割合が食い違う理由もここにあります。"
+  },
+  lab9: {
+    child: "前の5年間と同じ増え方・減り方が続くと仮定したら、人口はどうなるでしょう。仮定の強さを変えてみよう。これは当てものではなく、仮の計算です。",
+    general: "将来の人口の推計は、「今の傾向がどれだけ続くか」という前提の置き方で結果が変わります。前提を変えると結果がどれだけ動くか確かめます。推計は予言ではなく、前提つきの計算です。",
+    full: "2015年から2020年への人口増減率（境界組み替え後の比較）に継続係数を掛けた仮定で、次の5年間の人口を試算します。出生・死亡・移動の要因別推計ではなく傾向の延長であり、前提が変われば結果も変わります。実績の増減率が特殊事情で跳ねた自治体では、この単純な延長は特に当てはまりません。"
+  }
+  ,lab10: {
+    child: "人口の多いまちと少ないまちは、差がとても大きいです。目盛りの付け方を変えると、まちの集まり方がどう見えるでしょう。",
+    general: "人口のように幅の広い値では、普通の目盛りだと小さいまちが左端に潰れて見えます。対数目盛り（10倍ごとに同じ幅）にすると、桁の違いとして分布が見えます。どちらも同じデータです。",
+    full: "市区町村人口の分布を線形目盛りと常用対数目盛り（log10）で比べます。対数では等しい距離が等しい倍率を表し、0や負の値は表示できません。対数変換した平均（幾何平均）は算術平均と意味が異なります。"
+  },
+  lab11: {
+    child: "2015年の人口を100として、2020年が何になったかを見てみよう。増えた人数と、増えた割合は、同じ順番になるでしょうか。",
+    general: "基準年を100とする指数に直すと、大きさの違うまちの変化の割合を比べられます。ただし増えた人数そのものは指数からは分かりません。",
+    full: "人口指数＝2020年人口÷2015年人口（境界組み替え後）×100です。指数−100が増減率（%）に一致します。指数は相対変化、人数の差は絶対変化であり、順位は一般に一致しません。基準年の取り方で指数の水準は変わります。"
+  },
+  lab12: {
+    child: "全国の高齢化率は、まちごとの高齢化率を全部足して割ったものと同じでしょうか。",
+    general: "まちの割合を単純に平均すると、小さいまちも大きいまちも同じ重みになります。人口で重み付けした平均が、全体の割合と一致します。",
+    full: "市区町村の老年人口割合の単純平均と、人口加重平均（Σ老年人口÷Σ総人口）を比べます。加重平均は集計対象全体の割合そのものです。どの平均が適切かは、まちを単位として見るか人を単位として見るかで決まります。"
+  },
+  lab13: {
+    child: "まちを小さい順に並べて、真ん中の半分が入る範囲を見てみよう。そこから大きく離れたまちは、どれくらいあるでしょう。",
+    general: "四分位数で分布を4つに分け、真ん中の半分の幅（四分位範囲）を見ます。そこから大きく外れた値は、外れ値の候補として経緯を確かめる対象になります。",
+    full: "老年人口割合の第1・第3四分位数と四分位範囲（IQR）を示し、1.5×IQRの外側を外れ値候補として数えます。これは箱ひげ図の慣用的な目安であり、外れていること自体は誤りや優劣を意味しません。分母の小ささや特殊事情を確認します。"
+  },
+  lab14: {
+    child: "数字の散らばり具合を、1つの数で表してみよう。平均からどれくらい離れているのが普通でしょうか。",
+    general: "標準偏差は、値が平均から平均的にどれだけ離れているかを表します。単位の違う指標同士は、平均で割った変動係数で散らばりを比べます。",
+    full: "老年人口割合と人口密度について標準偏差と変動係数（標準偏差÷平均）を示します。標準偏差は外れ値の影響を強く受けます。分布が偏っている場合は四分位範囲も併せて読みます。"
+  },
+  lab15: {
+    child: "とても小さい地区では、少しの人数の違いで割合が大きく跳ねます。人数が少ないと、なぜ割合が不安定になるのでしょう。",
+    general: "メッシュのような小さい単位では、分母が小さいため数人の違いで割合が大きく動きます。秘匿された小さいメッシュの人数を近くのメッシュに合算すると、合算先の割合が100%を超えることもあります。これは計算の仕組みによるもので、実在の割合ではありません。",
+    full: "分母の小さい単位では割合の標本的・集計的な変動が大きくなります。地域メッシュ統計では秘匿対象の内訳が合算先メッシュに加算される一方、人口総数は自メッシュの値のため、内訳÷総数が100%を超え得ます。そのため本サイトでは秘匿・合算先メッシュの割合を算出不可として灰色で示します。ここでは実在の小さいまちの人数を使い、人数の小さな変化が割合へ与える影響を仮に計算します。"
+  },
+  lab16: {
+    child: "県全体の人数を、人口の多いまちに多く配る方法で分けてみよう。実際の人数とどれくらいずれるでしょう。",
+    general: "按分は、内訳が分からない総数を人口などの比率で配る方法です。配る基準と実際の分布がずれていれば、誤差が出ます。按分値は実測値ではありません。",
+    full: "県内の外国人人口総数を各市区町村の総人口比で按分し、公表された市区町村別実数と比べます。按分誤差は、配分基準（総人口）と対象の実際の分布のずれから生じます。按分で作った値は推計であり、出典と方法を明記して実数と区別します。"
+  },
+  lab17: {
+    child: "政令指定都市は区ごとに分かれています。区の高齢化率を平均すると、市全体の高齢化率になるでしょうか。",
+    general: "市全体の割合は、区の割合の単純平均ではなく、区の人数を合計してから割り直します。人数の合計できる指標と、率の再計算が必要な指標を区別します。",
+    full: "札幌市の10区について、老年人口と総人口を合計して市全体の老年人口割合を再計算し、区割合の単純平均と比べます。実数は合計でき、割合・平均・人口あたり指標は分子と分母を合計して再計算します。欠測区がある場合は合計を出しません。"
+  },
+  lab18: {
+    child: "昼の人口が夜の何倍もあるまちは、夜に住む人がとても少ないことがあります。住む人の数で絞ると、順番はどう変わるでしょう。",
+    general: "昼夜間人口比率は分母（夜間人口）が小さいと跳ね上がります。比率の順位は、分母の大きさと合わせて読む必要があります。",
+    full: "昼夜間人口比率＝昼間人口÷夜間人口×100です。夜間人口の下限を変えると上位の顔ぶれが変わることを示します。比率が大きい理由は、昼に集まる人の多さと、夜間人口の小ささの両方から生じます。"
+  },
+  lab19: {
+    child: "まちの境目が変わると、昔の人口の数え方も変わります。発表された当時の数と、今の境目に直した数を比べてみよう。",
+    general: "合併や境界変更があると、過去の値をそのまま比べられません。当時公表された値と、現在の境界に組み替えた値の違いを見ます。",
+    full: "2015年人口について、当時公表値と2020年境界への組み替え値を比べ、差のある自治体を示します。時系列比較では境界をそろえた組み替え値を使い、当時値との差は境界変更等によるもので人口の増減そのものではありません。組み替えできない自治体は欠測とします。"
+  },
+  lab20: {
+    child: "一部の人だけを調べて全体を当てる調査では、調べる人数が少ないほど結果がぶれます。人数を変えて確かめてみよう。",
+    general: "標本調査では、標本が小さいほど推定の誤差が大きくなります。国勢調査のような全数調査には、この標本誤差はありません。",
+    full: "割合の標本誤差の目安として標準誤差√(p(1−p)/n)を示します。pは実データの老年人口割合、nは仮の標本数です。単純無作為抽出を仮定した目安であり、実際の調査設計（層化・集落抽出等）で誤差は変わります。全数調査の値に標本誤差はありません。"
+  },
+  lab21: {
+    child: "散らばり図に直線を引いてみよう。直線でどれくらい説明できるかと、直線から離れたまちを見てみよう。",
+    general: "回帰直線は二つの指標の平均的な関係を表し、決定係数はその直線で説明できる散らばりの割合です。直線から大きく離れたまちには、別の事情があるかもしれません。",
+    full: "老年人口割合を説明変数、年少人口割合を目的変数とする単回帰の傾き・切片・決定係数（R²）と、残差の大きい自治体を示します。構成比同士の制約を含むため、傾きを因果効果として読んではいけません。残差は経緯確認の手がかりです。"
+  },
+  lab22: {
+    child: "人口は、少ないまちにどれくらい集まっているでしょう。まちを小さい順に並べて、人口の積み上がりを見てみよう。",
+    general: "ローレンツ曲線とジニ係数は、分布の偏りを表す道具です。ここでは市区町村を単位に人口の偏りを見ます。所得の不平等とは別の話です。",
+    full: "市区町村人口のローレンツ曲線とジニ係数を示します。単位は市区町村であり、個人間の所得格差を表すものではありません。自治体の合併・分割で単位が変われば係数も変わるため、単位の定義と合わせて読みます。"
+  }
+};
+function renderLabTexts(){
+  document.querySelectorAll("[data-lab-text]").forEach(function(el){
+    var t = LAB_TEXT[el.dataset.labText];
+    if (t) el.textContent = t[level] || t.child;
+  });
+}
+function renderLabs(){
+  var el = document.getElementById("labBody");
+  el.innerHTML = '<div class="choices"><button type="button" id="labStart">実験を始める（データを読み込みます）</button></div>';
+  document.getElementById("labStart").addEventListener("click", function(){
+    var btn = this; btn.disabled = true; btn.textContent = "データを読み込んでいます…";
+    loadScript("census_data_stats.js").then(buildLabs)
+      .catch(function(){ btn.disabled = false; btn.textContent = "データを読み込めませんでした。もう一度押してください"; });
+  });
+}
+
+function buildLabs(){
+  var rows = rowsOf().filter(function(r){ return num(r.population) && r.population > 0; });
+  var el = document.getElementById("labBody");
+  el.innerHTML =
+    '<article class="card"><h3>実験1：割合の分母</h3>'
+    + '<p data-lab-text="lab1"></p>'
+    + '<div class="labctl"><label>基準のまち <select id="lab1Sel"></select></label></div>'
+    + '<div class="labctl"><span>全体の人口</span><input type="range" id="lab1Range" min="30" max="200" value="100"><span id="lab1Pct"></span></div>'
+    + '<p id="lab1Out"></p></article>'
+    + '<article class="card"><h3>実験2：平均と中央値</h3>'
+    + '<p data-lab-text="lab2"></p>'
+    + '<div class="labctl"><button type="button" id="lab2Btn">一番人口の多いまちを抜いてみる</button></div>'
+    + '<p id="lab2Out"></p></article>'
+    + '<article class="card"><h3>実験3：地図の塗り分け</h3>'
+    + '<p data-lab-text="lab3"></p>'
+    + '<div class="labctl"><button type="button" data-split="quantile" aria-pressed="true">同じ数ずつに分ける（分位）</button>'
+    + '<button type="button" data-split="equal" aria-pressed="false">同じ幅で分ける（等間隔）</button></div>'
+    + '<div id="lab3Out"></div></article>'
+    + '<article class="card"><h3>実験4：人口あたりに直す</h3>'
+    + '<p data-lab-text="lab4"></p>'
+    + '<div class="labctl"><button type="button" data-percap="count" aria-pressed="true">人数そのまま</button>'
+    + '<button type="button" data-percap="per" aria-pressed="false">人口千人あたり</button></div>'
+    + '<div id="lab4Out"></div></article>'
+    + '<article class="card"><h3>実験5：順位と分位</h3>'
+    + '<p data-lab-text="lab5"></p>'
+    + '<div class="labctl"><span>下からの位置</span><input type="range" id="lab5Range" min="0" max="100" value="50"><span id="lab5Pct"></span></div>'
+    + '<p id="lab5Out"></p></article>'
+    + '<article class="card"><h3>実験6：相関の読み方</h3>'
+    + '<p data-lab-text="lab6"></p>'
+    + '<div class="labctl"><label>比べる組み合わせ <select id="lab6Sel">'
+    + '<option value="0">老年人口割合 と 年少人口割合</option>'
+    + '<option value="1">老年人口割合 と 単独世帯の割合</option>'
+    + '<option value="2">人口密度 と 昼夜間人口比率</option>'
+    + '</select></label></div>'
+    + '<canvas class="labcanvas" id="lab6Canvas" width="640" height="360" aria-label="散らばり図"></canvas>'
+    + '<p id="lab6Out"></p></article>'
+    + '<article class="card"><h3>実験7：欠測と0は違う</h3>'
+    + '<p data-lab-text="lab7"></p>'
+    + '<div class="labctl"><button type="button" data-missing="exclude" aria-pressed="true">値がないまちを除いて平均</button>'
+    + '<button type="button" data-missing="zero" aria-pressed="false">値がないまちを0として平均</button></div>'
+    + '<p id="lab7Out"></p></article>'
+    + '<article class="card"><h3>実験8：割合はそのまま足して割れない</h3>'
+    + '<p data-lab-text="lab8"></p>'
+    + '<div class="labctl"><label>合わせる二つのまち <select id="lab8Sel">'
+    + '<option value="0">人口の多いまち と 真ん中のまち</option>'
+    + '<option value="1">人口の多いまち と 人口の少ないまち</option>'
+    + '<option value="2">真ん中のまち と 人口の少ないまち</option>'
+    + '</select></label></div>'
+    + '<p id="lab8Out"></p></article>'
+    + '<article class="card"><h3>実験9：推計は前提で変わる</h3>'
+    + '<p data-lab-text="lab9"></p>'
+    + '<div class="labctl"><label>基準のまち <select id="lab9Sel"></select></label></div>'
+    + '<div class="labctl"><span>前の傾向が続く強さ</span><input type="range" id="lab9Range" min="0" max="100" value="50"><span id="lab9Pct"></span></div>'
+    + '<p id="lab9Out"></p></article>'
+
+    + '<article class="card"><h3>実験10：対数目盛りと普通の目盛り</h3>'
+    + '<p data-lab-text="lab10"></p>'
+    + '<div class="labctl"><button type="button" data-scale="linear" aria-pressed="true">普通の目盛り</button>'
+    + '<button type="button" data-scale="log" aria-pressed="false">対数目盛り（10倍ごと）</button></div>'
+    + '<div id="lab10Out"></div></article>'
+    + '<article class="card"><h3>実験11：指数化（基準年＝100）</h3>'
+    + '<p data-lab-text="lab11"></p>'
+    + '<div class="labctl"><label>基準のまち <select id="lab11Sel"></select></label></div>'
+    + '<p id="lab11Out"></p></article>'
+    + '<article class="card"><h3>実験12：人口で重み付けした平均</h3>'
+    + '<p data-lab-text="lab12"></p><p id="lab12Out"></p></article>'
+    + '<article class="card"><h3>実験13：四分位数と外れ値</h3>'
+    + '<p data-lab-text="lab13"></p><p id="lab13Out"></p></article>'
+    + '<article class="card"><h3>実験14：標準偏差とばらつき</h3>'
+    + '<p data-lab-text="lab14"></p><p id="lab14Out"></p></article>'
+    + '<article class="card"><h3>実験15：小さい分母と秘匿・合算の仕組み</h3>'
+    + '<p data-lab-text="lab15"></p>'
+    + '<div class="labctl"><span>65歳以上が増える人数（仮）</span><input type="range" id="lab15Range" min="0" max="50" value="10"><span id="lab15Pct"></span></div>'
+    + '<p id="lab15Out"></p></article>'
+    + '<article class="card"><h3>実験16：按分の仕組みと誤差</h3>'
+    + '<p data-lab-text="lab16"></p>'
+    + '<div class="labctl"><label>県 <select id="lab16Sel"></select></label></div>'
+    + '<p id="lab16Out"></p></article>'
+    + '<article class="card"><h3>実験17：政令市の区合計と率の再計算</h3>'
+    + '<p data-lab-text="lab17"></p><p id="lab17Out"></p></article>'
+    + '<article class="card"><h3>実験18：昼夜間人口比率の分母</h3>'
+    + '<p data-lab-text="lab18"></p>'
+    + '<div class="labctl"><span>夜間人口の下限</span><input type="range" id="lab18Range" min="0" max="100000" step="5000" value="0"><span id="lab18Pct"></span></div>'
+    + '<div id="lab18Out"></div></article>'
+    + '<article class="card"><h3>実験19：合併・境界変更と過去の数え方</h3>'
+    + '<p data-lab-text="lab19"></p><p id="lab19Out"></p></article>'
+    + '<article class="card"><h3>実験20：標本調査の誤差</h3>'
+    + '<p data-lab-text="lab20"></p>'
+    + '<div class="labctl"><span>調べる人数（仮）</span><input type="range" id="lab20Range" min="2" max="5" step="0.1" value="3"><span id="lab20Pct"></span></div>'
+    + '<p id="lab20Out"></p></article>'
+    + '<article class="card"><h3>実験21：回帰直線と決定係数</h3>'
+    + '<p data-lab-text="lab21"></p><p id="lab21Out"></p></article>'
+    + '<article class="card"><h3>実験22：ジニ係数とローレンツ曲線</h3>'
+    + '<p data-lab-text="lab22"></p>'
+    + '<canvas class="labcanvas" id="lab22Canvas" width="640" height="360" aria-label="ローレンツ曲線"></canvas>'
+    + '<p id="lab22Out"></p></article>'
+    ;
+
+  var sortedPop = rows.slice().sort(function(a, b){ return b.population - a.population; });
+  var medianRow = sortedPop[Math.floor(sortedPop.length / 2)];
+  var sel = document.getElementById("lab1Sel");
+  [sortedPop[0], medianRow, sortedPop[sortedPop.length - 1]].forEach(function(r){
+    var o = document.createElement("option");
+    o.value = r.code; o.textContent = place(r);
+    sel.appendChild(o);
+  });
+  sel.value = medianRow.code;
+  function lab1(){
+    var ref = rows.filter(function(r){ return r.code === sel.value; })[0];
+    var pct = Number(document.getElementById("lab1Range").value);
+    document.getElementById("lab1Pct").textContent = pct + "%";
+    var denom = Math.max(Math.round(ref.population * pct / 100), ref.age_65plus);
+    var share = ref.age_65plus / denom * 100;
+    document.getElementById("lab1Out").innerHTML =
+      esc(place(ref)) + "の65歳以上は " + fmt(ref.age_65plus) + "人のまま、全体の人口を " + fmt(denom)
+      + "人にすると、高齢化率は <strong>" + fmt(share, 1) + "%</strong> になります（もとは " + fmt(ref.age_65plus_share_pct, 1)
+      + "%）。分母が減るだけで、割合は上がります。";
+    progress["lab_1"] = true; saveProgress();
+  }
+  sel.addEventListener("change", lab1);
+  document.getElementById("lab1Range").addEventListener("input", lab1);
+  lab1();
+
+  function stats(list){
+    var vals = list.map(function(r){ return r.population; }).sort(function(a, b){ return a - b; });
+    var sum = vals.reduce(function(a, b){ return a + b; }, 0);
+    var mid = Math.floor(vals.length / 2);
+    var median = vals.length % 2 ? vals[mid] : (vals[mid - 1] + vals[mid]) / 2;
+    return { mean: sum / vals.length, median: median, n: vals.length };
+  }
+  var base = stats(rows);
+  document.getElementById("lab2Out").innerHTML =
+    "全" + fmt(base.n) + "市区町村の人口は、平均 " + fmt(base.mean) + "人、中央値 " + fmt(base.median) + "人です。";
+  document.getElementById("lab2Btn").addEventListener("click", function(){
+    var top = sortedPop[0];
+    var after = stats(rows.filter(function(r){ return r.code !== top.code; }));
+    document.getElementById("lab2Out").innerHTML =
+      esc(place(top)) + "（人口 " + fmt(top.population) + "人）を抜くと、平均は " + fmt(base.mean) + "人 → " + fmt(after.mean)
+      + "人、中央値は " + fmt(base.median) + "人 → " + fmt(after.median) + "人になります。"
+      + "平均の方が大きく動くことが分かります。";
+    progress["lab_2"] = true; saveProgress();
+  });
+
+  var shares = rows.filter(function(r){ return num(r.age_65plus_share_pct); })
+    .map(function(r){ return r.age_65plus_share_pct; }).sort(function(a, b){ return a - b; });
+  var colors = ["#dcebf2", "#a8c8dc", "#6fa3c4", "#3d759c", "#1d4e6e"];
+  function lab3(mode){
+    var breaks = [];
+    if (mode === "quantile") {
+      for (var i = 1; i < 5; i++) breaks.push(shares[Math.floor(shares.length * i / 5)]);
+    } else {
+      var min = shares[0], max = shares[shares.length - 1];
+      for (var j = 1; j < 5; j++) breaks.push(min + (max - min) * j / 5);
+    }
+    var counts = [0, 0, 0, 0, 0];
+    shares.forEach(function(v){
+      var idx = 0;
+      while (idx < 4 && v >= breaks[idx]) idx++;
+      counts[idx]++;
+    });
+    var maxCount = Math.max.apply(null, counts);
+    var html = '<div class="bars">';
+    counts.forEach(function(c, i){
+      var lo = i === 0 ? shares[0] : breaks[i - 1];
+      var hi = i === 4 ? shares[shares.length - 1] : breaks[i];
+      html += '<div class="bar-row"><span><span class="swatch" style="background:' + colors[i] + '"></span>'
+        + fmt(lo, 1) + "〜" + fmt(hi, 1) + '%</span>'
+        + '<span class="bar-track"><span class="bar-fill" style="display:block;width:' + (c / maxCount * 100) + '%"></span></span>'
+        + "<span>" + fmt(c) + "件</span></div>";
+    });
+    html += "</div><p>" + (mode === "quantile"
+      ? "同じ数ずつに分けると、どの色にも同じくらいの数のまちが入ります。色の違いが目立ちます。"
+      : "同じ幅で分けると、端の色のまちがとても少なくなります。同じデータでも、区切り方で地図の印象は変わります。")
+      + "</p>";
+    document.getElementById("lab3Out").innerHTML = html;
+    progress["lab_3"] = true; saveProgress();
+  }
+  document.querySelectorAll("[data-split]").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll("[data-split]").forEach(function(x){
+        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      });
+      lab3(b.dataset.split);
+    });
+  });
+  lab3("quantile");
+
+  /* 実験4：人口あたり換算 */
+  var perRows = rows.filter(function(r){ return num(r.foreigner_population); }).map(function(r){
+    return { r: r, count: r.foreigner_population, per: r.foreigner_population / r.population * 1000 };
+  });
+  function lab4(mode){
+    var sorted = perRows.slice().sort(function(a, b){ return b[mode] - a[mode]; });
+    var top5 = sorted.slice(0, 5);
+    var maxV = top5[0][mode] || 1;
+    var html = '<div class="bars wide">';
+    top5.forEach(function(d){
+      html += '<div class="bar-row"><span>' + esc(place(d.r)) + "</span>"
+        + '<span class="bar-track"><span class="bar-fill" style="display:block;width:' + (d[mode] / maxV * 100) + '%"></span></span>'
+        + "<span>" + (mode === "count" ? fmt(d.count) + "人" : fmt(d.per, 1) + "人") + "</span></div>";
+    });
+    html += "</div><p>" + (mode === "count"
+      ? "人数そのままで見ると、人口の多いまちが上位に並びます。一番多いのは" + esc(place(top5[0].r)) + "です。"
+      : "人口千人あたりに直すと、一番多いのは" + esc(place(top5[0].r)) + "（千人あたり " + fmt(top5[0].per, 1)
+        + "人、人数は " + fmt(top5[0].count) + "人）に変わります。実数は規模、人口あたりは濃さを表すので、知りたいことに合わせて使い分けます。")
+      + "</p>";
+    document.getElementById("lab4Out").innerHTML = html;
+    progress["lab_4"] = true; saveProgress();
+  }
+  document.querySelectorAll("[data-percap]").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll("[data-percap]").forEach(function(x){
+        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      });
+      lab4(b.dataset.percap);
+    });
+  });
+  lab4("count");
+
+  /* 実験5：順位と分位 */
+  function quantileVal(p){
+    var idx = Math.round(p / 100 * (shares.length - 1));
+    return { v: shares[idx], rankFromTop: shares.length - idx };
+  }
+  function lab5(){
+    var p = Number(document.getElementById("lab5Range").value);
+    document.getElementById("lab5Pct").textContent = p + "%";
+    var q = quantileVal(p);
+    var midIdx = Math.floor(shares.length / 2);
+    var topGap = shares[shares.length - 1] - shares[shares.length - 10];
+    var midGap = shares[midIdx + 5] - shares[midIdx - 5];
+    document.getElementById("lab5Out").innerHTML =
+      "老年人口割合を小さい順に並べると、下から約" + fmt(p) + "%の位置の値は <strong>" + fmt(q.v, 1)
+      + "%</strong> で、上から数えると約" + fmt(q.rankFromTop) + "位です（値のあるまち " + fmt(shares.length) + "件）。"
+      + "下から4分の1の位置は " + fmt(quantileVal(25).v, 1) + "%、真ん中は " + fmt(quantileVal(50).v, 1)
+      + "%、4分の3の位置は " + fmt(quantileVal(75).v, 1) + "%です。"
+      + "順位の差が同じでも値の差は同じではありません。たとえば上位10位分の値の開きは " + fmt(topGap, 1)
+      + "ポイント、真ん中付近の10位分の開きは " + fmt(midGap, 2) + "ポイントです。";
+    progress["lab_5"] = true; saveProgress();
+  }
+  document.getElementById("lab5Range").addEventListener("input", lab5);
+  lab5();
+
+  /* 実験6：相関の読み方 */
+  var allRows = rowsOf();
+  var lab6Pairs = [
+    { x: "age_65plus_share_pct", y: "age_under15_share_pct", xl: "老年人口割合（%）", yl: "年少人口割合（%）",
+      note: "年齢構成の割合は、生産年齢人口の割合と合わせると全体になるため、仕組みの上でも一方の割合が上がれば他方は下がりやすくなります。関係の一部は計算の制約から生まれています。" },
+    { x: "age_65plus_share_pct", y: "single_person_share_pct", xl: "老年人口割合（%）", yl: "単独世帯の割合（%）",
+      note: "関係が弱い組み合わせです。一人暮らしの多さには、若い人の単身世帯や都市の住まい方など、別の要因も関わります。" },
+    { x: "population_density_per_km2", y: "day_night_population_ratio", xl: "人口密度（人/km²）", yl: "昼夜間人口比率（%）",
+      note: "密度が高いまちでも、昼に人が集まるまちと、住む人が中心のまちがあります。少数のまちが図の端に離れて見える点にも注目してください。" }
+  ];
+  function lab6(){
+    var pair = lab6Pairs[Number(document.getElementById("lab6Sel").value)];
+    var pts = allRows.filter(function(r){ return num(r[pair.x]) && num(r[pair.y]); });
+    var n = pts.length;
+    var mx = pts.reduce(function(s, r){ return s + r[pair.x]; }, 0) / n;
+    var my = pts.reduce(function(s, r){ return s + r[pair.y]; }, 0) / n;
+    var cov = 0, vx = 0, vy = 0;
+    pts.forEach(function(r){
+      cov += (r[pair.x] - mx) * (r[pair.y] - my);
+      vx += (r[pair.x] - mx) * (r[pair.x] - mx);
+      vy += (r[pair.y] - my) * (r[pair.y] - my);
+    });
+    var corr = cov / Math.sqrt(vx * vy);
+    var xs = pts.map(function(r){ return r[pair.x]; }), ys = pts.map(function(r){ return r[pair.y]; });
+    var xmin = Math.min.apply(null, xs), xmax = Math.max.apply(null, xs);
+    var ymin = Math.min.apply(null, ys), ymax = Math.max.apply(null, ys);
+    var cv = document.getElementById("lab6Canvas");
+    var ctx = cv.getContext("2d");
+    var W = cv.width, H = cv.height, padL = 56, padB = 34, padT = 12, padR = 12;
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = "#d8e0e7"; ctx.fillStyle = "#5a6a78"; ctx.font = "12px sans-serif";
+    ctx.beginPath();
+    ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB);
+    ctx.stroke();
+    ctx.fillText(fmt(ymax, 1), 4, padT + 10);
+    ctx.fillText(fmt(ymin, 1), 4, H - padB);
+    ctx.fillText(fmt(xmin, 1), padL, H - 12);
+    var xmaxText = fmt(xmax, 1);
+    ctx.fillText(xmaxText, W - padR - ctx.measureText(xmaxText).width, H - 12);
+    ctx.fillStyle = "rgba(37,109,133,0.45)";
+    pts.forEach(function(r){
+      var px = padL + (r[pair.x] - xmin) / (xmax - xmin || 1) * (W - padL - padR);
+      var py = (H - padB) - (r[pair.y] - ymin) / (ymax - ymin || 1) * (H - padB - padT);
+      ctx.fillRect(px - 1.5, py - 1.5, 3, 3);
+    });
+    var strength = Math.abs(corr) >= 0.7 ? "強い" : (Math.abs(corr) >= 0.4 ? "中くらい" : "弱い");
+    var direction = corr > 0 ? "一方が大きいまちほど他方も大きい傾向" : "一方が大きいまちほど他方は小さい傾向";
+    document.getElementById("lab6Out").innerHTML =
+      "横軸は" + esc(pair.xl) + "、縦軸は" + esc(pair.yl) + "です。値のあるまち " + fmt(n)
+      + "件の相関係数は <strong>" + fmt(corr, 2) + "</strong> で、" + strength + "関係、" + direction + "が見えます。"
+      + esc(pair.note)
+      + "ただし相関は原因を表しません。「一緒に動いている」ことと「一方が原因で他方が変わる」ことは別で、第三の要因や数え方の仕組みが関係を作っている場合があります。";
+    progress["lab_6"] = true; saveProgress();
+  }
+  document.getElementById("lab6Sel").addEventListener("change", lab6);
+  lab6();
+
+  /* 実験7：欠測と0 */
+  var dnVals = allRows.filter(function(r){ return num(r.day_night_population_ratio); });
+  var dnMissing = allRows.filter(function(r){ return !num(r.day_night_population_ratio); });
+  var zeroForeigner = allRows.filter(function(r){ return r.foreigner_population === 0; });
+  function lab7(mode){
+    var sum = dnVals.reduce(function(s, r){ return s + r.day_night_population_ratio; }, 0);
+    var meanExclude = sum / dnVals.length;
+    var meanZero = sum / (dnVals.length + dnMissing.length);
+    var example = dnMissing[0];
+    document.getElementById("lab7Out").innerHTML =
+      "昼夜間人口比率は、値のあるまちが " + fmt(dnVals.length) + "件、値がないまちが " + fmt(dnMissing.length) + "件あります。"
+      + (example ? esc(place(example)) + "は昼間人口 " + fmt(example.daytime_population)
+        + "人は分かりますが、住んでいる人の数が公表されていないため比率は出せません。" : "")
+      + "一方、外国人人口が0人と公表されているまちは " + fmt(zeroForeigner.length)
+      + "件あり、これは「0であることが分かっている」値です。"
+      + (mode === "exclude"
+        ? "値がないまちを除いた平均は <strong>" + fmt(meanExclude, 2) + "%</strong> です。"
+        : "値がないまちを0として入れた平均は <strong>" + fmt(meanZero, 2) + "%</strong>（除いた場合は " + fmt(meanExclude, 2)
+          + "%）になります。平均の動きは小さくても、値が分からないまちが「最も小さいまち」のように見えてしまうのが問題です。欠測は0ではなく、不明・対象外として分けて扱います。");
+    progress["lab_7"] = true; saveProgress();
+  }
+  document.querySelectorAll("[data-missing]").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll("[data-missing]").forEach(function(x){
+        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      });
+      lab7(b.dataset.missing);
+    });
+  });
+  lab7("exclude");
+
+  /* 実験8：割合の単純平均と加重平均 */
+  var lab8Pairs = [
+    [sortedPop[0], medianRow],
+    [sortedPop[0], sortedPop[sortedPop.length - 1]],
+    [medianRow, sortedPop[sortedPop.length - 1]]
+  ];
+  function lab8(){
+    var pair = lab8Pairs[Number(document.getElementById("lab8Sel").value)];
+    var a = pair[0], b = pair[1];
+    var simple = (a.age_65plus_share_pct + b.age_65plus_share_pct) / 2;
+    var combined = (a.age_65plus + b.age_65plus) / (a.population + b.population) * 100;
+    document.getElementById("lab8Out").innerHTML =
+      esc(place(a)) + "（人口 " + fmt(a.population) + "人、高齢化率 " + fmt(a.age_65plus_share_pct, 1) + "%）と"
+      + esc(place(b)) + "（人口 " + fmt(b.population) + "人、高齢化率 " + fmt(b.age_65plus_share_pct, 1)
+      + "%）を合わせます。割合をただ足して2で割ると <strong>" + fmt(simple, 1) + "%</strong>、"
+      + "人数から計算し直すと <strong>" + fmt(combined, 1) + "%</strong> で、差は " + fmt(Math.abs(simple - combined), 1)
+      + "ポイントです。割合の平均では、人口の大きいまちの重みが消えてしまいます。全体の割合は、分子と分母をそれぞれ足してから割ります。";
+    progress["lab_8"] = true; saveProgress();
+  }
+  document.getElementById("lab8Sel").addEventListener("change", lab8);
+  lab8();
+
+  /* 実験9：推計の前提 */
+  var changeRows = rows.filter(function(r){ return num(r.population_change_rate_2015_2020_pct); })
+    .sort(function(a, b){ return a.population_change_rate_2015_2020_pct - b.population_change_rate_2015_2020_pct; });
+  var lab9Towns = [
+    changeRows[Math.floor(changeRows.length * 0.9)],
+    changeRows[Math.floor(changeRows.length * 0.5)],
+    changeRows[Math.floor(changeRows.length * 0.1)]
+  ];
+  var sel9 = document.getElementById("lab9Sel");
+  lab9Towns.forEach(function(r){
+    var o = document.createElement("option");
+    o.value = r.code; o.textContent = place(r);
+    sel9.appendChild(o);
+  });
+  sel9.value = lab9Towns[1].code;
+  function lab9(){
+    var ref = rows.filter(function(r){ return r.code === sel9.value; })[0];
+    var pct = Number(document.getElementById("lab9Range").value);
+    document.getElementById("lab9Pct").textContent = pct + "%";
+    var pastRate = ref.population_change_rate_2015_2020_pct;
+    var assumedRate = pastRate * pct / 100;
+    var projected = Math.round(ref.population * (1 + assumedRate / 100));
+    document.getElementById("lab9Out").innerHTML =
+      esc(place(ref)) + "の人口は " + fmt(ref.population) + "人、前の5年間の増減率は " + fmt(pastRate, 1)
+      + "%でした。この傾向が " + fmt(pct) + "%の強さで次の5年間も続くと仮定すると、増減率は " + fmt(assumedRate, 1)
+      + "%となり、人口は <strong>" + fmt(projected) + "人</strong> という仮の計算になります。"
+      + "前提の強さを変えるだけで結果が動くように、推計は予言ではなく前提つきの計算です。"
+      + "実際には出生・死亡・転入転出の変化で傾向自体が変わります。";
+    progress["lab_9"] = true; saveProgress();
+  }
+  sel9.addEventListener("change", lab9);
+  document.getElementById("lab9Range").addEventListener("input", lab9);
+  lab9();
+
+  /* 実験10：対数目盛り */
+  function lab10(mode){
+    var bins = 10, counts = [], labels = [];
+    var pops = rows.map(function(r){ return r.population; });
+    var min = Math.min.apply(null, pops), max = Math.max.apply(null, pops);
+    for (var i = 0; i < bins; i++){ counts.push(0); }
+    pops.forEach(function(v){
+      var t = mode === "log"
+        ? (Math.log10(v) - Math.log10(min)) / (Math.log10(max) - Math.log10(min))
+        : (v - min) / (max - min);
+      var idx = Math.min(bins - 1, Math.floor(t * bins));
+      counts[idx]++;
+    });
+    for (var j = 0; j < bins; j++){
+      var lo = mode === "log" ? Math.pow(10, Math.log10(min) + (Math.log10(max)-Math.log10(min))*j/bins) : min + (max-min)*j/bins;
+      labels.push(fmt(Math.round(lo)) + "人〜");
+    }
+    var maxC = Math.max.apply(null, counts);
+    var html = '<div class="bars wide">';
+    counts.forEach(function(c, i){
+      html += '<div class="bar-row"><span>' + labels[i] + '</span>'
+        + '<span class="bar-track"><span class="bar-fill" style="display:block;width:' + (c/maxC*100) + '%"></span></span>'
+        + '<span>' + fmt(c) + '件</span></div>';
+    });
+    html += "</div><p>" + (mode === "linear"
+      ? "普通の目盛りでは、ほとんどのまちが左端の区間に入り、人口の多い少数のまちだけが右に離れます。最小は " + fmt(min) + "人、最大は " + fmt(max) + "人です。"
+      : "対数目盛りでは、10倍ごとの幅が同じになるため、桁ごとのまちの集まりが見えます。同じデータでも、目盛りで見え方が変わります。")
+      + "</p>";
+    document.getElementById("lab10Out").innerHTML = html;
+    progress["lab_10"] = true; saveProgress();
+  }
+  document.querySelectorAll("[data-scale]").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll("[data-scale]").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      lab10(b.dataset.scale);
+    });
+  });
+  lab10("linear");
+
+  /* 実験11：指数化 */
+  var idxRows = rows.filter(function(r){ return num(r.population_2015_regrouped) && r.population_2015_regrouped > 0; })
+    .map(function(r){ return { r: r, index: r.population / r.population_2015_regrouped * 100, diff: r.population - r.population_2015_regrouped }; });
+  var idxSorted = idxRows.slice().sort(function(a,b){ return b.index - a.index; });
+  var diffSorted = idxRows.slice().sort(function(a,b){ return b.diff - a.diff; });
+  var sel11 = document.getElementById("lab11Sel");
+  [idxSorted[0], idxSorted[Math.floor(idxSorted.length/2)], idxSorted[idxSorted.length-1]].forEach(function(d){
+    var o = document.createElement("option"); o.value = d.r.code; o.textContent = place(d.r); sel11.appendChild(o);
+  });
+  sel11.value = idxSorted[Math.floor(idxSorted.length/2)].r.code;
+  function lab11(){
+    var d = idxRows.filter(function(x){ return x.r.code === sel11.value; })[0];
+    document.getElementById("lab11Out").innerHTML =
+      esc(place(d.r)) + "の人口は、2015年（今の境目に組み替え）" + fmt(d.r.population_2015_regrouped) + "人を100とすると、2020年は <strong>"
+      + fmt(d.index, 1) + "</strong>（" + fmt(d.r.population) + "人、差は " + fmt(d.diff) + "人）です。"
+      + "指数が一番大きいのは" + esc(place(idxSorted[0].r)) + "（" + fmt(idxSorted[0].index,1) + "、差は " + fmt(idxSorted[0].diff) + "人）、"
+      + "増えた人数が一番多いのは" + esc(place(diffSorted[0].r)) + "（" + fmt(diffSorted[0].diff) + "人、指数は " + fmt(diffSorted[0].index,1) + "）で、順番は同じではありません。";
+    progress["lab_11"] = true; saveProgress();
+  }
+  sel11.addEventListener("change", lab11); lab11();
+
+  /* 実験12：加重平均 */
+  var shareRows = rows.filter(function(r){ return num(r.age_65plus) && num(r.age_65plus_share_pct); });
+  var simpleMean = shareRows.reduce(function(s,r){ return s + r.age_65plus_share_pct; },0) / shareRows.length;
+  var weightedMean = shareRows.reduce(function(s,r){ return s + r.age_65plus; },0)
+    / shareRows.reduce(function(s,r){ return s + r.population; },0) * 100;
+  document.getElementById("lab12Out").innerHTML =
+    "値のある " + fmt(shareRows.length) + "市区町村の高齢化率を単純に平均すると <strong>" + fmt(simpleMean,1) + "%</strong>、"
+    + "人口で重み付けすると <strong>" + fmt(weightedMean,1) + "%</strong> です。差は " + fmt(Math.abs(simpleMean-weightedMean),1) + "ポイントあります。"
+    + "重み付けした方が、対象全体の老年人口割合そのものです。まちを1つずつ数える見方と、人を1人ずつ数える見方で答えが変わります。";
+  progress["lab_12"] = true;
+
+  /* 実験13：四分位数と外れ値 */
+  var q1 = quantileVal(25).v, q3 = quantileVal(75).v, iqr = q3 - q1;
+  var loFence = q1 - 1.5 * iqr, hiFence = q3 + 1.5 * iqr;
+  var outliers = rows.filter(function(r){ return num(r.age_65plus_share_pct) && (r.age_65plus_share_pct < loFence || r.age_65plus_share_pct > hiFence); })
+    .sort(function(a,b){ return b.age_65plus_share_pct - a.age_65plus_share_pct; });
+  document.getElementById("lab13Out").innerHTML =
+    "老年人口割合は、下から4分の1の位置が " + fmt(q1,1) + "%、真ん中が " + fmt(quantileVal(50).v,1) + "%、4分の3の位置が " + fmt(q3,1)
+    + "%で、真ん中の半分は幅 " + fmt(iqr,1) + "ポイントに入ります。箱ひげ図の目安（1.5×四分位範囲の外側）で外れ値候補になるのは "
+    + fmt(outliers.length) + "件で、最も高いのは" + (outliers.length ? esc(place(outliers[0])) + "（" + fmt(outliers[0].age_65plus_share_pct,1) + "%、人口 " + fmt(outliers[0].population) + "人）" : "ありません")
+    + "です。外れていることは誤りではなく、分母の小ささや地域の事情を確かめる合図です。";
+  progress["lab_13"] = true;
+
+  /* 実験14：標準偏差 */
+  function sdOf(vals){
+    var m = vals.reduce(function(s,v){ return s+v; },0) / vals.length;
+    var v = vals.reduce(function(s,x){ return s + (x-m)*(x-m); },0) / vals.length;
+    return { mean: m, sd: Math.sqrt(v), cv: Math.sqrt(v) / m };
+  }
+  var sdShare = sdOf(shares);
+  var densities = rows.filter(function(r){ return num(r.population_density_per_km2); }).map(function(r){ return r.population_density_per_km2; });
+  var sdDensity = sdOf(densities);
+  document.getElementById("lab14Out").innerHTML =
+    "老年人口割合は平均 " + fmt(sdShare.mean,1) + "%、標準偏差 " + fmt(sdShare.sd,1) + "ポイントです。"
+    + "人口密度は平均 " + fmt(sdDensity.mean) + "人/km²、標準偏差 " + fmt(sdDensity.sd) + "人/km²です。"
+    + "単位が違うので、平均で割った変動係数で比べると、老年人口割合は " + fmt(sdShare.cv,2) + "、人口密度は " + fmt(sdDensity.cv,2)
+    + "で、人口密度の方がはるかに散らばっています。標準偏差は外れ値に引っ張られるため、偏った分布では四分位範囲も合わせて見ます。";
+  progress["lab_14"] = true;
+
+  /* 実験15：小さい分母 */
+  var smallest = sortedPop[sortedPop.length - 1];
+  function lab15(){
+    var add = Number(document.getElementById("lab15Range").value);
+    document.getElementById("lab15Pct").textContent = add + "人";
+    var smallBefore = smallest.age_65plus / smallest.population * 100;
+    var smallAfter = (smallest.age_65plus + add) / (smallest.population + add) * 100;
+    var big = sortedPop[0];
+    var bigBefore = big.age_65plus / big.population * 100;
+    var bigAfter = (big.age_65plus + add) / (big.population + add) * 100;
+    document.getElementById("lab15Out").innerHTML =
+      "人口の最も少ない" + esc(place(smallest)) + "（人口 " + fmt(smallest.population) + "人）では、65歳以上が仮に " + fmt(add)
+      + "人増えると高齢化率は " + fmt(smallBefore,1) + "% → <strong>" + fmt(smallAfter,1) + "%</strong> と動きます。"
+      + "人口の最も多い" + esc(place(big)) + "（人口 " + fmt(big.population) + "人）では同じ人数でも " + fmt(bigBefore,2) + "% → " + fmt(bigAfter,2)
+      + "%と、ほとんど動きません。メッシュのような小さい単位ではこの不安定さが強く出るため、秘匿・合算の仕組みと合わせて、割合を出さない判断が大切になります。";
+    progress["lab_15"] = true; saveProgress();
+  }
+  document.getElementById("lab15Range").addEventListener("input", lab15); lab15();
+
+  /* 実験16：按分 */
+  var prefNames = [];
+  rows.forEach(function(r){ if (prefNames.indexOf(r.pref) < 0) prefNames.push(r.pref); });
+  var sel16 = document.getElementById("lab16Sel");
+  prefNames.forEach(function(pn){
+    var o = document.createElement("option"); o.value = pn; o.textContent = pn; sel16.appendChild(o);
+  });
+  sel16.value = prefNames.indexOf("茨城県") >= 0 ? "茨城県" : prefNames[0];
+  function lab16(){
+    var inPref = rows.filter(function(r){ return r.pref === sel16.value && num(r.foreigner_population); });
+    var totalF = inPref.reduce(function(s,r){ return s + r.foreigner_population; },0);
+    var totalP = inPref.reduce(function(s,r){ return s + r.population; },0);
+    var errs = inPref.map(function(r){
+      var alloc = totalF * r.population / totalP;
+      return { r: r, alloc: alloc, err: alloc - r.foreigner_population };
+    }).sort(function(a,b){ return Math.abs(b.err) - Math.abs(a.err); });
+    var mae = errs.reduce(function(s,d){ return s + Math.abs(d.err); },0) / errs.length;
+    var worst = errs[0];
+    document.getElementById("lab16Out").innerHTML =
+      esc(sel16.value) + "の外国人人口 " + fmt(totalF) + "人を、各市区町村の人口比で配ってみます。"
+      + "実際の人数との差は平均で約 " + fmt(mae) + "人、最も大きいのは" + esc(place(worst.r)) + "で、按分では約 " + fmt(Math.round(worst.alloc))
+      + "人、実際は " + fmt(worst.r.foreigner_population) + "人です。"
+      + "按分は内訳が分からないときの推計であり、配る基準と実際の分布がずれるほど誤差が出ます。按分値は実数と区別して示します。";
+    progress["lab_16"] = true; saveProgress();
+  }
+  sel16.addEventListener("change", lab16); lab16();
+
+  /* 実験17：政令市の区合計 */
+  var sapporo = rows.filter(function(r){ return r.pref === "北海道" && r.name.indexOf("札幌市") === 0 && r.name.slice(-1) === "区"; });
+  if (sapporo.length) {
+    var sumPop = sapporo.reduce(function(s,r){ return s + r.population; },0);
+    var sumOld = sapporo.reduce(function(s,r){ return s + r.age_65plus; },0);
+    var cityShare = sumOld / sumPop * 100;
+    var wardSimple = sapporo.reduce(function(s,r){ return s + r.age_65plus_share_pct; },0) / sapporo.length;
+    document.getElementById("lab17Out").innerHTML =
+      "札幌市の " + fmt(sapporo.length) + "区を合計すると人口は " + fmt(sumPop) + "人、65歳以上は " + fmt(sumOld)
+      + "人で、市全体の高齢化率は <strong>" + fmt(cityShare,1) + "%</strong> です。"
+      + "区の高齢化率を単純に平均すると " + fmt(wardSimple,1) + "%となり、人口の大きい区と小さい区を同じ重みにした分だけずれます。"
+      + "人数は足せますが、割合は分子と分母を合計して割り直します。";
+  }
+  progress["lab_17"] = true;
+
+  /* 実験18：昼夜間比率の分母 */
+  function lab18(){
+    var minPop = Number(document.getElementById("lab18Range").value);
+    document.getElementById("lab18Pct").textContent = fmt(minPop) + "人以上";
+    var cand = allRows.filter(function(r){ return num(r.day_night_population_ratio) && r.population >= minPop; })
+      .sort(function(a,b){ return b.day_night_population_ratio - a.day_night_population_ratio; });
+    var top5 = cand.slice(0,5);
+    var maxV = top5.length ? top5[0].day_night_population_ratio : 1;
+    var html = '<div class="bars wide">';
+    top5.forEach(function(r){
+      html += '<div class="bar-row"><span>' + esc(place(r)) + '</span>'
+        + '<span class="bar-track"><span class="bar-fill" style="display:block;width:' + (r.day_night_population_ratio/maxV*100) + '%"></span></span>'
+        + '<span>' + fmt(r.day_night_population_ratio,1) + '%（夜 ' + fmt(r.population) + '人）</span></div>';
+    });
+    html += "</div><p>夜間人口の下限を上げると、分母が小さくて比率が跳ねたまちが外れ、上位の顔ぶれが変わります。比率は分子（昼間人口）と分母（夜間人口）の両方を見て読みます。</p>";
+    document.getElementById("lab18Out").innerHTML = html;
+    progress["lab_18"] = true; saveProgress();
+  }
+  document.getElementById("lab18Range").addEventListener("input", lab18); lab18();
+
+  /* 実験19：境界組み替え */
+  var boundaryDiffs = allRows.filter(function(r){
+    return num(r.population_2015_as_published) && num(r.population_2015_regrouped)
+      && r.population_2015_as_published !== r.population_2015_regrouped;
+  }).sort(function(a,b){
+    return Math.abs(b.population_2015_regrouped - b.population_2015_as_published)
+      - Math.abs(a.population_2015_regrouped - a.population_2015_as_published);
+  });
+  var noRegroup = allRows.filter(function(r){ return !num(r.population_2015_regrouped); });
+  document.getElementById("lab19Out").innerHTML =
+    "2015年人口で、当時公表値と2020年の境目に組み替えた値が違う自治体は " + fmt(boundaryDiffs.length) + "件あります。"
+    + (boundaryDiffs.length
+      ? "最も差が大きいのは" + esc(place(boundaryDiffs[0])) + "で、当時公表値は " + fmt(boundaryDiffs[0].population_2015_as_published)
+        + "人、組み替え値は " + fmt(boundaryDiffs[0].population_2015_regrouped) + "人です。" : "")
+    + "組み替え値が無い自治体は " + fmt(noRegroup.length) + "件で、欠測として扱います。"
+    + "過去と比べるときは境目をそろえた値を使い、当時値との差を人口の増減と読み違えないことが大切です。";
+  progress["lab_19"] = true;
+
+  /* 実験20：標本誤差 */
+  function lab20(){
+    var n = Math.round(Math.pow(10, Number(document.getElementById("lab20Range").value)));
+    document.getElementById("lab20Pct").textContent = fmt(n) + "人";
+    var p = weightedMean / 100;
+    var se = Math.sqrt(p * (1 - p) / n) * 100;
+    document.getElementById("lab20Out").innerHTML =
+      "全体の高齢化率 " + fmt(weightedMean,1) + "%を、仮に " + fmt(n) + "人の標本調査で当てると、標準誤差の目安は約 <strong>"
+      + fmt(se,2) + "ポイント</strong>です。調べる人数を10倍にすると、誤差は約3分の1になります。"
+      + "国勢調査は全員を調べる全数調査なので、この標本誤差はありません。標本調査の結果は、誤差の幅と合わせて読みます。";
+    progress["lab_20"] = true; saveProgress();
+  }
+  document.getElementById("lab20Range").addEventListener("input", lab20); lab20();
+
+  /* 実験21：回帰 */
+  var regPts = allRows.filter(function(r){ return num(r.age_65plus_share_pct) && num(r.age_under15_share_pct); });
+  var rn = regPts.length;
+  var rmx = regPts.reduce(function(s,r){ return s + r.age_65plus_share_pct; },0) / rn;
+  var rmy = regPts.reduce(function(s,r){ return s + r.age_under15_share_pct; },0) / rn;
+  var sxy = 0, sxx = 0, syy = 0;
+  regPts.forEach(function(r){
+    sxy += (r.age_65plus_share_pct - rmx) * (r.age_under15_share_pct - rmy);
+    sxx += (r.age_65plus_share_pct - rmx) * (r.age_65plus_share_pct - rmx);
+    syy += (r.age_under15_share_pct - rmy) * (r.age_under15_share_pct - rmy);
+  });
+  var slope = sxy / sxx, intercept = rmy - slope * rmx, r2 = (sxy*sxy) / (sxx*syy);
+  var residuals = regPts.map(function(r){
+    return { r: r, resid: r.age_under15_share_pct - (intercept + slope * r.age_65plus_share_pct) };
+  }).sort(function(a,b){ return Math.abs(b.resid) - Math.abs(a.resid); });
+  document.getElementById("lab21Out").innerHTML =
+    "老年人口割合から年少人口割合を当てる直線は、傾き " + fmt(slope,2) + "、決定係数（R²）は <strong>" + fmt(r2,2)
+    + "</strong>です。散らばりのうち約 " + fmt(r2*100) + "%が直線で説明できます。"
+    + "直線から最も離れているのは" + esc(place(residuals[0].r)) + "で、実際の年少人口割合は直線の予測より " + fmt(residuals[0].resid,1)
+    + "ポイントずれています。離れたまちには別の事情があるかもしれません。"
+    + "ただし年齢構成の割合同士は合計の制約で結ばれているため、傾きを原因の強さとして読んではいけません。";
+  progress["lab_21"] = true;
+
+  /* 実験22：ジニ係数 */
+  var popAsc = rows.map(function(r){ return r.population; }).sort(function(a,b){ return a-b; });
+  var totalPopAll = popAsc.reduce(function(s,v){ return s+v; },0);
+  var cum = 0, giniNum = 0;
+  popAsc.forEach(function(v, i){ cum += v; giniNum += cum; });
+  var gini = 1 - 2 * (giniNum - totalPopAll/2) / (popAsc.length * totalPopAll) + 1 / popAsc.length;
+  gini = (2 * popAsc.reduce(function(s,v,i){ return s + (i+1)*v; },0)) / (popAsc.length * totalPopAll) - (popAsc.length + 1) / popAsc.length;
+  var cv22 = document.getElementById("lab22Canvas");
+  var ctx22 = cv22.getContext("2d");
+  var W22 = cv22.width, H22 = cv22.height, pad = 36;
+  ctx22.clearRect(0,0,W22,H22);
+  ctx22.strokeStyle = "#d8e0e7"; ctx22.fillStyle = "#5a6a78"; ctx22.font = "12px sans-serif";
+  ctx22.beginPath(); ctx22.moveTo(pad, pad/2); ctx22.lineTo(pad, H22-pad); ctx22.lineTo(W22-pad/2, H22-pad); ctx22.stroke();
+  ctx22.beginPath(); ctx22.moveTo(pad, H22-pad); ctx22.lineTo(W22-pad/2, pad/2);
+  ctx22.strokeStyle = "#b9c6d2"; ctx22.stroke();
+  ctx22.beginPath();
+  var cum2 = 0;
+  popAsc.forEach(function(v, i){
+    cum2 += v;
+    var px = pad + (i+1)/popAsc.length * (W22 - pad*1.5);
+    var py = (H22-pad) - cum2/totalPopAll * (H22 - pad*1.5);
+    if (i === 0) ctx22.moveTo(pad, H22-pad);
+    ctx22.lineTo(px, py);
+  });
+  ctx22.strokeStyle = "#256d85"; ctx22.lineWidth = 2; ctx22.stroke(); ctx22.lineWidth = 1;
+  ctx22.fillText("まちの割合（小さい順）", pad, H22-10);
+  ctx22.fillText("人口の割合", 4, pad/2 + 4);
+  var halfIdx = 0, cumHalf = 0;
+  while (halfIdx < popAsc.length && cumHalf < totalPopAll/2){ cumHalf += popAsc[halfIdx]; halfIdx++; }
+  document.getElementById("lab22Out").innerHTML =
+    "市区町村を人口の小さい順に並べると、人口の半分は大きい方から数えた約 " + fmt(popAsc.length - halfIdx)
+    + "市区町村（全体の約 " + fmt((popAsc.length-halfIdx)/popAsc.length*100,1) + "%）に集まっています。"
+    + "ジニ係数は <strong>" + fmt(gini,3) + "</strong>です（0に近いほど均等、1に近いほど偏り）。"
+    + "これは市区町村を単位とした人口の偏りであり、個人の所得の不平等とは別の話です。合併や分割で単位が変われば係数も変わります。";
+  progress["lab_22"] = true;
+
+
+  renderLabTexts();
+}
+
+/* ---- 中タブ学習モジュール ---- */
+var midtabIndex = [], currentModule = null;
+function loadScriptAny(src){
+  return new Promise(function(resolve, reject){
+    var s = document.createElement("script");
+    s.src = src; s.onload = resolve; s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+var catalogPromise = null;
+function ensureCatalog(){
+  if (window.COMPARE_CATALOG) return Promise.resolve(window.COMPARE_CATALOG);
+  if (!catalogPromise) catalogPromise = loadScriptAny("compare_catalog.js").then(function(){ return window.COMPARE_CATALOG; });
+  return catalogPromise;
+}
+function resolvePath(obj, path){
+  var v = obj;
+  (path || []).forEach(function(p){ v = v == null ? null : v[p]; });
+  return v == null ? null : v;
+}
+function calcValueLearn(ind, row, code, CAT){
+  var c = ind.calc;
+  if (!c) return resolvePath(row, ind.path);
+  function num(p){ var v = resolvePath(row, p); return (typeof v === "number" && isFinite(v)) ? v : null; }
+  function sumPaths(ps){ var s = 0; for (var i = 0; i < ps.length; i++){ var v = num(ps[i]); if (v == null) return null; s += v; } return s; }
+  var pop = (CAT.pop || {})[code], area = (CAT.area || {})[code];
+  switch (c[0]) {
+    case "sum": return sumPaths(c[1]);
+    case "ratioSum": { var n = sumPaths(c[1]), d = sumPaths(c[2]); return (n == null || !d) ? null : n / d * c[3]; }
+    case "diff": { var a = num(c[1]), b = num(c[2]); return (a == null || b == null) ? null : a - b; }
+    case "diffRatio": { var a2 = num(c[1]), b2 = num(c[2]); return (a2 == null || b2 == null || !a2) ? null : (a2 - b2) / a2 * c[3]; }
+    case "sumProduct": { var s = 0; for (var i = 0; i < c[1].length; i++){ var x = num(c[1][i][0]), y = num(c[1][i][1]); if (x == null || y == null) return null; s += x * y; } return s * c[2]; }
+    case "scale": { var v = num(c[1]); return v == null ? null : v * c[2]; }
+    case "perPop": { var v2 = num(c[1]); return (v2 == null || !pop) ? null : v2 / pop * c[2]; }
+    case "perArea": { var v3 = num(c[1]); return (v3 == null || !area) ? null : v3 / area * c[2]; }
+    case "perPopSum": { var v4 = sumPaths(c[1]); return (v4 == null || !pop) ? null : v4 / pop * c[2]; }
+    case "perAreaSum": { var v5 = sumPaths(c[1]); return (v5 == null || !area) ? null : v5 / area * c[2]; }
+    case "len": return Array.isArray(row) ? row.length : null;
+    case "containsFirst": return Array.isArray(row) ? (row.some(function(e){ return Array.isArray(e) && e[0] === c[1]; }) ? 1 : 0) : null;
+    case "hasKey": return row == null ? null : 1;
+    case "pos": { var v6 = num(c[1]); return v6 == null ? null : (v6 > 0 ? 1 : 0); }
+  }
+  return null;
+}
+/* 比較ページと同じ方式で市区町村の指標値 {code:value} を取る（最新年） */
+function indicatorValues(indId){
+  return ensureCatalog().then(function(CAT){
+    var ind = null;
+    CAT.indicators.forEach(function(x){ if (x.id === indId) ind = x; });
+    if (!ind) throw new Error("指標が見つかりません: " + indId);
+    var ds = CAT.datasets[ind.ds];
+    return loadScriptAny(ds.file).then(function(){
+      var data = window[ds.global_];
+      if (!data) throw new Error("データが読み込めません: " + ds.file);
+      var out = {};
+      if (ds.kind === "std" || ds.kind === "sform") {
+        var src = data.muni || {};
+        var metric = null;
+        var metricList = Array.isArray(data.metrics) ? data.metrics : [];
+        metricList.forEach(function(m){ if (m.key === ind.key) metric = m; });
+        var metricIdx = metricList.indexOf(metric);
+        Object.keys(src).forEach(function(code){
+          var r = src[code];
+          if (Array.isArray(r)) {
+            var av = metricIdx >= 0 ? r[metricIdx] : null;
+            if (av != null && isFinite(av)) out[code] = av;
+            return;
+          }
+          var fv = r ? (ds.kind === "std" ? (r.f ? r.f[ind.key] : null) : (r.s ? r.s[ind.key] : null)) : null;
+          if (fv == null && metric && metric.num && r && r.f) {
+            var numArr = r.f[metric.num], denArr = metric.den ? r.f[metric.den] : null;
+            if (Array.isArray(numArr)) {
+              for (var j = numArr.length - 1; j >= 0; j--) {
+                var nv = numArr[j], dv = denArr ? denArr[j] : null;
+                if (nv == null || !isFinite(nv)) continue;
+                if (metric.den && (dv == null || !dv)) continue;
+                out[code] = metric.den ? nv / dv * (metric.mult || 1) : nv * (metric.mult || 1);
+                break;
+              }
+            }
+            return;
+          }
+          if (Array.isArray(fv)) {
+            for (var i = fv.length - 1; i >= 0; i--) {
+              if (fv[i] != null && isFinite(fv[i])) { out[code] = fv[i]; break; }
+            }
+          } else if (fv != null && isFinite(fv)) out[code] = fv;
+        });
+      } else if (ds.kind === "registry") {
+        var rows = (data[ds.regKey] || {}).rows || {};
+        Object.keys(rows).forEach(function(code){
+          var v = rows[code][ind.idx];
+          if (v != null && isFinite(v)) out[code] = v;
+        });
+      } else if (ds.kind === "census") {
+        Object.keys(data).forEach(function(code){
+          var v = ind.path ? resolvePath(data[code], ind.path) : data[code][ind.key];
+          if (typeof v === "number" && isFinite(v)) out[code] = v;
+        });
+      } else if (ds.kind === "rows") {
+        var rows2 = resolvePath(data, ds.rowsMuni) || {};
+        CAT.muni.forEach(function(m){
+          var code = m[0], row = rows2[code];
+          if (row == null) { if (ind.zeroAbsent) out[code] = 0; return; }
+          var v = calcValueLearn(ind, row, code, CAT);
+          if (typeof v === "number" && isFinite(v)) out[code] = v;
+        });
+      } else if (ds.kind === "col") {
+        var obj = resolvePath(data, ds.colPath) || {}, metric = (obj.metrics || [])[ind.idx];
+        if (metric) (obj.codes || []).forEach(function(code, i){
+          var v = (metric.values || [])[i];
+          if (typeof v === "number" && isFinite(v)) out[code] = v;
+        });
+      }
+      return { ind: ind, ds: ds, values: out, CAT: CAT };
+    });
+  });
+}
+function muniName(CAT, code){
+  if (code.length === 2) {
+    for (var j = 0; j < CAT.muni.length; j++) if (CAT.muni[j][0].slice(0, 2) === code) return CAT.muni[j][2];
+    return code;
+  }
+  for (var i = 0; i < CAT.muni.length; i++) if (CAT.muni[i][0] === code) return CAT.muni[i][2] + " " + CAT.muni[i][1];
+  if (code === "13100") return "東京都 特別区部";
+  for (var k = 0; k < CAT.muni.length; k++) {
+    if (CAT.muni[k][0].slice(0, 3) === code.slice(0, 3)) {
+      var mm = CAT.muni[k][1].match(/^(.+市).+区$/);
+      if (mm) return CAT.muni[k][2] + " " + mm[1];
+    }
+  }
+  return code;
+}
+function unitTotal(CAT, values){
+  var codes = Object.keys(values);
+  return codes.length && codes[0].length === 2 ? 47 : CAT.muni.length;
+}
+function sortedEntries(values, direction){
+  return Object.keys(values).map(function(code){ return { code: code, v: values[code] }; })
+    .sort(function(a, b){ return direction === "bottom" ? a.v - b.v : b.v - a.v; });
+}
+function renderMidtabNav(){
+  var el = document.getElementById("midtabNav");
+  var groups = [], seen = {};
+  midtabIndex.forEach(function(m){
+    if (!seen[m.big]) { seen[m.big] = { big: m.big, items: [] }; groups.push(seen[m.big]); }
+    seen[m.big].items.push(m);
+  });
+  el.innerHTML = groups.map(function(g){
+    return '<div class="midgroup"><h3>' + esc(g.big) + '</h3><div class="midbtns">'
+      + g.items.map(function(m){
+          return '<button type="button" data-midtab="' + esc(m.id) + '" aria-pressed="false">' + esc(m.mid) + "</button>";
+        }).join("")
+      + "</div></div>";
+  }).join("");
+  el.querySelectorAll("[data-midtab]").forEach(function(b){
+    b.addEventListener("click", function(){ openModule(b.dataset.midtab); });
+  });
+}
+function glossaryCard(g){
+  var gid = g.glossaryId;
+  if (!gid) { var hit = glossaryData.filter(function(x){ return x.term === g.term; })[0]; if (hit) gid = hit.id; }
+  return '<article class="card"><h3>' + ruby(g.term, g.reading) + ' <span class="tag">' + esc(g.status || "下書き") + "</span></h3>"
+    + "<p>" + esc(g.explain[level] || g.explain.child) + "</p>"
+    + "<dl><dt>たとえ話</dt><dd>" + esc((g.analogy && g.analogy[level]) || "") + "</dd>"
+    + "<dt>よくある勘違い</dt><dd>" + esc((g.misconception && g.misconception[level]) || "") + "</dd></dl>"
+    + (gid ? '<div class="relchips"><button type="button" data-goto-term="' + esc(gid) + '">ことば図鑑で結びつきを見る</button></div>' : "")
+    + "</article>";
+}
+function indicatorCard(d){
+  var v = (d.levels && (d.levels[level] || d.levels.child)) || {};
+  return '<article class="card"><h3>' + esc(d.label) + ' <span class="tag">' + esc(d.status || "下書き") + "</span></h3><dl>"
+    + (v.definition ? "<dt>定義・分母・時点・出典</dt><dd>" + esc(v.definition) + "</dd>" : "")
+    + "<dt>何がわかるか</dt><dd>" + esc(v.know || "") + "</dd>"
+    + "<dt>何はわからないか</dt><dd>" + esc(v.unknown || "") + "</dd>"
+    + "<dt>足し算できるか</dt><dd>" + esc(v.summable || "") + "</dd>"
+    + "<dt>どの年と比べられるか</dt><dd>" + esc(v.comparableYears || "") + "</dd>"
+    + "<dt>読み違えやすい点</dt><dd>" + esc(v.caution || "") + "</dd></dl></article>";
+}
+function renderModule(){
+  var m = currentModule;
+  var el = document.getElementById("midtabBody");
+  if (!m) { el.innerHTML = ""; return; }
+  var subLinks = (m.subs || []).map(function(s, i){
+    var href = (m.subLinks && m.subLinks[i]) || m.page;
+    return '<a href="' + esc(href) + '">' + esc(s) + "</a>";
+  }).join("");
+  var quizzes = [m.quiz].concat(Array.isArray(m.quizzesExtra) ? m.quizzesExtra : []).filter(Boolean);
+  var labs = [m.lab].concat(Array.isArray(m.labsExtra) ? m.labsExtra : []).filter(Boolean);
+  el.innerHTML =
+    '<article class="card"><h3>' + esc(m.big) + " ＞ " + esc(m.mid)
+    + ' <span class="tag">' + esc(m.status || "下書き") + "</span></h3>"
+    + "<p>" + esc((m.intro && (m.intro[level] || m.intro.child)) || "") + "</p>"
+    + '<div class="subchips">' + subLinks + "</div>"
+    + '<p><a href="' + esc(m.page) + '">元のページで地図を見る</a></p></article>'
+    + "<h3>ことば</h3>" + (m.glossary || []).map(glossaryCard).join("")
+    + "<h3>指標カルテ</h3>" + (m.indicators || []).map(indicatorCard).join("")
+    + (quizzes.length ? "<h3>クイズ（小中学生向け）</h3>" + quizzes.map(function(q, i){
+        return '<article class="card" id="moduleQuiz' + i + '"><h3>'
+          + esc(q.question || "") + ' <span class="tag">' + esc(q.status || "下書き") + '</span></h3><div class="quiz-slot"></div></article>';
+      }).join("") : "")
+    + (labs.length ? "<h3>計算ラボ</h3>" + labs.map(function(l, i){
+        return '<article class="card" id="moduleLab' + i + '"><h3>'
+          + esc(l.title || "") + ' <span class="tag">' + esc(l.status || "下書き") + "</span></h3>"
+          + "<p>" + esc(l.text ? (l.text[level] || l.text.child) : "") + '</p><div class="lab-slot"></div></article>';
+      }).join("") : "");
+  el.querySelectorAll("[data-goto-term]").forEach(function(b){ b.onclick = function(){ gotoTerm(b.dataset.gotoTerm); }; });
+  quizzes.forEach(function(q, i){ setupModuleQuiz(m, q, i); });
+  labs.forEach(function(l, i){ setupModuleLab(m, l, i); });
+}
+function setupModuleQuiz(m, quiz, idx){
+  var card = document.getElementById("moduleQuiz" + idx);
+  if (!card || !quiz) return;
+  var slot = card.querySelector(".quiz-slot");
+  slot.innerHTML = '<div class="choices"><button type="button">選択肢を見る（データを読み込みます）</button></div>';
+  var btn = slot.querySelector("button");
+  btn.addEventListener("click", function(){
+    btn.disabled = true; btn.textContent = "データを読み込んでいます…";
+    indicatorValues(quiz.indicatorId).then(function(res){
+      var entries = sortedEntries(res.values, quiz.direction);
+      if (entries.length < 4) { slot.innerHTML = "<p>この指標は値のあるまちが少なく、クイズにできませんでした。</p>"; return; }
+      var answer = entries[0], second = entries[1];
+      var median = entries[Math.floor(entries.length / 2)];
+      var far = entries[Math.floor(entries.length * 0.9)];
+      var picks = [answer, second, median, far];
+      var unit = res.ind.unit || "";
+      var dec = res.ind.dec == null ? 1 : res.ind.dec;
+      slot.innerHTML = '<div class="choices"></div><div class="result" hidden></div>';
+      var box = slot.querySelector(".choices");
+      shuffle(picks).forEach(function(c){
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = muniName(res.CAT, c.code);
+        b.addEventListener("click", function(){
+          var correct = c.code === answer.code;
+          box.querySelectorAll("button").forEach(function(x){
+            x.disabled = true;
+            if (x.textContent === muniName(res.CAT, answer.code)) {
+              x.classList.add("correct");
+              x.innerHTML += '<span class="mark">○ 正解</span>';
+            }
+          });
+          if (!correct) { b.classList.add("wrong"); b.innerHTML += '<span class="mark">× 選んだ答え</span>'; }
+          progress["midquiz_" + m.id + (idx ? "_" + idx : "")] = true; saveProgress();
+          var missing = unitTotal(res.CAT, res.values) - entries.length;
+          var out = slot.querySelector(".result");
+          out.hidden = false;
+          out.innerHTML = '<p class="big">' + (correct ? "正解！そのとおりです。" : "おしい！正解の選択肢に印を付けました。") + "</p>"
+            + "<p>「" + esc(res.ind.label) + "」が" + (quiz.direction === "bottom" ? "最も小さい" : "最も大きい")
+            + "のは" + esc(muniName(res.CAT, answer.code)) + "で、" + fmt(answer.v, dec) + esc(unit) + "です。"
+            + "次は" + esc(muniName(res.CAT, second.code)) + "で、" + fmt(second.v, dec) + esc(unit) + "です。</p>"
+            + "<p>" + esc(quiz.explanation || "") + "</p>"
+            + (quiz.anomalyNote ? "<p>" + esc(quiz.anomalyNote) + "</p>" : "")
+            + '<p class="progress">出典・時点：' + esc(res.ds.survey || "") + "／" + esc(res.ds.date || "")
+            + "。値のある市区町村 " + fmt(entries.length) + "件、値がない市区町村 " + fmt(missing)
+            + "件（0ではなく、対象外・欠測です）。</p>"
+            + '<a class="maplink" href="compare.html?tab=numeric&ind=' + encodeURIComponent(quiz.indicatorId)
+            + '">比較ページで確かめる</a>';
+        });
+        box.appendChild(b);
+      });
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = "データを読み込めませんでした。もう一度押してください";
+    });
+  });
+}
+function setupModuleLab(m, lab, idx){
+  var card = document.getElementById("moduleLab" + idx);
+  if (!card || !lab) return;
+  var slot = card.querySelector(".lab-slot");
+  slot.innerHTML = '<div class="choices"><button type="button">実験を始める（データを読み込みます）</button></div>';
+  var btn = slot.querySelector("button");
+  btn.addEventListener("click", function(){
+    btn.disabled = true; btn.textContent = "データを読み込んでいます…";
+    indicatorValues(lab.indicatorId).then(function(res){
+      var entries = sortedEntries(res.values, "top");
+      var vals = entries.map(function(e){ return e.v; }).sort(function(a, b){ return a - b; });
+      var unit = res.ind.unit || "", dec = res.ind.dec == null ? 1 : res.ind.dec;
+      var head = "<p>「" + esc(res.ind.label) + "」の実データ（値のある市区町村 " + fmt(vals.length)
+        + "件、出典・時点：" + esc(res.ds.survey || "") + "／" + esc(res.ds.date || "") + "）で実験します。</p>";
+      if (lab.type === "meanMedian" && vals.length > 2) {
+        function stats(list){
+          var sum = list.reduce(function(a, b){ return a + b; }, 0);
+          var mid = Math.floor(list.length / 2);
+          return { mean: sum / list.length, median: list.length % 2 ? list[mid] : (list[mid - 1] + list[mid]) / 2 };
+        }
+        var base = stats(vals), after = stats(vals.slice(0, vals.length - 1));
+        var top = entries[0];
+        slot.innerHTML = head
+          + '<div class="labctl"><button type="button" class="labGo">一番大きいまちを抜いてみる</button></div><p class="labOut">'
+          + "平均 " + fmt(base.mean, dec) + esc(unit) + "、中央値 " + fmt(base.median, dec) + esc(unit) + "です。</p>";
+        slot.querySelector(".labGo").addEventListener("click", function(){
+          slot.querySelector(".labOut").innerHTML =
+            esc(muniName(res.CAT, top.code)) + "（" + fmt(top.v, dec) + esc(unit) + "）を抜くと、平均は "
+            + fmt(base.mean, dec) + " → " + fmt(after.mean, dec) + esc(unit) + "、中央値は "
+            + fmt(base.median, dec) + " → " + fmt(after.median, dec) + esc(unit)
+            + "になります。平均の方が大きく動くことが分かります。";
+          progress["midlab_" + m.id + (idx ? "_" + idx : "")] = true; saveProgress();
+        });
+      } else if (lab.type === "missing") {
+        var missing = unitTotal(res.CAT, res.values) - vals.length;
+        slot.innerHTML = head
+          + "<p>全" + fmt(unitTotal(res.CAT, res.values)) + "地域のうち、値があるのは " + fmt(vals.length)
+          + "件、値がないのは " + fmt(missing) + "件です。値がないまちは0ではなく、対象外・欠測・秘匿のいずれかです。"
+          + "地図で灰色のまちを見たら、まず「なぜ値がないのか」を確かめることが大切です。</p>";
+        progress["midlab_" + m.id + (idx ? "_" + idx : "")] = true; saveProgress();
+      } else {
+        var colors = ["#dcebf2", "#a8c8dc", "#6fa3c4", "#3d759c", "#1d4e6e"];
+        function draw(mode){
+          var breaks = [];
+          if (mode === "quantile") {
+            for (var i = 1; i < 5; i++) breaks.push(vals[Math.floor(vals.length * i / 5)]);
+          } else {
+            var min = vals[0], max = vals[vals.length - 1];
+            for (var j = 1; j < 5; j++) breaks.push(min + (max - min) * j / 5);
+          }
+          var counts = [0, 0, 0, 0, 0];
+          vals.forEach(function(v){
+            var idx = 0;
+            while (idx < 4 && v >= breaks[idx]) idx++;
+            counts[idx]++;
+          });
+          var maxCount = Math.max.apply(null, counts) || 1;
+          var html = '<div class="bars">';
+          counts.forEach(function(c, i){
+            var lo = i === 0 ? vals[0] : breaks[i - 1];
+            var hi = i === 4 ? vals[vals.length - 1] : breaks[i];
+            html += '<div class="bar-row"><span><span class="swatch" style="background:' + colors[i] + '"></span>'
+              + fmt(lo, dec) + "〜" + fmt(hi, dec) + "</span>"
+              + '<span class="bar-track"><span class="bar-fill" style="display:block;width:' + (c / maxCount * 100) + '%"></span></span>'
+              + "<span>" + fmt(c) + "件</span></div>";
+          });
+          html += "</div><p>" + (mode === "quantile"
+            ? "同じ数ずつに分けると、どの色にも同じくらいの数のまちが入ります。"
+            : "同じ幅で分けると、端の色のまちがとても少なくなることがあります。同じデータでも、区切り方で地図の印象は変わります。")
+            + "</p>";
+          slot.querySelector(".labOut").innerHTML = html;
+          progress["midlab_" + m.id + (idx ? "_" + idx : "")] = true; saveProgress();
+        }
+        slot.innerHTML = head
+          + '<div class="labctl"><button type="button" data-msplit="quantile" aria-pressed="true">同じ数ずつに分ける（分位）</button>'
+          + '<button type="button" data-msplit="equal" aria-pressed="false">同じ幅で分ける（等間隔）</button></div>'
+          + '<div class="labOut"></div>';
+        slot.querySelectorAll("[data-msplit]").forEach(function(b){
+          b.addEventListener("click", function(){
+            slot.querySelectorAll("[data-msplit]").forEach(function(x){
+              x.setAttribute("aria-pressed", x === b ? "true" : "false");
+            });
+            draw(b.dataset.msplit);
+          });
+        });
+        draw("quantile");
+      }
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = "データを読み込めませんでした。もう一度押してください";
+    });
+  });
+}
+function openModule(id){
+  document.querySelectorAll("[data-midtab]").forEach(function(b){
+    b.setAttribute("aria-pressed", b.dataset.midtab === id ? "true" : "false");
+  });
+  var el = document.getElementById("midtabBody");
+  el.innerHTML = "<p>読み込んでいます…</p>";
+  fetch("learn/modules/" + id + ".json").then(function(r){
+    if (!r.ok) throw new Error("not found");
+    return r.json();
+  }).then(function(m){
+    var meta = midtabIndex.filter(function(x){ return x.id === id; })[0] || {};
+    m.subLinks = meta.subLinks || m.subLinks;
+    currentModule = m;
+    renderModule();
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }).catch(function(){
+    el.innerHTML = "<p>この中タブの学習ページはまだ準備中です。</p>";
+  });
+}
+
+applyControls(); renderProgress();
+fetch("learn/glossary.json").then(function(r){ return r.json(); }).then(function(d){
+  glossaryData = d; renderGlossary();
+}).catch(function(){ document.getElementById("glossaryBody").innerHTML = "<p>ことばを読み込めませんでした。</p>"; });
+fetch("learn/indicators.json").then(function(r){ return r.json(); }).then(renderIndicators)
+  .catch(function(){ document.getElementById("indicatorsBody").innerHTML = "<p>指標カルテを読み込めませんでした。</p>"; });
+fetch("learn/quizzes.json").then(function(r){ return r.json(); }).then(renderQuizzes)
+  .catch(function(){ document.getElementById("quizBody").innerHTML = "<p>クイズを読み込めませんでした。</p>"; });
+renderLabs();
+fetch("learn/midtabs.json").then(function(r){ return r.json(); }).then(function(d){
+  midtabIndex = d; renderMidtabNav();
+}).catch(function(){ document.getElementById("midtabNav").innerHTML = "<p>中タブ一覧を読み込めませんでした。</p>"; });
+})();
+
+</script>
+<script src="ui_common.js?v=20261227m1"></script>
+<script src="geo_header.js?v=20261227m1"></script>
+</body>
+</html>

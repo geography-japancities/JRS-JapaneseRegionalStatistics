@@ -559,7 +559,7 @@
     var zoom = options.zoom != null ? options.zoom - 1 : 5;
     this._ml = new maplibregl.Map({
       canvasContextAttributes: { preserveDrawingBuffer: true },
-      container: id,
+      container: id, locale:{'NavigationControl.ResetBearing':'北向きに戻す','NavigationControl.ZoomIn':'拡大','NavigationControl.ZoomOut':'縮小','AttributionControl.ToggleAttribution':'出典を表示・非表示','AttributionControl.MapFeedback':'地図のフィードバック','FullscreenControl.Enter':'全画面表示','FullscreenControl.Exit':'全画面を終了','GeolocateControl.FindMyLocation':'現在地を表示','GeolocateControl.LocationNotAvailable':'現在地を取得できません','LogoControl.Title':'MapLibreのロゴ'}, /* audit-l v1227l1 L-01 */
       center: center, zoom: zoom, pitch: 0, maxPitch: 85,
       attributionControl: options.attributionControl !== false,
       style: { version: 8, sources: {}, layers: [
