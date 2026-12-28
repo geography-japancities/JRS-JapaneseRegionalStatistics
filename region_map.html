@@ -199,7 +199,7 @@ let hazPolyLayer = null;
 function clearHazPoly(){ if (hazPolyLayer){ hazPolyLayer.remove(); hazPolyLayer = null; } }
 // sediment(約113MB)・tsunami(約71MB)は GitHub の1ファイル100MB上限対策で
 // hazard_poly_<key>_part<i>.js に分割してある。全partを順に読み込むと元のデータと同一になる。
-const HAZPOLY_PARTS = { sediment: 4, tsunami: 3 };
+const HAZPOLY_PARTS = { sediment: 8, tsunami: 4 }; // cfsplit v1228c1
 function loadHazPoly(key){
   if (window.HAZPOLY && window.HAZPOLY[key] && window.HAZPOLY[key].features.length) return Promise.resolve();
   if (loadedHazPoly[key]) return loadedHazPoly[key];

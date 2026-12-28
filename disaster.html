@@ -1474,7 +1474,7 @@ const HAZ_NAMES = ["洪水浸水想定区域", "土砂災害警戒区域", "土�
 const HAZ_POLY = [null, ['sediment', '警戒'], ['sediment', '特別警戒'], ['tsunami', 'all'], ['surge', 'all'], ['landslide', 'all'], ['steep', 'all'], ['danger', 'all'], ['sabo', 'all'], ['inland', 'all']];
 const HAZ_POLY_COLORS = { sediment1: '#ffa94d', sediment2: '#e03131', tsunami: '#4dabf7', surge: '#9775fa', landslide: '#fab005', steep: '#e8590c', danger: '#fa5252', sabo: '#a9e34b', inland: '#66d9e8' };
 // sediment(約113MB)・tsunami(約71MB)は GitHub の1ファイル100MB上限対策で分割してある
-const HAZPOLY_PARTS = { sediment: 4, tsunami: 3 };
+const HAZPOLY_PARTS = { sediment: 8, tsunami: 4 }; // cfsplit v1228c1
 const _hazScriptP = {};
 function loadScriptOnce(file){
   if (!_hazScriptP[file]) _hazScriptP[file] = new Promise((res, rej) => {
