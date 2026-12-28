@@ -1497,7 +1497,8 @@ function loadHazPoly(key){
 
 // 重いポリゴン（高潮・土砂災害・津波）は小分け形式（PMTiles）で読む。失敗時は従来JSへ戻る (2026-12-21)
 let _pmtilesReady = {}, _hazPolySrcType = null, _hazPolySrcKey = null;
-const HAZ_PMTILES = { surge: 'hazard_surge.pmtiles', sediment: 'hazard_sediment.pmtiles', tsunami: 'hazard_tsunami.pmtiles' };
+// 土砂災害は25MiB上限対策で経度135度を境に東西2ファイル（pmsplit v1228p1）。タイルの中身は元のまま
+const HAZ_PMTILES = { surge: 'hazard_surge.pmtiles', sediment: ['hazard_sediment_west.pmtiles', 'hazard_sediment_east.pmtiles'], tsunami: 'hazard_tsunami.pmtiles' };
 function ensurePmtiles(key){
   if (_pmtilesReady[key]) return _pmtilesReady[key];
   _pmtilesReady[key] = (async () => {
@@ -1506,38 +1507,49 @@ function ensurePmtiles(key){
     if (!window.pmtiles || !window.pmtiles.Protocol) throw new Error('pmtiles js');
     if (!window.__pmtilesProtocol){ const protocol = new window.pmtiles.Protocol(); maplibregl.addProtocol('pmtiles', protocol.tile); window.__pmtilesProtocol = 1; }
     // Range対応とファイル存在を先に確かめる（だめなら従来JSへ）
-    const url = new URL(HAZ_PMTILES[key], location.href).href;
-    const res = await fetch(url, { headers: { Range: 'bytes=0-126' } });
-    if (res.status !== 206) throw new Error('range ' + res.status);
-    const head = new Uint8Array(await res.arrayBuffer());
-    if (String.fromCharCode(...head.slice(0, 7)) !== 'PMTiles') throw new Error('magic');
-    return url;
+    const files = [].concat(HAZ_PMTILES[key]);
+    const urls = [];
+    for (const file of files){
+      const url = new URL(file, location.href).href;
+      const res = await fetch(url, { headers: { Range: 'bytes=0-126' } });
+      if (res.status !== 206) throw new Error('range ' + res.status);
+      const head = new Uint8Array(await res.arrayBuffer());
+      if (String.fromCharCode(...head.slice(0, 7)) !== 'PMTiles') throw new Error('magic');
+      urls.push(url);
+    }
+    return urls;
   })();
   _pmtilesReady[key].catch(() => { delete _pmtilesReady[key]; });
   return _pmtilesReady[key];
 }
 function removeHazPolyLayers(){
-  if (map.getLayer('haz-poly-line')) map.removeLayer('haz-poly-line');
-  if (map.getLayer('haz-poly')) map.removeLayer('haz-poly');
-  if (map.getSource('haz-poly')) map.removeSource('haz-poly');
+  for (const id of ['haz-poly-line', 'haz-poly', 'haz-poly2-line', 'haz-poly2'])
+    if (map.getLayer(id)) map.removeLayer(id);
+  for (const id of ['haz-poly', 'haz-poly2'])
+    if (map.getSource(id)) map.removeSource(id);
   _hazPolySrcType = null; _hazPolySrcKey = null;
 }
 function showHazPolyLayers(col, sourceSpec, srcType, srcKey, cat){
   if (_hazPolySrcType !== srcType || _hazPolySrcKey !== srcKey) removeHazPolyLayers();
   if (!map.getSource('haz-poly')){
-    map.addSource('haz-poly', sourceSpec);
-    const sl = srcType === 'vector' ? { 'source-layer': srcKey } : {};
-    const flt = (srcType === 'vector' && cat && cat !== 'all') ? { filter: ['==', ['get', 'cat'], cat] } : {};
-    map.addLayer({ id: 'haz-poly', type: 'fill', source: 'haz-poly', ...sl, ...flt,
-      paint: { 'fill-color': col, 'fill-opacity': 0.55 } }, 'muni-line');
-    map.addLayer({ id: 'haz-poly-line', type: 'line', source: 'haz-poly', ...sl, ...flt,
-      paint: { 'line-color': col, 'line-width': 0.6, 'line-opacity': 0.9 } }, 'muni-line');
+    const specs = Array.isArray(sourceSpec) ? sourceSpec : [sourceSpec];
+    specs.forEach((spec, i) => {
+      const sid = i === 0 ? 'haz-poly' : 'haz-poly' + (i + 1);
+      map.addSource(sid, spec);
+      const sl = srcType === 'vector' ? { 'source-layer': srcKey } : {};
+      const flt = (srcType === 'vector' && cat && cat !== 'all') ? { filter: ['==', ['get', 'cat'], cat] } : {};
+      map.addLayer({ id: sid, type: 'fill', source: sid, ...sl, ...flt,
+        paint: { 'fill-color': col, 'fill-opacity': 0.55 } }, 'muni-line');
+      map.addLayer({ id: sid + '-line', type: 'line', source: sid, ...sl, ...flt,
+        paint: { 'line-color': col, 'line-width': 0.6, 'line-opacity': 0.9 } }, 'muni-line');
+    });
     _hazPolySrcType = srcType; _hazPolySrcKey = srcKey;
   } else if (srcType === 'vector'){
-    map.setFilter('haz-poly', (cat && cat !== 'all') ? ['==', ['get', 'cat'], cat] : null);
-    map.setFilter('haz-poly-line', (cat && cat !== 'all') ? ['==', ['get', 'cat'], cat] : null);
-    map.setPaintProperty('haz-poly', 'fill-color', col);
-    map.setPaintProperty('haz-poly-line', 'line-color', col);
+    for (const id of ['haz-poly', 'haz-poly-line', 'haz-poly2', 'haz-poly2-line']){
+      if (!map.getLayer(id)) continue;
+      map.setFilter(id, (cat && cat !== 'all') ? ['==', ['get', 'cat'], cat] : null);
+      map.setPaintProperty(id, id.endsWith('-line') ? 'line-color' : 'fill-color', col);
+    }
   } else if (srcType === 'geojson'){
     map.getSource('haz-poly').setData(sourceSpec.data);
     map.setPaintProperty('haz-poly', 'fill-color', col);
@@ -1551,8 +1563,7 @@ function hazTypeCount(code){
   return Object.values(h).filter(e => e && e[0] > 0).length;
 }
 function setHazPolyVis(v){
-  setVis('haz-poly', v);
-  setVis('haz-poly-line', v);
+  for (const id of ['haz-poly', 'haz-poly-line', 'haz-poly2', 'haz-poly2-line']) setVis(id, v);
 }
 function hazLegendSw(items, note){
   return items.map(([c, t]) => '<span class="sw" style="background:' + c + '"></span><span class="lb">' + t + '</span>').join('')
@@ -1627,9 +1638,9 @@ function updateHazard(){
       done();
     });
     if (HAZ_PMTILES[pkey]){
-      ensurePmtiles(pkey).then(url => {
+      ensurePmtiles(pkey).then(urls => {
         if (!stillCurrent()) return;
-        showHazPolyLayers(col, { type: 'vector', url: 'pmtiles://' + url }, 'vector', pkey, pcat);
+        showHazPolyLayers(col, urls.map(url => ({ type: 'vector', url: 'pmtiles://' + url })), 'vector', pkey, pcat);
         done();
       }).catch(() => viaJs().catch(err => { $('msg').textContent = err.message; }));
     } else {
