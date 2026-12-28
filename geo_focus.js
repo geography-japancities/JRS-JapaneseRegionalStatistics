@@ -228,7 +228,12 @@
     return fmt ? fmt(v) : (Math.round(v * 100) / 100).toLocaleString('ja-JP');
   }
   function motherTextFor(pairs, unit, fmt, fixed) {
-    if (!isActive()) return motherLabel(null);
+    if (!isActive()) {
+      var ms0 = motherStats(pairs);
+      if (!ms0.nat.n) return motherLabel(null);
+      return '母数：全国（n=' + ms0.nat.n.toLocaleString('ja-JP') + '件）・単純平均 ' +
+        fmtMean(ms0.nat.mean, fmt) + (unit || '') + '（人口加重ではない）';
+    }
     var ms = motherStats(pairs);
     var t = '母数：' + label() + '（n=' + ms.foc.n.toLocaleString('ja-JP') + '件／全国n=' +
       ms.nat.n.toLocaleString('ja-JP') + '件）';
@@ -343,6 +348,13 @@
   }
   var lastFitKey = '';
   function applyMap(fit) {
+    /* reflect2026ビュー表示中は既存地図(#main)が隠れている。隠れた地図の
+       区域数で母数表示を上書きしない (unify v1227u1)。母数はsetMother側が持つ。 */
+    if (document.body && document.body.classList.contains('r26-open')) {
+      var nEl0 = document.getElementById('geoFocusN');
+      if (nEl0 && motherInfo) nEl0.textContent = motherText();
+      return;
+    }
     var map = window.map;
     if (!map || !map.eachLayer) return;
     var layers = collectGeoLayers(map);
@@ -370,7 +382,8 @@
       if (layer._subs.length > mainCount) { mainCount = layer._subs.length; focusCount = inCount; }
     });
     var nEl = document.getElementById('geoFocusN');
-    if (nEl && mainCount) nEl.textContent = motherLabel(isActive() ? focusCount : mainCount, '自治体・区域');
+    if (nEl && motherInfo) nEl.textContent = motherText();
+    else if (nEl && mainCount) nEl.textContent = motherLabel(isActive() ? focusCount : mainCount, '自治体・区域');
     if (fit && isActive() && focusFeats.length) {
       var key = state.type + ':' + state.prefs.join(',');
       if (key !== lastFitKey) {
@@ -784,8 +797,8 @@
 /* コメント欄 (2026-12-21、未設定なら案内表示のみ) */
 (function(){var s=document.createElement('script');s.src='geo_comments.js?v=20261221cm1';document.head.appendChild(s);})();
 
-/* 共通ヘッダー＋統合検索 (2026-12-26 header v1226h1) */
-(function(){var s=document.createElement('script');s.src='geo_header.js?v=20261226h1';document.head.appendChild(s);})();
+/* 共通ヘッダー＋統合検索 (2026-12-26 header v1226h2) */
+(function(){var s=document.createElement('script');s.src='geo_header.js?v=20261227g1';document.head.appendChild(s);})();
 
 /* plugins3 v1221p3 */
 

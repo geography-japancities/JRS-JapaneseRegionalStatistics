@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<style>html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自治体カルテ｜JRS</title>
+<meta name="description" content="1自治体の主要指標を分野ごとに整理し、順位・平均との差・グラフ付きで印刷、CSV、JSON出力できる自治体カルテ。">
+<link rel="canonical" href="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/karte.html">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/common.css?v=20261227m1">
+<style>
+:root{--bg:#0b1220;--surface:#0e1a29;--surface2:#12253c;--border:#1e3a56;--text:#d7e5f2;--muted:#9db8d2;--faint:#7d99b5;--accent:#1b7f9e;--warn:#e8a33d}
+html[data-theme="light"]{--bg:#f4f6fa;--surface:#fff;--surface2:#eef3f9;--border:#c3d2e2;--text:#16324a;--muted:#3d5a74;--faint:#5a7692;--accent:#1f7fa8;--warn:#9a6206}
+*{box-sizing:border-box}html,body{height:auto;overflow:visible}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+.wrap{width:100%;max-width:1180px;margin:0 auto;padding:14px 16px 64px;min-width:0}.controls>div{min-width:0}main{min-width:0;width:100%}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.topbar a{color:#7fd4f2;text-decoration:none;font-size:13px}
+html[data-theme="light"] .topbar a{color:#14607f}h1{font-size:20px;margin:0}.version{font-size:11px;color:var(--faint)}.spacer{flex:1}
+button,select,input{font:inherit;font-size:13px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 9px;min-height:38px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#fff;font-weight:bold}
+.controls{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;display:grid;grid-template-columns:1.4fr 1fr 1.4fr;gap:10px}
+.controls label{display:block;font-size:12px;color:var(--muted);margin:0 0 4px}.controls select,.controls input{width:100%}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{flex:1}.seg button.active{background:var(--accent);color:#fff;font-weight:bold}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.actions button{flex:1 1 130px}
+.note{font-size:12px;color:var(--muted);line-height:1.7}.warn{color:var(--warn)}
+.sheet{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px;margin:14px 0}
+.cover{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start}
+.cover h2{font-size:30px;margin:4px 0}.cover .pref{color:var(--muted);font-size:15px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;font-size:13.5px;margin-top:14px}.kv dt{color:var(--muted)}.kv dd{margin:0;font-variant-numeric:tabular-nums}
+#coverMap{width:100%;height:250px;background:var(--surface2);border:1px solid var(--border);border-radius:8px}
+.field h2{font-size:18px;border-bottom:2px solid var(--accent);padding-bottom:6px;margin:4px 0 10px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border-bottom:1px solid var(--border);padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;vertical-align:top}
+th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-size:11.5px}
+td .src{display:block;font-size:11.5px;color:var(--faint);line-height:1.5;margin-top:2px}
+.missing{color:var(--warn)}.reftag{display:inline-block;font-size:10px;border:1px solid var(--warn);color:var(--warn);border-radius:3px;padding:0 4px;margin-left:4px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px;margin-top:12px}
+.chartbox{border:1px solid var(--border);border-radius:8px;padding:10px}.chartbox h3{font-size:13px;margin:0 0 6px}
+.chartbox svg{width:100%;height:auto;display:block}.chartbox .cap{font-size:11px;color:var(--muted);line-height:1.6}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px}
+.feat div{background:var(--surface2);border-radius:8px;padding:10px;font-size:13px;line-height:1.6}
+.custombox{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;margin:12px 0}
+.custombox h2{font-size:16px;margin:0 0 8px}.customgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+.customgrid fieldset{border:1px solid var(--border);border-radius:8px;margin:0;padding:8px 10px;max-height:300px;overflow:auto}
+.customgrid legend{font-size:13px;font-weight:bold;padding:0 4px}.customgrid label{display:flex;gap:7px;align-items:flex-start;font-size:12.5px;line-height:1.5;padding:3px 0;cursor:pointer}
+.customgrid input{margin-top:2px;min-height:0}.tier{font-size:10px;color:var(--faint);white-space:nowrap}
+#status{font-size:13px;color:var(--muted);margin:8px 0}
+@media(max-width:760px){.controls{grid-template-columns:1fr}.cover{grid-template-columns:1fr}.sheet{padding:14px 10px}
+ table{font-size:11.5px}th,td{padding:4px 3px}.hide-sp{display:none}button,select,input{min-height:44px;font-size:16px}.wrap{padding:10px 10px 48px}}
+@page{size:A4;margin:12mm}
+@media print{
+ html,body{background:#fff!important;color:#111!important}
+ #geoHeader,.topbar,.controls,.actions,.custombox,#status,.noprint{display:none!important}
+ .wrap{max-width:none;padding:0}.sheet{border:none;border-radius:0;background:#fff;color:#111;padding:0;margin:0}
+ .field{break-before:page}.field:first-of-type{break-before:auto}
+ body[data-mode="short"] .field{break-before:auto}
+ body[data-mode="short"] .sheet{font-size:9.5pt}body[data-mode="short"] table{font-size:8.5pt}
+ body[data-mode="short"] th,body[data-mode="short"] td{padding:2.5px 4px}
+ body[data-mode="short"] .cover h2{font-size:20pt;margin:2px 0}body[data-mode="short"] #coverMap{height:110px}
+ body[data-mode="short"] .charts{display:none}
+ body[data-mode="short"] .field h2{font-size:12pt;margin:8px 0 4px;padding-bottom:2px}
+ body[data-mode="short"] td .src{font-size:7pt;line-height:1.3}
+ body[data-mode="short"] .feat{grid-template-columns:repeat(4,1fr);gap:4px}
+ body[data-mode="short"] .feat div{padding:5px;font-size:8pt;line-height:1.4}
+ body[data-mode="short"] .note{font-size:8pt;line-height:1.4}
+ body[data-mode="short"] .kv{font-size:9.5pt;margin-top:6px}
+ th,td{border-bottom:1px solid #bbb}th{color:#333}td .src{color:#555}
+ .feat div{background:#f0f0f0}.chartbox{border-color:#bbb;break-inside:avoid}tr{break-inside:avoid}
+ a{color:#111;text-decoration:none}
+}
+</style>
+</head>
+<body data-mode="short">
+<main id="geoMain"><div class="wrap">
+ <div class="topbar"><a href="index.html">← ホーム</a><h1>自治体カルテ</h1><span class="version">karte v1227k1</span><span class="spacer"></span>
+ <button id="themeBtn" type="button">白背景</button></div>
+ <p class="note">1自治体の主要指標を分野ごとに整理します。短い版は最重要37件、詳しい版は最重要＋重要96件、カスタマイズ版は全172候補から選べます。欠測・対象外は0で埋めず、都道府県のみの指標は県参考枠として明示します。時点は指標ごとに併記します。</p>
+ <section class="controls" aria-label="カルテの条件">
+  <div><label for="search">自治体を検索</label><input id="search" type="search" list="muniList" placeholder="例：水戸市、横浜市、千代田区"><datalist id="muniList"></datalist></div>
+  <div><label for="prefSel">都道府県</label><select id="prefSel"></select></div>
+  <div><label for="muniSel">市区町村（政令市は市単位も選択可）</label><select id="muniSel"></select></div>
+  <div style="grid-column:1/-1"><label>版</label><div class="seg" id="modeSeg">
+   <button type="button" data-mode="short" class="active">短い版（37件）</button>
+   <button type="button" data-mode="detail">詳しい版（96件）</button>
+   <button type="button" data-mode="custom">さらに詳しい版（カスタマイズ）</button></div></div>
+ </section>
+ <div class="actions">
+  <button id="printBtn" class="primary" type="button">印刷・PDF保存</button>
+  <button id="csvBtn" type="button">CSV書き出し</button>
+  <button id="jsonBtn" type="button">JSON書き出し</button>
+ </div>
+ <div id="status" role="status">読み込み中…</div>
+ <section class="custombox" id="customBox" hidden>
+  <h2>カスタマイズ版の項目（<span id="customCount"></span>件選択中）</h2>
+  <p class="note">全172候補から選べます。選択はこの端末内に保存されます。初期値は詳しい版（96件）です。</p>
+  <div class="actions">
+   <button type="button" id="presetShort">短い版に戻す</button>
+   <button type="button" id="presetDetail">詳しい版に戻す</button>
+   <button type="button" id="presetAll">全172件</button>
+   <button type="button" id="presetNone">全部外す</button>
+  </div>
+  <input id="customSearch" type="search" placeholder="項目名で絞り込み" style="width:100%;margin-bottom:10px">
+  <div class="customgrid" id="customGrid"></div>
+ </section>
+ <article class="sheet" id="sheet"></article>
+ <p class="note noprint">順位は値のある自治体の中での順位（大きい順）です。県平均・全国平均は、原則として値のある市区町村の平均です。政令市の区で市単位値しかない指標は「市単位値」、東京都特別区で23区合算しかない指標は「23区合算」と明示します。特徴は平均との差（標準偏差で割った大きさ）が大きい順に機械的に拾ったもので、優劣を示すものではありません。</p>
+</div></main>
+<script src="compare_catalog.js?v=20261220"></script>
+<script src="karte_items.js?v=20261227k1"></script>
+<script src="geo_header.js?v=20261227c1"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const CAT=window.COMPARE_CATALOG, KARTE=window.KARTE_ITEMS;
+const esc=s=>String(s==null?'':s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* 財政3指標は市区町村分が比較カタログ未収録のため、既存 finance_shihyo_data.js を直接使う */
+CAT.datasets['karte_finance']={file:'finance_shihyo_data.js',global_:'FINANCE_SHIHYO',kind:'std',field:'財政',
+ years:[2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024],
+ survey:'市町村別決算状況調（地方財政状況調査）',date:'2024年度（2025年3月31日現在）',
+ note:'普通会計決算。東京都特別区は財政力指数等の公表なし（欠測）。政令市は市単位値。',hasMuni:true,hasPref:true};
+[['zaiseiryoku','財政力指数','—',2],['keijo','経常収支比率','%',1],['jisshitsu_kosai','実質公債費比率','%',1]]
+ .forEach(a=>CAT.indicators.push({id:'karte_finance:'+a[0],ds:'karte_finance',key:a[0],idx:null,label:a[1],unit:a[2],dec:a[3],tag:1,group:'財政指標・比率',defn:''}));
+const IND_BY={};CAT.indicators.forEach(i=>IND_BY[i.id]=i);
+const PREFS=[];{const seen={};CAT.muni.forEach(m=>{const pc=m[0].slice(0,2);if(!seen[pc]){seen[pc]=1;PREFS.push({code:pc,name:m[2]});}});PREFS.sort((a,b)=>a.code<b.code?-1:1);}
+const PREF_NAME={};PREFS.forEach(p=>PREF_NAME[p.code]=p.name);
+const SEIREI={'01100':'札幌市','04100':'仙台市','11100':'さいたま市','12100':'千葉市','14100':'横浜市','14130':'川崎市','14150':'相模原市','15100':'新潟市','22100':'静岡市','22130':'浜松市','23100':'名古屋市','26100':'京都市','27100':'大阪市','27140':'堺市','28100':'神戸市','33100':'岡山市','34100':'広島市','40100':'北九州市','40130':'福岡市','43100':'熊本市'};
+const MUNI=CAT.muni.map(m=>({code:m[0],name:m[1],pref:m[2],prefCode:m[0].slice(0,2)}));
+Object.keys(SEIREI).forEach(code=>MUNI.push({code,name:SEIREI[code]+'（市全体）',pref:PREF_NAME[code.slice(0,2)],prefCode:code.slice(0,2),city:true}));
+MUNI.sort((a,b)=>a.code<b.code?-1:1);
+const MUNI_BY={};MUNI.forEach(m=>MUNI_BY[m.code]=m);
+function wardCityCode(code){ /* 区→政令市コード（該当なしはnull） */
+ if(code.startsWith('131')&&code>='13101'&&code<='13123')return'13100';
+ for(const city of Object.keys(SEIREI)){if(code.slice(0,2)===city.slice(0,2)&&code>city&&code<city.slice(0,3)+'50')return city;}
+ return null;}
+let S={code:'08201',mode:'short'};
+try{const q=new URLSearchParams(location.search);if(q.get('code')&&MUNI_BY[q.get('code')])S.code=q.get('code');
+ if(['short','detail','custom'].includes(q.get('mode')))S.mode=q.get('mode');}catch(e){}
+let customSel=null;
+try{const v=JSON.parse(localStorage.getItem('geo_karte_custom')||'null');if(Array.isArray(v))customSel=new Set(v);}catch(e){}
+if(!customSel)customSel=new Set(KARTE.items.filter(i=>i.tier!=='custom').map(i=>i.no));
+const loaded={};
+function loadScript(src){return new Promise((res,rej)=>{if(loaded[src])return res();
+ const s=document.createElement('script');s.src=src;s.onload=()=>{loaded[src]=1;res();};s.onerror=()=>rej(new Error(src));document.head.appendChild(s);});}
+function resolvePath(o,p){let v=o;for(const x of (p||[])){if(v==null)return null;v=v[x];}return v==null?null:v;}
+function calcValue(ind,row,code,unit){
+ const c=ind.calc;if(!c)return resolvePath(row,ind.path);
+ const num=p=>{const v=resolvePath(row,p);return(typeof v==='number'&&isFinite(v))?v:null;};
+ const sum=ps=>{let s=0;for(const p of ps){const v=num(p);if(v==null)return null;s+=v;}return s;};
+ const pop=(unit==='pref'?CAT.popPref:CAT.pop)[code],area=(unit==='pref'?CAT.areaPref:CAT.area)[code];
+ switch(c[0]){
+  case 'sum':return sum(c[1]);
+  case 'ratioSum':{const n=sum(c[1]),d=sum(c[2]);return(n==null||!d)?null:n/d*c[3];}
+  case 'diff':{const a=num(c[1]),b=num(c[2]);return(a==null||b==null)?null:a-b;}
+  case 'diffRatio':{const a=num(c[1]),b=num(c[2]);return(a==null||b==null||!a)?null:(a-b)/a*c[3];}
+  case 'sumProduct':{let s=0;for(const pr of c[1]){const a=num(pr[0]),b=num(pr[1]);if(a==null||b==null)return null;s+=a*b;}return s*c[2];}
+  case 'scale':{const v=num(c[1]);return v==null?null:v*c[2];}
+  case 'perPop':{const v=num(c[1]);return(v==null||!pop)?null:v/pop*c[2];}
+  case 'perArea':{const v=num(c[1]);return(v==null||!area)?null:v/area*c[2];}
+  case 'perPopSum':{const v=sum(c[1]);return(v==null||!pop)?null:v/pop*c[2];}
+  case 'perAreaSum':{const v=sum(c[1]);return(v==null||!area)?null:v/area*c[2];}
+  case 'len':return Array.isArray(row)?row.length:null;
+  case 'containsFirst':return Array.isArray(row)?(row.some(e=>Array.isArray(e)&&e[0]===c[1])?1:0):null;
+  case 'hasKey':return row==null?null:1;
+  case 'pos':{const v=num(c[1]);return v==null?null:(v>0?1:0);}
+ }return null;}
+/* std形式の派生指標（metrics の num/den/mult）・配列行形式（エネルギー系）・
+   RESAS産業中分類（別ファイル）の取り出し。各分野ページの mval と同じ計算。
+   欠測はnullのまま0で埋めない。allmissing v1227a1 */
+const STD_ARRAY_PREFIXES=['co2_','cons_','repos_','sec_','self_','m10_','p03_'];
+const STD_ARRAY_SPECIAL={hhco2_total:'household_co2_1000t',hhco2_per_household:'household_co2_t_per_household',
+ hhco2_per_capita:'household_co2_t_per_capita',hhco2_share:'household_co2_share_pct'};
+function stdArrayFieldIndex(fields,key){
+ if(!fields||!key)return -1;
+ let i=fields.indexOf(key);if(i>=0)return i;
+ if(STD_ARRAY_SPECIAL[key]){i=fields.indexOf(STD_ARRAY_SPECIAL[key]);if(i>=0)return i;}
+ for(const p of STD_ARRAY_PREFIXES){if(key.startsWith(p)){const rest=key.slice(p.length);
+  i=fields.indexOf(rest);if(i>=0)return i;
+  if(rest.endsWith('_cap')){i=fields.indexOf(rest+'_kW');if(i>=0)return i;}}}
+ return -1;}
+function stdMetric(data,ind){return (data.metrics||[]).find(m=>m.key===ind.key)||null;}
+function stdSeries(data,ind,entry,kind){
+ if(entry==null)return null;
+ const metric=stdMetric(data,ind);
+ if(Array.isArray(entry)){const fi=stdArrayFieldIndex(data.fields||[],ind.key);
+  if(fi<0||fi>=entry.length||entry[fi]==null||!isFinite(entry[fi]))return null;
+  return [entry[fi]];}
+ const f=(kind==='std'?entry.f:entry.s)||{};
+ let fv=f[ind.key];
+ if(fv==null&&metric&&metric.num){
+  const num=f[metric.num],den=metric.den?f[metric.den]:null,mult=metric.mult||1;
+  if(Array.isArray(num))return num.map((nv,j)=>{const dv=Array.isArray(den)?den[j]:null;
+   if(nv==null||!isFinite(nv))return null;
+   if(metric.den)return(dv!=null&&dv)?nv/dv*mult:null;
+   return nv*mult;});
+  if(num!=null&&isFinite(num))return [num*mult];
+  return null;}
+ const mult=(metric&&metric.mult)||1;
+ if(Array.isArray(fv))return fv.map(v=>(v!=null&&isFinite(v))?v*mult:null);
+ if(fv!=null&&isFinite(fv))return [fv*mult];
+ return null;}
+const RESAS_EXT_PREFIXES={ind_av:'added_value',ind_tb:'trade_balance',ind_ms:'modified_specialization',
+ ind_sd:'specialization_derived',ind_inf:'influence',ind_sen:'sensitivity'};
+async function ensureResasIndustry(ind,data){
+ const metric=stdMetric(data,ind);
+ if(!metric||metric.ext!=='resas_industry')return false;
+ await loadScript('economy_resas_industry_data.js');
+ return true;}
+function resasIndustrySeries(ind,code){
+ const ext=window.ECONOMY_RESAS_INDUSTRY;if(!ext)return null;
+ const i=ind.key.lastIndexOf('_'),ak=RESAS_EXT_PREFIXES[ind.key.slice(0,i)],ic=ind.key.slice(i+1);
+ const ii=(ext.industryCodes||[]).indexOf(ic),src=(ext.data||{})[code];
+ if(!ak||ii<0||!src)return null;
+ const rows=src[ak]||[];
+ return rows.map(r=>(Array.isArray(r)&&r[ii]!=null&&isFinite(r[ii]))?r[ii]:null);}
+async function getValues(indId,unit){
+ const ind=IND_BY[indId];if(!ind)return{};
+ const ds=CAT.datasets[ind.ds];await loadScript(ds.file);
+ const data=window[(unit==='pref'&&ds.prefGlobal_)?ds.prefGlobal_:ds.global_];if(!data)return{};
+ const out={};
+ if(ds.kind==='std'||ds.kind==='sform'){
+  const src=unit==='pref'?(data.pref||{}):(data.muni||{});
+  const isExt=unit!=='pref'&&await ensureResasIndustry(ind,data);
+  const codes=isExt?Object.keys((window.ECONOMY_RESAS_INDUSTRY||{}).data||{}):Object.keys(src);
+  for(const code of codes){const fv=isExt?resasIndustrySeries(ind,code):stdSeries(data,ind,src[code],ds.kind);
+   if(Array.isArray(fv)){for(let i=fv.length-1;i>=0;i--){if(fv[i]!=null&&isFinite(fv[i])){out[code]=fv[i];break;}}}}
+  if(unit!=='pref'&&data.cityAgg)for(const code in data.cityAgg){
+   const fv=isExt?resasIndustrySeries(ind,code):stdSeries(data,ind,data.cityAgg[code],ds.kind);
+   if(Array.isArray(fv)){for(let i=fv.length-1;i>=0;i--){if(fv[i]!=null&&isFinite(fv[i])){out[code]=fv[i];break;}}}}
+ }else if(ds.kind==='registry'){
+  const rows=(data[ds.regKey]||{}).rows||{};
+  for(const code in rows){const v=rows[code][ind.idx];if(v!=null&&isFinite(v))out[code]=v;}
+ }else if(ds.kind==='census'){
+  for(const code in data){const v=ind.path?resolvePath(data[code],ind.path):data[code][ind.key];
+   if(typeof v==='number'&&isFinite(v))out[code]=v;}
+ }else if(ds.kind==='rows'){
+  const rows=resolvePath(data,unit==='pref'?ds.rowsPref:ds.rowsMuni)||{};
+  const suffix=(unit==='pref'&&ds.prefSuffix)?ds.prefSuffix:'';
+  const units=unit==='pref'?PREFS:MUNI;
+  for(const u of units){const row=rows[u.code+suffix];
+   if(row==null){if(ind.zeroAbsent)out[u.code]=0;continue;}
+   const v=calcValue(ind,row,u.code,unit);if(typeof v==='number'&&isFinite(v))out[u.code]=v;}
+ }else if(ds.kind==='col'){
+  const obj=resolvePath(data,ds.colPath)||{},metric=(obj.metrics||[])[ind.idx];
+  if(metric){if(unit==='pref'){const pref=metric.pref||{};for(const code in pref){const v=pref[code];if(typeof v==='number'&&isFinite(v))out[code]=v;}}
+   else{(obj.codes||[]).forEach((code,i)=>{const v=(metric.values||[])[i];if(typeof v==='number'&&isFinite(v))out[code]=v;});}}
+ }
+ return out;}
+async function getSeries(indId,code){
+ const ind=IND_BY[indId];if(!ind)return null;const ds=CAT.datasets[ind.ds];
+ if(!['std','sform'].includes(ds.kind))return null;
+ await loadScript(ds.file);const data=window[ds.global_];if(!data)return null;
+ const src=data.muni||{};let r=src[code],useCode=code;
+ if(!r&&data.cityAgg)r=data.cityAgg[code];
+ if(!r){const cc=wardCityCode(code);if(cc){r=src[cc]||(data.cityAgg||{})[cc];useCode=cc;}}
+ const fv=(await ensureResasIndustry(ind,data))?resasIndustrySeries(ind,useCode)
+  :stdSeries(data,ind,r,ds.kind);
+ if(!Array.isArray(fv))return null;
+ const pts=ds.years.map((y,i)=>({y,v:fv[i]})).filter(p=>p.v!=null&&isFinite(p.v));
+ return pts.length>=2?pts:null;}
+const fmt=(v,dec)=>v==null||!isFinite(v)?'—':Number(v).toLocaleString('ja-JP',{minimumFractionDigits:dec||0,maximumFractionDigits:dec||0});
+function decOf(item,ind){return ind&&ind.dec!=null?ind.dec:1;}
+function statsOf(vals){const a=Object.values(vals).filter(v=>v!=null&&isFinite(v));
+ if(!a.length)return{n:0,mean:null,sd:null};
+ const mean=a.reduce((s,v)=>s+v,0)/a.length;
+ const sd=Math.sqrt(a.reduce((s,v)=>s+(v-mean)*(v-mean),0)/a.length);
+ return{n:a.length,mean,sd};}
+function rankOf(vals,v){if(v==null)return null;let r=1;for(const k in vals)if(vals[k]>v)r++;return r;}
+let currentRows=[],currentMeta=null;
+async function buildRows(items){
+ const muni=MUNI_BY[S.code],prefCode=muni.prefCode,rows=[];
+ for(const item of items){
+  const ind=IND_BY[item.ind],ds=ind?CAT.datasets[ind.ds]:null;
+  let vals={},prefVals={},value=null,scope='市区町村',note='';
+  try{vals=await getValues(item.ind,'muni');}catch(e){vals={};}
+  const muniCount=Object.keys(vals).filter(c=>c.length===5).length;
+  if(muniCount>=20){
+   if(vals[S.code]!=null)value=vals[S.code];
+   else if(SEIREI[S.code]){
+    /* 政令市全体：区別値しかない指標は区から集計する（2次・明示） */
+    const wards=Object.keys(vals).filter(c=>wardCityCode(c)===S.code);
+    if(wards.length>=3){
+     const rateLike=/[%‰]|率|割合|比率|当たり|対|指数|価格|面積率|カバー率|被覆率|自給率|循環率|稼働率|進学率|認定率|平均|中央値|距離|気温|降水|密度|多様性|分類/.test(item.label+' '+item.unit);
+     if(rateLike){let sw=0,sv=0;wards.forEach(c=>{const p=CAT.pop[c];if(p){sw+=p;sv+=vals[c]*p;}});
+      if(sw){value=sv/sw;note='区の人口加重平均［2次］';}}
+     else{value=wards.reduce((s,c)=>s+vals[c],0);note='区の合計［2次］';}
+    }
+   }
+   else{const cc=wardCityCode(S.code);
+    if(cc&&vals[cc]!=null){value=vals[cc];note=cc==='13100'?'23区合算':'市単位値';}}
+  }else{
+   try{prefVals=await getValues(item.ind,'pref');}catch(e){prefVals={};}
+   const prefCount=Object.keys(prefVals).filter(c=>c.length===2).length;
+   if(prefCount>=20||(ds&&ds.hasPref&&!ds.hasMuni)){
+    vals={};Object.keys(prefVals).forEach(c=>{if(c.length===2)vals[c]=prefVals[c];});
+    value=vals[prefCode]!=null?vals[prefCode]:null;scope='都道府県（県参考枠）';note='県参考枠';
+   }else if(vals[S.code]!=null)value=vals[S.code];
+   else{const cc=wardCityCode(S.code);if(cc&&vals[cc]!=null){value=vals[cc];note=cc==='13100'?'23区合算':'市単位値';}}
+  }
+  const isPref=scope.startsWith('都道府県');
+  const baseVals={};Object.keys(vals).forEach(c=>{if(isPref?c.length===2:c.length===5)baseVals[c]=vals[c];});
+  const st=statsOf(baseVals);
+  let prefMean=null;
+  if(isPref)prefMean=value;
+  else{const pv={};Object.keys(baseVals).forEach(c=>{if(c.slice(0,2)===prefCode)pv[c]=baseVals[c];});
+   prefMean=statsOf(pv).mean;}
+  let prefRank=null;
+  if(value!=null&&!isPref){const pv={};Object.keys(baseVals).forEach(c=>{if(c.slice(0,2)===prefCode)pv[c]=baseVals[c];});
+   prefRank=rankOf(pv,value);}
+  rows.push({item,ind,ds,value,scope,note,rank:value!=null?rankOf(baseVals,value):null,n:st.n,
+   prefRank,prefMean,natMean:st.mean,sd:st.sd,
+   z:(value!=null&&st.mean!=null&&st.sd)?(value-st.mean)/st.sd:null});
+ }
+ return rows;}
+function chartTrend(pts,item){
+ const w=340,h=150,pad=34;
+ const vs=pts.map(p=>p.v),min=Math.min(...vs),max=Math.max(...vs),span=(max-min)||1;
+ const X=i=>pad+(w-pad-8)*i/(pts.length-1),Y=v=>12+(h-42)*(1-(v-min)/span);
+ const line=pts.map((p,i)=>X(i).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ');
+ return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(item.label)+'の推移">'+
+  '<polyline points="'+line+'" fill="none" stroke="#3fa7d6" stroke-width="2.5"/>'+
+  pts.map((p,i)=>'<circle cx="'+X(i)+'" cy="'+Y(p.v)+'" r="2.6" fill="#3fa7d6"/>').join('')+
+  '<text x="'+pad+'" y="'+(h-6)+'" font-size="10" fill="currentColor">'+pts[0].y+'年</text>'+
+  '<text x="'+(w-52)+'" y="'+(h-6)+'" font-size="10" fill="currentColor">'+pts[pts.length-1].y+'年</text>'+
+  '<text x="2" y="14" font-size="10" fill="currentColor">'+esc(fmt(max,1))+'</text>'+
+  '<text x="2" y="'+(h-24)+'" font-size="10" fill="currentColor">'+esc(fmt(min,1))+'</text></svg>';}
+function chartAvg(row){
+ const dec=decOf(row.item,row.ind);
+ const bars=[['この自治体',row.value,'#3fa7d6'],['県平均',row.prefMean,'#7d99b5'],['全国平均',row.natMean,'#55677a']]
+  .filter(b=>b[1]!=null&&isFinite(b[1]));
+ if(bars.length<2)return'';
+ const max=Math.max(...bars.map(b=>Math.abs(b[1])))||1;
+ return '<svg viewBox="0 0 340 '+(bars.length*34+8)+'" role="img" aria-label="'+esc(row.item.label)+'の平均との比較">'+
+  bars.map((b,i)=>'<text x="0" y="'+(i*34+16)+'" font-size="11" fill="currentColor">'+b[0]+'</text>'+
+   '<rect x="78" y="'+(i*34+4)+'" width="'+Math.max(2,150*Math.abs(b[1])/max)+'" height="16" fill="'+b[2]+'"/>'+
+   '<text x="'+(84+150*Math.abs(b[1])/max)+'" y="'+(i*34+16)+'" font-size="11" fill="currentColor">'+esc(fmt(b[1],dec))+'</text>').join('')+'</svg>';}
+async function fieldCharts(rows){
+ const out=[];
+ for(const row of rows){
+  if(out.length>=2)break;
+  if(row.item.graph==='変動'){
+   const pts=await getSeries(row.item.ind,S.code).catch(()=>null);
+   if(pts){out.push('<div class="chartbox"><h3>'+esc(row.item.label)+'の推移（'+esc(row.item.unit)+'）</h3>'+chartTrend(pts,row.item)+
+    '<div class="cap">実在する年の値のみ。出典：'+esc(row.item.source)+'</div></div>');continue;}
+  }
+  if(row.item.graph==='内訳'&&row.value!=null){
+   const svg=chartAvg(row);
+   if(svg)out.push('<div class="chartbox"><h3>'+esc(row.item.label)+'（'+esc(row.item.unit)+'）平均との比較</h3>'+svg+
+    '<div class="cap">県平均・全国平均は値のある市区町村の平均。時点：'+esc(row.item.date)+'</div></div>');
+  }
+ }
+ if(!out.length){const row=rows.find(r=>r.value!=null);
+  if(row){const svg=chartAvg(row);if(svg)out.push('<div class="chartbox"><h3>'+esc(row.item.label)+'（'+esc(row.item.unit)+'）平均との比較</h3>'+svg+
+   '<div class="cap">時点：'+esc(row.item.date)+'／出典：'+esc(row.item.source)+'</div></div>');}}
+ return out.length?'<div class="charts">'+out.join('')+'</div>':'';}
+async function coverMap(){
+ try{await loadScript('compare_geo.js?v=20261220');}catch(e){return'<p class="note">地図を読み込めませんでした</p>';}
+ const geo=window.COMPARE_GEO||[],muni=MUNI_BY[S.code];
+ const inPref=geo.filter(g=>g.c.slice(0,2)===muni.prefCode);
+ const selCodes=new Set([S.code]);
+ if(SEIREI[S.code])geo.forEach(g=>{if(wardCityCode(g.c)===S.code)selCodes.add(g.c);});
+ let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+ inPref.forEach(g=>(g.g||[]).forEach(poly=>poly.forEach(ring=>ring.forEach(pt=>{
+  if(pt[0]<minX)minX=pt[0];if(pt[0]>maxX)maxX=pt[0];if(pt[1]<minY)minY=pt[1];if(pt[1]>maxY)maxY=pt[1];}))));
+ if(!isFinite(minX))return'<p class="note">地図データなし</p>';
+ const w=300,h=250,sc=Math.min((w-16)/(maxX-minX||1),(h-16)/(maxY-minY||1));
+ const X=x=>8+(x-minX)*sc,Y=y=>h-8-(y-minY)*sc;
+ const path=g=>(g.g||[]).map(poly=>poly.map(ring=>'M'+ring.map(pt=>X(pt[0]).toFixed(1)+' '+Y(pt[1]).toFixed(1)).join('L')+'Z').join('')).join('');
+ return '<svg id="coverMap" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(muni.pref)+'内の位置">'+
+  inPref.map(g=>'<path d="'+path(g)+'" fill="'+(selCodes.has(g.c)?'#e8a33d':'rgba(127,160,210,.25)')+'" stroke="rgba(127,160,210,.7)" stroke-width=".6"/>').join('')+'</svg>'+
+  '<div class="note">'+esc(muni.pref)+'内での位置（橙色が選択自治体）</div>';}
+function selectedItems(){
+ if(S.mode==='short')return KARTE.items.filter(i=>i.tier==='short');
+ if(S.mode==='detail')return KARTE.items.filter(i=>i.tier!=='custom');
+ return KARTE.items.filter(i=>customSel.has(i.no));}
+async function render(){
+ const muni=MUNI_BY[S.code];if(!muni)return;
+ document.body.dataset.mode=S.mode;
+ $('customBox').hidden=S.mode!=='custom';
+ $('status').textContent='データ読み込み中…（既存データJSを遅延読み込みしています）';
+ const items=selectedItems();
+ const rows=await buildRows(items);
+ currentRows=rows;
+ let pop=CAT.pop[S.code]||null,area=CAT.area[S.code]||null;
+ if(SEIREI[S.code]&&pop==null){pop=0;area=0;
+  MUNI.forEach(m=>{if(wardCityCode(m.code)===S.code){pop+=CAT.pop[m.code]||0;area+=CAT.area[m.code]||0;}});
+  if(!pop)pop=null;if(!area)area=null;}
+ const modeName=S.mode==='short'?'短い版（最重要37件）':S.mode==='detail'?'詳しい版（最重要＋重要96件）':'さらに詳しい版（カスタマイズ'+items.length+'件）';
+ currentMeta={code:S.code,name:muni.name,pref:muni.pref,mode:S.mode,modeName,generated:new Date().toISOString()};
+ const feats=rows.filter(r=>r.z!=null&&!/規模/.test(r.item.rankNote)).sort((a,b)=>Math.abs(b.z)-Math.abs(a.z)).slice(0,8);
+ let html='<section class="cover"><div><div class="pref">'+esc(muni.pref)+'｜自治体コード '+esc(S.code)+'</div>'+
+  '<h2>'+esc(muni.name.replace('（市全体）',''))+'</h2><div class="note">'+esc(modeName)+
+  (SEIREI[S.code]?'｜政令指定都市（市全体）':'')+
+  (wardCityCode(S.code)&&!SEIREI[S.code]?'｜行政区・特別区（市単位値しかない指標は明示）':'')+'</div>'+
+  '<dl class="kv"><dt>総人口（2020年国勢調査）</dt><dd>'+(pop!=null?fmt(pop,0)+'人':'データなし')+'</dd>'+
+  '<dt>面積</dt><dd>'+(area!=null?fmt(area,2)+'km²':'データなし')+'</dd>'+
+  '<dt>収録項目</dt><dd>'+items.length+'件（値あり'+rows.filter(r=>r.value!=null).length+'件）</dd></dl>'+
+  '<p class="note">各指標の時点・出典は表に併記します。年代の異なる指標を同じ時点のものとして扱わないでください。</p></div>'+
+  '<div>'+await coverMap()+'</div></section>';
+ if(feats.length)html+='<section class="field"><h2>特徴（平均との差が大きい順）</h2><div class="feat">'+
+  feats.map(r=>'<div><b>'+esc(r.item.label)+'</b><br>'+fmt(r.value,decOf(r.item,r.ind))+' '+esc(r.item.unit)+
+   '（全国平均 '+fmt(r.natMean,decOf(r.item,r.ind))+' より'+(r.z>=0?'大きい':'小さい')+'、差の大きさ '+Math.abs(r.z).toFixed(1)+'σ）</div>').join('')+
+  '</div><p class="note">標準偏差で割った差の大きさ順。優劣を示すものではありません。</p></section>';
+ const fields=[...new Set(items.map(i=>i.field))];
+ for(const field of fields){
+  const fr=rows.filter(r=>r.item.field===field);
+  html+='<section class="field"><h2>'+esc(field)+'</h2><div style="overflow-x:auto"><table><thead><tr>'+
+   '<th>指標</th><th>値</th><th>全国順位</th><th>県内順位</th><th class="hide-sp">県平均</th><th>全国平均</th><th class="hide-sp">平均との差</th></tr></thead><tbody>';
+  for(const r of fr){
+   const dec=decOf(r.item,r.ind);
+   const diff=(r.value!=null&&r.natMean!=null)?r.value-r.natMean:null;
+   html+='<tr><td>'+esc(r.item.label)+(r.note?'<span class="reftag">'+esc(r.note)+'</span>':'')+
+    '<span class="src">'+esc(r.item.date)+'｜'+esc(r.item.source)+'｜'+esc(r.scope)+'</span></td>'+
+    '<td>'+(r.value!=null?fmt(r.value,dec)+' '+esc(r.item.unit):'<span class="missing">データなし／対象外</span>')+'</td>'+
+    '<td>'+(r.rank!=null?r.rank.toLocaleString()+'位／'+r.n.toLocaleString():'—')+'</td>'+
+    '<td>'+(r.prefRank!=null?r.prefRank.toLocaleString()+'位':'—')+'</td>'+
+    '<td class="hide-sp">'+fmt(r.prefMean,dec)+'</td><td>'+fmt(r.natMean,dec)+'</td>'+
+    '<td class="hide-sp">'+(diff!=null?(diff>=0?'+':'')+fmt(diff,dec):'—')+'</td></tr>';
+  }
+  html+='</tbody></table></div>'+await fieldCharts(fr)+'</section>';
+ }
+ $('sheet').innerHTML=html;
+ $('status').textContent=muni.pref+' '+muni.name+'｜'+modeName+'｜値あり'+rows.filter(r=>r.value!=null).length+'／'+items.length+'件';
+ try{const u=new URL(location.href);u.searchParams.set('code',S.code);u.searchParams.set('mode',S.mode);history.replaceState(null,'',u.toString());}catch(e){}
+}
+function exportRows(){return currentRows.map(r=>({番号:r.item.no,分野:r.item.field,指標:r.item.label,値:r.value,単位:r.item.unit,
+ 全国順位:r.rank,母数:r.n,県内順位:r.prefRank,県平均:r.prefMean,全国平均:r.natMean,
+ 平均との差:(r.value!=null&&r.natMean!=null)?r.value-r.natMean:null,時点:r.item.date,出典:r.item.source,粒度:r.scope,注記:r.note}));}
+function download(name,text,type){const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+$('csvBtn').onclick=()=>{const rows=exportRows();if(!rows.length)return;
+ const head=Object.keys(rows[0]);
+ const csv='\ufeff'+head.join(',')+'\n'+rows.map(r=>head.map(h=>{
+  const v=r[h]==null?'':String(r[h]);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',')).join('\n');
+ download('karte_'+S.code+'_'+S.mode+'.csv',csv,'text/csv;charset=utf-8');};
+$('jsonBtn').onclick=()=>{download('karte_'+S.code+'_'+S.mode+'.json',
+ JSON.stringify({自治体:currentMeta,項目:exportRows()},null,2),'application/json;charset=utf-8');};
+$('printBtn').onclick=()=>window.print();
+const syncThemeBtn=()=>{$('themeBtn').textContent=
+ document.documentElement.getAttribute('data-theme')==='light'?'黒背景':'白背景';};
+syncThemeBtn();
+$('themeBtn').onclick=()=>{const el=document.documentElement;
+ const light=el.getAttribute('data-theme')==='light';
+ if(light)el.removeAttribute('data-theme');else el.setAttribute('data-theme','light');
+ try{localStorage.setItem('geo_theme',light?'dark':'light');}catch(e){}
+ syncThemeBtn();};
+/* 選択UI */
+function fillMuni(prefCode){
+ const list=MUNI.filter(m=>m.prefCode===prefCode);
+ $('muniSel').innerHTML=list.map(m=>'<option value="'+m.code+'">'+esc(m.name)+'</option>').join('');
+ if(list.some(m=>m.code===S.code))$('muniSel').value=S.code;}
+function syncSelects(){const m=MUNI_BY[S.code];$('prefSel').value=m.prefCode;fillMuni(m.prefCode);$('muniSel').value=S.code;}
+$('prefSel').innerHTML=PREFS.map(p=>'<option value="'+p.code+'">'+esc(p.name)+'</option>').join('');
+$('muniList').innerHTML=MUNI.map(m=>'<option value="'+esc(m.pref+' '+m.name)+'" data-code="'+m.code+'">').join('');
+$('prefSel').onchange=e=>{fillMuni(e.target.value);S.code=$('muniSel').value;render();};
+$('muniSel').onchange=e=>{S.code=e.target.value;render();};
+$('search').onchange=e=>{const v=e.target.value.trim();
+ const hit=MUNI.find(m=>(m.pref+' '+m.name)===v)||MUNI.find(m=>m.name===v)||MUNI.find(m=>m.name.includes(v));
+ if(hit){S.code=hit.code;syncSelects();render();}};
+document.querySelectorAll('#modeSeg button').forEach(b=>{
+ b.classList.toggle('active',b.dataset.mode===S.mode);
+ b.onclick=()=>{S.mode=b.dataset.mode;
+  document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.toggle('active',x===b));render();};});
+/* カスタマイズ */
+function buildCustom(){
+ const fields=[...new Set(KARTE.items.map(i=>i.field))];
+ $('customGrid').innerHTML=fields.map(f=>'<fieldset><legend>'+esc(f)+'</legend>'+
+  KARTE.items.filter(i=>i.field===f).map(i=>'<label data-label="'+esc(i.label)+'">'+
+   '<input type="checkbox" data-no="'+i.no+'"'+(customSel.has(i.no)?' checked':'')+'>'+
+   '<span>'+i.no+'. '+esc(i.label)+' <span class="tier">'+(i.tier==='short'?'最重要':i.tier==='detail'?'重要':'候補')+'</span></span></label>').join('')+
+  '</fieldset>').join('');
+ $('customCount').textContent=customSel.size;
+ document.querySelectorAll('#customGrid input[type=checkbox]').forEach(cb=>{
+  cb.onchange=()=>{const no=+cb.dataset.no;
+   if(cb.checked)customSel.add(no);else customSel.delete(no);
+   $('customCount').textContent=customSel.size;
+   try{localStorage.setItem('geo_karte_custom',JSON.stringify([...customSel]));}catch(e){}
+   if(S.mode==='custom')render();};});}
+function setCustom(nos){customSel=new Set(nos);
+ try{localStorage.setItem('geo_karte_custom',JSON.stringify([...customSel]));}catch(e){}
+ buildCustom();if(S.mode==='custom')render();}
+$('presetShort').onclick=()=>setCustom(KARTE.items.filter(i=>i.tier==='short').map(i=>i.no));
+$('presetDetail').onclick=()=>setCustom(KARTE.items.filter(i=>i.tier!=='custom').map(i=>i.no));
+$('presetAll').onclick=()=>setCustom(KARTE.items.map(i=>i.no));
+$('presetNone').onclick=()=>setCustom([]);
+$('customSearch').oninput=e=>{const q=e.target.value.trim();
+ document.querySelectorAll('#customGrid label').forEach(l=>{
+  l.style.display=(!q||l.dataset.label.includes(q))?'':'none';});};
+buildCustom();syncSelects();render();
+</script>
+</body>
+</html>

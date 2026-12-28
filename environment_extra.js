@@ -15,10 +15,22 @@ function fmt(v,dec){ if(v==null||isNaN(v)) return '-'; if(dec>0) return Number(v
 function meta(key){ return REG[key]; }
 function dataOf(key){ return (window.ENVIRONMENT_EXTRA_DATA||{})[key] || null; }
 function loadScript(src){ return new Promise(function(res,rej){ var s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=function(){ rej(new Error(src+' が読み込めません（HTMLと同じフォルダに置いてください）')); }; document.head.appendChild(s); }); }
+function showLoadError(src){
+  /* 任意データの読み込み失敗を無言にしない（H-01, 2026-12-27） */
+  var id='geoLoadError';
+  var box=document.getElementById(id);
+  if(!box){
+    box=document.createElement('div'); box.id=id; box.setAttribute('role','alert');
+    box.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#7a1f1f;color:#fff;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.6;box-shadow:0 2px 10px rgba(0,0,0,.4)';
+    document.body.appendChild(box);
+  }
+  box.textContent='一部のデータを読み込めませんでした（'+src+'）。表示されていない指標があります。ページを再読み込みしても直らない場合は、データファイルがHTMLと同じフォルダにあるか確認してください。';
+}
+if(window.__geoLoadErrorFile) showLoadError(window.__geoLoadErrorFile);
 function loadData(){
   if(window.ENVIRONMENT_EXTRA_DATA) return Promise.resolve();
   if(dataPromise) return dataPromise;
-  function mergeOptional(src, globalName){ return loadScript(src).then(function(){ if(window[globalName]){ Object.keys(window[globalName]).forEach(function(k){ window.ENVIRONMENT_EXTRA_DATA[k]=window[globalName][k]; }); } }).catch(function(e){ console.warn('[environment] 任意データ読み込み失敗（他は継続）:', src, e); }); }
+  function mergeOptional(src, globalName){ return loadScript(src).then(function(){ if(window[globalName]){ Object.keys(window[globalName]).forEach(function(k){ window.ENVIRONMENT_EXTRA_DATA[k]=window[globalName][k]; }); } }).catch(function(e){ console.warn('[environment] 任意データ読み込み失敗（他は継続）:', src, e); showLoadError(src); }); }
   dataPromise = loadScript('environment_extra_data.js?v=20261218').then(function(){ return mergeOptional('environment_collect2000_data.js?v=20261220','ENVIRONMENT_COLLECT2000_DATA').then(function(){ return mergeOptional('environment_collect_rest_data.js?v=20261221','ENVIRONMENT_COLLECT_REST_DATA').then(function(){ return mergeOptional('environment_cemetery_data.js?v=20261221','ENVIRONMENT_CEMETERY_DATA').then(function(){ return mergeOptional('environment_kougai_detail_data.js?v=20261222','ENVIRONMENT_KOUGAI_DETAIL_DATA'); }); }); }); }).catch(function(e){ dataPromise=null; throw e; });
   return dataPromise;
 }

@@ -246,6 +246,80 @@
     }
     var suffix = (unit === 'prefecture' && ds.prefSuffix) ? ds.prefSuffix : '';
 
+    /* std形式の派生指標（metrics の num/den/mult）・配列行形式（エネルギー系）・
+       RESAS産業中分類（別ファイル、opts.extData で渡す）。allmissing v1227a1 */
+    var stdMetric = null, stdFieldIdx = -1;
+    if (ds.kind === 'std' || ds.kind === 'sform') {
+      (data.metrics || []).forEach(function (m) { if (m.key === indicator.key) stdMetric = m; });
+      var fields = data.fields || [];
+      var special = { hhco2_total: 'household_co2_1000t',
+        hhco2_per_household: 'household_co2_t_per_household',
+        hhco2_per_capita: 'household_co2_t_per_capita', hhco2_share: 'household_co2_share_pct' };
+      if (fields.indexOf(indicator.key) >= 0) stdFieldIdx = fields.indexOf(indicator.key);
+      else if (special[indicator.key]) stdFieldIdx = fields.indexOf(special[indicator.key]);
+      else ['co2_', 'cons_', 'repos_', 'sec_', 'self_', 'm10_', 'p03_'].forEach(function (p) {
+        if (stdFieldIdx >= 0 || indicator.key.indexOf(p) !== 0) return;
+        var rest = indicator.key.slice(p.length);
+        stdFieldIdx = fields.indexOf(rest);
+        if (stdFieldIdx < 0 && rest.slice(-4) === '_cap') stdFieldIdx = fields.indexOf(rest + '_kW');
+      });
+    }
+    function stdValueAt(row, code) {
+      if (stdMetric && stdMetric.ext === 'resas_industry' && opts.extData) {
+        var prefixes = { ind_av: 'added_value', ind_tb: 'trade_balance',
+          ind_ms: 'modified_specialization', ind_sd: 'specialization_derived',
+          ind_inf: 'influence', ind_sen: 'sensitivity' };
+        var i = indicator.key.lastIndexOf('_');
+        var ak = prefixes[indicator.key.slice(0, i)];
+        var ii = (opts.extData.industryCodes || []).indexOf(indicator.key.slice(i + 1));
+        var src = (opts.extData.data || {})[code];
+        if (!ak || ii < 0 || !src) return null;
+        var arr = src[ak] || [];
+        if (yearIndex != null && yearIndex < arr.length) {
+          var rv = Array.isArray(arr[yearIndex]) ? arr[yearIndex][ii] : null;
+          return isNum(rv) ? rv : null;
+        }
+        for (var j = arr.length - 1; j >= 0; j--) {
+          var v2 = Array.isArray(arr[j]) ? arr[j][ii] : null;
+          if (isNum(v2)) return v2;
+        }
+        return null;
+      }
+      if (Array.isArray(row)) {
+        var av = stdFieldIdx >= 0 ? row[stdFieldIdx] : null;
+        return isNum(av) ? av : null;
+      }
+      if (!row) return null;
+      var f = (ds.kind === 'std' ? row.f : row.s) || {};
+      var fv = f[indicator.key];
+      var mult = (stdMetric && stdMetric.mult) || 1;
+      function at(arr) {
+        if (!Array.isArray(arr)) return isNum(arr) ? arr : null;
+        if (yearIndex != null) return isNum(arr[yearIndex]) ? arr[yearIndex] : null;
+        for (var j = arr.length - 1; j >= 0; j--) if (isNum(arr[j])) return arr[j];
+        return null;
+      }
+      if (fv == null && stdMetric && stdMetric.num) {
+        var numArr = f[stdMetric.num], denArr = stdMetric.den ? f[stdMetric.den] : null;
+        if (Array.isArray(numArr)) {
+          var idxs = yearIndex != null ? [yearIndex]
+            : numArr.map(function (_, j) { return numArr.length - 1 - j; });
+          for (var k = 0; k < idxs.length; k++) {
+            var nv = numArr[idxs[k]];
+            var dv = Array.isArray(denArr) ? denArr[idxs[k]] : null;
+            if (!isNum(nv)) continue;
+            if (stdMetric.den) { if (isNum(dv) && dv) return nv / dv * mult; continue; }
+            return nv * mult;
+          }
+          return null;
+        }
+        var nv2 = at(numArr);
+        return nv2 == null ? null : nv2 * mult;
+      }
+      var direct = at(fv);
+      return direct == null ? null : direct * mult;
+    }
+
     codes.forEach(function (code) {
       if (ds.kind === 'col') {
         var cv = null;
@@ -264,8 +338,7 @@
         miss(code, 'not_in_source_rows'); return;
       }
       var fv;
-      if (ds.kind === 'std') fv = row.f ? row.f[indicator.key] : null;
-      else if (ds.kind === 'sform') fv = row.s ? row.s[indicator.key] : null;
+      if (ds.kind === 'std' || ds.kind === 'sform') fv = stdValueAt(row, code);
       else if (ds.kind === 'registry') fv = row[indicator.index];
       else if (ds.kind === 'rows') fv = calcValue(catalog, indicator, row, code, unit);
       else fv = indicator.path ? resolvePath(row, indicator.path) : row[indicator.key];
@@ -313,7 +386,16 @@
     return Promise.resolve(loader(ds.file)).then(function () {
       var gname = (opts.unit === 'prefecture' && ds.prefGlobalName)
         ? ds.prefGlobalName : ds.globalName;
-      return extractValues(catalog, ind, getGlobal(gname), opts);
+      var data = getGlobal(gname);
+      var metric = null;
+      ((data && data.metrics) || []).forEach(function (m) { if (m.key === ind.key) metric = m; });
+      if (metric && metric.ext === 'resas_industry' && !opts.extData) {
+        return Promise.resolve(loader('economy_resas_industry_data.js')).then(function () {
+          opts.extData = getGlobal('ECONOMY_RESAS_INDUSTRY');
+          return extractValues(catalog, ind, data, opts);
+        });
+      }
+      return extractValues(catalog, ind, data, opts);
     });
   }
 

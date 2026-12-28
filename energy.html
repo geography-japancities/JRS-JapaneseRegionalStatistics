@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <script>/*2026-12-16 FOUC対策:描画前にテーマ確定*/try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <style>/*critical:タブ左詰め・背景ちらつき防止*/html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}#tabs,#midtabs,#subtabs{display:grid;gap:4px}#tabs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}#midtabs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#subtabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}@media(max-width:700px){#tabs,#midtabs,#subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto}#tabs a,#midtabs a,#subtabs a{flex:0 0 auto;white-space:nowrap}}</style>
-<title>エネルギー・発電 | 地理データベース</title>
+<title>エネルギー・発電 | JRS</title>
 <meta name="description" content="発電所、再生可能エネルギー導入量、エネルギー消費などの統計を市区町村単位で地図表示する地理データベース。">
 <link rel="canonical" href="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/energy.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="地理データベース">
-<meta property="og:title" content="エネルギー・発電 | 地理データベース">
+<meta property="og:site_name" content="JRS">
+<meta property="og:title" content="エネルギー・発電 | JRS">
 <meta property="og:description" content="発電所、再生可能エネルギー導入量、エネルギー消費などの統計を市区町村単位で地図表示する地理データベース。">
 <meta property="og:url" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/energy.html">
 <meta property="og:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="エネルギー・発電 | 地理データベース">
+<meta name="twitter:title" content="エネルギー・発電 | JRS">
 <meta name="twitter:description" content="発電所、再生可能エネルギー導入量、エネルギー消費などの統計を市区町村単位で地図表示する地理データベース。">
 <meta name="twitter:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -134,7 +134,7 @@ html,body{height:100dvh;overflow:hidden}
 </head>
 <body>
 <main id="geoMain">
-<h1 class="geoVisuallyHidden">エネルギー・発電｜地理データベース</h1>
+<h1 class="geoVisuallyHidden">エネルギー・発電｜JRS</h1>
 <nav id="tabs" aria-label="大タブ"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html" class="active">エネルギー・発電</a><a href="environment.html">環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a><a href="index.html">ホーム</a><a href="compare.html">比較</a><a href="ai.html">AI</a></nav>
 <nav id="midtabs" aria-label="中タブ"><a href="#" data-mid="gen" class="active">発電・導入</a><a href="#" data-mid="cons">消費・CO2・インフラ</a></nav><nav id="subtabs" aria-label="小タブ"><span data-subgroup="energy" data-mid="gen"><a href="#energy-sol" data-view="sol" class="active">太陽光発電</a><a href="#energy-fit" data-view="fit">再エネ導入（FIT/FIP）</a><a href="#energy-power" data-view="power">発電施設（バイオマス）</a><a href="#energy-p03" data-view="p03">発電施設・全種別</a><a href="#energy-demand" data-view="demand">発電・需要実績</a><a href="#energy-self" data-view="self">再エネ比率・自給率</a><a href="#energy-repos" data-view="repos">導入ポテンシャル</a></span><span data-subgroup="energy" data-mid="cons" style="display:none"><a href="#energy-co2" data-view="co2">CO2排出量・部門別</a><a href="#energy-hhco2" data-view="hhco2">家庭CO2</a><a href="#energy-consumption" data-view="consumption">エネルギー消費・推計</a><a href="#energy-smallhydro" data-view="smallhydro">小水力・地熱</a><a href="#energy-secondary" data-view="secondary">2次指標</a><a href="#energy-grid" data-view="grid">送配電・電力エリア</a></span></nav><script src="energy_extra.js?v=20261221"></script><script>document.querySelectorAll("#midtabs a[data-mid]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();document.querySelectorAll("#midtabs a[data-mid]").forEach(function(x){x.classList.toggle("active",x===a)});document.querySelectorAll("#subtabs [data-mid]").forEach(function(g){g.style.display=g.dataset.mid===a.dataset.mid?"":"none"});});});</script>
 <div id="bar"><span class="ctl" id="unitWrap">表示単位 <select id="unitSel"><option value="muni">市区町村</option><option value="pref">都道府県</option></select></span>
@@ -3965,7 +3965,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
 })();
 </script>
 <script src="ui_common.js?v=20261227m1"></script>
-<script src="geo_focus.js?v=20261220p0"></script>
+<script src="geo_focus.js?v=20261227g1"></script>
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261220";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 
 <script>
@@ -3985,5 +3985,6 @@ document.addEventListener('geo-focus-change', function(){
 </script>
 
 </main>
+<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry.js?v=20261227u1"></script><script src="reflect2026_engine.js?v=20261227u1"></script>
 </body>
 </html>

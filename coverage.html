@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>データ収録状況・欠測一覧｜JRS</title>
+<meta name="description" content="JRSに収録した指標ごとに、全国1,896自治体のうち何自治体にデータがあるか、欠測・対象外の自治体、出典と最新年度を確認できます。">
+<link rel="canonical" href="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/coverage.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JRS">
+<meta property="og:title" content="データ収録状況・欠測一覧｜JRS">
+<meta property="og:description" content="指標ごとのカバー自治体数、欠測・対象外の自治体一覧、出典と最新年度、古い統計の一覧。">
+<meta property="og:url" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/coverage.html">
+<meta property="og:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="データ収録状況・欠測一覧｜JRS">
+<meta name="twitter:description" content="指標ごとのカバー自治体数、欠測・対象外の自治体一覧、出典と最新年度、古い統計の一覧。">
+<meta name="twitter:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
+<script>/*FOUC対策:描画前にテーマ確定*/try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="css/common.css?v=20261227m1">
+<style>
+:root{--bg:#0b1220;--surface:#0e1a29;--surface2:#12253c;--border:#1e3a56;--text:#d7e5f2;--muted:#9db8d2;--accent:#2ea6c8;--warn:#ffb74d;--bad:#ff8a80}
+html[data-theme="light"]{background:#f4f6fa;--bg:#f4f6fa;--surface:#ffffff;--surface2:#eef3f9;--border:#c3d2e2;--text:#16324a;--muted:#3d5a74;--accent:#1f7fa8;--warn:#9a5b00;--bad:#b00020}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;line-height:1.7}
+main{padding:16px;width:100%;max-width:1100px;margin:0 auto;box-sizing:border-box}
+main>*{min-width:0;max-width:100%}
+h1{font-size:22px;margin:8px 0}h2{font-size:17px;margin:28px 0 8px}
+a{color:#8ec5ff}html[data-theme="light"] a{color:#1b5fae}
+.note{opacity:.85;font-size:13px}
+button,select,input{min-height:44px;font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0 12px;box-sizing:border-box}
+button{cursor:pointer}button:hover,button:focus-visible{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+.card .n{font-size:22px;font-weight:bold}.card .l{font-size:12.5px;color:var(--muted)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.controls input[type="search"]{flex:1 1 220px;min-width:0}
+.controls label{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:13.5px}
+.controls input[type="checkbox"]{min-height:0;width:20px;height:20px}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:10px;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:760px;table-layout:fixed}
+#indTable th:nth-child(1){width:30%}#indTable th:nth-child(2){width:10%}#indTable th:nth-child(3){width:7%}
+#indTable th:nth-child(4){width:10%}#indTable th:nth-child(5){width:19%}#indTable th:nth-child(6){width:8%}
+#dsTable th:nth-child(1){width:10%}#dsTable th:nth-child(2){width:34%}#dsTable th:nth-child(3){width:24%}
+#dsTable th:nth-child(4){width:8%}#dsTable th:nth-child(5){width:7%}#dsTable th:nth-child(6){width:10%}
+th,td{border-bottom:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top;word-break:break-word;overflow-wrap:anywhere}
+th{background:var(--surface2);white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap}
+tr.ind{cursor:pointer}tr.ind:hover,tr.ind:focus-visible{background:var(--surface2);outline:none}
+.bar{display:inline-block;width:72px;height:9px;background:var(--border);border-radius:5px;vertical-align:middle;margin-right:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.tag{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:0 8px;font-size:11.5px;white-space:nowrap}
+.warn{color:var(--warn);font-weight:bold}.bad{color:var(--bad);font-weight:bold}
+#detail{background:var(--surface);border:1px solid var(--accent);border-radius:10px;padding:14px 16px;margin:14px 0}
+#detail h3{margin:0 0 6px;font-size:16px}
+.misslist{font-size:13px;max-height:320px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:8px 12px}
+.pager{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.ver{opacity:.6;font-size:12px}
+@media(max-width:700px){main{padding:12px}.card .n{font-size:19px}table{min-width:680px}}
+</style>
+</head>
+<body>
+<main id="geoMain">
+<p><a href="index.html">← ホームへ戻る</a> <button type="button" id="bgBtn">白背景</button></p>
+<h1>データ収録状況・欠測一覧</h1>
+<p class="note">比較カタログに収録した指標ごとに、全国1,896市区町村・行政区（都道府県単位の指標は47都道府県）のうち
+何自治体に値があるか、値が無い自治体はどこか、出典と最も新しい年度を確認できます。
+数値はカタログと実データから機械的に数えたもので、比較ページで値が引けるかどうかと同じ取り出し方で数えています
+（市区町村ごとに、収録年の中で最も新しい値があるかどうか）。<span class="ver">coverage v1228c3</span></p>
+<div class="cards" id="cards"><p class="note">読み込み中…</p></div>
+<div class="note" id="howto"></div>
+
+<h2>分野ごとの収録状況</h2>
+<p class="note">平均カバー率は、指標ごとのカバー率（市区町村単位は1,896、都道府県単位は47が分母）の単純平均です。
+最新年度には将来推計の年（2050年等）も含みます。</p>
+<div class="tblwrap"><table id="fieldTable" aria-label="分野ごとの収録状況"></table></div>
+
+<h2>指標ごとのカバー状況</h2>
+<div class="controls">
+<input type="search" id="q" placeholder="指標名で検索（例：空き家、平均寿命）" aria-label="指標名で検索">
+<select id="fField" aria-label="分野で絞り込み"><option value="">分野：すべて</option></select>
+<select id="fTag" aria-label="区分で絞り込み">
+<option value="">区分：すべて</option><option value="1">1次データ</option><option value="2">2次データ</option><option value="3">推計</option>
+</select>
+<select id="fUnit" aria-label="単位で絞り込み">
+<option value="">単位：すべて</option><option value="0">市区町村</option><option value="1">都道府県</option><option value="unset">単位未設定</option>
+</select>
+<select id="fSort" aria-label="並び順">
+<option value="covAsc">カバー率の低い順</option>
+<option value="covDesc">カバー率の高い順</option>
+<option value="yearAsc">年度の古い順</option>
+<option value="yearDesc">年度の新しい順</option>
+<option value="label">指標名順</option>
+</select>
+<label><input type="checkbox" id="fEmpty"> 値が1件も無い指標だけ</label>
+</div>
+<p class="note" id="indCount" role="status"></p>
+<div id="detail" hidden></div>
+<div class="tblwrap"><table id="indTable" aria-label="指標ごとのカバー状況"></table></div>
+<div class="pager">
+<button type="button" id="prevPage">前の100件</button>
+<span id="pageInfo" class="note"></span>
+<button type="button" id="nextPage">次の100件</button>
+</div>
+
+<h2>データセットごとの更新状況</h2>
+<p class="note">出典・時点・収録指標数・平均カバー率の一覧です。年度の古い順に並べています。
+最新年度が古いものは、原典の公表間隔（国勢調査のような5年ごと等）による場合と、更新待ちの場合があります。</p>
+<div class="controls">
+<select id="dField" aria-label="データセットを分野で絞り込み"><option value="">分野：すべて</option></select>
+<label><input type="checkbox" id="dOld"> 最新年度が2015年以前だけ</label>
+</div>
+<p class="note" id="dsCount" role="status"></p>
+<div class="tblwrap"><table id="dsTable" aria-label="データセットごとの更新状況"></table></div>
+
+<p class="note">関連：<a href="compare.html">比較ページ</a>／<a href="sources.html">出典一覧（国土数値情報）</a>／<a href="changelog.html">更新履歴</a></p>
+</main>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function fmt(n){return n==null?"…":Number(n).toLocaleString("ja-JP")}
+var TAG={1:"1次",2:"2次",3:"推計"};
+var UNIT={0:"市区町村",1:"都道府県",2:"単位未設定",3:"単位未設定",4:"単位未設定"};
+var D=null, filtered=[], page=0, PER=100, missingP=null;
+
+function loadScript(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+
+function renderSummary(){
+  var s=D.summary;
+  var cards=[
+    [fmt(s.indicators)+"件","収録指標（比較カタログ）"],
+    [fmt(s.datasets)+"件","データセット"],
+    [fmt(s.unitMuni)+"件","市区町村単位の指標"],
+    [fmt(s.unitPref)+"件","都道府県単位の指標"],
+    [fmt(s.allMissingMuni)+"件","市区町村の値が1件も無い指標"],
+    [fmt(s.unitUnset)+"件","単位未設定（比較で選択不可）"]
+  ];
+  $("cards").innerHTML=cards.map(function(c){return '<div class="card"><div class="n">'+c[0]+'</div><div class="l">'+c[1]+"</div></div>"}).join("");
+  var b=s.buckets, labels=["0%（全欠測）","10%未満","10〜50%未満","50〜90%未満","90〜99%未満","99〜100%未満","100%"];
+  $("howto").innerHTML=
+    "<p>市区町村単位の指標"+fmt(s.unitMuni)+"件のカバー率の分布："+
+    labels.map(function(l,i){return l+" "+fmt(b[i])+"件"}).join("／")+"。</p>"+
+    "<p>値が無い理由（欠測・対象外・秘匿）は、原典の区別がデータに残っていないものが多いため、"+
+    "このページでは分けずに「欠測・対象外」とまとめて表示します。0で埋めることはしていません"+
+    "（「行なし＝発生なし」と明示できる指標だけ、注釈付きで0として数えています）。</p>"+
+    "<p>「単位未設定」は、カタログ上で市区町村・都道府県のどちらでも選択できず、比較ページでは到達できない指標です。"+
+    "実データ自体はあるため、カバー数は実データのコード範囲（市区町村または都道府県）で数え、詳細にその旨を表示します。</p>"+
+    "<p>最新年度が分からない指標は"+fmt(s.yearUnknown)+"件、最新年度が2015年以前のデータセットは"+fmt(s.oldDatasets)+"件あります。生成日："+esc(s.generated)+"。</p>";
+}
+
+function renderFields(){
+  var head="<tr><th>分野</th><th class=num>指標</th><th class=num>データセット</th><th class=num>平均カバー率</th><th class=num>全欠測指標</th><th class=num>最新年度</th><th class=num>最古の最新年度</th></tr>";
+  $("fieldTable").innerHTML=head+D.fieldStats.map(function(r){
+    return "<tr><td>"+esc(r[0])+"</td><td class=num>"+fmt(r[1])+"</td><td class=num>"+fmt(r[2])+"</td><td class=num>"+
+      (r[3]==null?"…":r[3].toFixed(1)+"%")+"</td><td class=num>"+fmt(r[4])+"</td><td class=num>"+(r[5]||"…")+"</td><td class=num>"+(r[6]||"…")+"</td></tr>";
+  }).join("");
+}
+
+function applyFilter(){
+  var q=$("q").value.trim(), f=$("fField").value, t=$("fTag").value, u=$("fUnit").value,
+      sort=$("fSort").value, empty=$("fEmpty").checked;
+  filtered=[];
+  for(var i=0;i<D.indicators.length;i++){
+    var r=D.indicators[i], ds=D.datasets[r[1]];
+    if(q && r[0].indexOf(q)<0 && (r[8]||"").indexOf(q)<0) continue;
+    if(f!=="" && ds[0]!==Number(f)) continue;
+    if(t!=="" && r[2]!==Number(t)) continue;
+    if(u==="unset" && r[6]<2) continue;
+    if((u==="0"||u==="1") && r[6]!==Number(u)) continue;
+    if(empty && r[4]!==0) continue;
+    filtered.push(i);
+  }
+  filtered.sort(function(a,b){
+    var ra=D.indicators[a], rb=D.indicators[b];
+    if(sort==="covAsc") return ra[4]/ra[5]-rb[4]/rb[5] || ra[0].localeCompare(rb[0],"ja");
+    if(sort==="covDesc") return rb[4]/rb[5]-ra[4]/ra[5] || ra[0].localeCompare(rb[0],"ja");
+    if(sort==="yearAsc") return (ra[7]||9999)-(rb[7]||9999) || ra[0].localeCompare(rb[0],"ja");
+    if(sort==="yearDesc") return (rb[7]||0)-(ra[7]||0) || ra[0].localeCompare(rb[0],"ja");
+    return ra[0].localeCompare(rb[0],"ja");
+  });
+  page=0; renderIndicators();
+}
+
+function renderIndicators(){
+  var total=filtered.length, pages=Math.max(1,Math.ceil(total/PER));
+  if(page>=pages) page=pages-1;
+  var rows=filtered.slice(page*PER,(page+1)*PER);
+  var head="<tr><th>指標</th><th>分野</th><th>区分</th><th>単位</th><th class=num>カバー</th><th class=num>最新年度</th><th>出典</th></tr>";
+  $("indTable").innerHTML=head+rows.map(function(i){
+    var r=D.indicators[i], ds=D.datasets[r[1]], pct=r[5]?r[4]/r[5]*100:0;
+    var covCls=r[4]===0?' class="bad"':(pct<50?' class="warn"':"");
+    return '<tr class="ind" tabindex="0" data-i="'+i+'" title="押すと欠測・対象外の自治体一覧を表示"><td>'+esc(r[0])+
+      (r[3]?' <span class="note">（'+esc(r[3])+"）</span>":"")+"</td><td>"+esc(D.fields[ds[0]])+
+      '</td><td><span class="tag">'+TAG[r[2]]+"</span></td><td>"+UNIT[r[6]]+
+      '</td><td class="num"><span class="bar"><i style="width:'+pct.toFixed(1)+'%"></i></span><span'+covCls+">"+
+      fmt(r[4])+" / "+fmt(r[5])+"（"+pct.toFixed(1)+"%）</span></td><td class=num>"+(r[7]||"…")+
+      "</td><td>"+esc(ds[1])+"</td></tr>";
+  }).join("");
+  $("indCount").textContent="条件に合う指標 "+fmt(total)+"件（行を押すと欠測・対象外の自治体一覧を表示）";
+  $("pageInfo").textContent=(page+1)+" / "+pages+" ページ";
+  $("prevPage").disabled=page<=0; $("nextPage").disabled=page>=pages-1;
+  Array.prototype.forEach.call($("indTable").querySelectorAll("tr.ind"),function(tr){
+    tr.addEventListener("click",function(){showDetail(Number(tr.getAttribute("data-i")))});
+    tr.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();showDetail(Number(tr.getAttribute("data-i")))}});
+  });
+}
+
+function decodeMissing(b64){
+  var bin=atob(b64), bytes=[], i;
+  for(i=0;i<bin.length;i++) bytes.push(bin.charCodeAt(i));
+  var out=[], pos=0, prevEnd=0;
+  function varint(){var v=0,shift=0;while(true){var b=bytes[pos++];v|=(b&0x7f)<<shift;if(!(b&0x80))return v;shift+=7}}
+  while(pos<bytes.length){
+    var start=prevEnd+varint(), len=varint();
+    for(i=0;i<len;i++) out.push(start+i);
+    prevEnd=start+len;
+  }
+  return out;
+}
+
+function ensureMissing(){
+  if(window.COVERAGE_MISSING) return Promise.resolve(window.COVERAGE_MISSING);
+  if(!missingP) missingP=loadScript("coverage_missing.js?v=20261228p1").then(function(){return window.COVERAGE_MISSING});
+  return missingP;
+}
+
+function showDetail(i){
+  var r=D.indicators[i], ds=D.datasets[r[1]];
+  var box=$("detail"); box.hidden=false;
+  var pct=r[5]?r[4]/r[5]*100:0;
+  var html="<h3>"+esc(r[0])+(r[3]?"（"+esc(r[3])+"）":"")+"</h3>"+
+    "<p class=note>分野："+esc(D.fields[ds[0]])+(r[8]?"／グループ："+esc(r[8]):"")+
+    "／区分："+TAG[r[2]]+"データ／単位："+UNIT[r[6]]+
+    "／カバー："+fmt(r[4])+" / "+fmt(r[5])+"（"+pct.toFixed(1)+"%）"+
+    "／最新年度："+(r[7]||"不明")+"<br>出典："+esc(ds[1]||"不明")+"／時点："+esc(ds[2]||"不明")+"</p>";
+  if(r[6]>=2) html+="<p class=note>この指標はカタログ上で単位未設定のため、比較ページでは選択できません。カバー数は実データのコード範囲で数えています。</p>";
+  if(r[9]) html+="<p class=note>政令指定都市は市単位でも値があります（"+fmt(r[9])+"市）。区単位のカバー数には含めていません。</p>";
+  if(r[10]) html+="<p class=note>「行なし＝発生なし・指定なし」と明示できる指標のため、行が無い自治体は0として数えています。</p>";
+  if(r[4]===r[5]) html+="<p>欠測・対象外の自治体はありません。</p>";
+  else if(r[4]===0) html+='<p class="bad">値がある自治体が1件もありません（全欠測）。</p>';
+  else html+='<p class="note">欠測・対象外の自治体一覧を読み込み中…</p><div class="misslist" id="missList"></div>';
+  html+='<p><button type="button" id="detailClose">閉じる</button></p>';
+  box.innerHTML=html;
+  $("detailClose").addEventListener("click",function(){box.hidden=true});
+  box.scrollIntoView({block:"nearest"});
+  if(r[4]>0 && r[4]<r[5]){
+    ensureMissing().then(function(M){
+      var enc=M.missing[i], list=$("missList");
+      if(!list) return;
+      if(!enc){list.textContent="欠測リストを取得できませんでした。";return}
+      var idxs=decodeMissing(enc), out=[];
+      if(r[6]===1||r[6]===3){
+        out.push(idxs.map(function(j){return esc(M.prefNames[j])}).join("、"));
+      }else{
+        var byPref={};
+        idxs.forEach(function(j){var m=M.muni[j];(byPref[m[2]]=byPref[m[2]]||[]).push(m[1])});
+        Object.keys(byPref).forEach(function(p){out.push("<b>"+esc(p)+"</b>："+byPref[p].map(esc).join("、"))});
+      }
+      list.innerHTML="<p class=note>欠測・対象外 "+fmt(idxs.length)+"自治体（欠測・対象外・秘匿の区別は原典に残っていないため分けていません）</p>"+out.join("<br>");
+    }).catch(function(){var l=$("missList");if(l)l.textContent="欠測リストの読み込みに失敗しました。"});
+  }
+}
+
+function renderDatasets(){
+  var f=$("dField").value, old=$("dOld").checked;
+  var rows=D.datasets.map(function(d,i){return i}).filter(function(i){
+    var d=D.datasets[i];
+    if(f!=="" && d[0]!==Number(f)) return false;
+    if(old && !(d[3] && d[3]<=2015)) return false;
+    return true;
+  }).sort(function(a,b){return (D.datasets[a][3]||9999)-(D.datasets[b][3]||9999)});
+  var head="<tr><th>分野</th><th>出典</th><th>時点</th><th class=num>最新年度</th><th class=num>指標</th><th class=num>平均カバー率</th><th class=num>全欠測指標</th></tr>";
+  $("dsTable").innerHTML=head+rows.map(function(i){
+    var d=D.datasets[i];
+    var y=d[3]?String(d[3]):"…", yCls=d[3]&&d[3]<=2015?' class="warn"':"";
+    return "<tr><td>"+esc(D.fields[d[0]])+"</td><td>"+esc(d[1])+"</td><td>"+esc(d[2])+
+      '</td><td class="num"><span'+yCls+">"+y+"</span></td><td class=num>"+fmt(d[4])+
+      "</td><td class=num>"+(d[5]==null?"…":d[5].toFixed(1)+"%")+"</td><td class=num>"+fmt(d[6])+"</td></tr>";
+  }).join("");
+  $("dsCount").textContent="条件に合うデータセット "+fmt(rows.length)+"件";
+}
+
+loadScript("coverage_data.js?v=20261228p1").then(function(){
+  D=window.COVERAGE;
+  renderSummary(); renderFields();
+  D.fields.forEach(function(f,i){
+    $("fField").insertAdjacentHTML("beforeend",'<option value="'+i+'">'+esc(f)+"</option>");
+    $("dField").insertAdjacentHTML("beforeend",'<option value="'+i+'">'+esc(f)+"</option>");
+  });
+  ["q","fField","fTag","fUnit","fSort","fEmpty"].forEach(function(id){
+    $(id).addEventListener("input",applyFilter); $(id).addEventListener("change",applyFilter);
+  });
+  ["dField","dOld"].forEach(function(id){$(id).addEventListener("change",renderDatasets)});
+  $("prevPage").addEventListener("click",function(){if(page>0){page--;renderIndicators()}});
+  $("nextPage").addEventListener("click",function(){page++;renderIndicators()});
+  applyFilter(); renderDatasets();
+}).catch(function(){
+  $("cards").innerHTML='<p class="bad">収録状況データの読み込みに失敗しました。</p>';
+});
+})();
+</script>
+<script src="geo_header.js?v=20261227c1"></script>
+<script>/* 背景入れ替え（geo_theme連動） */(function(){var b=document.getElementById("bgBtn");function cur(){return document.documentElement.getAttribute("data-theme")==="light"?"light":"dark"}function sync(){b.textContent=cur()==="light"?"黒背景":"白背景"}b.addEventListener("click",function(){var t=cur()==="light"?"dark":"light";if(t==="light")document.documentElement.setAttribute("data-theme","light");else document.documentElement.removeAttribute("data-theme");try{localStorage.setItem("geo_theme",t)}catch(e){}sync()});sync()})();</script>
+</body>
+</html>

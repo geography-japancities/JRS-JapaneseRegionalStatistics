@@ -9,7 +9,7 @@
 <meta name="description" content="市区町村の統計指標をプログラムで集計し、出典・定義・根拠を付けて質問に答える地域分析AI（試作）。数値は計算層のみで生成し、外部AI APIは使わない。">
 <link rel="canonical" href="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/ai.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="地理データベース">
+<meta property="og:site_name" content="JRS">
 <meta property="og:title" content="統計から地域分析を行うAI（試作）">
 <meta property="og:description" content="市区町村の統計指標をプログラムで集計し、出典・定義・根拠を付けて質問に答える地域分析AI（試作）。数値は計算層のみで生成し、外部AI APIは使わない。">
 <meta property="og:url" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/ai.html">
@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="市区町村の統計指標をプログラムで集計し、出典・定義・根拠を付けて質問に答える地域分析AI（試作）。数値は計算層のみで生成し、外部AI APIは使わない。">
 <meta name="twitter:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="css/common.css?v=20261227m10">
+<link rel="stylesheet" href="css/common.css?v=20261227m1">
 <style>
 :root{--bg:#0b1220;--surface:#0e1a29;--border:#1e3a56;--text:#d7e5f2;--muted:#9db8d2;--accent:#1b7f9e;--accent-text:#7fd4f2;--warn:#e8a33d;--tag1:#2b6cb0;--tag2:#c05621;--tagest:#6b46c1}
 html[data-theme="light"]{--bg:#f4f6fa;--surface:#fff;--border:#c3d2e2;--text:#16324a;--muted:#3d5a74;--accent:#1f7fa8;--accent-text:#14607f;--warn:#9a6206}
@@ -68,7 +68,7 @@ details{margin-top:14px}summary{cursor:pointer;min-height:44px;display:flex;alig
 textarea{width:100%;min-height:64px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);padding:10px 12px;font-size:15px;box-sizing:border-box;max-width:100%;font-family:inherit;line-height:1.6}
 .parsebox{border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:14px;line-height:1.8}
 .parsebox .cand{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.parsebox .cand button{min-height:44px}
+.parsebox .cand button{min-height:44px}.parse-next{font-size:16px;font-weight:bold;line-height:1.7;border-left:4px solid var(--accent);padding-left:10px;margin-bottom:6px}.parsebox details{margin-top:10px}.parsebox details>summary{min-height:44px}
 @media(max-width:700px){.wrap{padding:16px 12px 48px}.row2{grid-template-columns:1fr}.qgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}td,th{white-space:normal;word-break:break-word}table{font-size:13px}}
 </style>
 </head>
@@ -76,9 +76,9 @@ textarea{width:100%;min-height:64px;border:1px solid var(--border);border-radius
 <main id="geoMain">
 <div id="geoFocusBar"></div>
 <div class="wrap">
-<p><a href="index.html">← ホームへ戻る</a> <span class="version">ai-stage1 v1226a1</span></p>
+<p><a href="index.html">← ホームへ戻る</a> <span class="version">ai-stage1 v1226a1 / audit-m v1227m1</span></p>
 <h1>統計から地域分析を行うAI <span class="badge">試作</span></h1>
-<p class="lead">自由文で聞くか、質問の型を選ぶと、地理データベースの統計をプログラムで計算し、根拠（指標・出典・時点・n・欠測）を添えた回答文を出します。数値は計算層だけで作り、文章で数値を追加しません。相関は因果関係を示すものではありません。欠測は0で埋めません。</p>
+<p class="lead">自由文で聞くか、質問の型を選ぶと、JRSの統計をプログラムで計算し、根拠（指標・出典・時点・n・欠測）を添えた回答文を出します。数値は計算層だけで作り、文章で数値を追加しません。相関は因果関係を示すものではありません。欠測は0で埋めません。</p>
 <div id="quality" class="note">カタログを読み込んでいます。</div>
 
 <div class="card">
@@ -195,8 +195,8 @@ textarea{width:100%;min-height:64px;border:1px solid var(--border);border-radius
 <script src="compare_catalog.js?v=20261220"></script>
 <script src="geo_ai_core.js?v=20261220"></script>
 <script src="geo_ai_qa.js?v=20261226a1"></script>
-<script src="geo_ai_nlp.js?v=20261226a1"></script>
-<script src="geo_focus.js?v=20261226a1"></script>
+<script src="geo_ai_nlp.js?v=20261227h2"></script>
+<script src="geo_focus.js?v=20261227g1"></script>
 <script>
 'use strict';
 var catalog=GeoAI.normalizeCatalog(window.COMPARE_CATALOG);
@@ -637,6 +637,9 @@ function refreshParse(r){
      candidates:[]});
    }
   }
+  if(r.yearIssue&&!r.yearWaived){
+   unresolved.push({field:'year',message:r.yearIssue.message,candidates:[]});
+  }
   if(r.prefectures&&r.prefectures.length&&!r.params.code&&r.type!=='ranking'&&
      needs.indexOf('code')<0&&!r.prefectureWaived){
    unresolved.push({field:'prefecture',
@@ -707,17 +710,17 @@ function renderParse(r){
  }).join('、'):'（見つかりません）';
  var indText=r.indicators.length?r.indicators.map(function(i){return i.label}).join('、')
   :'（見つかりません）';
- var head=document.createElement('div');
- head.innerHTML='<b>振り分け結果</b>：型 '+(r.typeLabel?esc(r.typeLabel):'未判定')+
-  '／自治体 '+esc(muniText)+'／指標 '+esc(indText)+
-  '／確信度 '+Math.round(r.confidence*100)+'%（'+esc(r.confidenceLabel)+'）';
- box.appendChild(head);
  var msg=document.createElement('div');
- msg.className='note';
+ msg.className=r.ok?'note':'parse-next';
  msg.textContent=r.ok?r.message
   :(r.unresolved.length?r.unresolved.map(function(u){return u.message}).join(' ')
    :'判定できませんでした。下の候補・質問の型から選んでください。');
  box.appendChild(msg);
+ var head=document.createElement('div');
+ head.className='note';
+ head.innerHTML='読み取り：型 '+(r.typeLabel?esc(r.typeLabel):'未判定')+
+  '／自治体 '+esc(muniText)+'／指標 '+esc(indText);
+ box.appendChild(head);
  (r.notes||[]).forEach(function(n){
   var note=document.createElement('div');note.className='note';
   note.textContent='注：'+n;box.appendChild(note);
@@ -820,6 +823,16 @@ function renderParse(r){
   });
  });
  addRow('条件の大小を選んでください',dirBtns);
+ /* 未来年・未収録年（H-02）: 最新年で答えるか利用者が選ぶまで実行しない */
+ if(r.unresolved.some(function(u){return u.field==='year'})&&r.yearIssue){
+  var yLabel=r.yearIssue.latestYear?r.yearIssue.latestYear+'年で答える':'収録されている最新年で答える';
+  addRow('年の扱いを選んでください',[[yLabel,function(){
+   r.yearWaived=true;
+   r.notes=(r.notes||[]).concat([r.yearIssue.requestedYears.join('・')+'年のデータはないため、'+
+    (r.yearIssue.latestYear?r.yearIssue.latestYear+'年':'収録されている最新年')+'の値で答えます。']);
+   continueParse(r);
+  }]]);
+ }
  /* 都道府県範囲の扱い */
  if(r.unresolved.some(function(u){return u.field==='prefecture'})){
   addRow('母数の扱いを選んでください',[['全国を母数にして実行する',function(){
@@ -854,9 +867,16 @@ function renderParse(r){
  }));
  /* 例文（何も判定できないときの入口） */
  if(!r.type||(!r.municipalities.length&&!r.indicators.length)){
-  addRow('例文で聞く',EXAMPLE_QUESTIONS.map(function(q){
-   return [q,function(){$('freeQ').value=q;freeRun()}];
-  }));
+  var det=document.createElement('details');
+  var sum=document.createElement('summary');sum.textContent='例文で聞く';
+  det.appendChild(sum);
+  var cand=document.createElement('div');cand.className='cand';
+  EXAMPLE_QUESTIONS.forEach(function(q){
+   var b=document.createElement('button');b.type='button';b.textContent=q;
+   b.addEventListener('click',function(){$('freeQ').value=q;freeRun()});
+   cand.appendChild(b);
+  });
+  det.appendChild(cand);box.appendChild(det);
  }
  /* 選択欄への誘導（常に出す） */
  addRow('選択欄で続ける',[['下の選択欄で選ぶ',function(){

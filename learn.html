@@ -5,12 +5,12 @@
 <script>/*FOUC対策:描画前にテーマ確定*/try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <style>html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>学びの入口｜地理データベース</title>
+<title>学びの入口｜JRS</title>
 <meta name="description" content="まちの謎クイズ、ことば図鑑、指標カルテ、計算ラボで、統計と地図を楽しく学ぶ入口です。">
 <link rel="canonical" href="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/learn.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="地理データベース">
-<meta property="og:title" content="学びの入口｜地理データベース">
+<meta property="og:site_name" content="JRS">
+<meta property="og:title" content="学びの入口｜JRS">
 <meta property="og:description" content="まちの謎クイズ、ことば図鑑、指標カルテ、計算ラボで、統計と地図を楽しく学ぶ入口です。">
 <meta property="og:url" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/learn.html">
 <meta property="og:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
@@ -167,7 +167,7 @@ html[data-theme="light"] #bar{background:none!important}
 
 <footer>
   <p>このページの文章は確認中の下書きです。数値は既存データから読み込んで表示し、文章には書き込んでいません。進み具合はこの端末の中にだけ保存されます。ログインや個人情報の入力はありません。</p>
-  <p><a href="index.html">地理データベースのホームへ戻る</a></p>
+  <p><a href="index.html">JRSのホームへ戻る</a></p>
 </footer>
 </main>
 
@@ -1328,11 +1328,23 @@ function indicatorValues(indId){
         var metric = null;
         var metricList = Array.isArray(data.metrics) ? data.metrics : [];
         metricList.forEach(function(m){ if (m.key === ind.key) metric = m; });
-        var metricIdx = metricList.indexOf(metric);
+        /* 配列行形式（エネルギー系）は fields の位置で引く。指標キーは接頭辞付き。
+           metrics順とfields順は一致しない場合がある（p03）。allmissing v1227a1 */
+        var fieldIdx = -1, fields = data.fields || [];
+        var special = {hhco2_total:"household_co2_1000t",hhco2_per_household:"household_co2_t_per_household",
+          hhco2_per_capita:"household_co2_t_per_capita",hhco2_share:"household_co2_share_pct"};
+        if (fields.indexOf(ind.key) >= 0) fieldIdx = fields.indexOf(ind.key);
+        else if (special[ind.key]) fieldIdx = fields.indexOf(special[ind.key]);
+        else ["co2_","cons_","repos_","sec_","self_","m10_","p03_"].forEach(function(p){
+          if (fieldIdx >= 0 || ind.key.indexOf(p) !== 0) return;
+          var rest = ind.key.slice(p.length);
+          fieldIdx = fields.indexOf(rest);
+          if (fieldIdx < 0 && rest.slice(-4) === "_cap") fieldIdx = fields.indexOf(rest + "_kW");
+        });
         Object.keys(src).forEach(function(code){
           var r = src[code];
           if (Array.isArray(r)) {
-            var av = metricIdx >= 0 ? r[metricIdx] : null;
+            var av = fieldIdx >= 0 ? r[fieldIdx] : null;
             if (av != null && isFinite(av)) out[code] = av;
             return;
           }
@@ -1350,11 +1362,12 @@ function indicatorValues(indId){
             }
             return;
           }
+          var mult = (metric && metric.mult) || 1;
           if (Array.isArray(fv)) {
             for (var i = fv.length - 1; i >= 0; i--) {
-              if (fv[i] != null && isFinite(fv[i])) { out[code] = fv[i]; break; }
+              if (fv[i] != null && isFinite(fv[i])) { out[code] = fv[i] * mult; break; }
             }
-          } else if (fv != null && isFinite(fv)) out[code] = fv;
+          } else if (fv != null && isFinite(fv)) out[code] = fv * mult;
         });
       } else if (ds.kind === "registry") {
         var rows = (data[ds.regKey] || {}).rows || {};
@@ -1380,6 +1393,28 @@ function indicatorValues(indId){
         if (metric) (obj.codes || []).forEach(function(code, i){
           var v = (metric.values || [])[i];
           if (typeof v === "number" && isFinite(v)) out[code] = v;
+        });
+      }
+      /* RESAS産業中分類は別ファイル遅延読み込み（allmissing v1227a1） */
+      var extMetric = null;
+      (Array.isArray(data.metrics) ? data.metrics : []).forEach(function(m){
+        if (m.key === ind.key) extMetric = m;
+      });
+      if (extMetric && extMetric.ext === "resas_industry" && !Object.keys(out).length) {
+        return loadScriptAny("economy_resas_industry_data.js").then(function(){
+          var ext = window.ECONOMY_RESAS_INDUSTRY || {};
+          var prefixes = {ind_av:"added_value",ind_tb:"trade_balance",ind_ms:"modified_specialization",
+            ind_sd:"specialization_derived",ind_inf:"influence",ind_sen:"sensitivity"};
+          var i = ind.key.lastIndexOf("_"), ak = prefixes[ind.key.slice(0, i)];
+          var ii = (ext.industryCodes || []).indexOf(ind.key.slice(i + 1));
+          if (ak && ii >= 0) Object.keys(ext.data || {}).forEach(function(code){
+            var rows = (ext.data[code] || {})[ak] || [];
+            for (var j = rows.length - 1; j >= 0; j--) {
+              var v = Array.isArray(rows[j]) ? rows[j][ii] : null;
+              if (v != null && isFinite(v)) { out[code] = v; break; }
+            }
+          });
+          return { ind: ind, ds: ds, values: out, CAT: CAT };
         });
       }
       return { ind: ind, ds: ds, values: out, CAT: CAT };
@@ -1661,6 +1696,6 @@ fetch("learn/midtabs.json").then(function(r){ return r.json(); }).then(function(
 
 </script>
 <script src="ui_common.js?v=20261227m1"></script>
-<script src="geo_header.js?v=20261227m1"></script>
+<script src="geo_header.js?v=20261227c1"></script>
 </body>
 </html>

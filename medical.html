@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <script>/*2026-12-16 FOUC対策:描画前にテーマ確定*/try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <style>/*critical:タブ左詰め・背景ちらつき防止*/html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}#tabs,#midtabs,#subtabs{display:grid;gap:4px}#tabs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}#midtabs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#subtabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}@media(max-width:700px){#tabs,#midtabs,#subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto}#tabs a,#midtabs a,#subtabs a{flex:0 0 auto;white-space:nowrap}}</style>
-<title>医療・介護 | 地理データベース</title>
+<title>医療・介護 | JRS</title>
 <meta name="description" content="医療施設、病床、医師数、介護施設・要介護認定などの医療・介護統計を市区町村単位で地図表示する地理データベース。">
 <link rel="canonical" href="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/medical.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="地理データベース">
-<meta property="og:title" content="医療・介護 | 地理データベース">
+<meta property="og:site_name" content="JRS">
+<meta property="og:title" content="医療・介護 | JRS">
 <meta property="og:description" content="医療施設、病床、医師数、介護施設・要介護認定などの医療・介護統計を市区町村単位で地図表示する地理データベース。">
 <meta property="og:url" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/medical.html">
 <meta property="og:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="医療・介護 | 地理データベース">
+<meta name="twitter:title" content="医療・介護 | JRS">
 <meta name="twitter:description" content="医療施設、病床、医師数、介護施設・要介護認定などの医療・介護統計を市区町村単位で地図表示する地理データベース。">
 <meta name="twitter:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -25,7 +25,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261227m10">
+<link rel="stylesheet" href="css/common.css?v=20261227m1">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7}
@@ -117,7 +117,7 @@ html,body{height:100dvh;overflow:hidden}
 </head>
 <body>
 <main id="geoMain">
-<h1 class="geoVisuallyHidden">医療・介護｜地理データベース</h1>
+<h1 class="geoVisuallyHidden">医療・介護｜JRS</h1>
 <nav id="tabs" aria-label="大タブ"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html">環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html" class="active">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a><a href="index.html">ホーム</a><a href="compare.html">比較</a><a href="ai.html">AI</a></nav>
 <nav id="subtabs" aria-label="小タブ"><span data-subgroup="region"><a href="#medical-2nd" data-view="medical-2nd" class="active">二次医療圏</a><a href="#med-elderly-area" data-view="med-elderly-area">老人福祉圏域</a><a href="#med-disability-area" data-view="med-disability-area">障害福祉圏域</a><a href="#med-facility" data-view="med-facility">医療施設・病床</a><a href="#med-static" data-view="med-static">医療施設・静態詳細</a><a href="#med-doctors" data-view="med-doctors">医師・歯科医師・薬剤師</a><a href="#med-kaigo-hoken" data-view="med-kaigo-hoken">介護保険（保険者）</a><a href="#med-kaigo-facility" data-view="med-kaigo-facility">介護施設・事業所</a><a href="#med-facility-pref" data-view="med-facility-pref">医療施設・都道府県詳細（病院・開廃止）</a><a href="#med-facility-pref2" data-view="med-facility-pref2">医療施設・都道府県詳細（病院詳細）</a><a href="#med-facility-pref3" data-view="med-facility-pref3">医療施設・都道府県詳細（診療所・歯科）</a><a href="#med-facility-supp" data-view="med-facility-supp">医療施設・静態詳細補完</a><a href="#med-doctors-pref" data-view="med-doctors-pref">医師等・都道府県詳細</a><a href="#med-kaigo-detail" data-view="med-kaigo-detail">介護施設・詳細</a><a href="#med-doctors-muni" data-view="med-doctors-muni">医師等・市区町村詳細</a><a href="#med-patient" data-view="med-patient">患者調査（都道府県編）</a><a href="#med-doctors-muni2" data-view="med-doctors-muni2">歯科医師・薬剤師・市区町村詳細</a><a href="#med-patient-area" data-view="med-patient-area">患者調査（二次医療圏編）</a><a href="#med-doctors-pref2" data-view="med-doctors-pref2">歯科医師・薬剤師・都道府県詳細</a><a href="#med-patient2" data-view="med-patient2">患者調査（受療率・退院）</a><a href="#med-doctors-muni3" data-view="med-doctors-muni3">医師・専門性等市区町村</a><a href="#med-doctors-pref3" data-view="med-doctors-pref3">薬剤師・都道府県詳細</a><a href="#med-patient-rate" data-view="med-patient-rate">患者調査（受療率）</a><a href="#med-patient-disease" data-view="med-patient-disease">患者調査（傷病中分類）</a><a href="#med-patient-out" data-view="med-patient-out">患者調査（外来）</a><a href="#med-patient-disease2" data-view="med-patient-disease2">患者調査（傷病小分類・総数）</a><a href="#med-patient-disease3" data-view="med-patient-disease3">患者調査（傷病小分類・入院）</a><a href="#med-patient-disease4" data-view="med-patient-disease4">患者調査（傷病小分類・外来）</a><a href="#med-patient-disease5" data-view="med-patient-disease5">患者調査（総患者数・傷病小分類）</a><a href="#med-patient-matrix" data-view="med-patient-matrix">患者調査（圏域間流動）</a><a href="#med-life" data-view="med-life">平均寿命・健康寿命</a><a href="#med-smr" data-view="med-smr">標準化死亡比・自殺</a><a href="#med-kokuho" data-view="med-kokuho">国民健康保険（保険者）</a><a href="#med-screening" data-view="med-screening">がん検診・健康診査</a><a href="#med-chiiki" data-view="med-chiiki">地域保健・母子保健</a><a href="#med-kaigo-premium" data-view="med-kaigo-premium">介護保険料基準額</a><a href="#med-pharmacy" data-view="med-pharmacy">薬局・医薬品販売</a></span></nav>
 <div id="bar"></div>
@@ -2056,8 +2056,8 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="ui_common.js?v=20261227m10"></script>
-<script src="geo_focus.js?v=20261224m1"></script>
+<script src="ui_common.js?v=20261227m1"></script>
+<script src="geo_focus.js?v=20261227g1"></script>
 <script>/* focus v1220m: 母数連動 */
 document.addEventListener('geo-focus-change',function(){
   try{
@@ -2072,6 +2072,6 @@ document.addEventListener('geo-focus-change',function(){
 
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261220";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </main>
-<!-- reflect2026 v1226r3 --><script src="reflect2026_registry.js?v=20261227r3"></script><script src="reflect2026_engine.js?v=20261227r3"></script>
+<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry.js?v=20261228p1"></script><script src="reflect2026_engine.js?v=20261228p1"></script>
 </body>
 </html>

@@ -5,20 +5,20 @@
 <script>/*FOUC対策:描画前にテーマ確定*/try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <style>html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>更新履歴｜地理データベース</title>
-<meta name="description" content="地理データベースの主な追加・修正の履歴。日付は各更新の記録日で、統計データ自体の時点とは異なります。">
+<title>更新履歴｜JRS</title>
+<meta name="description" content="JRSの主な追加・修正の履歴。日付は各更新の記録日で、統計データ自体の時点とは異なります。">
 <link rel="canonical" href="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/changelog.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="地理データベース">
-<meta property="og:title" content="更新履歴｜地理データベース">
-<meta property="og:description" content="地理データベースの主な追加・修正の履歴。">
+<meta property="og:site_name" content="JRS">
+<meta property="og:title" content="更新履歴｜JRS">
+<meta property="og:description" content="JRSの主な追加・修正の履歴。">
 <meta property="og:url" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/changelog.html">
 <meta property="og:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
 <meta property="og:locale" content="ja_JP">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="css/common.css?v=20261227m10">
+<link rel="stylesheet" href="css/common.css?v=20261227m1">
 <style>
   :root{--bg:#0b1220;--surface:#0e1a29;--surface2:#12253c;--border:#1e3a56;
     --text:#d7e5f2;--muted:#9db8d2;--faint:#7d99b5;--accent:#2ea6c8;--accent-text:#7fd4f2}
@@ -27,7 +27,7 @@
   html,body{height:auto;overflow:visible}
   body{display:block;margin:0;background:var(--bg);color:var(--text);
     font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;line-height:1.8}
-  .wrap{max-width:880px;margin:0 auto;padding:28px 20px 64px;box-sizing:border-box}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 20px 64px;box-sizing:border-box;overflow-wrap:anywhere}
   .version{font-size:11px;color:var(--faint)}
   h1{font-size:26px;margin:4px 0 8px;letter-spacing:.04em}
   .lead{color:var(--muted);font-size:14px;margin:0 0 8px}
@@ -36,11 +36,11 @@
   .note a,.back a,footer a{color:var(--accent-text)}
   h2{font-size:17px;margin:36px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
   ul.log{list-style:none;margin:0;padding:0}
-  ul.log li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px 16px;
+  ul.log li{display:grid;grid-template-columns:104px minmax(0,1fr);min-width:0;gap:6px 16px;
     padding:12px 0;border-bottom:1px solid var(--border)}
   .date{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums;padding-top:2px}
-  .t{font-size:15px;font-weight:bold}
-  .mark{font-size:11px;color:var(--faint);font-weight:normal;margin-left:8px;white-space:nowrap}
+  .t{font-size:15px;font-weight:bold;overflow-wrap:anywhere}
+  .mark{font-size:11px;color:var(--faint);font-weight:normal;margin-left:8px;overflow-wrap:anywhere;word-break:break-word}
   .d{font-size:13.5px;color:var(--muted)}
   .d a{color:var(--accent-text)}
   .back{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}
@@ -61,7 +61,7 @@
 <div class="wrap">
   <span class="version">changelog v1226c1</span>
   <h1>更新履歴</h1>
-  <p class="lead">地理データベースの主な追加・修正を、新しい順にまとめています。</p>
+  <p class="lead">JRSの主な追加・修正を、新しい順にまとめています。</p>
   <div class="note">
     日付は各更新の記録日です。統計データ自体の時点・定義・出典とは別で、それらは各ページの「データについて」と<a href="sources.html">出典一覧</a>に記載しています。
     この一覧は、サイト内の記録と各ページの版表示から確認できる主な変更をまとめたもので、細かな修正は省略しています。
@@ -173,6 +173,6 @@
   <footer>データ出典：国土交通省国土数値情報ダウンロードサイト（https://nlftp.mlit.go.jp/ksj/index.html）の各データを加工して作成。使用データセット・使用許諾条件（非商用データを含む）は<a href="sources.html">出典一覧</a>にまとめています。自治体境界は2020年時点の1,896市区町村。</footer>
 </div>
 </main>
-<script src="geo_header.js?v=20261226h1"></script>
+<script src="geo_header.js?v=20261227c1"></script>
 </body>
 </html>

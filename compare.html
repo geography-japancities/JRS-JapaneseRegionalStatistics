@@ -5,21 +5,21 @@
 <script>try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <style>html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>比較・相関性等確認｜地理データベース</title>
-<meta name="description" content="市区町村の統計指標を数値比較・相関・分布・似た自治体・時系列・ランキングで比較し、CSV・JSON出力もできる地理データベースの比較ページ。">
+<title>比較・相関性等確認｜JRS</title>
+<meta name="description" content="市区町村の統計指標を数値比較・相関・分布・似た自治体・時系列・ランキングで比較し、CSV・JSON出力もできるJRSの比較ページ。">
 <link rel="canonical" href="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/compare.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="地理データベース">
-<meta property="og:title" content="比較・相関性等確認｜地理データベース">
-<meta property="og:description" content="市区町村の統計指標を数値比較・相関・分布・似た自治体・時系列・ランキングで比較し、CSV・JSON出力もできる地理データベースの比較ページ。">
+<meta property="og:site_name" content="JRS">
+<meta property="og:title" content="比較・相関性等確認｜JRS">
+<meta property="og:description" content="市区町村の統計指標を数値比較・相関・分布・似た自治体・時系列・ランキングで比較し、CSV・JSON出力もできるJRSの比較ページ。">
 <meta property="og:url" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/compare.html">
 <meta property="og:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="比較・相関性等確認｜地理データベース">
-<meta name="twitter:description" content="市区町村の統計指標を数値比較・相関・分布・似た自治体・時系列・ランキングで比較し、CSV・JSON出力もできる地理データベースの比較ページ。">
+<meta name="twitter:title" content="比較・相関性等確認｜JRS">
+<meta name="twitter:description" content="市区町村の統計指標を数値比較・相関・分布・似た自治体・時系列・ランキングで比較し、CSV・JSON出力もできるJRSの比較ページ。">
 <meta name="twitter:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -160,7 +160,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-v
  <p class="note">欠測・対象外・秘匿は0で埋めず、件数と母数（n）を明記します。相関・類似度は関係の強さであり、因果関係を示すものではありません。指標の定義・出典・時点は各表示に併記します。</p>
 </div>
 <script src="compare_catalog.js?v=20261220"></script>
-<script src="geo_focus.js?v=20261220p0"></script>
+<script src="geo_focus.js?v=20261227g1"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -210,6 +210,55 @@ const loaded={};
 function loadScript(src){return new Promise((res,rej)=>{if(loaded[src])return res();
  const s=document.createElement('script');s.src=src;s.onload=()=>{loaded[src]=1;res()};s.onerror=()=>rej(new Error(src+' が読み込めません'));document.head.appendChild(s);});}
 async function ensureDataset(dsId){const ds=CAT.datasets[dsId];await loadScript(ds.file);return ds;}
+/* std形式の派生指標（metrics の num/den/mult）・配列行形式（エネルギー系）・
+   RESAS産業中分類（別ファイル）の取り出し。各分野ページの mval と同じ計算。
+   欠測はnullのまま0で埋めない。allmissing v1227a1 */
+const STD_ARRAY_PREFIXES=['co2_','cons_','repos_','sec_','self_','m10_','p03_'];
+const STD_ARRAY_SPECIAL={hhco2_total:'household_co2_1000t',hhco2_per_household:'household_co2_t_per_household',
+ hhco2_per_capita:'household_co2_t_per_capita',hhco2_share:'household_co2_share_pct'};
+function stdArrayFieldIndex(fields,key){
+ if(!fields||!key)return -1;
+ let i=fields.indexOf(key);if(i>=0)return i;
+ if(STD_ARRAY_SPECIAL[key]){i=fields.indexOf(STD_ARRAY_SPECIAL[key]);if(i>=0)return i;}
+ for(const p of STD_ARRAY_PREFIXES){if(key.startsWith(p)){const rest=key.slice(p.length);
+  i=fields.indexOf(rest);if(i>=0)return i;
+  if(rest.endsWith('_cap')){i=fields.indexOf(rest+'_kW');if(i>=0)return i;}}}
+ return -1;}
+function stdMetric(data,ind){return (data.metrics||[]).find(m=>m.key===ind.key)||null;}
+function stdSeries(data,ind,entry,kind){
+ if(entry==null)return null;
+ const metric=stdMetric(data,ind);
+ if(Array.isArray(entry)){const fi=stdArrayFieldIndex(data.fields||[],ind.key);
+  if(fi<0||fi>=entry.length||entry[fi]==null||!isFinite(entry[fi]))return null;
+  return [entry[fi]];}
+ const f=(kind==='std'?entry.f:entry.s)||{};
+ let fv=f[ind.key];
+ if(fv==null&&metric&&metric.num){
+  const num=f[metric.num],den=metric.den?f[metric.den]:null,mult=metric.mult||1;
+  if(Array.isArray(num))return num.map((nv,j)=>{const dv=Array.isArray(den)?den[j]:null;
+   if(nv==null||!isFinite(nv))return null;
+   if(metric.den)return(dv!=null&&dv)?nv/dv*mult:null;
+   return nv*mult;});
+  if(num!=null&&isFinite(num))return [num*mult];
+  return null;}
+ const mult=(metric&&metric.mult)||1;
+ if(Array.isArray(fv))return fv.map(v=>(v!=null&&isFinite(v))?v*mult:null);
+ if(fv!=null&&isFinite(fv))return [fv*mult];
+ return null;}
+const RESAS_EXT_PREFIXES={ind_av:'added_value',ind_tb:'trade_balance',ind_ms:'modified_specialization',
+ ind_sd:'specialization_derived',ind_inf:'influence',ind_sen:'sensitivity'};
+async function ensureResasIndustry(ind,data){
+ const metric=stdMetric(data,ind);
+ if(!metric||metric.ext!=='resas_industry')return false;
+ await loadScript('economy_resas_industry_data.js');
+ return true;}
+function resasIndustrySeries(ind,code){
+ const ext=window.ECONOMY_RESAS_INDUSTRY;if(!ext)return null;
+ const i=ind.key.lastIndexOf('_'),ak=RESAS_EXT_PREFIXES[ind.key.slice(0,i)],ic=ind.key.slice(i+1);
+ const ii=(ext.industryCodes||[]).indexOf(ic),src=(ext.data||{})[code];
+ if(!ak||ii<0||!src)return null;
+ const rows=src[ak]||[];
+ return rows.map(r=>(Array.isArray(r)&&r[ii]!=null&&isFinite(r[ii]))?r[ii]:null);}
 /* rows/col形式（2026-12-20拡張）のパス解決とcalc計算。
    欠測はnullを返し0で埋めない。zeroAbsent指標のみ行なしを0とする。 */
 function resolvePath(obj,path){let v=obj;for(const p of (path||[])){if(v==null)return null;v=v[p];}return v==null?null:v;}
@@ -310,13 +359,14 @@ async function getValuesRaw(indId,yearIdx,unit){
  if(!data)throw new Error('データが読み込めません: '+ds.file);
  if(ds.kind==='std'||ds.kind==='sform'){
   const src=u==='pref'?(data.pref||{}):(data.muni||{}),avail=new Set();
-  for(const code in src){const r=src[code];
-   const fv=r?(ds.kind==='std'?(r.f?r.f[ind.key]:null):(r.s?r.s[ind.key]:null)):null;
+  const isExt=u!=='pref'&&await ensureResasIndustry(ind,data);
+  const codes=isExt?Object.keys((window.ECONOMY_RESAS_INDUSTRY||{}).data||{}):Object.keys(src);
+  for(const code of codes){const r=src[code];
+   const fv=isExt?resasIndustrySeries(ind,code):stdSeries(data,ind,r,ds.kind);
    if(Array.isArray(fv)){fv.forEach((v,i)=>{if(v!=null&&isFinite(v))avail.add(i);});
     let v=null;if(yearIdx!=null)v=fv[yearIdx];
     else{for(let i=fv.length-1;i>=0;i--){if(fv[i]!=null&&isFinite(fv[i])){v=fv[i];break;}}}
-    if(v!=null&&isFinite(v))out[code]=v;}
-   else if(yearIdx==null&&fv!=null&&isFinite(fv))out[code]=fv;}
+    if(v!=null&&isFinite(v))out[code]=v;}}
   if(avail.size)recordAvailYears(indId,u,avail);
  }else if(ds.kind==='registry'){
   const rows=(data[ds.regKey]||{}).rows||{};
@@ -365,12 +415,11 @@ function rankOfValue(vals,v){if(v==null||!isFinite(v))return{rank:null,n:0};
  return{rank,n};}
 async function getSeries(indId,code,unit){
  const ind=IND_BY[indId],ds=await ensureDataset(ind.ds),data=window[ds.global_];
- if(ds.kind==='sform'){const src=(unit||S.unit)==='pref'?(data.pref||{}):(data.muni||{});
-  const r=src[code];const fv=r&&r.s?r.s[ind.key]:null;return Array.isArray(fv)?fv:null;}
- if(ds.kind!=='std')return null;
- const src=(unit||S.unit)==='pref'?(data.pref||{}):(data.muni||{});
- const r=src[code];const fv=r&&r.f?r.f[ind.key]:null;
- return Array.isArray(fv)?fv:null;
+ if(!['std','sform'].includes(ds.kind))return null;
+ const u=unit||S.unit;
+ if(u!=='pref'&&await ensureResasIndustry(ind,data))return resasIndustrySeries(ind,code);
+ const src=u==='pref'?(data.pref||{}):(data.muni||{});
+ return stdSeries(data,ind,src[code],ds.kind);
 }
 function units(){return S.unit==='pref'?PREFS.map(p=>({code:p.code,name:p.name,pref:p.name,prefCode:p.code})):MUNI;}
 function nameOf(code){return S.unit==='pref'?(PREF_NAME[code]||code):(MUNI_BY[code]?MUNI_BY[code].name:code);}

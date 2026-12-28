@@ -1517,6 +1517,14 @@
     return parts.join(' ・ ');
   }
   function updateStatus() {
+    /* M-02: 「操作・凡例」は状態バーの「操作を開く」と紛らわしいため
+       凡例パネル側の見出しを「凡例・絞り込み」に寄せる */
+    document.querySelectorAll('#ctlPanelBtn,#ctlToggle').forEach(function (h) {
+      var t = h.textContent || '';
+      if (t.indexOf('操作・凡例') >= 0) {
+        h.textContent = t.replace('操作・凡例', '凡例・絞り込み');
+      }
+    });
     if (!statusEl) return;
     var t = statusText();
     if (t === lastText) return;
@@ -1577,7 +1585,7 @@
     statusEl.id = 'geoMobileMapStatus';
     var ver = document.createElement('span');
     ver.className = 'geoMobileMapVer';
-    ver.textContent = 'mobilemap v1226m3';
+    ver.textContent = 'mobilemap v1226m3 / audit-m v1227m1';
     ver.title = 'スマホ地図優先の適用確認用';
     toggleBtn = document.createElement('button');
     toggleBtn.id = 'geoMobileMapToggle';

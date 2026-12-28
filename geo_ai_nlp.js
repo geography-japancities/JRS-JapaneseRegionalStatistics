@@ -21,7 +21,7 @@
   if (root) root.GeoAINLP = api;
 })(typeof window !== 'undefined' ? window : null, function () {
   'use strict';
-  var VERSION = 'ai-nlp v1226a1';
+  var VERSION = 'ai-nlp v1227a2';
 
   var TYPE_LABELS = {
     features: '自治体の特徴', compare2: '2自治体比較',
@@ -531,6 +531,68 @@
       params.indicatorIds = [];
     }
 
+
+    /* 年の指定チェック（H-02, 2026-12-27）: 未来年・未収録年を聞かれたら、
+       過去の値をその年の値として黙って出さず、収録最新年を明示して聞き返す。
+       指標が決まっている場合はその指標の収録年（time.years）と比べる。
+       指標名・時点文に含まれる年（例: 人口増減率 2015→2020 の2015）は
+       指標の説明の一部なので、未収録として扱わない。 */
+    var yearIssue = null;
+    var mentionedYears = [];
+    (normalizeText(raw).match(/(?:19|20)\d{2}\s*年/g) || []).forEach(function (m) {
+      var y = parseInt(m, 10);
+      if (mentionedYears.indexOf(y) < 0) mentionedYears.push(y);
+    });
+    /* 「来年」「将来」等の未来表現も未来年の指定として扱う。
+       ただし指標名自体に「将来」を含む場合（将来負担比率等）は除く。 */
+    var futureWord = norm.indexOf('将来負担') >= 0 ? null : norm.match(/再来年|来年|将来|今後/);
+    if (futureWord) {
+      var fwInd = params.indicatorId ? catalog.indicatorById[params.indicatorId] : null;
+      if (!(fwInd && (fwInd.label || '').indexOf('将来') >= 0)) {
+        var fy = new Date().getFullYear() + (futureWord[0] === '再来年' ? 2 : 1);
+        if (mentionedYears.indexOf(fy) < 0) mentionedYears.push(fy);
+      }
+    }
+    if (mentionedYears.length) {
+      var yearInd = params.indicatorId ? catalog.indicatorById[params.indicatorId] : null;
+      var availYears = yearInd && yearInd.time ? (yearInd.time.years || []) : [];
+      var labelYears = [];
+      if (yearInd) {
+        ((yearInd.label || '') + ' ' + ((yearInd.time && yearInd.time.dateText) || ''))
+          .replace(/(?:19|20)\d{2}/g, function (m) {
+            var y = parseInt(m, 10);
+            if (labelYears.indexOf(y) < 0) labelYears.push(y);
+            return m;
+          });
+      }
+      if (type === 'fiscal' && !yearInd) {
+        /* 財政の位置は最新年度ファイル（2024年度）のみで答える */
+        availYears = [2024];
+      }
+      var badYears = mentionedYears.filter(function (y) {
+        if (labelYears.indexOf(y) >= 0) return false;
+        if (availYears.length) return availYears.indexOf(y) < 0;
+        return true; /* 年を指定されても、その年で答える仕組みが無い型 */
+      });
+      if (badYears.length) {
+        var latestYear = availYears.length ? Math.max.apply(null, availYears) : null;
+        var indName = yearInd ? yearInd.label : (type === 'fiscal' ? '財政指標' : 'この質問');
+        var availText = availYears.length
+          ? '収録しているのは' + availYears.join('・') + '年で、最新は' + latestYear + '年です。'
+          : '年を指定して答えることはできません（収録最新年は指標ごとに異なります）。';
+        yearIssue = {
+          requestedYears: badYears, latestYear: latestYear,
+          availableYears: availYears.slice(), indicatorLabel: indName,
+          message: badYears.join('・') + '年の「' + indName + '」のデータはありません。' +
+            availText +
+            (latestYear
+              ? latestYear + '年の値で答えてよい場合は、下の「' + latestYear + '年で答える」を押してください。'
+              : '収録されている最新年で答えてよい場合は、下のボタンを押してください。')
+        };
+        unresolved.push({ field: 'year', message: yearIssue.message, candidates: [] });
+      }
+    }
+
     /* 未確定項目 */
     if (!raw.trim()) {
       unresolved.push({ field: 'text',
@@ -653,6 +715,7 @@
       params: params, municipalities: municipalities, indicators: indicators,
       intent: { matchedKeywords: matchedKeywords, scores: scores },
       unresolved: unresolved, notes: notes, prefectures: prefectures, city: cityAggregate,
+      yearIssue: yearIssue,
       candidates: {
         types: ranked.slice(0, 3),
         municipalities: municipalities.reduce(function (acc, m) {

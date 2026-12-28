@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <script>/*2026-12-16 FOUC対策:描画前にテーマ確定*/try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <style>/*critical:タブ左詰め・背景ちらつき防止*/html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}#tabs,#midtabs,#subtabs{display:grid;gap:4px}#tabs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}#midtabs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#subtabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}@media(max-width:700px){#tabs,#midtabs,#subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto}#tabs a,#midtabs a,#subtabs a{flex:0 0 auto;white-space:nowrap}}</style>
-<title>災害 | 地理データベース</title>
+<title>災害 | JRS</title>
 <meta name="description" content="洪水・津波・土砂災害等のハザード区域と自治体の重なり、避難施設、災害関連統計を市区町村単位で地図表示する地理データベース。">
 <link rel="canonical" href="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/disaster.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="地理データベース">
-<meta property="og:title" content="災害 | 地理データベース">
+<meta property="og:site_name" content="JRS">
+<meta property="og:title" content="災害 | JRS">
 <meta property="og:description" content="洪水・津波・土砂災害等のハザード区域と自治体の重なり、避難施設、災害関連統計を市区町村単位で地図表示する地理データベース。">
 <meta property="og:url" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/disaster.html">
 <meta property="og:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="災害 | 地理データベース">
+<meta name="twitter:title" content="災害 | JRS">
 <meta name="twitter:description" content="洪水・津波・土砂災害等のハザード区域と自治体の重なり、避難施設、災害関連統計を市区町村単位で地図表示する地理データベース。">
 <meta name="twitter:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -134,7 +134,7 @@ html,body{height:100dvh;overflow:hidden}
 </head>
 <body>
 <main id="geoMain">
-<h1 class="geoVisuallyHidden">災害｜地理データベース</h1>
+<h1 class="geoVisuallyHidden">災害｜JRS</h1>
 <nav id="tabs" aria-label="大タブ"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html" class="active">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html">環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a><a href="index.html">ホーム</a><a href="compare.html">比較</a><a href="ai.html">AI</a></nav>
 <nav id="midtabs" aria-label="中タブ"><a href="#disaster-hazard" data-mid="risk" class="active">危険・被災</a><a href="#disaster-shelter" data-mid="prep">備え・インフラ</a></nav>
 <nav id="subtabs" aria-label="小タブ"><span data-subgroup="risk"><a href="#disaster-hazard" data-view="hazard" class="active">災害地域</a><a href="#disaster-quake" data-view="quake">活断層・地震</a><a href="#disaster-detail" data-view="terrain65">地震・火山・降雪詳細</a><a href="#disaster-exposure" data-view="exposure">人口曝露</a><a href="#disaster-suigai" data-view="suigai">被災履歴（水害）</a></span><span data-subgroup="prep" style="display:none"><a href="#disaster-shelter" data-view="shelter">避難施設</a><a href="#disaster-infra" data-view="infra">緊急輸送・盛土</a></span></nav>
@@ -3979,7 +3979,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
 </script>
 <script src="disaster_b_addon.js?v=20261220"></script>
 <script src="ui_common.js?v=20261227m1"></script>
-<script src="geo_focus.js?v=20261220p0"></script>
+<script src="geo_focus.js?v=20261227g1"></script>
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261220";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 
 <script>
@@ -4000,5 +4000,6 @@ document.addEventListener('geo-focus-change', function(){
 
 
 </main>
+<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry.js?v=20261227u1"></script><script src="reflect2026_engine.js?v=20261227u1"></script>
 </body>
 </html>

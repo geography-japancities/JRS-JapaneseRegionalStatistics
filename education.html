@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <script>/*2026-12-16 FOUC対策:描画前にテーマ確定*/try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <style>/*critical:タブ左詰め・背景ちらつき防止*/html{background:#0b1220}html[data-theme="light"]{background:#f4f6fa}#tabs,#midtabs,#subtabs{display:grid;gap:4px}#tabs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}#midtabs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#subtabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}@media(max-width:700px){#tabs,#midtabs,#subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto}#tabs a,#midtabs a,#subtabs a{flex:0 0 auto;white-space:nowrap}}</style>
-<title>教育 | 地理データベース</title>
+<title>教育 | JRS</title>
 <meta name="description" content="学校数・児童生徒数、教育施設、社会教育などの教育統計を市区町村単位で地図表示する地理データベース。">
 <link rel="canonical" href="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/education.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="地理データベース">
-<meta property="og:title" content="教育 | 地理データベース">
+<meta property="og:site_name" content="JRS">
+<meta property="og:title" content="教育 | JRS">
 <meta property="og:description" content="学校数・児童生徒数、教育施設、社会教育などの教育統計を市区町村単位で地図表示する地理データベース。">
 <meta property="og:url" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/education.html">
 <meta property="og:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="教育 | 地理データベース">
+<meta name="twitter:title" content="教育 | JRS">
 <meta name="twitter:description" content="学校数・児童生徒数、教育施設、社会教育などの教育統計を市区町村単位で地図表示する地理データベース。">
 <meta name="twitter:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -25,7 +25,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/common.css?v=20261227m10">
+<link rel="stylesheet" href="css/common.css?v=20261227m1">
 <style id="geoExplainGuard">/*2026-12-17 指標説明ボックス巨大化ガード(HTML内蔵:旧JS/CSSがキャッシュ・上書きされても効く)*/body #geoMetricExplain{flex:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important;height:auto!important;min-height:0!important;max-height:min(48dvh,430px)!important;overflow-y:auto!important;align-self:stretch!important}body #geoMetricExplain dl{max-height:min(36dvh,320px)!important;overflow-y:auto!important}#ctlPanelBody>*{flex:none!important}</style>
 <style>
   body{margin:0;font-family:sans-serif;background:#0b1220;color:#e8eef7}
@@ -146,7 +146,7 @@ html,body{height:100dvh;overflow:hidden}
 </head>
 <body>
 <main id="geoMain">
-<h1 class="geoVisuallyHidden">教育｜地理データベース</h1>
+<h1 class="geoVisuallyHidden">教育｜JRS</h1>
 <nav id="tabs" aria-label="大タブ"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html">環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html" class="active">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a><a href="index.html">ホーム</a><a href="compare.html">比較</a><a href="ai.html">AI</a></nav>
 <nav id="subtabs" aria-label="小タブ"><span data-subgroup="region"><a href="#school-elem" data-view="school-elem" class="active">小学校区</a><a href="#school-jun" data-view="school-jun">中学校区</a><a href="#edu-childcare" data-view="edu-childcare">保育・子育て</a><a href="#edu-schools" data-view="edu-schools">学校種別数</a><a href="#edu-points" data-view="edu-points">学校地点・カバー率</a><a href="#edu-detail" data-view="edu-detail">学校詳細</a><a href="#edu-grad" data-view="edu-grad">卒業・進路</a><a href="#edu-issue" data-view="edu-issue">課題・支援</a><a href="#edu-achieve" data-view="edu-achieve">学力・学習状況</a><a href="#edu-childcare-ext" data-view="edu-childcare-ext">保育拡張</a><a href="#edu-higher" data-view="edu-higher">大学・短大・高専</a><a href="#edu-lifelong" data-view="edu-lifelong">社会教育・生涯学習</a><a href="#edu-env" data-view="edu-env">ICT・施設耐震</a><a href="#edu-lunch-fin" data-view="edu-lunch-fin">給食・教育費</a><a href="#edu-admin-health" data-view="edu-admin-health">教育行政・保健・教員</a></span></nav>
 <div id="bar"></div>
@@ -2199,8 +2199,8 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="ui_common.js?v=20261227m10"></script>
-<script src="geo_focus.js?v=20261224m1"></script>
+<script src="ui_common.js?v=20261227m1"></script>
+<script src="geo_focus.js?v=20261227g1"></script>
 <script>/* focus v1220m: 母数連動 (色スケール母数・順位・凡例母数) */
 document.addEventListener('geo-focus-change',function(){
   try{
@@ -2216,6 +2216,6 @@ document.addEventListener('geo-focus-change',function(){
 
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261220";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </main>
-<!-- reflect2026 v1226r3 --><script src="reflect2026_registry.js?v=20261227r3"></script><script src="reflect2026_engine.js?v=20261227r3"></script>
+<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry.js?v=20261228p1"></script><script src="reflect2026_engine.js?v=20261228p1"></script>
 </body>
 </html>
