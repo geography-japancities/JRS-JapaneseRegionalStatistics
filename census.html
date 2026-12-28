@@ -518,7 +518,7 @@ function histMapData(){
    同定できない旧自治体・未収録県は灰色（0埋め・按分なし）。 */
 function ensurePre1980(){
   if(window.CENSUS_PRE1980)return Promise.resolve();
-  if(!dataPromises.pre1980)dataPromises.pre1980=loadScript('census_pre1980_data.js?v=20261222');
+  if(!dataPromises.pre1980)dataPromises.pre1980=loadScript('census_pre1980_data.js?v=20261228c65');
   return dataPromises.pre1980;
 }
 function pre1980Group(prefCode,year){
@@ -2463,4 +2463,4 @@ document.addEventListener('geo-focus-change',function(){
 
 <!-- census pre1980 merged v1222: 専用小タブは削除し人口・世帯タブの年次へ移植 -->
 <!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry.js?v=20261227u1"></script><script src="reflect2026_engine.js?v=20261227u1"></script>
-</body></html>
+<script src="jrs_ui_tidy.js?v=20261228u131"></script></body></html>

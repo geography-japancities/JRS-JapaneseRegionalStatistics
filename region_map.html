@@ -2623,6 +2623,6 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
 <!-- UI-FIX-20261219 END -->
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261220";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 <script src="region_energy_m8_data.js?v=20261220"></script><script>(function(){if(window.__ENERGY_M8__)return;window.__ENERGY_M8__=true;var tries=0;function apply(){var d=window.CITYDESIG2026,m8=window.ENERGY_M8_REGION;if(!d||!m8){if(++tries<100)setTimeout(apply,500);return;}if(d.types.indexOf("再エネ促進区域設定市町村")<0){if(d.types.length!==14)return;d.types.push("再エネ促進区域設定市町村");Object.keys(m8.map).forEach(function(code){d.map[code]=(d.map[code]||[]).concat(m8.map[code]);});}var sel=document.getElementById("cityDesigType");if(sel&&!sel.querySelector("option[value=\"14\"]")){var o=document.createElement("option");o.value="14";o.textContent="再エネ促進区域設定市町村（79市町村・2026年3月末）";sel.appendChild(o);}}apply();})();</script></main>
-<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry.js?v=20261227u1"></script><script src="reflect2026_engine.js?v=20261227u1"></script>
-</body>
+<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry.js?v=20261228p2"></script><script src="reflect2026_engine.js?v=20261228p2"></script>
+<script src="jrs_ui_tidy.js?v=20261228u131"></script></body>
 </html>

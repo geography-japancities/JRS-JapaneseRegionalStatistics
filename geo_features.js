@@ -18,9 +18,17 @@
   'use strict';
   if (window.GeoFeatures) return;
 
-  var VERSION = 'features1 v1227g1';
-  /* 将来の受け取り先（フォームURLやメール送信先）。未定のため空＝コピーのみ。 */
-  var REPORT_ENDPOINT = '';
+  var VERSION = 'features1 v1227g1 / residual45 v1228r1';
+  /* 誤り報告の受け取り先設定（ここ1か所だけ変更すれば有効化できる）。
+     mode: 'copy'（既定・外部送信なし）/ 'endpoint'（自サイトの受付APIへPOST）/
+           'issue'（GitHub Issues等の新規作成画面を報告文入りで開く）/
+           'form'（Googleフォーム等を開く。報告文はコピーして貼る）/
+           'mail'（メールアプリを開く）
+     url:  modeに応じた送信先URLまたはメールアドレス。
+     現在は受け取り先未定のため mode:'copy'。この状態では外部送信は一切しない。
+     有効化は運営者が受け取り先を用意し、ここの mode と url を書き換えた時だけ。 */
+  var REPORT_CONFIG = { mode: 'copy', url: '' };
+  var REPORT_ENDPOINT = REPORT_CONFIG.mode === 'endpoint' ? REPORT_CONFIG.url : '';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>\"']/g, function (c) {
@@ -302,13 +310,17 @@
       '<div class="gf-dialog-head"><h2 id="gfReportTitle">誤り報告</h2>' +
       '<button type="button" class="gf-close" aria-label="閉じる">×</button></div>' +
       '<p class="gf-note">見ている画面の情報（URL・ページ名・選択中のタブや指標）を添えた報告文を作ります。' +
-      '受け取り先は準備中のため、この画面からは送信されません。コピーして、サイト運営者への連絡に貼ってください。</p>' +
+      (REPORT_CONFIG.mode === 'copy' || !REPORT_CONFIG.url
+        ? '受け取り先は準備中のため、この画面からは送信されません。コピーして、サイト運営者への連絡に貼ってください。'
+        : '「送信する」を押した時だけ、報告文が運営者に送られます。押さなければ送信されません。') + '</p>' +
       '<label class="gf-label" for="gfMemo">内容（どの数値・表示がどう違うか）</label>' +
       '<textarea id="gfMemo" rows="3" placeholder="例：○○市の人口が、出典の値と違う気がします"></textarea>' +
       '<p class="gf-note">氏名・住所・電話番号などの個人情報は書かないでください。</p>' +
       '<label class="gf-label" for="gfReportText">報告文（自動生成）</label>' +
       '<textarea id="gfReportText" rows="9" readonly></textarea>' +
       '<p class="gf-links"><button type="button" class="gf-btn" id="gfCopyBtn">報告文をコピー</button>' +
+      (REPORT_CONFIG.mode !== 'copy' && REPORT_CONFIG.url
+        ? '<button type="button" class="gf-btn" id="gfSendBtn">送信する</button>' : '') +
       '<span class="gf-note" id="gfCopyMsg" aria-live="polite"></span></p>' +
       '</div>';
     document.body.appendChild(dialog);
@@ -341,6 +353,38 @@
         fallback();
       }
     });
+    var sendBtn = dialog.querySelector('#gfSendBtn');
+    if (sendBtn) {
+      sendBtn.addEventListener('click', function () {
+        var body = text.value;
+        if (REPORT_CONFIG.mode === 'endpoint') {
+          sendBtn.disabled = true;
+          copyMsg.textContent = '送信中…';
+          fetch(REPORT_CONFIG.url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: body, page: ctx.url, title: ctx.title })
+          }).then(function (r) {
+            if (!r.ok) throw new Error('http ' + r.status);
+            copyMsg.textContent = '送信しました。ありがとうございます。';
+          }).catch(function () {
+            sendBtn.disabled = false;
+            copyMsg.textContent = '送信できませんでした。報告文をコピーして連絡に貼ってください。';
+          });
+        } else if (REPORT_CONFIG.mode === 'issue') {
+          var sep = REPORT_CONFIG.url.indexOf('?') >= 0 ? '&' : '?';
+          window.open(REPORT_CONFIG.url + sep + 'title=' +
+            encodeURIComponent('誤り報告: ' + (ctx.title || '')) +
+            '&body=' + encodeURIComponent(body), '_blank', 'noopener');
+        } else if (REPORT_CONFIG.mode === 'mail') {
+          location.href = 'mailto:' + REPORT_CONFIG.url + '?subject=' +
+            encodeURIComponent('JRS 誤り報告') + '&body=' + encodeURIComponent(body);
+        } else if (REPORT_CONFIG.mode === 'form') {
+          window.open(REPORT_CONFIG.url, '_blank', 'noopener');
+          copyMsg.textContent = 'フォームを開きました。報告文をコピーして貼ってください。';
+        }
+      });
+    }
     memo.focus();
   }
 
@@ -409,6 +453,7 @@
     collectContext: collectContext,
     buildReportText: buildReportText,
     openReport: openReport,
+    reportConfig: REPORT_CONFIG,
     reportEndpoint: REPORT_ENDPOINT
   };
 })();

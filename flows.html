@@ -503,7 +503,7 @@ function init(){
   $('finMuni').addEventListener('change',renderFinance);
   bindSeg('logiDir',renderLogistics);bindSeg('energyMode',renderEnergy);bindSeg('commDir',renderCommute);
   renderAll();
-  $('status').textContent='読み込み済み（flows v1222od2）。物流は都道府県間OD、通勤は市区町村上位10件、財政は市区町村別、エネルギーは相手先公表なしのため差引表示です。';
+  $('status').textContent='読み込み済み。物流は都道府県間OD、通勤は市区町村上位10件、財政は市区町村別、エネルギーは相手先公表なしのため差引表示です。';
 }
 var loaded=0;
 function loadScript(src,cb){
@@ -525,5 +525,5 @@ loadScript('flows_od_data.js',function(){loaded++;if(loaded===2){OD=window.FLOWS
 </script>
 <script src="geo_header.js?v=20261227c1"></script>
 <script>/* 背景入れ替え（geo_theme連動） */(function(){var b=document.getElementById("bgBtn");function cur(){return document.documentElement.getAttribute("data-theme")==="light"?"light":"dark";}function sync(){b.textContent=cur()==="light"?"黒背景":"白背景";}b.addEventListener("click",function(){var t=cur()==="light"?"dark":"light";if(t==="light")document.documentElement.setAttribute("data-theme","light");else document.documentElement.removeAttribute("data-theme");try{localStorage.setItem("geo_theme",t);}catch(e){}sync();});sync();})();</script>
-</body>
+<script src="jrs_ui_tidy.js?v=20261228u131"></script></body>
 </html>
