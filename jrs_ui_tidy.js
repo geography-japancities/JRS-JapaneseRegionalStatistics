@@ -1,11 +1,11 @@
-/* JRS UI整理 共通部品 (2026-12-28, JRS.ver.131)
+/* JRS UI整理 共通部品 (2026-12-28, JRS.ver.132)
    段階1(census試作)を共通化し、地図ページへ適用する。
    大・中・小タブの構成・並びは変えず、タブ帯全体を折りたためる形。
    データ・計算・URL・既存機能は移動と折りたたみのみ。スマホ(<=700px)は現状維持。 */
 (function(){
 'use strict';
 if(window.__jrsUiTidy) return; window.__jrsUiTidy=1;
-var VER='JRS.ver.131';
+var VER='JRS.ver.132';
 var page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
 var MAP_PAGES=['census.html','economy.html','housing.html','finance.html','agriculture.html','medical.html','education.html','facility.html','tourism.html','traffic.html','environment.html','energy.html','terrain.html','landuse.html','disaster.html','landprice.html','region_map.html'];
 var isMap=MAP_PAGES.indexOf(page)>=0;
@@ -25,7 +25,7 @@ var css=''
 +'body.jrs-ui #tabs a,body.jrs-ui #midtabs a,body.jrs-ui #subtabs a{padding:2px 6px!important;font-size:13.5px!important;line-height:1.3}'
 +'body.jrs-ui.jrs-tabs-closed #tabs,body.jrs-ui.jrs-tabs-closed #midtabs,body.jrs-ui.jrs-tabs-closed #subtabs{display:none!important}'
 +'#jrsTabsToggle{flex:none}'
-+'body.jrs-ui #geoFocusBar{position:absolute!important;left:322px;right:8px;top:4px;z-index:1050;background:rgba(13,22,38,.88);border-radius:8px;padding:3px 8px!important;min-height:0!important}'
++'body.jrs-ui #geoFocusBar{position:absolute!important;left:362px;right:8px;top:4px;z-index:1050;background:rgba(13,22,38,.88);border-radius:8px;padding:3px 8px!important;min-height:0!important}'
 +'html[data-theme="light"] body.jrs-ui #geoFocusBar{background:rgba(255,255,255,.9)}'
 +'body.jrs-ui #main{position:relative}'
 +'body.jrs-ui:not(.jrs-panel-open) #panel{display:none!important}'
@@ -42,6 +42,10 @@ var css=''
 +'#jrsDetailBody[hidden]{display:none}'
 +'body.jrs-ui [id^="dtagChip-"],body.jrs-ui #dtagCurrent{display:none!important}'
 +'body.jrs-ui #geoUiVer,body.jrs-ui .geoVer{display:none!important}'
++'#jrsSchemeFold>summary{cursor:pointer;font-weight:bold;padding:4px 2px}'
++'body.jrs-ui .geoSchemeList{max-height:min(300px,38vh)!important}'
++'body.jrs-ui #ctlPanel{max-height:calc(100% - 16px)!important}'
++'body.jrs-ui #ctlScheme{order:-2!important}'
 +'}';
 var st=document.createElement('style');st.id='jrsUiTidyStyle';st.textContent=css;document.head.appendChild(st);
 
@@ -108,9 +112,9 @@ function ensureLayer(){
 function ensureSchemeFold(){
  if(page!=='region_map.html')return;
  var picker=document.querySelector('.geoSchemePicker');if(!picker||picker.dataset.jrsFold)return;
- var old=$('jrsSchemeFold');if(old&&!old.contains(picker))old.remove();
+ var old=$('jrsSchemeFold');var wasOpen=old?old.open:true;if(old&&!old.contains(picker))old.remove();
  picker.dataset.jrsFold='1';
- var det=document.createElement('details');det.id='jrsSchemeFold';
+ var det=document.createElement('details');det.id='jrsSchemeFold';det.open=wasOpen;
  var sum=document.createElement('summary');
  function label(){var s=$('scheme');var t=s&&s.selectedOptions&&s.selectedOptions[0]?s.selectedOptions[0].textContent:'';sum.textContent='方式を選ぶ（現在：'+t+'）';}
  label();var s=$('scheme');if(s)s.addEventListener('change',label);
