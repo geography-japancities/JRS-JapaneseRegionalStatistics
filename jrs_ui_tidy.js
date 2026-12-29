@@ -1,11 +1,15 @@
-/* JRS UI整理 共通部品 (2026-12-28, JRS.ver.132)
+/* JRS UI整理 共通部品 (2026-12-29, JRS.ver.133)
    段階1(census試作)を共通化し、地図ページへ適用する。
    大・中・小タブの構成・並びは変えず、タブ帯全体を折りたためる形。
-   データ・計算・URL・既存機能は移動と折りたたみのみ。スマホ(<=700px)は現状維持。 */
+   2026-12-29: 上タブ圧迫対策を全ページへ。ヘッダー・タブ帯を1行化して
+   地図開始位置を上げ、左下「お気に入り」右下「自治体を探す」は
+   ヘッダーへ格納（重なり解消、機能は維持）。版表示はヘッダー1箇所のみ。
+   データ・計算・URL・既存機能は移動と折りたたみのみ。スマホ(<=700px)は
+   タブ帯現状維持、ボタン格納と版表示一本化のみ適用。 */
 (function(){
 'use strict';
 if(window.__jrsUiTidy) return; window.__jrsUiTidy=1;
-var VER='JRS.ver.132';
+var VER='JRS.ver.133';
 var page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
 var MAP_PAGES=['census.html','economy.html','housing.html','finance.html','agriculture.html','medical.html','education.html','facility.html','tourism.html','traffic.html','environment.html','energy.html','terrain.html','landuse.html','disaster.html','landprice.html','region_map.html'];
 var isMap=MAP_PAGES.indexOf(page)>=0;
@@ -14,18 +18,48 @@ function $(id){return document.getElementById(id);}
 function resizeMap(){try{var m=window.map;if(m){if(m.resize)m.resize();if(m.invalidateSize)m.invalidateSize();}}catch(e){}window.dispatchEvent(new Event('resize'));}
 
 var css=''
+/* 版表示はヘッダー1箇所のみ: 旧版表示の残骸（「版」ピル等）を全ページで消す */
++'#geoUiVer,.geoVer,.geoMobileMapVer,details.ver-fold{display:none!important}'
+/* 下部固定ボタンはヘッダーへ格納。開くパネルはヘッダー直下に出す */
++'#geoFavPanel,#muniSearchPanel{top:54px!important;bottom:auto!important;z-index:10003!important}'
++'#geoHeader nav #geoFavBtn,#geoHeader nav #muniSearchBtn,#geoHeader nav #themeBtn{position:static!important;min-height:44px;padding:0 7px;border:none;background:none;box-shadow:none;border-radius:8px;color:inherit;font-size:13px;white-space:nowrap;cursor:pointer;font-family:inherit}'
++'#geoHeader nav #tiltCtl{display:inline-flex;align-items:center;gap:2px;font-size:12px;white-space:nowrap}'
++'#geoHeader nav #tiltCtl button{min-height:30px;padding:0 6px}'
++'#jrsFooter .jrsFooterVer{display:none}'
++'@media (max-width:700px){#jrsFooter .jrsFooterVer{display:inline}}'
 +'@media (min-width:701px){'
-+'body.jrs-ui #geoHeader{padding:2px 10px!important;gap:8px}'
-+'body.jrs-ui #geoHeader .gh-search input{min-height:34px!important}'
-+'body.jrs-ui #geoHeader nav a,body.jrs-ui #geoHeader .gh-themeBtn,body.jrs-ui #geoHeader .gh-logo{min-height:34px!important}'
-+'body.jrs-ui #geoHeader .gh-brand b{font-size:16px}'
-+'body.jrs-ui #geoHeader .gh-brand small{display:none}'
-+'body.jrs-ui #tabs,body.jrs-ui #midtabs,body.jrs-ui #subtabs{padding:1px 8px!important;gap:2px!important}'
-+'body.jrs-ui #tabs a{min-height:27px!important}body.jrs-ui #midtabs a{min-height:25px!important}body.jrs-ui #subtabs a{min-height:23px!important}'
-+'body.jrs-ui #tabs a,body.jrs-ui #midtabs a,body.jrs-ui #subtabs a{padding:2px 6px!important;font-size:13.5px!important;line-height:1.3}'
+/* ヘッダー: 全ページ共通で1行コンパクト化 */
++'body.jrs-compact #geoHeader{padding:2px 8px!important;gap:6px}'
++'body.jrs-compact #geoHeader .gh-search{max-width:420px}'
++'body.jrs-compact #geoHeader .gh-search input{min-height:30px!important;font-size:14px;padding:0 10px}'
++'body.jrs-compact #geoHeader nav a,body.jrs-compact #geoHeader .gh-themeBtn,body.jrs-compact #geoHeader .gh-logo{min-height:30px!important}'
++'body.jrs-compact #geoHeader nav a,body.jrs-compact #geoHeader .gh-themeBtn{padding:0 7px;font-size:13px}'
++'body.jrs-compact #geoHeader nav #geoFavBtn,body.jrs-compact #geoHeader nav #muniSearchBtn,body.jrs-compact #geoHeader nav #themeBtn{min-height:30px}'
++'body.jrs-compact #geoHeader .gh-logo img{width:22px;height:22px}'
++'body.jrs-compact #geoHeader .gh-brand b{font-size:15px}'
++'body.jrs-compact #geoHeader .gh-brand small{display:none}'
+/* 大・中・小タブ: 折り返し2行をやめ横スクロール1行に（縦タブ時は対象外） */
++'body.jrs-compact:not(.geo-vtabs) #tabs,body.jrs-compact:not(.geo-vtabs) #subtabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 6px!important;gap:2px!important;scrollbar-width:none;min-height:0!important;height:auto!important}'
++'body.jrs-compact:not(.geo-vtabs) #tabs::-webkit-scrollbar,body.jrs-compact:not(.geo-vtabs) #subtabs::-webkit-scrollbar{display:none}'
++'body.jrs-compact:not(.geo-vtabs) #tabs a{flex:1 1 auto;min-width:max-content;min-height:26px!important;height:26px;padding:1px 5px!important;font-size:12.5px!important;line-height:1.25}'
++'body.jrs-compact:not(.geo-vtabs) #subtabs a{flex:1 1 auto;min-width:max-content;min-height:22px!important;height:22px;padding:1px 5px!important;font-size:12px!important;line-height:1.25}'
+/* 中タブは地図ページのみ（learn/compareの#midtabsは別部品のため除外） */
++'body.jrs-ui:not(.geo-vtabs) #midtabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 6px!important;gap:2px!important;scrollbar-width:none;min-height:0!important;height:auto!important}'
++'body.jrs-ui:not(.geo-vtabs) #midtabs::-webkit-scrollbar{display:none}'
++'body.jrs-ui:not(.geo-vtabs) #midtabs a{flex:1 1 auto;min-width:max-content;min-height:24px!important;height:24px;padding:1px 5px!important;font-size:12.5px!important;line-height:1.25}'
+/* タブを内包する#barの余白と、空になった操作行を消す */
++'body.jrs-compact #bar{padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important;min-height:0!important;height:auto!important}'
++'body.jrs-compact .geoBarCtl{padding:0!important;margin:0!important;min-height:0!important}'
++'body.jrs-compact .geoBarCtl:empty{display:none!important}'
++'body.jrs-compact #bar button,body.jrs-compact #bar select{min-height:28px}'
+/* 比較ページの中タブ（目的タブ）も1行に。learnの#midtabsは教材一覧のため対象外 */
++'body.jrs-p-compare #midtabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;min-height:0!important;height:auto!important;scrollbar-width:none}'
++'body.jrs-p-compare #midtabs::-webkit-scrollbar{display:none}'
++'body.jrs-p-compare #midtabs a,body.jrs-p-compare #midtabs button{flex:1 1 auto;min-width:max-content;min-height:30px!important;padding:2px 8px!important;font-size:12.5px!important}'
 +'body.jrs-ui.jrs-tabs-closed #tabs,body.jrs-ui.jrs-tabs-closed #midtabs,body.jrs-ui.jrs-tabs-closed #subtabs{display:none!important}'
 +'#jrsTabsToggle{flex:none}'
-+'body.jrs-ui #geoFocusBar{position:absolute!important;left:362px;right:8px;top:4px;z-index:1050;background:rgba(13,22,38,.88);border-radius:8px;padding:3px 8px!important;min-height:0!important}'
++'body.jrs-ui #geoFocusBar{position:absolute!important;left:362px;right:8px;top:4px;z-index:1050;background:rgba(13,22,38,.88);border-radius:8px;padding:2px 6px!important;min-height:0!important;font-size:12.5px}'
++'body.jrs-ui #geoFocusBar button,body.jrs-ui #geoFocusBar select{min-height:26px!important;padding:1px 7px!important;font-size:12.5px!important}'
 +'html[data-theme="light"] body.jrs-ui #geoFocusBar{background:rgba(255,255,255,.9)}'
 +'body.jrs-ui #main{position:relative}'
 +'body.jrs-ui:not(.jrs-panel-open) #panel{display:none!important}'
@@ -78,7 +112,7 @@ function ensureDetail(){
  }
  var dest=$('jrsDetailBody');
  ['unitSel','valSel'].forEach(function(id){var el=$(id);if(!el)return;var h=el.closest('span')||el;if(h.parentNode!==dest)dest.appendChild(h);});
- ['themeBtn','tiltCtl','geoTileSel','dtagBar'].forEach(function(id){var el=$(id);if(el&&el.parentNode!==dest)dest.appendChild(el);});
+ ['geoTileSel','dtagBar'].forEach(function(id){var el=$(id);if(el&&el.parentNode!==dest)dest.appendChild(el);});
 }
 function ensureInfo(){
  var docs=$('docsBtn');if(!docs)return;
@@ -100,7 +134,7 @@ function menuWrap(id,btnId,label,top){
 }
 function ensureShare(){
  var menu=menuWrap('jrsShareWrap','jrsShareBtn','共有 ⋯');if(!menu)return;
- ['gfSaveImg','gfShareImg','geoFavBtn'].forEach(function(id){var el=$(id);if(el&&el.parentNode!==menu)menu.appendChild(el);});
+ ['gfSaveImg','gfShareImg'].forEach(function(id){var el=$(id);if(el&&el.parentNode!==menu)menu.appendChild(el);});
 }
 function ensureLayer(){
  var ids=['showRivers','showLakes','showShade','showBasins','showTerrainWater','showDid','showLines'];
@@ -171,17 +205,47 @@ function stage4(){
  /* 共通フッター（出典一覧／更新履歴／版） */
  if(!$('jrsFooter')){
   var f=document.createElement('footer');f.id='jrsFooter';
-  f.innerHTML='<nav><a href="sources.html">出典一覧</a> <a href="changelog.html">更新履歴</a> <a href="learn.html">学ぶ</a> <span>'+VER+'</span></nav>';
+  f.innerHTML='<nav><a href="sources.html">出典一覧</a> <a href="changelog.html">更新履歴</a> <a href="learn.html">学ぶ</a> <span class="jrsFooterVer">'+VER+'</span></nav>';
   f.style.cssText='padding:14px 16px;font-size:12px;opacity:.85;display:flex;gap:14px;flex-wrap:wrap';
   if(page==='karte.html')f.className='noprint';
   document.body.appendChild(f);
  }
 }
+function ensureHeaderStore(){
+ /* 下部固定ボタン（お気に入り／自治体を探す）と白背景・傾きをヘッダーへ格納。
+    遅れて生成される部品もあるため organize のたびに確認する。 */
+ var nav=document.querySelector('#geoHeader nav');if(!nav)return;
+ ['geoFavBtn','muniSearchBtn'].forEach(function(id){
+  var el=$(id);if(el&&el.parentNode!==nav)nav.appendChild(el);
+ });
+ if(isPC()){
+  ['themeBtn','tiltCtl'].forEach(function(id){
+   var el=$(id);if(el&&el.parentNode!==nav)nav.appendChild(el);
+  });
+ }
+ /* 空になった操作行は場所を取らない */
+ document.querySelectorAll('.geoBarCtl').forEach(function(w){
+  var vis=[].some.call(w.children,function(c){return getComputedStyle(c).display!=='none';});
+  w.style.display=vis?'':'none';
+ });
+}
+var scrolledActive=false;
+function scrollActiveTab(){
+ if(scrolledActive||!isPC())return;scrolledActive=true;
+ ['tabs','midtabs','subtabs'].forEach(function(id){
+  var row=$(id);if(!row)return;
+  var a=row.querySelector('a.active');if(!a)return;
+  if(row.scrollWidth>row.clientWidth+2)
+   row.scrollLeft=Math.max(0,a.offsetLeft-(row.clientWidth-a.offsetWidth)/2);
+ });
+}
 function organize(){
- unifyVersion();stage3();stage4();
+ unifyVersion();stage3();stage4();ensureHeaderStore();
+ document.body.classList.toggle('jrs-compact',isPC());
+ document.body.classList.add('jrs-p-'+page.replace('.html','').replace(/_/g,'-'));
  if(!isMap)return;
  if(!isPC()){document.body.classList.remove('jrs-ui');return;}
- document.body.classList.add('jrs-ui');
+ document.body.classList.add('jrs-ui');scrollActiveTab();
  var fb=$('geoFocusBar'),mn=$('main');if(fb&&mn&&fb.parentNode!==mn)mn.appendChild(fb);
  ensureTabsToggle();ensureDetail();ensureInfo();ensureShare();ensureLayer();ensureSchemeFold();watchPanel();
  if(window.__jrsUiTidyPage)try{window.__jrsUiTidyPage({page:page,menuWrap:menuWrap,$:$});}catch(e){}
