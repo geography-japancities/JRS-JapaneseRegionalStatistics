@@ -64,7 +64,7 @@ html[data-theme="light"]{
 <div id="search"></div>
 <p class="note" id="searchHint">検索語を入れると、結果はこの下に表示されます。例を押しても検索できます。</p>
 <div class="search-examples" aria-label="検索の例"><span>検索の例：</span><button type="button" data-search-example="空き家">空き家</button><button type="button" data-search-example="人口密度">人口密度</button><button type="button" data-search-example="高齢化率">高齢化率</button><button type="button" data-search-example="財政力指数">財政力指数</button></div>
-<p class="note"><a href="search/index.html">検索用索引の一覧（分野別指標・ことば・ページ案内）</a></p>
+<p class="note"><a href="search/index_list.html">検索用索引の一覧（分野別指標・ことば・ページ案内）</a></p>
 </main>
 <script src="pagefind/pagefind-ui.js"></script>
 <script>
@@ -93,5 +93,5 @@ window.addEventListener('DOMContentLoaded', function () {
 </script>
 <script src="geo_header.js?v=20261230envfix"></script>
 <script>/* 背景入れ替え（geo_theme連動） */(function(){var b=document.getElementById("bgBtn");function cur(){return document.documentElement.getAttribute("data-theme")==="light"?"light":"dark";}function sync(){b.textContent=cur()==="light"?"黒背景":"白背景";}b.addEventListener("click",function(){var t=cur()==="light"?"dark":"light";if(t==="light")document.documentElement.setAttribute("data-theme","light");else document.documentElement.removeAttribute("data-theme");try{localStorage.setItem("geo_theme",t);}catch(e){}sync();});sync();})();</script>
-<script src="jrs_ui_tidy.js?v=20261230envfix"></script></body>
+<script src="jrs_ui_tidy.js?v=20261230indexfix"></script></body>
 </html>
