@@ -203,7 +203,7 @@ const facSel = document.getElementById('fac');
   FAC_NAMES.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; facSel.appendChild(o); }); }
 desigSel.addEventListener('change', ()=>{ hazSel.value=''; facSel.value=''; draw(); if (lastFeature) showInfo(lastFeature); });
 hazSel.addEventListener('change', ()=>{ desigSel.value=''; facSel.value=''; draw(); if (lastFeature) showInfo(lastFeature); });
-facSel.addEventListener('change', ()=>{ desigSel.value=''; hazSel.value=''; draw(); if (lastFeature) showInfo(lastFeature); });
+facSel.addEventListener('change', ()=>{ desigSel.value=''; hazSel.value=''; if (VIEW_MAJOR[view] === 'facility' && !FAC67_VIEWS.includes(view)) setFacMetricOptions(view); draw(); if (lastFeature) showInfo(lastFeature); });
 const covRSel = document.getElementById('covR');
 const covRVal = document.getElementById('covRVal');
 function covRFmt(r){ return r >= 1000 ? (r / 1000) + 'km' : r + 'm'; }
@@ -241,7 +241,7 @@ function facPopOf(code){
 function facCountOf(code, fi){ const e = ((window.FAC || {})[code] || {})[fi]; return e ? e[0] : 0; }
 function facNearRatio(code, fi){
   const pe = ((window.FAC_PUB || {})[code] || {})[fi];
-  if (!pe || !pe[20]) return null; // 2kmでも0%は欠測（0埋めしない）
+  if (!pe || !pe[20]) return null; // 2kmでも0%は0÷0で算出不可（0埋めしない）
   return pe[5] / pe[20];
 }
 function facMetricValue(code, fi, area){
@@ -251,6 +251,35 @@ function facMetricValue(code, fi, area){
   if (m === 'nearratio'){ return facNearRatio(code, fi); }
   return null;
 }
+/* facilityfix 2026-12-30: 分野別配色・凡例題名（原典年・現況でない旨・非商用）・母数 */
+const FAC_PALETTES = {
+  'facility-admin': ['#023858','#034e7b','#0570b0','#3690c0','#74a9cf','#a6bddb','#e8f0fa'],
+  'facility-public': ['#00441b','#006d2c','#238b45','#41ab5d','#74c476','#a1d99b','#e5f5e0'],
+  'facility-other': ['#7f2704','#a63603','#d94801','#f16913','#fd8d3c','#fdae6b','#fee6ce'],
+  'facility-social': ['#3f007d','#54278f','#6a51a3','#807dba','#9e9ac8','#bcbddc','#efedf5'],
+  'facility-life': ['#67001f','#980043','#ce1256','#e7298a','#df65b0','#c994c7','#f1eef6'],
+  'facility-park': ['#004529','#006837','#238443','#41ab5d','#78c679','#addd8e','#f7fcb9'],
+  'facility-waste': ['#543005','#8c510a','#bf812d','#dfc27d','#f6e8c3','#e8dcc0','#f5f0e6'],
+  'facility-fire': ['#67000d','#a50f15','#cb181d','#ef3b2c','#fb6a4a','#fcae91','#fee5d9']};
+function facPal(){ return FAC_PALETTES[view] || FAC_PALETTES['facility-admin']; }
+const FAC_CC = {P05:1,P04:1,P14:1,P29:1}; /* CC BY 4.0（P14は一部制限あり） */
+const FAC_OLD_NOTE = {'消防署':'新しい都道府県別データは「消防・救急・自主防災」（2025年）',
+  '警察署':'新しい都道府県別データは追加データ「警察署・交番・駐在所数」（2026年）',
+  '廃棄物処理施設':'新しい詳細は「廃棄物処理詳細」',
+  '文化施設':'新しい都道府県別データは「社会教育施設」の追加データ（2024年度）',
+  '市区町村役場':'新しいデータは「市町村役場等及び公的集会施設」（2022年）'};
+function facLegendHead(fname, fi, metricLabel){
+  const yr = facYearOf(fi);
+  const lic = FAC_CC[FAC_IDS[fi]] ? 'CC BY 4.0' : '国土数値情報利用約款（非商用）';
+  const old = FAC_OLD_NOTE[fname] ? '／過去の位置データ。' + FAC_OLD_NOTE[fname] : '';
+  return '<div class="facLegendHead"><b>' + esc(fname) + '（' + FAC_IDS[fi] + '・' + yr + '年）' +
+    (metricLabel ? ' ' + esc(metricLabel) : '') + '</b>' +
+    '<span>原典は' + yr + '年時点。現況ではありません。' + lic + old + '</span></div>';
+}
+function facSetMother(pairs, unit, dec){
+  if (window.GeoFocus) GeoFocus.setMother({pairs:pairs, unit:unit, fmt:v=>facFmtVal(v,dec)});
+}
+function facClearMother(){ if (window.GeoFocus) GeoFocus.setMother(null); }
 function facMetricMeta(){
   const m = facMetric();
   if (m === 'per10k') return {label: '人口1万人当たり施設数', unit: '件/万人', dec: 2};
@@ -261,11 +290,12 @@ function facMetricMeta(){
 function facFmtVal(v, dec){ return v == null || isNaN(v) ? '-' : Number(v).toLocaleString('ja-JP', {minimumFractionDigits: dec, maximumFractionDigits: dec}); }
 function setFacMetricOptions(v){
   const cur = facMetricSel.value;
+  const isL05sel = facSel.value === '工業用地';
   const opts = v === 'facility-public'
     ? [['count', '人口カバー率（半径切替）'], ['per10k', '人口1万人当たり施設数（人口2020年） ［2次］'], ['density', '施設密度 ［2次］'], ['nearratio', 'カバー率の近接比（500m÷2km） ［2次］']]
-    : [['count', '件数（工業用地は面積割合）'], ['per10k', '人口1万人当たり施設数（人口2020年） ［2次］'], ['density', '施設密度 ［2次］']];
+    : [['count', isL05sel ? '面積割合' : '件数'], ['per10k', '人口1万人当たり施設数（人口2020年） ［2次］'], ['density', '施設密度 ［2次］']];
   facMetricSel.innerHTML = opts.map(([val, lab]) => '<option value="' + val + '">' + lab + '</option>').join('');
-  facMetricSel.value = opts.some(([val]) => val === cur) ? cur : 'count';
+  facMetricSel.value = opts.some(([val]) => val === cur) ? cur : (v === 'facility-public' ? 'count' : 'per10k');
 }
 function syncFacCtl(){
   const isFac = typeof view !== 'undefined' && VIEW_MAJOR[view] === 'facility';
@@ -392,7 +422,7 @@ function showInfo(f){
       secHtml = `<h3>選択中種別「${fname}（${FAC_IDS[fi]}・${facYearOf(fi)}年）」の2次指標</h3><table>`
         + `<tr><td class="k">人口1万人当たり施設数 ［2次］</td><td>${facFmtVal(per10k, 2)} 件/万人（施設${facYearOf(fi)}年／人口2020年国勢調査${pop ? ' ' + pop.toLocaleString() + '人' : '・人口欠測'}）</td></tr>`
         + `<tr><td class="k">施設密度 ［2次］</td><td>${facFmtVal(dens, 3)} 件/km²（施設${facYearOf(fi)}年）</td></tr>`
-        + (isPubView ? `<tr><td class="k">カバー率の近接比（500m÷2km） ［2次］</td><td>${facFmtVal(facNearRatio(p.code, fi), 3)}（2kmでも0%の場合は欠測）</td></tr>` : '')
+        + (isPubView ? `<tr><td class="k">カバー率の近接比（500m÷2km） ［2次］</td><td>${facFmtVal(facNearRatio(p.code, fi), 3)}（2kmでも0%の場合は0÷0で算出不可）</td></tr>` : '')
         + `</table>`;
     }
     body = `<h3>施設（${FAC_GROUP_LABELS[view]}）</h3><table>${facRows}</table>` + secHtml +
@@ -477,7 +507,7 @@ function drawFacPoints(fname, facId){
       pointsLayer.addLayer(mk);
     }
     pointsLayer.addTo(map);
-    $('legend').innerHTML = `<span><span class="sw" style="background:#ff9f1c"></span>${esc(fname)}の地点（${pts.length.toLocaleString()}件）</span>`;
+    $('legend').innerHTML = facLegendHead(fname, FAC_NAMES.indexOf(fname), '地点') + `<span><span class="sw" style="background:#ff9f1c"></span>${esc(fname)}の地点（${pts.length.toLocaleString()}件）</span>`;
     $('msg').textContent = `施設「${fname}」の地点: ${pts.length.toLocaleString()}件（点をクリックすると名称を吹き出しで表示します）`;
   }).catch(err => { $('msg').textContent = err.message; });
 }
@@ -515,28 +545,37 @@ if (unitMode === 'pref'){ drawFacPref(fname, fi, isPub); return; }
         style: { color: '#5b7a99', weight: 0.5, fillColor: '#16283c', fillOpacity: 0.3 },
         interactive: false
       }).addTo(map);
+      facClearMother();
       drawFacPoints(fname, facId);
       return;
     }
+    const covPal = facPal();
     const covLegend =
-      `<span><span class="sw" style="background:#39424e"></span>なし・0%</span>` +
-      `<span><span class="sw" style="background:#20507e"></span>0超〜25%</span>` +
-      `<span><span class="sw" style="background:#2c7fb8"></span>25〜50%</span>` +
-      `<span><span class="sw" style="background:#41b6c4"></span>50〜75%</span>` +
-      `<span><span class="sw" style="background:#7fcdbb"></span>75〜90%</span>` +
-      `<span><span class="sw" style="background:#d9f0c0"></span>90%超</span><span>明るいほど率が高い（優れている方を明るく表示）</span>`;
+      `<span><span class="sw facHatch"></span>データなし（未計算）</span>` +
+      `<span><span class="sw" style="background:${covPal[0]}"></span>0%</span>` +
+      `<span><span class="sw" style="background:${covPal[1]}"></span>0超〜25%</span>` +
+      `<span><span class="sw" style="background:${covPal[2]}"></span>25〜50%</span>` +
+      `<span><span class="sw" style="background:${covPal[3]}"></span>50〜75%</span>` +
+      `<span><span class="sw" style="background:${covPal[4]}"></span>75〜90%</span>` +
+      `<span><span class="sw" style="background:${covPal[6]}"></span>90%超</span><span>明るいほど率が高い。0%は施設データがあり半径内に人口が無い自治体で、欠測ではありません</span>`;
     if (isPub && facMetric() === 'count'){
-      let nCov = 0;
-      GJ.features.forEach(f=>{ if((FAC_PUB[f.properties.code]||{})[fi]) nCov++; });
+      let nCov = 0, nZero = 0, nMiss = 0; const pairs = [];
+      GJ.features.forEach(f=>{ const cv = pubCov(f.properties.code, fi);
+        if (cv == null) nMiss++; else { nCov++; if (cv === 0) nZero++; pairs.push([f.properties.code, cv]); } });
       const r = covRadius();
       const rl = r >= 1000 ? (r/1000) + 'km' : r + 'm';
-      const fcolor = cv => (cv == null || cv === 0) ? '#39424e' : cv<=25 ? '#20507e' : cv<=50 ? '#2c7fb8' : cv<=75 ? '#41b6c4' : cv<=90 ? '#7fcdbb' : '#d9f0c0';
+      const fcolor = cv => cv == null ? '#39424e' : cv === 0 ? covPal[0] : cv<=25 ? covPal[1] : cv<=50 ? covPal[2] : cv<=75 ? covPal[3] : cv<=90 ? covPal[4] : covPal[6];
       layer = L.geoJSON(GJ, {
-        style: f => { return {color:'#0b1220', weight:0.5, fillColor: fcolor(pubCov(f.properties.code, fi)), fillOpacity:0.85}; },
+        style: f => { const cv = pubCov(f.properties.code, fi);
+          return cv == null
+            ? {color:'#c8d2e0', weight:1.2, dashArray:'4 3', fillColor:'#39424e', fillOpacity:0.85}
+            : {color:'#0b1220', weight:0.5, fillColor: fcolor(cv), fillOpacity:0.85}; },
         onEachFeature: clickFac
       }).addTo(map);
-      $('legend').innerHTML = covLegend;
-      $('msg').textContent = `施設「${fname}」の人口カバー率（半径${rl}）: 対象 ${nCov} 市町村（全国カバー率 ${FAC_PUB_NAT[fi][r/100 - 1]}%・${FAC_NAT[fi][0].toLocaleString()}件）`;
+      facSetMother(pairs, '%', 1);
+      $('legend').innerHTML = facLegendHead(fname, fi, '人口カバー率（半径' + rl + '・人口2020年）') + covLegend +
+        (window.GeoFocus ? GeoFocus.legendNote(pairs, '%', v=>facFmtVal(v,1)) : '');
+      $('msg').textContent = `施設「${fname}」の人口カバー率（半径${rl}）: 算出 ${nCov} 市町村（うち0% ${nZero}・データなし ${nMiss}。全国カバー率 ${FAC_PUB_NAT[fi][r/100 - 1]}%・${FAC_NAT[fi][0].toLocaleString()}件）`;
       return;
     }
     if (facMetric() !== 'count'){
@@ -547,19 +586,26 @@ if (unitMode === 'pref'){ drawFacPref(fname, fi, isPub); return; }
       }
       const meta = facMetricMeta();
       const vals = {}, arr = [], pairs = []; /* focus v1220m */
-      GJ.features.forEach(f => { const v = facMetricValue(f.properties.code, fi, f.properties.area); vals[f.properties.code] = v; if (v !== null && v > 0){ pairs.push([f.properties.code, v]); if (!window.GeoFocus || GeoFocus.inScale(f.properties.code)) arr.push(v); } });
+      GJ.features.forEach(f => { const v = facMetricValue(f.properties.code, fi, f.properties.area); vals[f.properties.code] = v; if (v !== null){ pairs.push([f.properties.code, v]); if (v > 0 && (!window.GeoFocus || GeoFocus.inScale(f.properties.code))) arr.push(v); } });
       arr.sort((a, b) => a - b);
       const cap = arr.length ? arr[Math.min(arr.length - 1, Math.floor(arr.length * 0.98))] : 0;
-      const PAL = ['#023858', '#034e7b', '#0570b0', '#3690c0', '#74a9cf', '#a6bddb', '#e8f0fa'];
-      const mcolor = v => v === null ? '#39424e' : v === 0 ? '#023858' : PAL[Math.min(PAL.length - 1, Math.floor(Math.sqrt(v / (cap || 1)) * PAL.length))];
+      const PAL = facPal();
+      const mcolor = v => v === null ? '#39424e' : v === 0 ? PAL[0] : PAL[Math.min(PAL.length - 1, Math.floor(Math.sqrt(v / (cap || 1)) * PAL.length))];
       layer = L.geoJSON(GJ, {
-        style: f => ({color: '#0b1220', weight: 0.5, fillColor: mcolor(vals[f.properties.code]), fillOpacity: 0.85}),
+        style: f => { const v = vals[f.properties.code];
+          return v === null
+            ? {color:'#c8d2e0', weight:1.2, dashArray:'4 3', fillColor:'#39424e', fillOpacity:0.85}
+            : {color: '#0b1220', weight: 0.5, fillColor: mcolor(v), fillOpacity: 0.85}; },
         onEachFeature: clickFac
       }).addTo(map);
-      let lg = '<span><span class="sw" style="background:#39424e"></span>' + (facMetric() === 'nearratio' ? '欠測（2kmでも0%）' : '欠測') + '</span>';
-      for (let i = 0; i < PAL.length; i++){ const v = cap * Math.pow(i / PAL.length, 2); lg += `<span><span class="sw" style="background:${PAL[i]}"></span>${facFmtVal(v, meta.dec)}${meta.unit}〜</span>`; }
-      if (window.GeoFocus) GeoFocus.setMother({pairs:pairs, unit:meta.unit, fmt:v=>facFmtVal(v,meta.dec)});
-      $('legend').innerHTML = lg + (window.GeoFocus ? GeoFocus.legendNote(pairs, meta.unit, v=>facFmtVal(v,meta.dec)) : '') + '<span>明るいほど大きい／平方根スケール・98%ileキャップ</span>';
+      let lg = '<span><span class="sw facHatch"></span>' + (facMetric() === 'nearratio' ? '算出不可（2kmでも0%）' : '欠測') + '</span>';
+      lg += `<span><span class="sw" style="background:${PAL[0]}"></span>0${meta.unit}</span>`;
+      const seenBreak = new Set(['0']);
+      for (let i = 1; i < PAL.length; i++){ const v = cap * Math.pow(i / PAL.length, 2); const lab = facFmtVal(v, meta.dec);
+        if (seenBreak.has(lab)) continue; seenBreak.add(lab);
+        lg += `<span><span class="sw" style="background:${PAL[i]}"></span>${lab}${meta.unit}〜</span>`; }
+      facSetMother(pairs, meta.unit, meta.dec);
+      $('legend').innerHTML = facLegendHead(fname, fi, meta.label) + lg + (window.GeoFocus ? GeoFocus.legendNote(pairs, meta.unit, v=>facFmtVal(v,meta.dec)) : '') + '<span>明るいほど大きい／平方根スケール・98%ileキャップ。0件の自治体も平均・順位の母数に入ります</span>';
       const nOk = Object.values(vals).filter(v => v !== null).length;
       const note = facMetric() === 'per10k' ? '（施設' + facYearOf(fi) + '年÷2020年国勢調査人口、政令市は行政区単位）'
         : facMetric() === 'density' ? '（施設' + facYearOf(fi) + '年、山地・森林の広い自治体では小さく出ます）'
@@ -570,32 +616,39 @@ if (unitMode === 'pref'){ drawFacPref(fname, fi, isPub); return; }
     let nCov = 0;
     GJ.features.forEach(f=>{ const e=(FAC[f.properties.code]||{})[fi]; if(e) nCov++; });
     if (isL05){
-      const fcolor = r => !r ? '#39424e' : r<=25 ? '#20507e' : r<=50 ? '#2c7fb8' : r<=75 ? '#41b6c4' : r<=90 ? '#7fcdbb' : '#d9f0c0';
+      const fcolor = r => r === 0 ? covPal[0] : r<=25 ? covPal[1] : r<=50 ? covPal[2] : r<=75 ? covPal[3] : r<=90 ? covPal[4] : covPal[6];
       const fval = f => { const e=(FAC[f.properties.code]||{})[fi]; if(!e) return 0; return f.properties.area ? 100*e[1]/f.properties.area : 0; };
+      const pairs = GJ.features.map(f => [f.properties.code, fval(f)]);
       layer = L.geoJSON(GJ, {
         style: f => { return {color:'#0b1220', weight:0.5, fillColor: fcolor(fval(f)), fillOpacity:0.85}; },
         onEachFeature: clickFac
       }).addTo(map);
-      $('legend').innerHTML = covLegend;
-      $('msg').textContent = `施設「${fname}」の面積割合: 対象 ${nCov} 市町村（工業用地 ${FAC_NAT[fi][0].toLocaleString()}区域・${FAC_NAT[fi][1].toLocaleString()} km²）`;
+      facSetMother(pairs, '%', 2);
+      $('legend').innerHTML = facLegendHead(fname, fi, '面積割合') + covLegend +
+        (window.GeoFocus ? GeoFocus.legendNote(pairs, '%', v=>facFmtVal(v,2)) : '');
+      $('msg').textContent = `施設「${fname}」の面積割合: 区域のある ${nCov} 市町村（0%の自治体も平均・順位の母数に入ります。工業用地 ${FAC_NAT[fi][0].toLocaleString()}区域・${FAC_NAT[fi][1].toLocaleString()} km²）`;
       return;
     }
-    const ccolor = n => !n ? '#39424e' : n===1 ? '#023858' : n<=3 ? '#034e7b' : n<=5 ? '#0570b0' : n<=10 ? '#3690c0' : n<=20 ? '#74a9cf' : n<=50 ? '#a6bddb' : '#e8f0fa';
+    const CPAL = facPal();
+    const ccolor = n => n===0 ? '#39424e' : n===1 ? CPAL[0] : n<=3 ? CPAL[1] : n<=5 ? CPAL[2] : n<=10 ? CPAL[3] : n<=20 ? CPAL[4] : n<=50 ? CPAL[5] : CPAL[6];
     const cval = f => { const e=(FAC[f.properties.code]||{})[fi]; return e ? e[0] : 0; };
+    const pairs = GJ.features.map(f => [f.properties.code, cval(f)]);
     layer = L.geoJSON(GJ, {
       style: f => { return {color:'#0b1220', weight:0.5, fillColor: ccolor(cval(f)), fillOpacity:0.85}; },
       onEachFeature: clickFac
     }).addTo(map);
-    $('legend').innerHTML =
-      `<span><span class="sw" style="background:#39424e"></span>なし・0件</span>` +
-      `<span><span class="sw" style="background:#023858"></span>1件</span>` +
-      `<span><span class="sw" style="background:#034e7b"></span>2〜3件</span>` +
-      `<span><span class="sw" style="background:#0570b0"></span>4〜5件</span>` +
-      `<span><span class="sw" style="background:#3690c0"></span>6〜10件</span>` +
-      `<span><span class="sw" style="background:#74a9cf"></span>11〜20件</span>` +
-      `<span><span class="sw" style="background:#a6bddb"></span>21〜50件</span>` +
-      `<span><span class="sw" style="background:#e8f0fa"></span>51件〜</span><span>明るいほど件数が多い</span>`;
-    $('msg').textContent = `施設「${fname}」の件数: 対象 ${nCov} 市町村（全国 ${FAC_NAT[fi][0].toLocaleString()}件）`;
+    facSetMother(pairs, '件', 0);
+    $('legend').innerHTML = facLegendHead(fname, fi, '件数') +
+      `<span><span class="sw" style="background:#39424e"></span>0件（なし）</span>` +
+      `<span><span class="sw" style="background:${CPAL[0]}"></span>1件</span>` +
+      `<span><span class="sw" style="background:${CPAL[1]}"></span>2〜3件</span>` +
+      `<span><span class="sw" style="background:${CPAL[2]}"></span>4〜5件</span>` +
+      `<span><span class="sw" style="background:${CPAL[3]}"></span>6〜10件</span>` +
+      `<span><span class="sw" style="background:${CPAL[4]}"></span>11〜20件</span>` +
+      `<span><span class="sw" style="background:${CPAL[5]}"></span>21〜50件</span>` +
+      `<span><span class="sw" style="background:${CPAL[6]}"></span>51件〜</span><span>明るいほど件数が多い。0件も平均・順位の母数に入ります</span>` +
+      (window.GeoFocus ? GeoFocus.legendNote(pairs, '件', v=>facFmtVal(v,0)) : '');
+    $('msg').textContent = `施設「${fname}」の件数: 所在のある ${nCov} 市町村（0件 ${GJ.features.length - nCov} 市町村も母数に入ります。全国 ${FAC_NAT[fi][0].toLocaleString()}件）`;
     return;
   }
   const hname = hazSel.value;
@@ -681,7 +734,7 @@ function loadFileB28(f){ if (!_pfP[f]) _pfP[f] = new Promise((res, rej) => { con
 let unitMode = 'muni', prefReady = false;
 async function loadPrefFac(){ await Promise.all([loadFileB28('pref_geo.js'), loadFileB28('pref_stats.js')]); prefReady = true; }
 const COV_LEGEND28 = '<span><span class="sw" style="background:#39424e"></span>なし・0%</span><span><span class="sw" style="background:#20507e"></span>0超〜25%</span><span><span class="sw" style="background:#2c7fb8"></span>25〜50%</span><span><span class="sw" style="background:#41b6c4"></span>50〜75%</span><span><span class="sw" style="background:#7fcdbb"></span>75〜90%</span><span><span class="sw" style="background:#d9f0c0"></span>90%超</span><span>明るいほど率が高い（優れている方を明るく表示）</span>';
-$('unitSel').addEventListener('change', () => { unitMode = $('unitSel').value; if (unitMode === 'pref' && facModeSel.value === 'point') facModeSel.value = 'fill'; draw(); });
+$('unitSel').addEventListener('change', () => { unitMode = $('unitSel').value; lastFeature = null; $('panel').innerHTML = '<div class="empty">地図上の自治体をクリックすると、ここに情報が表示されます。</div>'; if (unitMode === 'pref' && facModeSel.value === 'point') facModeSel.value = 'fill'; draw(); });
 function drawFacPref(fname, fi, isPub){
   if (!prefReady){ loadPrefFac().then(() => draw()).catch(e => { $('msg').textContent = e.message; }); $('msg').textContent = '都道府県データを読み込んでいます…'; return; }
   if (layer) layer.remove();
@@ -709,36 +762,58 @@ function drawFacPref(fname, fi, isPub){
       return c && c[19] ? c[4] / c[19] : null;
     };
     const vals = [], vmap = {}, pairs = []; /* focus v1220m */
-    window.PREF_GJ.features.forEach(f => { const v = prefVal(f); vmap[f.properties.code] = v; if (v > 0){ pairs.push([f.properties.code, v]); if (!window.GeoFocus || GeoFocus.inScale(f.properties.code)) vals.push(v); } });
+    window.PREF_GJ.features.forEach(f => { const v = prefVal(f); vmap[f.properties.code] = v; if (v != null){ pairs.push([f.properties.code, v]); if (v > 0 && (!window.GeoFocus || GeoFocus.inScale(f.properties.code))) vals.push(v); } });
     vals.sort((a, b) => a - b);
     const cap = vals.length ? vals[Math.min(vals.length - 1, Math.floor(vals.length * 0.98))] : 0;
-    const PAL = ['#023858', '#034e7b', '#0570b0', '#3690c0', '#74a9cf', '#a6bddb', '#e8f0fa'];
-    const mcolor = v => v === null ? '#39424e' : v === 0 ? '#023858' : PAL[Math.min(PAL.length - 1, Math.floor(Math.sqrt(v / (cap || 1)) * PAL.length))];
-    layer = L.geoJSON(window.PREF_GJ, { style: f => ({color: '#0b1220', weight: 0.5, fillColor: mcolor(vmap[f.properties.code]), fillOpacity: 0.85}), onEachFeature: clickPref }).addTo(map);
-    let lg = '<span><span class="sw" style="background:#39424e"></span>欠測</span>';
-    for (let i = 0; i < PAL.length; i++){ const v = cap * Math.pow(i / PAL.length, 2); lg += `<span><span class="sw" style="background:${PAL[i]}"></span>${facFmtVal(v, meta.dec)}${meta.unit}〜</span>`; }
-    if (window.GeoFocus) GeoFocus.setMother({pairs:pairs, unit:meta.unit, fmt:v=>facFmtVal(v,meta.dec)});
-    $('legend').innerHTML = lg + (window.GeoFocus ? GeoFocus.legendNote(pairs, meta.unit, v=>facFmtVal(v,meta.dec)) : '') + '<span>明るいほど大きい（都道府県表示・分子分母合計から再計算）</span>';
+    const PAL = facPal();
+    const mcolor = v => v === null ? '#39424e' : v === 0 ? PAL[0] : PAL[Math.min(PAL.length - 1, Math.floor(Math.sqrt(v / (cap || 1)) * PAL.length))];
+    layer = L.geoJSON(window.PREF_GJ, { style: f => { const v = vmap[f.properties.code];
+      return v === null ? {color:'#c8d2e0', weight:1.2, dashArray:'4 3', fillColor:'#39424e', fillOpacity:0.85}
+        : {color: '#0b1220', weight: 0.5, fillColor: mcolor(v), fillOpacity: 0.85}; }, onEachFeature: clickPref }).addTo(map);
+    let lg = '<span><span class="sw facHatch"></span>欠測</span>';
+    lg += `<span><span class="sw" style="background:${PAL[0]}"></span>0${meta.unit}</span>`;
+    const seenB = new Set(['0']);
+    for (let i = 1; i < PAL.length; i++){ const v = cap * Math.pow(i / PAL.length, 2); const lab = facFmtVal(v, meta.dec);
+      if (seenB.has(lab)) continue; seenB.add(lab);
+      lg += `<span><span class="sw" style="background:${PAL[i]}"></span>${lab}${meta.unit}〜</span>`; }
+    facSetMother(pairs, meta.unit, meta.dec);
+    $('legend').innerHTML = facLegendHead(fname, fi, meta.label + '（都道府県表示）') + lg + (window.GeoFocus ? GeoFocus.legendNote(pairs, meta.unit, v=>facFmtVal(v,meta.dec)) : '') + '<span>明るいほど大きい（都道府県表示・分子分母合計から再計算）</span>';
     $('msg').textContent = `施設「${fname}」の${meta.label} ［2次］: 都道府県表示`;
     return;
   }
   if ((isPub && facMetric() === 'count') || isL05){
-    const fcolor = cv => (cv == null || cv === 0) ? '#39424e' : cv <= 25 ? '#20507e' : cv <= 50 ? '#2c7fb8' : cv <= 75 ? '#41b6c4' : cv <= 90 ? '#7fcdbb' : '#d9f0c0';
-    layer = L.geoJSON(window.PREF_GJ, { style: f => ({color: '#0b1220', weight: 0.5, fillColor: fcolor(dispVal(f)), fillOpacity: 0.85}), onEachFeature: clickPref }).addTo(map);
-    $('legend').innerHTML = COV_LEGEND28;
+    const PPAL = facPal();
+    const fcolor = cv => cv == null ? '#39424e' : cv === 0 ? PPAL[0] : cv <= 25 ? PPAL[1] : cv <= 50 ? PPAL[2] : cv <= 75 ? PPAL[3] : cv <= 90 ? PPAL[4] : PPAL[6];
+    const pairs = window.PREF_GJ.features.map(f => [f.properties.code, dispVal(f)]).filter(x => x[1] != null);
+    layer = L.geoJSON(window.PREF_GJ, { style: f => { const cv = dispVal(f);
+      return cv == null ? {color:'#c8d2e0', weight:1.2, dashArray:'4 3', fillColor:'#39424e', fillOpacity:0.85}
+        : {color: '#0b1220', weight: 0.5, fillColor: fcolor(cv), fillOpacity: 0.85}; }, onEachFeature: clickPref }).addTo(map);
+    facSetMother(pairs, '%', 1);
+    $('legend').innerHTML = facLegendHead(fname, fi, (isPub ? '人口カバー率（半径' + rl + '）' : '面積割合') + '（都道府県表示）') +
+      '<span><span class="sw facHatch"></span>データなし</span>' +
+      `<span><span class="sw" style="background:${PPAL[0]}"></span>0%</span>` +
+      `<span><span class="sw" style="background:${PPAL[1]}"></span>0超〜25%</span>` +
+      `<span><span class="sw" style="background:${PPAL[2]}"></span>25〜50%</span>` +
+      `<span><span class="sw" style="background:${PPAL[3]}"></span>50〜75%</span>` +
+      `<span><span class="sw" style="background:${PPAL[4]}"></span>75〜90%</span>` +
+      `<span><span class="sw" style="background:${PPAL[6]}"></span>90%超</span>` +
+      (window.GeoFocus ? GeoFocus.legendNote(pairs, '%', v=>facFmtVal(v,1)) : '');
     $('msg').textContent = isPub ? `施設「${fname}」の人口カバー率（半径${rl}）: 都道府県表示` : `施設「${fname}」の面積割合: 都道府県表示`;
     return;
   }
-  const vals = [], pairs = []; window.PREF_GJ.features.forEach(f => { const v = rawVal(f.properties.code); if (v > 0){ pairs.push([f.properties.code, v]); if (!window.GeoFocus || GeoFocus.inScale(f.properties.code)) vals.push(v); } }); /* focus v1220m */
+  const vals = [], pairs = []; window.PREF_GJ.features.forEach(f => { const v = rawVal(f.properties.code) || 0; pairs.push([f.properties.code, v]); if (v > 0 && (!window.GeoFocus || GeoFocus.inScale(f.properties.code))) vals.push(v); }); /* focus v1220m: 0件も母数 */
   vals.sort((a, b) => a - b);
   const cap = vals.length ? vals[Math.min(vals.length - 1, Math.floor(vals.length * 0.98))] : 0;
-  const PAL = ['#023858', '#034e7b', '#0570b0', '#3690c0', '#74a9cf', '#a6bddb', '#e8f0fa']; /* 明るいほど件数が多い */
-  const ccolor = v => (v == null || v === 0) ? '#39424e' : PAL[Math.min(PAL.length - 1, Math.floor(Math.sqrt(v / (cap || 1)) * PAL.length))];
+  const PAL = facPal(); /* 明るいほど件数が多い */
+  const ccolor = v => (!v) ? '#39424e' : PAL[Math.min(PAL.length - 1, Math.floor(Math.sqrt(v / (cap || 1)) * PAL.length))];
   layer = L.geoJSON(window.PREF_GJ, { style: f => ({color: '#0b1220', weight: 0.5, fillColor: ccolor(rawVal(f.properties.code)), fillOpacity: 0.85}), onEachFeature: clickPref }).addTo(map);
-  let lg = '<span><span class="sw" style="background:#39424e"></span>なし・0件</span>';
-  for (let i = 0; i < PAL.length; i++){ const v = cap * Math.pow(i / PAL.length, 2); lg += `<span><span class="sw" style="background:${PAL[i]}"></span>${Math.round(v).toLocaleString()}件〜</span>`; }
-  if (window.GeoFocus) GeoFocus.setMother({pairs:pairs, unit:'件', fmt:v=>Math.round(v).toLocaleString()});
-  $('legend').innerHTML = lg + (window.GeoFocus ? GeoFocus.legendNote(pairs, '件', v=>Math.round(v).toLocaleString()) : '');
+  let lg = '<span><span class="sw" style="background:#39424e"></span>0件（なし）</span>';
+  const seenC = new Set([0]);
+  for (let i = 1; i < PAL.length; i++){ const v = Math.round(cap * Math.pow(i / PAL.length, 2));
+    if (seenC.has(v)) continue; seenC.add(v);
+    lg += `<span><span class="sw" style="background:${PAL[i]}"></span>${v.toLocaleString()}件〜</span>`; }
+  facSetMother(pairs, '件', 0);
+  $('legend').innerHTML = facLegendHead(fname, fi, '件数（都道府県表示）') + lg + (window.GeoFocus ? GeoFocus.legendNote(pairs, '件', v=>facFmtVal(v,0)) : '');
   $('msg').textContent = `施設「${fname}」の件数: 都道府県表示`;
 }
 function showFacPrefPanel(f){
@@ -778,7 +853,10 @@ function curScheme(){ return view === 'region-metro' ? METRO_KEY($('metroYear').
 function setFacOptions(v){
   facSel.innerHTML = '';
   const _fg = document.createElement('optgroup'); _fg.label = (typeof FAC_GROUP_LABELS !== 'undefined' && FAC_GROUP_LABELS[v]) || '施設';
-  (FAC_GROUPS[v] || []).forEach(n=>{ const o = document.createElement('option'); o.value = n; o.textContent = n; _fg.appendChild(o); });
+  (FAC_GROUPS[v] || []).forEach(n=>{ const o = document.createElement('option'); o.value = n;
+    const fi2 = FAC_NAMES.indexOf(n); const yr2 = fi2 >= 0 ? facYearOf(fi2) : null;
+    o.textContent = n + (yr2 ? '（' + yr2 + '年' + (FAC_OLD_NOTE[n] ? '・過去の位置データ' : '') + '）' : '');
+    _fg.appendChild(o); });
   facSel.appendChild(_fg);
 }
 function setView(v){
@@ -794,7 +872,7 @@ function setView(v){
   $('ctlFac').style.display = VIEW_MAJOR[v] === 'facility' ? '' : 'none';
   $('ctlFacMode').style.display = (v === 'facility-admin' || v === 'facility-other') ? '' : 'none';
   if (v === 'facility-public') facModeSel.value = 'fill';
-  if (VIEW_MAJOR[v] === 'facility') setFacMetricOptions(v);
+  if (VIEW_MAJOR[v] === 'facility'){ facMetricSel.value = ''; setFacMetricOptions(v); }
   syncFacCtl();
   desigSel.value = ''; hazSel.value = ''; facSel.value = '';
   if (v === 'region-desig') desigSel.value = DESIG_NAMES[1];
@@ -803,6 +881,7 @@ function setView(v){
   if (!FAC67_VIEWS.includes(v)){
     draw();
     if (lastFeature) showInfo(lastFeature);
+    else $('panel').innerHTML = '<div class="empty">地図上の自治体をクリックすると、ここに情報が表示されます。</div>';
   }
   const hh = '#' + v;
   if (location.hash !== hh){ try { history.replaceState(null, '', hh); } catch (e) {} }
@@ -1192,7 +1271,7 @@ async function gxRender(){
   }
   if (fi >= 0){
     const isL05 = fi === FAC_L05;
-    const entries = GJ.features.map(ff => { const e = (FAC[ff.properties.code] || {})[fi]; return { code: ff.properties.code, pref: ff.properties.pref, v: e ? (isL05 ? e[1] : e[0]) : null }; });
+    const entries = GJ.features.map(ff => { const e = (FAC[ff.properties.code] || {})[fi]; return { code: ff.properties.code, pref: ff.properties.pref, v: e ? (isL05 ? e[1] : e[0]) : 0 }; }); /* 0件も順位母数 */
     const me = entries.find(e => e.code === code);
     const rk = gxRank(entries, code);
     const unit = isL05 ? ' km²' : '件', dec = isL05 ? 2 : 0;
@@ -1227,13 +1306,13 @@ function gxCmpMeta(){
     return { label: facSel.value + '（' + FAC_IDS[fi] + '・' + FAC_YEAR[FAC_IDS[fi]] + '年）' + meta.label + ' ［2次］',
       unit: meta.unit, dec: meta.dec, summable: false,
       note: facMetric() === 'per10k' ? '分母は2020年国勢調査人口（pop2020.js、政令市は行政区単位、双葉町は人口欠測のため欠測）。施設年次と人口年次が異なります。'
-        : facMetric() === 'nearratio' ? '500mカバー率÷2kmカバー率。2kmでも0%の自治体は欠測です。'
+        : facMetric() === 'nearratio' ? '500mカバー率÷2kmカバー率。2kmでも0%の自治体は0÷0で算出不可です。'
         : '件数÷自治体面積。山地・森林の広い自治体では小さく出ます。',
       get: code => { const f = GJ.features.find(x => x.properties.code === code); return f ? facMetricValue(code, fi, f.properties.area) : null; } };
   }
   return { label: facSel.value + '（' + FAC_IDS[fi] + '・' + FAC_YEAR[FAC_IDS[fi]] + '年）' + (isL05 ? 'の面積' : 'の件数'),
     unit: isL05 ? 'km²' : '件', dec: isL05 ? 2 : 0, summable: true,
-    get: code => { const e = (window.FAC[code] || {})[fi]; return e ? (isL05 ? e[1] : e[0]) : null; } };
+    get: code => { const e = (window.FAC[code] || {})[fi]; return e ? (isL05 ? e[1] : e[0]) : 0; } }; /* 0件も平均母数 */
 }
 function gxPrefHtml(){
   if (!window.PREF_STATS){
@@ -1286,7 +1365,7 @@ document.getElementById('docsDrawer').insertAdjacentHTML('beforeend',
 #docsDrawer .dtag{font-size:11px}
 </style>
 <script>
-window.DTAG_REG = {"ダム": {"t": 2, "def": "国土数値情報W01ダムデータ（2014年4月1日時点・非商用）2,749件を座標で2020年自治体へ割当てた所在地集計（2次）。ダム年鑑2015掲載ダムが対象で、ため池・砂防ダム等は含まない。所在自治体と治水・利水の受益範囲は別。地点表示では名称・水系河川・目的・形式・総貯水量・竣工年・事業者を表示"}, "人口1万人当たり施設数（人口2020年）": {"t": 2, "def": "施設件数（種別ごとに2006〜2023年）÷2020年国勢調査人口×10,000。政令市は行政区単位、双葉町は人口欠測"}, "施設密度": {"t": 2, "def": "施設件数÷自治体面積（件/km²）。山地・森林の広い自治体では小さく出る"}, "カバー率の近接比（500m÷2km）": {"t": 2, "def": "500m人口カバー率÷2km人口カバー率（公共5種）。2kmでも0%は欠測"}, "人口カバー率（半径切替）": {"t": 2, "def": "半径圏内メッシュ人口（2020年）÷自治体総人口×100"}, "件数（工業用地は面積割合）": {"t": 2, "def": "原典施設の自治体集計件数（工業用地は面積割合）"}, "被覆率": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）"}, "面積": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積（按分集計）"}, "行政区域塗り（被覆率）": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）"}, "（カバー率で塗り分け）": {"t": 2, "def": "人口カバー率＝半径圏内メッシュ人口÷自治体総人口×100"}, "塗りつぶし": {"t": 2, "def": "カバー率・被覆率による塗り分け（2次データ）"}, "地域ポリゴン": {"t": 1, "def": "原典ポリゴンをそのまま表示"}, "地点": {"t": 1, "def": "原典の地点をそのまま表示"}};
+window.DTAG_REG = {"ダム": {"t": 2, "def": "国土数値情報W01ダムデータ（2014年4月1日時点・非商用）2,749件を座標で2020年自治体へ割当てた所在地集計（2次）。ダム年鑑2015掲載ダムが対象で、ため池・砂防ダム等は含まない。所在自治体と治水・利水の受益範囲は別。地点表示では名称・水系河川・目的・形式・総貯水量・竣工年・事業者を表示"}, "人口1万人当たり施設数（人口2020年）": {"t": 2, "def": "施設件数（種別ごとに2006〜2023年）÷2020年国勢調査人口×10,000。政令市は行政区単位、双葉町は人口欠測"}, "施設密度": {"t": 2, "def": "施設件数÷自治体面積（件/km²）。山地・森林の広い自治体では小さく出る"}, "カバー率の近接比（500m÷2km）": {"t": 2, "def": "500m人口カバー率÷2km人口カバー率（公共5種）。2kmでも0%は0÷0で算出不可"}, "人口カバー率（半径切替）": {"t": 2, "def": "半径圏内メッシュ人口（2020年）÷自治体総人口×100"}, "件数（工業用地は面積割合）": {"t": 2, "def": "原典施設の自治体集計件数（工業用地は面積割合）"}, "被覆率": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）"}, "面積": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積（按分集計）"}, "行政区域塗り（被覆率）": {"t": 2, "def": "原典ポリゴンと自治体の重なり面積÷自治体面積×100（按分集計）"}, "（カバー率で塗り分け）": {"t": 2, "def": "人口カバー率＝半径圏内メッシュ人口÷自治体総人口×100"}, "塗りつぶし": {"t": 2, "def": "カバー率・被覆率による塗り分け（2次データ）"}, "地域ポリゴン": {"t": 1, "def": "原典ポリゴンをそのまま表示"}, "地点": {"t": 1, "def": "原典の地点をそのまま表示"}};
 window.DTAG_PRIMARY = ["facMetric", "consMetric", "hazMode", "facMode"];
 (function(){
   function stripSuffix(t){return t.replace(/ ［[12]次］$/,'').trim();}
@@ -1693,6 +1772,7 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
                  'facility-park':'facility_park_data.js','facility-waste':'facility_waste_data.js','facility-fire':'facility_fire_data.js'};
   const is67 = v => Object.prototype.hasOwnProperty.call(FILES, v);
   const PAL = ['#023858','#034e7b','#0570b0','#3690c0','#74a9cf','#a6bddb','#e8f0fa'];
+  const pal67 = () => (typeof facPal === 'function' ? facPal() : PAL);
   const HAMA_OLD = ['22131','22132','22133','22134','22135','22136','22137'];
   const codeIdx = {};
   GJ.features.forEach((f, i) => { codeIdx[f.properties.code] = i; });
@@ -1754,22 +1834,28 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
     populateSel67(d);
     draw67();
     if (lastFeature) showInfo67(lastFeature);
+    else $('panel').innerHTML = '<div class="empty">地図上の自治体をクリックすると、ここに情報が表示されます。</div>';
   }
   function colorScale(vals, codes){ /* focus v1220m: codes指定時は色スケール母数を絞る */
     const pos = vals.filter((v, i) => v != null && v > 0 && (!codes || !window.GeoFocus || GeoFocus.inScale(codes[i]))).sort((a, b) => a - b);
     const cap = pos.length ? pos[Math.min(pos.length - 1, Math.floor(pos.length * 0.98))] : 0;
-    const color = v => v == null ? '#39424e' : v === 0 ? '#023858'
-      : PAL[Math.min(PAL.length - 1, Math.floor(Math.sqrt(v / (cap || 1)) * PAL.length))];
+    const P67 = pal67();
+    const color = v => v == null ? '#39424e' : v === 0 ? P67[0]
+      : P67[Math.min(P67.length - 1, Math.floor(Math.sqrt(v / (cap || 1)) * P67.length))];
     return {cap, color};
   }
   function legend67(m, cap, extra){
-    let lg = '<span><span class="sw" style="background:#39424e"></span>データなし</span>';
-    lg += '<span><span class="sw" style="background:#023858"></span>0</span>';
-    for (let i = 1; i < PAL.length; i++){
-      const v = cap * Math.pow(i / PAL.length, 2);
-      lg += '<span><span class="sw" style="background:' + PAL[i] + '"></span>' + facFmtVal(v, m.dec) + m.unit + '〜</span>';
+    const P67 = pal67();
+    let lg = '<span><span class="sw facHatch"></span>データなし</span>';
+    lg += '<span><span class="sw" style="background:' + P67[0] + '"></span>0' + m.unit + '</span>';
+    const seen = new Set(['0']);
+    for (let i = 1; i < P67.length; i++){
+      const v = cap * Math.pow(i / P67.length, 2);
+      const lab = facFmtVal(v, m.dec);
+      if (seen.has(lab)) continue; seen.add(lab);
+      lg += '<span><span class="sw" style="background:' + P67[i] + '"></span>' + lab + m.unit + '〜</span>';
     }
-    return lg + '<span>明るいほど大きい／平方根スケール・98%ileキャップ' + (extra || '') + '</span>';
+    return lg + '<span>明るいほど大きい／平方根スケール・98%ileキャップ。0も平均・順位の母数に入ります' + (extra || '') + '</span>';
   }
   function draw67(){
     const d = data67();
@@ -1784,11 +1870,13 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
       const i = d.codes.indexOf(f.properties.code);
       return i >= 0 ? m.values[i] : null;
     });
-    const pairs = GJ.features.map((f, i) => [f.properties.code, vals[i]]).filter(p => p[1] != null && p[1] > 0);
+    const pairs = GJ.features.map((f, i) => [f.properties.code, vals[i]]).filter(p => p[1] != null);
     if (window.GeoFocus) GeoFocus.setMother({pairs:pairs, unit:m.unit, fmt:v=>facFmtVal(v,m.dec)});
     const {cap, color} = colorScale(vals, GJ.features.map(f => f.properties.code));
     layer = L.geoJSON(GJ, {
-      style: f => ({color: '#0b1220', weight: 0.5, fillColor: color(vals[codeIdx[f.properties.code]]), fillOpacity: 0.85}),
+      style: f => { const v = vals[codeIdx[f.properties.code]];
+        return v == null ? {color:'#c8d2e0', weight:1.2, dashArray:'4 3', fillColor:'#39424e', fillOpacity:0.85}
+          : {color: '#0b1220', weight: 0.5, fillColor: color(v), fillOpacity: 0.85}; },
       onEachFeature: (f, l) => {
         l.on('click', () => {
           if (selected) layer.resetStyle(selected);
@@ -1816,13 +1904,14 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
       const v = (m.pref || {})[f.properties.code];
       return v == null ? null : v;
     });
-    const pairs = window.PREF_GJ.features.map((f, i) => [f.properties.code, vals[i]]).filter(p => p[1] != null && p[1] > 0);
+    const pairs = window.PREF_GJ.features.map((f, i) => [f.properties.code, vals[i]]).filter(p => p[1] != null);
     if (window.GeoFocus) GeoFocus.setMother({pairs:pairs, unit:m.unit, fmt:v=>facFmtVal(v,m.dec)});
     const {cap, color} = colorScale(vals, window.PREF_GJ.features.map(f => f.properties.code));
     layer = L.geoJSON(window.PREF_GJ, {
       style: f => {
         const v = (m.pref || {})[f.properties.code];
-        return {color: '#0b1220', weight: 0.5, fillColor: color(v == null ? null : v), fillOpacity: 0.85};
+        return v == null ? {color:'#c8d2e0', weight:1.2, dashArray:'4 3', fillColor:'#39424e', fillOpacity:0.85}
+          : {color: '#0b1220', weight: 0.5, fillColor: color(v), fillOpacity: 0.85};
       },
       onEachFeature: (f, l) => {
         l.on('click', () => {
@@ -2712,8 +2801,11 @@ body.org-mode #panel{width:520px;max-width:54vw}
     });
   }
 
+  let orgSavedView = null;
   function activateOrg(){
+    if (!orgActive){ try { orgSavedView = {c: map.getCenter(), z: map.getZoom()}; } catch (e) { orgSavedView = null; } }
     orgActive = true; view = ORG_VIEW;
+    if (window.GeoFocus) GeoFocus.setMother(null);
     document.body.classList.add('org-mode');
     if (window.innerWidth <= 700) document.body.classList.add('ctl-closed');
     syncMid();
@@ -2773,15 +2865,27 @@ body.org-mode #panel{width:520px;max-width:54vw}
     let core = pts.filter(p => p[0] >= latLo && p[0] <= latHi && p[1] >= lonLo && p[1] <= lonHi);
     if (orgPref.key === 'tokyo') core = core.filter(p => p[0] >= 35.4); // 島しょ部は初期表示範囲外（ピンは地図を下げると見える）
     const b = L.latLngBounds(core.length ? core : pts);
-    setTimeout(() => { map.invalidateSize(); map.fitBounds(b.pad(0.12), {paddingTopLeft: [window.innerWidth > 900 ? 330 : 10, 10], paddingBottomRight: [10, 10]}); }, 60);
+    setTimeout(() => { if (!orgActive) return; map.invalidateSize(); map.fitBounds(b.pad(0.12), {paddingTopLeft: [window.innerWidth > 900 ? 330 : 10, 10], paddingBottomRight: [10, 10]}); }, 60);
   }
   function deactivateOrg(){
     if (!orgActive) return;
     orgActive = false;
     document.body.classList.remove('org-mode');
+    document.body.classList.remove('ctl-closed');
     ctl.style.display = 'none';
     if (orgPins) orgPins.remove();
     if (orgMapLines) orgMapLines.remove();
+    ['ctlUnit','ctlGraph'].forEach(id => { const el = $(id); if (el) el.style.display = ''; });
+    const gp = $('graphPane');
+    const graphOn = document.querySelector('#ctlGraph button.on');
+    if (graphOn && graphOn.dataset.vm === 'graph'){ gp.style.display = ''; $('map').style.display = 'none'; }
+    else { gp.style.display = 'none'; $('map').style.display = ''; }
+    if (!lastFeature) $('panel').innerHTML = '<div class="empty">地図上の自治体をクリックすると、ここに情報が表示されます。</div>';
+    setTimeout(() => {
+      map.invalidateSize();
+      if (orgSavedView) map.setView(orgSavedView.c, orgSavedView.z);
+      else map.setView([37.5, 138.0], 6);
+    }, 60);
     syncMid();
   }
 
@@ -2824,7 +2928,58 @@ document.addEventListener('geo-focus-change',function(){
 </script>
 
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261230envfix";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
-<script src="facility_energy_m4_data.js?v=20261220"></script><script>(function(){if(window.__ENERGY_M4_BOX__)return;window.__ENERGY_M4_BOX__=true;function add(){var bar=document.getElementById("bar");if(!bar||document.getElementById("energyM4Box"))return;var d=window.ENERGY_M4_FACILITY;if(!d)return;var span=document.createElement("span");span.className="ctl";span.id="energyM4Box";var opts=Object.keys(d.pref).sort().map(function(c){return "<option value=\""+c+"\">"+d.pref[c].name+"</option>"}).join("");span.innerHTML="EV充電・水素（都道府県単位） <select id=\"energyM4Pref\">"+opts+"</select> <span id=\"energyM4Val\"></span>";bar.appendChild(span);function show(){var c=document.getElementById("energyM4Pref").value;var r=d.pref[c];document.getElementById("energyM4Val").textContent=r.name+"：EV急速 補助金交付累計 "+r.ev_rapid_subsidy_cum.toLocaleString()+"基／普通 "+r.ev_normal_subsidy_cum.toLocaleString()+"基（2009〜2025年度累計、現存全数ではない）／商用水素ステーション "+r.h2_stations+"箇所（2026年7月時点）。市区町村別・地点・人口カバー率は公式一覧がないためデータなし（0ではありません）。";}document.getElementById("energyM4Pref").addEventListener("change",show);show();}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",add);else add();})();</script><script src="facility_public_stock_data.js?v=20261220"></script><script>(function(){if(window.__FIN_H4_BOX__)return;window.__FIN_H4_BOX__=true;function add(){var bar=document.getElementById("bar");if(!bar||document.getElementById("finH4Box"))return;var d=window.FACILITY_PUBLIC_STOCK;if(!d)return;var span=document.createElement("span");span.className="ctl";span.id="finH4Box";var opts=Object.keys(d.pref).sort().map(function(c){return "<option value=\""+c+"\">"+d.pref[c].name+"</option>"}).join("");span.innerHTML="公共施設状況調（都道府県計・代表指標） <select id=\"finH4Pref\">"+opts+"</select> <span id=\"finH4Val\"></span>";bar.appendChild(span);function show(){var c=document.getElementById("finH4Pref").value;var r=d.pref[c];var parts=d.fields.map(function(f){var v=r.values[f.key];return f.label+" "+(v==null?"データなし":Number(v).toLocaleString()+f.unit)});document.getElementById("finH4Val").textContent=r.name+"："+parts.join("／")+"。"+d.note;}document.getElementById("finH4Pref").addEventListener("change",show);show();}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",add);else add();})();</script></main>
-<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_facility.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261229energyfix"></script>
-<script src="jrs_ui_tidy.js?v=20261230report147"></script></body>
+<script src="facility_energy_m4_data.js?v=20261220"></script><script>(function(){if(window.__ENERGY_M4_BOX__)return;window.__ENERGY_M4_BOX__=true;function add(){var bar=document.getElementById("bar");if(!bar||document.getElementById("energyM4Box"))return;var d=window.ENERGY_M4_FACILITY;if(!d)return;var span=document.createElement("span");span.className="ctl";span.id="energyM4Box";var opts=Object.keys(d.pref).sort().map(function(c){return "<option value=\""+c+"\">"+d.pref[c].name+"</option>"}).join("");span.innerHTML="EV充電・水素（都道府県単位） <select id=\"energyM4Pref\">"+opts+"</select> <span id=\"energyM4Val\"></span>";bar.appendChild(span);function show(){var c=document.getElementById("energyM4Pref").value;var r=d.pref[c];document.getElementById("energyM4Val").textContent=r.name+"：EV急速 補助金交付累計 "+r.ev_rapid_subsidy_cum.toLocaleString()+"基／普通 "+r.ev_normal_subsidy_cum.toLocaleString()+"基（2009〜2025年度累計、現存全数ではない）／商用水素ステーション "+r.h2_stations+"箇所（2026年7月時点）。市区町村別・地点・人口カバー率は公式一覧がないためデータなし（0ではありません）。";}document.getElementById("energyM4Pref").addEventListener("change",show);show();}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",add);else add();})();</script><script src="facility_public_stock_data.js?v=20261230facilityfix"></script><script>(function(){if(window.__FIN_H4_BOX__)return;window.__FIN_H4_BOX__=true;function add(){var bar=document.getElementById("bar");if(!bar||document.getElementById("finH4Box"))return;var d=window.FACILITY_PUBLIC_STOCK;if(!d)return;var span=document.createElement("span");span.className="ctl";span.id="finH4Box";var opts=Object.keys(d.pref).sort().map(function(c){return "<option value=\""+c+"\">"+d.pref[c].name+"</option>"}).join("");span.innerHTML="公共施設状況調（都道府県計・代表指標） <select id=\"finH4Pref\">"+opts+"</select> <span id=\"finH4Val\"></span>";bar.appendChild(span);function show(){var c=document.getElementById("finH4Pref").value;var r=d.pref[c];var parts=d.fields.map(function(f){var v=r.values[f.key];return f.label+" "+(v==null?"データなし":Number(v).toLocaleString()+f.unit)});document.getElementById("finH4Val").textContent=r.name+"："+parts.join("／")+"。"+d.note;}document.getElementById("finH4Pref").addEventListener("change",show);show();}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",add);else add();})();</script></main>
+<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_facility.js?v=20261230facilityfix"></script><script src="reflect2026_engine.js?v=20261230facilityfix"></script>
+<script src="jrs_ui_tidy.js?v=20261230facilityfix"></script>
+<style id="facilityfix-style">
+.facLegendHead{display:block;margin:0 0 6px;line-height:1.5}
+.facLegendHead b{display:block;font-size:13.5px}
+.facLegendHead span{display:block;font-size:11.5px;opacity:.85}
+.sw.facHatch{background:repeating-linear-gradient(45deg,#39424e 0 3px,#c8d2e0 3px 4px)!important;border:1px solid #c8d2e0}
+#midtabs a.active{outline:2px solid #f2b705;outline-offset:-2px;font-weight:bold}
+#midtabs a:not(.active){opacity:.72}
+#jrsTrust{padding:4px 12px!important;margin-top:4px!important;font-size:11.5px!important;line-height:1.45!important}
+#jrsTrust nav{margin-bottom:2px!important;gap:10px!important;align-items:center}
+#jrsTrust details{display:inline-block}
+#jrsTrust summary{cursor:pointer;text-decoration:underline}
+.r26-dsrow{border-top:1px dashed rgba(128,150,180,.45);padding-top:6px;margin-top:2px}
+</style>
+<script>
+/* facilityfix 2026-12-30: 追加データを施設選択の直下へ統合表示し、名称を分かりやすくする。
+   reflect追加データへの入口自体は消さない。 */
+(function(){
+  function integrate(){
+    var row=document.querySelector('.r26-dsrow');
+    if(!row) return;
+    var lab=row.querySelector('.ctlLabel');
+    if(lab&&lab.textContent!=='表示データ') lab.textContent='表示データ';
+    var sel=row.querySelector('select');
+    if(sel){
+      sel.setAttribute('aria-label','表示データ（通常表示と追加データの切替）');
+      var op0=sel.options[0];
+      if(op0&&op0.value===''&&!/通常表示/.test(op0.textContent))
+        op0.textContent=op0.textContent+'（通常表示）';
+    }
+    var host=document.getElementById('ctlPanelBody');
+    var fac=document.getElementById('ctlFac');
+    if(host&&fac&&row.parentNode===host&&row.previousElementSibling!==fac)
+      host.insertBefore(row,fac.nextSibling);
+  }
+  setInterval(integrate,700); integrate();
+  var drawer=document.getElementById('docsDrawer');
+  if(drawer&&!document.getElementById('facilityfix-docs')){
+    var div=document.createElement('div');div.id='facilityfix-docs';
+    div.innerHTML='<h3>2026-12-30 施設タブ修正（JRS.ver.148）</h3><dl>'
+    +'<dt>0件の扱い</dt><dd>施設が0件の自治体は本当に0として、平均・順位・母数に含めます。人口が欠測の自治体（双葉町）だけ、人口当たり指標の母数から外れます。欠測・対象外は0で埋めていません。</dd>'
+    +'<dt>カバー率0%</dt><dd>人口カバー率0%は、施設データがあり半径内に人口が無い自治体で、欠測ではありません。カバー率が未計算の自治体は「データなし（未計算）」として斜線・破線で区別します。近接比は2kmでも0%だと0÷0で算出できないため、その自治体だけ算出不可とします。</dd>'
+    +'<dt>原典年</dt><dd>凡例の題名に原典年と「現況ではありません」を常時表示します。古い地点データ（公共施設2006年・工業用地2009年・警察署／消防署2012年・郵便局／文化施設2013年等）は国土数値情報の最新版自体がその年のままで、新しい版はありません。消防は2025年の都道府県別データ（消防・救急・自主防災）、文化施設は2024年度の社会教育施設数（社会教育施設の追加データ）が新しい並置データです。単位・定義が違うため置き換えではなく併記しています。</dd>'
+    +'<dt>非商用</dt><dd>国土数値情報の施設データの大半は利用約款により非商用です。凡例題名に指標ごとに表示し、一覧は出典一覧（sources.html）にまとめています。P05・P04・P14・P29はCC BY 4.0（P14は一部制限あり）です。</dd>'
+    +'<dt>建物延面積</dt><dd>公共利用施設の追加データ「公共施設状況調」に、公有財産・建物延面積（行政財産計＋普通財産計、2025年3月31日現在）と1人当たり［2次］を追加しました。出典は総務省 公共施設状況調経年比較表（市町村分）、利用条件は公共データ利用規約（PDL1.0）です。市区町村1,741団体（政令市は市単位で行政区へ按分しません）。全国合計486,167,810㎡（行政財産463,163,868㎡＋普通財産23,003,942㎡）は原典全国行と一致します。1人当たりは2020年国勢調査人口で割るため時点が異なり、双葉町は人口欠測のため値がありません。空欄・「-」は、作成要領で「該当のない項目は空欄」と定められた列についてのみ0として扱いました（学校施設列のように全団体空欄の列は未収録のままで、0とは扱いません）。</dd>'
+    +'<dt>クーリングシェルター</dt><dd>指定暑熱避難施設（クーリングシェルター）の指定状況は都市環境タブ「熱中症・暑熱避難」に収録済みです（環境省、指定済み1,262市区町村）。施設数ではなく指定の有無の指標のため、施設タブでは重複収録しません。</dd>'
+    +'<dt>子育て支援拠点</dt><dd>地域子育て支援拠点は、こども家庭庁の公式公表（令和7年度実施状況、全国8,158か所、PDL1.0）が都道府県・政令市・中核市別までで、全国市区町村別表がありません。対象外の自治体を0と誤認させないため、市区町村別指標としては収録していません。</dd>'
+    +'</dl>';
+    drawer.appendChild(div);
+  }
+})();
+</script></body>
 </html>

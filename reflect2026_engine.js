@@ -697,7 +697,7 @@ function unifyRankHtml(){
     var vs=r26Pairs.map(function(p){return p[1];});
     var r=GeoFocus.rankOf(vs,r26Sel.value,true),st=GeoFocus.stats(vs);
     note='全国順位：'+r.rank.toLocaleString('ja-JP')+'位／'+r.n.toLocaleString('ja-JP')+
-      '件・単純平均 '+fmt(st.mean)+(r26Sel.unit||curUnify.unit||'')+
+      '件・単純平均 '+fmt(st.mean)+(curUnify.unit||r26Sel.unit||'')+
       '（欠測・対象外・合計行を除く。単純平均は人口加重の平均ではない）';
   }
   return note?'<div class="r26-selsub">'+esc(note)+'</div>':'';
@@ -917,7 +917,7 @@ function loadItemTables(item){
     files.forEach(function(f){
       chain=chain.then(function(){
         window.__C2026_TABLES__=null;
-        return loadScript('collect2026_data/'+f).then(function(){
+        return loadScript('collect2026_data/'+f+'?v=20261230facilityfix').then(function(){
           (window.__C2026_TABLES__||[]).forEach(function(t){tables.push(t);});
         });
       });
@@ -1131,6 +1131,19 @@ function showItem(item,st){
         if(!unit&&state.col!=null)unit=labelOf(info.cols[state.col]).unit;
       }
       r26Pairs=Object.keys(values).map(function(k){return[k,values[k]];});
+      /* facilityfix: 同一データセット内の表・年度・区分・指標・列切替でも、
+         選択自治体の値・単位を新指標で引き直す（旧値の右パネル残留防止）。 */
+      if(r26Sel){
+        var selCode=r26Sel.code,selCity=selCode.slice(0,3)+'00';
+        if(values[selCode]!=null){
+          r26Sel.value=values[selCode];r26Sel.unit=unit;r26Sel.cityNote=false;
+          if(names[selCode])r26Sel.name=names[selCode];
+        }else if(TOTAL_CODES[selCity]&&values[selCity]!=null){
+          r26Sel.value=values[selCity];r26Sel.unit=unit;r26Sel.cityNote=true;
+        }else{
+          r26Sel.value=null;r26Sel.unit=unit;r26Sel.cityNote=false;
+        }
+      }
       if(window.GeoFocus){
         GeoFocus.setMother(r26Pairs.length?
           {pairs:r26Pairs,unit:unit||curUnify.unit,fmt:fmt}:null);

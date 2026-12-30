@@ -2122,6 +2122,8 @@ async function setUnit(u){
     catch (e) { $('msg').textContent = e.message; $('unitSel').value = 'muni'; return; }
   }
   unitMode = u;
+  lastProps = null; panelTouched = false;
+  $('panel').innerHTML = '<div class="empty">地図上の自治体をクリックすると、ここに情報が表示されます。</div>';
   if (map.getSource('muni')) map.getSource('muni').setData(u === 'pref' ? window.PREF_GJ : GJ);
   refreshAfterUnit();
 }
@@ -3867,6 +3869,6 @@ document.addEventListener('geo-focus-change', function(){
 </script>
 
 </main>
-<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_landuse.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261229energyfix"></script>
-<script src="jrs_ui_tidy.js?v=20261230report147"></script></body>
+<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_landuse.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261230facilityfix"></script>
+<script src="jrs_ui_tidy.js?v=20261230facilityfix"></script></body>
 </html>

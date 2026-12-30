@@ -272,6 +272,7 @@ async function draw() {
     }
     pointLayer.addTo(map);
     $('legend').innerHTML = '';
+    if (window.GeoFocus) GeoFocus.setMother(null);
     $('msg').textContent = ds.name + ': 全' + allPts.length.toLocaleString('ja-JP') + '地点中、表示範囲の ' + pts.length.toLocaleString('ja-JP') + '件' + pointNote;
     return;
   }
@@ -290,7 +291,7 @@ async function draw() {
     const row = (window.TOURISM[f.properties.code] || {})[curDs];
     const v = row ? m.get(row, f.properties.area, f.properties.code) : null;
     vals[f.properties.code] = v;
-    if (v !== null && v > 0){ pairs.push([f.properties.code, v]); if (!window.GeoFocus || GeoFocus.inScale(f.properties.code)) arr.push(v); }
+    if (v !== null && v !== undefined && isFinite(v)){ pairs.push([f.properties.code, v]); if (v > 0 && (!window.GeoFocus || GeoFocus.inScale(f.properties.code))) arr.push(v); } /* 0も平均・順位の母数 */
     if (row) { nMuni++; sum0 += ds.metrics[0].get(row, f.properties.area, f.properties.code); }
   }
   arr.sort((a, b) => a - b);
@@ -374,7 +375,7 @@ function buildMetricSelect() {
 $('ds').addEventListener('change', () => { curDs = $('ds').value; curMetric = 0; buildMetricSelect(); draw(); });
 $('metric').addEventListener('change', () => { curMetric = Number($('metric').value); if (mode !== 'fill') { mode = 'fill'; $('dmode').value = 'fill'; } draw(); });
 $('dmode').addEventListener('change', () => { mode = $('dmode').value; draw(); });
-$('unitSel').addEventListener('change', () => { unitMode = $('unitSel').value; lastFeature = null; draw(); });
+$('unitSel').addEventListener('change', () => { unitMode = $('unitSel').value; lastFeature = null; $('panel').innerHTML = '<div class="empty">地図上の自治体をクリックすると、ここに情報が表示されます。</div>'; draw(); });
 let moveTimer = null;
 map.on('moveend', () => { if (mode === 'point') { clearTimeout(moveTimer); moveTimer = setTimeout(draw, 350); } });
 $('docsBtn').addEventListener('click', () => { $('docsDrawer').classList.add('open'); $('docsOverlay').classList.add('open'); });
@@ -1229,6 +1230,6 @@ document.addEventListener('geo-focus-change',function(){
 <script src="tourism_extra.js?v=20261227h1"></script>
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261230envfix";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </main>
-<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_tourism.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261229energyfix"></script>
-<script src="jrs_ui_tidy.js?v=20261230report147"></script></body>
+<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_tourism.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261230facilityfix"></script>
+<script src="jrs_ui_tidy.js?v=20261230facilityfix"></script></body>
 </html>

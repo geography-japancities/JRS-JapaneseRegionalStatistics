@@ -160,7 +160,7 @@
   }
   function ensureInd() {
     if (window.GEO_IND_INDEX) return Promise.resolve(window.GEO_IND_INDEX);
-    if (!indP) indP = loadScript('geo_indicator_index.js?v=20261230arearoad142')
+    if (!indP) indP = loadScript('geo_indicator_index.js?v=20261230facilityfix')
       .then(function () { return window.GEO_IND_INDEX || []; });
     return indP;
   }

@@ -876,7 +876,7 @@ $('limGroup').addEventListener('change',()=>{limGroup=$('limGroup').value;limTab
 $('limTable').addEventListener('change',()=>{limTable=$('limTable').value;curMetric=0;ensureLimited().then(()=>onTabOrMetric());});
 $('yearSel').addEventListener('change',()=>{curYear=$('yearSel').value;curMetric=0;$('valSel').disabled=!(curYear==='2020'&&CENSUS_TABS.has(curTab));draw();});
 $('valSel').addEventListener('change',async e=>{valueMode=e.target.value;if(viewMode==='map'){await draw();if(lastFeature)showInfo(lastFeature);}else{renderGraph();}});
-$('unitSel').addEventListener('change',async()=>{unitMode=$('unitSel').value;lastFeature=null;curMetric=0;draw();});
+$('unitSel').addEventListener('change',async()=>{unitMode=$('unitSel').value;lastFeature=null;curMetric=0;$('panel').innerHTML='<div class="empty">地図上の自治体をクリックすると、ここに情報が表示されます。</div>';draw();});
 $('docsBtn').addEventListener('click',()=>{$('docsDrawer').classList.add('open');$('docsOverlay').classList.add('open');});
 const closeDocs=()=>{$('docsDrawer').classList.remove('open');$('docsOverlay').classList.remove('open');};
 $('docsClose').addEventListener('click',closeDocs);
@@ -2462,5 +2462,5 @@ document.addEventListener('geo-focus-change',function(){
 </main>
 
 <!-- census pre1980 merged v1222: 専用小タブは削除し人口・世帯タブの年次へ移植 -->
-<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_census.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261229energyfix"></script>
-<script src="jrs_ui_tidy.js?v=20261230report147"></script></body></html>
+<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_census.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261230facilityfix"></script>
+<script src="jrs_ui_tidy.js?v=20261230facilityfix"></script></body></html>

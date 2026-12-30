@@ -376,7 +376,7 @@ function showInfo(f){
 function setTab(view){curTab=view;curMetric=0;document.querySelectorAll('#subtabs a').forEach(a=>a.classList.toggle('active',a.dataset.view===view));onTabOrMetric();}
 document.querySelectorAll('#subtabs a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();setTab(a.dataset.view);}));
 $('metric').addEventListener('change',()=>{curMetric=Number($('metric').value);onTabOrMetric();});
-$('unitSel').addEventListener('change',()=>{unitMode=$('unitSel').value;curMetric=0;lastFeature=null;draw();});
+$('unitSel').addEventListener('change',()=>{unitMode=$('unitSel').value;curMetric=0;lastFeature=null;$('panel').innerHTML='<div class="empty">地図上の自治体をクリックすると、ここに情報が表示されます。</div>';draw();});
 $('yearSel').addEventListener('change',()=>{curYear=$('yearSel').value;curMetric=0;draw();});
 $('docsBtn').addEventListener('click',()=>{$('docsDrawer').classList.add('open');$('docsOverlay').classList.add('open');});
 const closeDocs=()=>{$('docsDrawer').classList.remove('open');$('docsOverlay').classList.remove('open');};
@@ -1445,6 +1445,6 @@ document.addEventListener('geo-focus-change',function(){
 
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261230envfix";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </main>
-<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_housing.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261229energyfix"></script>
-<script src="jrs_ui_tidy.js?v=20261230report147"></script></body>
+<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_housing.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261230facilityfix"></script>
+<script src="jrs_ui_tidy.js?v=20261230facilityfix"></script></body>
 </html>
