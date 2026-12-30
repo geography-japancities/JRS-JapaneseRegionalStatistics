@@ -2890,5 +2890,5 @@ init();
 <script>/* audit-m M-10: ガイドは初回表示時に遅延読み込み */window.__loadGuide=function(){if(window.GeoGuide)return Promise.resolve();return new Promise(function(res){var a=document.createElement("script");a.src="guide_data.js?v=20261221g1";a.onload=function(){var b=document.createElement("script");b.src="guide.js?v=20261221g1";b.onload=res;b.onerror=res;document.head.appendChild(b);};a.onerror=res;document.head.appendChild(a);});};</script>
 <script>/* 使い方ボタンを表示設定のまとまりへ (2026-12-21 uifix3) */
 document.addEventListener('DOMContentLoaded',function(){var b=document.querySelector('.topbar .geoGuideBtn'),c=document.querySelector('.topctl');if(b&&c)c.appendChild(b);});</script>
-<script src="jrs_ui_tidy.js?v=20261230export143"></script></body>
+<script src="jrs_ui_tidy.js?v=20261230envfix"></script></body>
 </html>

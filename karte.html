@@ -142,7 +142,7 @@ html[data-theme="light"] .simitem a{color:#14607f}
 <script src="karte_items.js?v=20261227k1"></script>
 <script src="karte_data_short.js?v=20261230k143"></script>
 <script src="jrs_export.js?v=20261230e143"></script>
-<script src="geo_header.js?v=20261230arearoad142"></script>
+<script src="geo_header.js?v=20261230envfix"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -340,7 +340,7 @@ const SIM_SETS=[
  {id:'population',name:'人口・子育て・教育',nos:[2,3,6,8,146,147,149]},
  {id:'work',name:'仕事・お金',nos:[8,30,32,38,62,109]},
  {id:'life',name:'暮らし・交通・施設',nos:[13,76,97,98,109,110,121,122,124]},
- {id:'disaster',name:'災害・環境・エネルギー',nos:[74,75,76,86,97,98]},
+ {id:'disaster',name:'災害・都市環境・エネルギー',nos:[74,75,76,86,97,98]},
  {id:'medical',name:'医療・介護の土台',nos:[3,76,110,159,160]}];
 let simSetId='general',simExtra={};
 try{const q=new URLSearchParams(location.search);
@@ -640,5 +640,5 @@ $('customSearch').oninput=e=>{const q=e.target.value.trim();
   l.style.display=(!q||l.dataset.label.includes(q))?'':'none';});};
 buildCustom();syncSelects();render();
 </script>
-<script src="jrs_ui_tidy.js?v=20261230export143"></script></body>
+<script src="jrs_ui_tidy.js?v=20261230envfix"></script></body>
 </html>

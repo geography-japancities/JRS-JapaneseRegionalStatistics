@@ -11,7 +11,7 @@
 
   var THEMES = [
     ['region_map.html', '地域・地形・土地'], ['disaster.html', '災害'],
-    ['energy.html', 'エネルギー・発電'], ['environment.html', '環境'],
+    ['energy.html', 'エネルギー・発電'], ['environment.html', '都市環境'],
     ['facility.html', '施設'], ['traffic.html', '交通'],
     ['tourism.html', '観光'], ['education.html', '教育'],
     ['medical.html', '医療・介護'], ['census.html', '人口・世帯'],
@@ -24,7 +24,7 @@
     '農林漁業': 'agriculture.html', '財政': 'finance.html', '教育': 'education.html',
     '医療・介護': 'medical.html', '交通': 'traffic.html', '観光': 'tourism.html',
     '施設': 'facility.html', '災害': 'disaster.html', 'エネルギー・発電': 'energy.html',
-    '環境': 'environment.html', '自然・地形': 'terrain.html', '土地利用': 'landuse.html',
+    '都市環境': 'environment.html', '環境': 'environment.html', '自然・地形': 'terrain.html', '土地利用': 'landuse.html',
     '地価': 'landprice.html', '地域区分': 'region_map.html'
   };
   /* よくある言い換え→検索語。誤ヒットを増やさないため、対応は指標名に

@@ -164,7 +164,7 @@ html,body{height:100dvh;overflow:hidden}
 <body>
 <main id="geoMain">
 <h1 class="geoVisuallyHidden">財政｜JRS</h1>
-<nav id="tabs" aria-label="大タブ"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html">環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html" class="active">財政</a><a href="index.html">ホーム</a><a href="compare.html">比較</a><a href="ai.html">AI</a></nav>
+<nav id="tabs" aria-label="大タブ"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html">都市環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html" class="active">財政</a><a href="index.html">ホーム</a><a href="compare.html">比較</a><a href="ai.html">AI</a></nav>
 <nav id="subtabs" aria-label="小タブ"><span data-subgroup="finance">
 <a href="#finance-kessan" data-view="kessan" class="active">決算（歳入・歳出）</a>
 <a href="#finance-shihyo" data-view="shihyo">財政指標</a>
@@ -1597,7 +1597,7 @@ document.addEventListener('geo-focus-change',function(){
 });
 </script>
 
-<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261229energyfix";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
+<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261230envfix";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 <script>
 /* 中タブ: 財政を市区町村／都道府県・大都市に分割（小タブ最大7件） */
 (function(){
@@ -1623,5 +1623,5 @@ document.addEventListener('geo-focus-change',function(){
 </script>
 </main>
 <!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_finance.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261229energyfix"></script>
-<script src="jrs_ui_tidy.js?v=20261230arearoad142"></script></body>
+<script src="jrs_ui_tidy.js?v=20261230envfix"></script></body>
 </html>

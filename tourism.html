@@ -152,7 +152,7 @@ html,body{height:100dvh;overflow:hidden}
 <body>
 <main id="geoMain">
 <h1 class="geoVisuallyHidden">観光｜JRS</h1>
-<nav id="tabs" aria-label="大タブ"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html">環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html" class="active">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a><a href="index.html">ホーム</a><a href="compare.html">比較</a><a href="ai.html">AI</a></nav>
+<nav id="tabs" aria-label="大タブ"><a href="region_map.html">地域・地形・土地</a><a href="disaster.html">災害</a><a href="energy.html">エネルギー・発電</a><a href="environment.html">都市環境</a><a href="facility.html">施設</a><a href="traffic.html">交通</a><a href="tourism.html" class="active">観光</a><a href="education.html">教育</a><a href="medical.html">医療・介護</a><a href="census.html">人口・世帯</a><a href="housing.html">住宅・土地</a><a href="economy.html">経済</a><a href="agriculture.html">農林漁業</a><a href="finance.html">財政</a><a href="index.html">ホーム</a><a href="compare.html">比較</a><a href="ai.html">AI</a></nav>
 <nav id="midtabs" aria-label="中タブ"><a href="#tourism-stay" data-mid="demand" class="active">来訪・宿泊</a><a href="#tourism-culture" data-mid="resource">観光資源・文化財</a><a href="#tourism-capacity" data-mid="supply">宿泊容量・受入</a></nav>
 <nav id="subtabs" aria-label="小タブ"><span data-subgroup="tourism" data-mid="demand"><a href="#tourism-stay" data-view="stay" class="active">宿泊者数</a><a href="#tourism-irikomi" data-view="irikomi">観光入込客・観光消費</a><a href="#tourism-inbound" data-view="inbound">インバウンド</a></span><span data-subgroup="tourism" data-mid="resource" style="display:none"><a href="#tourism-culture" data-view="culture">文化財</a><a href="#tourism-heritage" data-view="heritage">世界遺産・日本遺産</a><a href="#tourism-resource" data-view="resource">観光資源・地域資源</a><a href="#tourism-onsen" data-view="onsen">温泉</a><a href="#tourism-park" data-view="park">自然公園・祭り・水浴場</a><a href="#tourism-designation" data-view="designation">景観・重伝建・国際会議</a></span><span data-subgroup="tourism" data-mid="supply" style="display:none"><a href="#tourism-capacity" data-view="capacity">宿泊容量</a><a href="#tourism-michi" data-view="michi">道の駅・案内所</a><a href="#tourism-dmo" data-view="dmo">観光圏・DMO</a></span></nav>
 <div id="bar"></div>
@@ -1227,8 +1227,8 @@ document.addEventListener('geo-focus-change',function(){
 <script src="tourism_extra_registry.js?v=20261220c"></script>
 <script src="tourism_collect_rest_registry_patch.js?v=20261221"></script>
 <script src="tourism_extra.js?v=20261227h1"></script>
-<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261229energyfix";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
+<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261230envfix";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </main>
 <!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_tourism.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261229energyfix"></script>
-<script src="jrs_ui_tidy.js?v=20261230arearoad142"></script></body>
+<script src="jrs_ui_tidy.js?v=20261230envfix"></script></body>
 </html>
