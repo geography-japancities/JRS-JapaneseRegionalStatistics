@@ -9,7 +9,7 @@
 (function(){
 'use strict';
 if(window.__jrsUiTidy) return; window.__jrsUiTidy=1;
-var VER='JRS.ver.146';
+var VER='JRS.ver.147';
 var page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
 var MAP_PAGES=['census.html','economy.html','housing.html','finance.html','agriculture.html','medical.html','education.html','facility.html','tourism.html','traffic.html','environment.html','energy.html','terrain.html','landuse.html','disaster.html','landprice.html','region_map.html'];
 var isMap=MAP_PAGES.indexOf(page)>=0;

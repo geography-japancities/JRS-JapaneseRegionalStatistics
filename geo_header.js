@@ -236,7 +236,7 @@
     var timer = null, seq = 0;
 
     /* features1 v1227g1: 誤り報告ボタン＋今日のまち／現在地のまち共通部品 */
-    loadScript('geo_features.js?v=20261229t139').catch(function () { /* noop */ });
+    loadScript('geo_features.js?v=20261230report147').catch(function () { /* noop */ });
     var reportBtn = document.getElementById('ghReportBtn');
     if (reportBtn) {
       reportBtn.addEventListener('click', function () {
@@ -244,7 +244,7 @@
           if (window.GeoFeatures) window.GeoFeatures.openReport();
         };
         if (window.GeoFeatures) open();
-        else loadScript('geo_features.js?v=20261229t139').then(open).catch(function () {
+        else loadScript('geo_features.js?v=20261230report147').then(open).catch(function () {
           reportBtn.textContent = '読み込み失敗';
           setTimeout(function () { reportBtn.textContent = '誤り報告'; }, 2000);
         });

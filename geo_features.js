@@ -19,7 +19,7 @@
   'use strict';
   if (window.GeoFeatures) return;
 
-  var VERSION = 'features1 v1227g1 / residual45 v1228r1 / reportform v1229t1';
+  var VERSION = 'features1 v1227g1 / residual45 v1228r1 / reportform v1229t1 / reportform-live v1230r147';
   /* 誤り報告の受け取り先設定（ここ1か所だけ変更すれば有効化できる）。
      mode: 'copy'（既定・外部送信なし）/ 'endpoint'（自サイトの受付APIへPOST）/
            'issue'（GitHub Issues等の新規作成画面を報告文入りで開く）/
@@ -39,9 +39,9 @@
      有効化は運営者が受け取り先を用意し、ここの mode と url（と formEntries）を
      書き換えた時だけ。form でも、開いたフォーム側で送信ボタンを押すまでは送られない。 */
   var REPORT_CONFIG = {
-    mode: 'copy',
-    url: '',
-    formEntries: { body: '', title: '', page: '', memo: '' }
+    mode: 'form',
+    url: 'https://docs.google.com/forms/d/e/1FAIpQLSfOkJrB_7xI5Q3ppgLrI5WwzihEKs19EDW7soKb794gpfir-w/viewform',
+    formEntries: { body: '725201452', title: '1397530402', page: '1294891955', memo: '' }
   };
   var REPORT_ENDPOINT = REPORT_CONFIG.mode === 'endpoint' ? REPORT_CONFIG.url : '';
 
