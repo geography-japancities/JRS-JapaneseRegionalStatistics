@@ -9,7 +9,7 @@
 (function(){
 'use strict';
 if(window.__jrsUiTidy) return; window.__jrsUiTidy=1;
-var VER='JRS.ver.143';
+var VER='JRS.ver.144';
 var page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
 var MAP_PAGES=['census.html','economy.html','housing.html','finance.html','agriculture.html','medical.html','education.html','facility.html','tourism.html','traffic.html','environment.html','energy.html','terrain.html','landuse.html','disaster.html','landprice.html','region_map.html'];
 var isMap=MAP_PAGES.indexOf(page)>=0;
@@ -324,7 +324,7 @@ function citationText(){
  try{d=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
  catch(e){var n=new Date(Date.now()+9*3600*1000);d=n.toISOString().slice(0,10);}
  return 'JRS（Japanese Regional Statistics）「'+t+'」'+location.href
-  +'（'+d+'閲覧、JRS.ver.143）。数値の出典・定義・時点・分母は各指標の「この指標（出典・定義）」と出典一覧（sources.html）を参照。欠測・秘匿・対象外は0ではありません。';
+  +'（'+d+'閲覧、JRS.ver.144）。数値の出典・定義・時点・分母は各指標の「この指標（出典・定義）」と出典一覧（sources.html）を参照。欠測・秘匿・対象外は0ではありません。';
 }
 function ensureTrust(){
  if(document.getElementById('jrsTrust'))return;

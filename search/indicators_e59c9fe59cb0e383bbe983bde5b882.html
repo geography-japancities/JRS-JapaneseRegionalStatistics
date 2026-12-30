@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>指標一覧: 土地・都市（20件）｜JRS検索用索引</title>
+<title>指標一覧: 土地・都市（22件）｜JRS検索用索引</title>
 <script>try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <link rel="icon" href="../favicon.svg">
 <link rel="stylesheet" href="../css/common.css?v=20261227m1">
@@ -10,7 +10,7 @@ body{margin:0 auto;padding:16px;max-width:900px;box-sizing:border-box;background
 article{border-bottom:1px solid var(--border);padding:10px 0}h1{font-size:20px}h2{font-size:16px;margin:0 0 4px}.meta{opacity:.75;font-size:12.5px}a{color:#8ec5ff}html[data-theme="light"] a{color:#1b5fae}</style>
 </head><body data-pagefind-body>
 <p data-pagefind-ignore><a href="../search.html">← サイト内検索へ戻る</a>　<a href="../index.html">ホーム</a></p>
-<h1>指標一覧: 土地・都市（20件）</h1>
+<h1>指標一覧: 土地・都市（22件）</h1>
 <article id="i0">
 <h2>夜間光 平均放射輝度 2024年（VIIRS・セル中心判定） <span class="meta">読み: やかんこうへいきんほうしゃきどねん</span></h2>
 <p>Elvidge et al. (2021) Annual VNL V2（EOG, Colorado School of Mines）由来データをHenglがCOG化しZenodo公開したもの（DOI 10.5281/zenodo.17057876、CC BY 4.0、2026-12-28取得）を加工して作成。自治体境界（国土数値情報N03-2020）への割当はセル中心判定（15秒・約500mセル、面積按分ではない）で、小さい自治体ほど境界セルの相対誤差が大きい。単位は放射輝度 nW/cm2/sr。Zenodo版は年により格納スケールが違い、2013-2021年は原値の10倍だったため集計時に10で割って統一した。2000-2011年の外挿推計と2012年（年途中開始）は使っていない。EOG公式average_masked（一時光・背景ノイズ除去済み）との差は未確認で、公式登録後に差し替え・突合が望ましい。都道府県値は市区町村値の合算・セル数加重平均［2次］。</p>
@@ -129,6 +129,18 @@ article{border-bottom:1px solid var(--border);padding:10px 0}h1{font-size:20px}h
 <h2>平均純建物高さANBH 最大 2018年（GHSL衛星推計・セル中心判定） <span class="meta">読み: へいきんじゅんたてものたかささいだいねん</span></h2>
 <p>European Commission JRC, GHSL Data Package 2023 (R2023A、CC BY 4.0、登録なしAWS公開バケット、2026-12-28取得）のGHS-BUILT-S/V/Hを加工して作成。自治体割当はセル中心判定（概観2倍・約185m×150mセルの平均値を読み、合計は4倍して原セル換算。関東範囲で原解像度合計との差+0.03%を確認）。S（建築物表面積）とV（体積）は1975-2020年5年刻み、H（高さ）は2018年のみ。2025・2030年はモデル推計のため除外した。1990→1995年で建築面積が+8.6%と前後（+3%前後）より跳ねており、センサー・処理変更の影響が疑われるため時系列の段差として注記する。衛星分類による推計で、農村部では道路・裸地等の混入で過大に出る可能性がある（太地町でPLATEAU実測の約1.9倍）。絶対値より相対比較・時系列向き。都道府県値は市区町村値の合算等［2次］。</p>
 <p class="meta" data-pagefind-ignore>分野: 土地・都市 ／ グループ: 建築ストック（衛星推計） ／ 単位: m ／ 2次データ ／ 出典: European Commission JRC GHSL R2023A（CC BY 4.0）を加工して作成 ／ 時点: 2020年（1975年から）</p>
+<p data-pagefind-ignore><a href="../compare.html">比較タブで使う</a></p>
+</article>
+<article id="i20">
+<h2>夜間光 平均放射輝度変化率 2013→2024年［2次］ <span class="meta">読み: やかんこうへいきんほうしゃきどへんかりつねんじ</span></h2>
+<p>既収録VIIRS平均放射輝度の2013年から2024年への変化率。2013年値0の自治体はなし。</p>
+<p class="meta" data-pagefind-ignore>分野: 土地・都市 ／ グループ: 夜間光（衛星） ／ 単位: % ／ 2次データ ／ 出典: Annual VNL V2由来Zenodo公開データ（CC BY 4.0）の既存自治体集計からの派生 ／ 時点: 2013年→2024年</p>
+<p data-pagefind-ignore><a href="../compare.html">比較タブで使う</a></p>
+</article>
+<article id="i21">
+<h2>夜間光 1nW/cm2/sr超セル割合の差 2013→2024年［2次］ <span class="meta">読み: やかんこうちょうせるわりあいのさねんじ</span></h2>
+<p>既収録の1超セル割合の2024年値−2013年値（パーセントポイント）。</p>
+<p class="meta" data-pagefind-ignore>分野: 土地・都市 ／ グループ: 夜間光（衛星） ／ 単位: pt ／ 2次データ ／ 出典: Annual VNL V2由来Zenodo公開データ（CC BY 4.0）の既存自治体集計からの派生 ／ 時点: 2013年→2024年</p>
 <p data-pagefind-ignore><a href="../compare.html">比較タブで使う</a></p>
 </article>
 </body></html>
