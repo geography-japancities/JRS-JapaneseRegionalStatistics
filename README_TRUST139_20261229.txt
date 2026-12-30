@@ -1,0 +1,60 @@
+JRS 信頼改善（軽い分）上書きzip trust139（2026-12-29、JRS.ver.139）
+
+■ これは何か
+保持分（未公開）の上書き用zip。単体の公開一式ではない。
+A誤り報告の事前入力対応／B説明ボックスの出典・時点表示／C定義21件補完／
+D件数3,781指標・224データセット統一／F小さい転送削減／O説明ボックス空箱の再発修正
+をまとめたもの。DB変更なし（定義はサイト側データのみ）。数値データ自体は変更なし。
+
+■ 当てる順番（この順で上書きする）
+1. 14タブ保持分（regionfix→tabcompact→regionfull＋batch389までの保持分一式）
+2. home136（geo_site_20261229_home136.zip）
+3. orbit138（geo_site_20261229_orbit138.zip）
+4. このzip（geo_site_20261229_trust139.zip）← 最後に当てる
+※ このzipは index.html・jrs_ui_tidy.js・compare.html・search.html 等を上書きするので、
+  先に当てると古いzipで巻き戻る。必ず最後。
+
+■ 展開前に公開フォルダで手で消すもの（上書きだけでは消えない）
+1. pagefind フォルダを丸ごと削除してから、このzipの pagefind/ を入れる
+   （検索索引の世代が変わっており、古い索引ファイルが残ると容量を圧迫する）
+2. search/ の旧索引ページ10ファイル:
+   search/indicators_e382a8e3838d.html
+   search/indicators_e4babae58fa3.html
+   search/indicators_e4bd8fe5ae85.html
+   search/indicators_e58cbbe79982.html
+   search/indicators_e59586e6a5ad.html
+   search/indicators_e59c9fe59cb0.html
+   search/indicators_e59cb0e59f9f.html
+   search/indicators_e887aae784b6.html
+   search/indicators_e8a18ce694bf.html
+   search/indicators_e8beb2e69e97.html
+※ reflect2026_registry.js（旧・全ページ共通の登録データ）は今回から読み込まれなくなる。
+  残っていても表示には影響しない。消す場合は任意（消してもよい）。
+
+■ 適用確認の目印
+- ヘッダーの版表示が JRS.ver.139
+- ホーム・比較・検索・収録状況の指標件数が 3,781件（224データセット）で一致
+- 更新履歴（changelog.html）の2026-12-29先頭に「信頼改善：…」＋JRS.ver.139
+- エネルギーページで指標の説明を開くと出典・時点が出る（不明のままの分は正直に不明表示）
+- 医療・介護で平均寿命などの定義が出る
+
+■ 中身の概要
+- HTML 28ページ（版表示139化に伴う読み込みクエリ更新を含む全ページ分）
+- 共通JS: jrs_ui_tidy.js（JRS.ver.139）／ui_common.js（空箱再発修正）／
+  metric_explain.js（出典・時点のmeta読取）／geo_features.js（誤り報告の事前入力対応）／
+  geo_header.js・geo_focus.js（クエリ更新）／sw.js（キャッシュ名更新）
+- データ: compare_catalog.js・geo_indicator_index.js・coverage_data.js・coverage_missing.js
+  （件数統一）／medical_*_data.js 6件（定義21件）／
+  reflect2026_registry_*.js 18件（新規、ページ別分割）
+- search/ 28ファイル＋pagefind/ 74ファイル（検索索引の再生成、分野ファイル衝突の修正込み）
+- README_REPORT_FORM_20261229.txt（誤り報告フォーム有効化の手順書）
+※ 生成用スクリプト tools/build_indicator_index.py・tools/build_search_corpus.js は
+  作業コピー側のみで、このzipには入れていない（公開フォルダには不要なため）。
+
+■ 注意
+- 誤り報告は現在コピー方式のみで外部送信はしていない。
+  フォーム作成（ユーザー作業）と設定書き換えで有効化できる。手順は同梱の
+  README_REPORT_FORM_20261229.txt を参照。
+- 変更JSの読み込みクエリは全て ?v=20261229t139 に更新済み。
+  Service Workerのキャッシュ名も更新済みなので、再訪者にも新しい版が届く。
+- 後回し項目（karte事前計算化など）は別紙 jrs_trust_deferred_20261229.md を参照。

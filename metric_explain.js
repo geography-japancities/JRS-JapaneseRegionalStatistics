@@ -3,6 +3,8 @@
 // 遅延読込専用: 各HTML末尾の小さなローダーがアイドル時/初回操作時に読み込む。
 // 既存の定義文言（DTAG_REG.def / データJSの metrics.def）は変更せず転記する。
 // 出典・時点が指標単位で分離されていない場合は「不明」と明記し、推測で補わない。
+// 2026-12-29: 指標自身の source/time とデータセット meta.source/time、
+// metrics が meta 内にある形の親 years も読む（出典があるのに不明と出る分を解消）。
 (function(){
 'use strict';
 if(window.__GEO_EXPLAIN__)return; window.__GEO_EXPLAIN__=true;
@@ -24,13 +26,15 @@ function cleanLabel(s){
 // ---- 既存データから定義・出典・時点を探す（転記のみ） ----
 function metricsIndex(){
   var idx={};
-  function addMetrics(container){
+  // parent: metrics が meta の中にある形（energy_fit / energy_power 等）では
+  // 出典は container(=meta) 側、年次 years は親側にあるため両方保持する。
+  function addMetrics(container,parent){
     if(!container||typeof container!=='object')return;
     var ms=container.metrics;
     if(!ms||typeof ms!=='object')return;
     var list=Array.isArray(ms)?ms:Object.keys(ms).map(function(k){return ms[k];});
     list.forEach(function(m){
-      if(m&&m.label&&!idx[m.label])idx[m.label]={metric:m,container:container};
+      if(m&&m.label&&!idx[m.label])idx[m.label]={metric:m,container:container,parent:parent||null};
     });
   }
   Object.keys(window).forEach(function(k){
@@ -38,11 +42,11 @@ function metricsIndex(){
     try{
       var v=window[k];
       if(!v||typeof v!=='object'||Array.isArray(v))return;
-      addMetrics(v);
+      addMetrics(v,null);
       // FAC67 / BIDX のような1段ネスト
       Object.keys(v).slice(0,60).forEach(function(k2){
         var v2=v[k2];
-        if(v2&&typeof v2==='object'&&!Array.isArray(v2))addMetrics(v2);
+        if(v2&&typeof v2==='object'&&!Array.isArray(v2))addMetrics(v2,v);
       });
     }catch(e){/* アクセス不可のグローバルは無視 */}
   });
@@ -83,18 +87,41 @@ function lookup(label){
   if(r){info.tag=r.t||null;info.def=r.def||'';}
   var hit=metricsIndex()[label];
   if(hit){
-    var m=hit.metric,c=hit.container;
+    var m=hit.metric,c=hit.container,p=hit.parent||{};
+    // データセット単位の meta（metrics が meta の中にある形では container 自身が meta）
+    var meta=(c.meta&&typeof c.meta==='object')?c.meta
+      :((p.meta&&typeof p.meta==='object')?p.meta:{});
     if(m.def)info.def=m.def;
+    else if(m.definition)info.def=m.definition;
     if(m.tag)info.tag=m.tag;
-    info.unit=m.unit||''; info.group=m.group||'';
+    info.unit=m.unit||meta.unit||''; info.group=m.group||'';
     var yr=selectedYearText();
-    var ym=c.yearMeta&&(yr?(c.yearMeta[yr.value]||c.yearMeta[yr.text]):null);
-    if(!ym&&c.yearMeta){var ks=Object.keys(c.yearMeta); if(ks.length)ym=c.yearMeta[ks[ks.length-1]];}
+    var ymc=c.yearMeta||p.yearMeta;
+    var ym=ymc&&(yr?(ymc[yr.value]||ymc[yr.text]):null);
+    if(!ym&&ymc){var ks=Object.keys(ymc); if(ks.length)ym=ymc[ks[ks.length-1]];}
     if(ym){info.source=ym.survey||'';info.date=ym.date||'';info.note=ym.note||'';}
+    // 指標自身・meta が出典/時点を持っているのに不明と出ていた分を読む（2026-12-29）。
+    // 優先順位は年次別 yearMeta ＞ 指標 m.source/time ＞ meta.source/time ＞ container/親。
+    if(!info.source)info.source=m.source||m.src||'';
+    if(!info.source)info.source=meta.source||meta.src||'';
     if(!info.source&&c.source)info.source=c.source;
-    if(!info.date&&c.year)info.date=String(c.year);
-    if(!info.date&&Array.isArray(c.years)&&c.years.length)
-      info.date=c.years[0]+'〜'+c.years[c.years.length-1]+'年（表示中の年次で時点が変わる）';
+    if(!info.source&&p.source)info.source=p.source;
+    if(!info.date)info.date=m.time||m.date||m.as_of||'';
+    if(!info.date)info.date=meta.time||meta.date||meta.as_of||'';
+    if(!info.date&&(c.year||p.year))info.date=String(c.year||p.year);
+    var yrs=(Array.isArray(c.years)&&c.years.length)?c.years
+      :((Array.isArray(p.years)&&p.years.length)?p.years:null);
+    if(!info.date&&yrs){
+      var ys=yrs.slice().sort(function(a,b){return a-b;});
+      info.date=ys.length===1?(ys[0]+'年')
+        :(ys[0]+'〜'+ys[ys.length-1]+'年（表示中の年次で時点が変わる）');
+    }
+    if(!info.note)info.note=m.note||meta.note||'';
+    // meta.definition はデータセット全体の定義のため、指標定義の代わりにはせず注釈に回す
+    if(!info.def&&meta.definition)
+      info.note=[info.note,'データセット定義：'+meta.definition].filter(Boolean).join(' ');
+    if(m.method)
+      info.note=[info.note,'算出方法：'+m.method].filter(Boolean).join(' ');
     if(c.label&&c.label!==label)info.group=info.group||c.label;
   }
   if(!info.source){
@@ -144,8 +171,8 @@ function patternFor(label,info){
     return '数えた・測った実数（または公表値）。自治体の規模が大きいほど大きくなりやすいため、割合・1人当たり・密度などの相対指標と併せて読む。';
   return '指標名と定義欄の分母・分子・対象範囲を確認して読む。対象外・欠測の自治体は0ではない。';
 }
-function buildHtml(label){
-  var info=lookup(label);
+function buildHtml(label,lookupLabel){
+  var info=lookup(lookupLabel||label);
   var gloss=glossFor(label);
   var plain=gloss.length
     ? gloss.map(function(g){return '<b>'+esc(g[0])+'</b>：'+esc(g[1]);}).join('<br>')
@@ -158,16 +185,28 @@ function buildHtml(label){
   var date=info.date?esc(info.date)
     :(yr?('表示中の年次は「'+esc(yr.text)+'」。原典の調査時点は指標単位では不明のため、「データについて」で確認すること。')
         :'指標単位の時点は既存データに分離されていないため不明。「データについて」で確認すること（時点を推測で補っていない）。');
+  var tagNum=(info.tag===1||info.tag==='1'||info.tag==='1次')?1:
+    ((info.tag===2||info.tag==='2'||info.tag==='2次')?2:null);
   var calc;
-  if(info.tag===1)calc='1次データ。公表値そのまま（単位換算・組替がある場合は定義欄に明記された範囲）。サイト側で割合等への再計算はしていない。';
-  else if(info.tag===2)calc='2次データ。材料データからサイト側で計算した値。分子・分母・按分方法は定義欄の式のとおりで、分母を取り違えると意味が変わる。';
+  if(tagNum===1)calc='1次データ。公表値そのまま（単位換算・組替がある場合は定義欄に明記された範囲）。サイト側で割合等への再計算はしていない。';
+  else if(tagNum===2)calc='2次データ。材料データからサイト側で計算した値。分子・分母・按分方法は定義欄の式のとおりで、分母を取り違えると意味が変わる。';
   else calc='1次／2次の区分が既存登録にないため不明。定義欄と「データについて」で確認すること。';
   if(info.unit)calc+=' 単位は「'+esc(info.unit)+'」。';
+  var unitText=(info.unit||'')+' '+label, unitGloss='';
+  if(/千kWh/.test(unitText))unitGloss='千kWhは電力量（使った・送った量。1千kWh＝1,000kWh）。';
+  else if(/kWh/.test(unitText))unitGloss='kWhは電力量（使った・送った量）で、設備の大きさ（kW）とは別。';
+  else if(/MWh/.test(unitText))unitGloss='MWhは電力量（1MWh＝1,000kWh）。';
+  else if(/\bMW\b|\(MW\)/.test(unitText))unitGloss='MWは設備の大きさ（1MW＝1,000kW）。';
+  else if(/kW/.test(unitText))unitGloss='kWは設備の大きさ（瞬間の出力）で、発電した量（kWh）とは別。';
+  else if(/TJ/.test(unitText))unitGloss='TJ（テラジュール）はエネルギーの熱量の単位。';
+  else if(/GJ/.test(unitText))unitGloss='GJ（ギガジュール）はエネルギーの熱量の単位（1TJ＝1,000GJ）。';
+  else if(/t-CO2/.test(unitText))unitGloss='t-CO2はCO2排出量の重さ（千t-CO2＝1,000t）。';
+  if(unitGloss)calc+=' '+unitGloss;
   var note='欠測・秘匿・対象外は0ではない（無色・「対象外」表示）。年代や分母の違う指標とは単純比較しない。';
   if(info.group)note='分類：'+esc(info.group)+'。'+note;
   if(info.note)note=esc(info.note)+' '+note;
-  var tagChip=info.tag?(' <span class="geoExplainTag">'+info.tag+'次データ</span>'):'';
-  return '<summary>指標の説明：'+esc(label)+tagChip+
+  var tagChip=tagNum?(' <span class="geoExplainTag">'+tagNum+'次データ</span>'):'';
+  return '<summary>ⓘ この指標：'+esc(label)+tagChip+
     '<span class="geoExplainHint">（かみ砕き・定義・出典・時点・計算方法・注釈）</span></summary>'+
     '<dl class="geoDoc geoExplainDoc">'+
     '<dt>かみ砕くと</dt><dd>'+plain+'</dd>'+
@@ -227,20 +266,34 @@ function enforceBox(b){
     dl.style.setProperty('overflow-y','auto','important');
   }
 }
-function showForSelect(el){
-  if(!isMetricSelect(el))return;
+function isVisible(el){
+  if(!el)return false;
+  if(el.checkVisibility){
+    try{return el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true});}catch(e){}
+  }
+  var n=el;
+  while(n&&n!==document.body){
+    var st=getComputedStyle(n);
+    if(st.display==='none'||st.visibility==='hidden')return false;
+    n=n.parentElement;
+  }
+  return el.offsetParent!==null||getComputedStyle(el).position==='fixed';
+}
+function showForSelect(el,force){
+  if(!isMetricSelect(el)||!isVisible(el))return;
   var opt=el.options&&el.options[el.selectedIndex];
   if(!opt)return;
   var label=cleanLabel(opt.textContent);
-  if(!label||label===currentLabel&&box)return;
-  currentLabel=label;
+  var lookupLabel=opt.getAttribute('data-lookup')||label;
+  if(!label||(!force&&label+'|'+lookupLabel===currentLabel&&box))return;
+  currentLabel=label+'|'+lookupLabel;
   var b=ensureBox();
   // 説明は指標セレクトの直下に置く（操作パネル下部に埋もれないため）
   var anchor=(el.closest&&el.closest('.ctl'))||el;
   if(anchor&&anchor.parentNode&&b.previousElementSibling!==anchor)
     anchor.parentNode.insertBefore(b,anchor.nextSibling);
   var wasOpen=b.open;
-  b.innerHTML=buildHtml(label);
+  b.innerHTML=buildHtml(label,lookupLabel);
   b.open=wasOpen;
   enforceBox(b);
 }
@@ -249,17 +302,16 @@ function refresh(){
   var sels=document.querySelectorAll('select');
   for(var i=0;i<sels.length;i++){
     var el=sels[i];
-    if(isMetricSelect(el)&&el.options.length&&el.offsetParent!==null){showForSelect(el);return;}
+    if(isMetricSelect(el)&&el.options.length&&isVisible(el)){showForSelect(el);return;}
   }
-  for(var j=0;j<sels.length;j++){
-    if(isMetricSelect(sels[j])&&sels[j].options.length){showForSelect(sels[j]);return;}
-  }
+  /* 表示中の指標セレクトが無いときは、非表示セレクトの指標（平均標高など）を
+     説明に出さない。初期表示のままにして、表示された時点で作り直す。 */
 }
 document.addEventListener('change',function(ev){showForSelect(ev.target);},true);
-ensureBox().innerHTML='<summary>指標の説明<span class="geoExplainHint">（指標が読み込まれると、かみ砕き・定義・出典・時点・計算方法・注釈を表示します）</span></summary>';
+ensureBox().innerHTML='<summary>ⓘ この指標<span class="geoExplainHint">（指標が読み込まれると、かみ砕き・定義・出典・時点・計算方法・注釈を表示します）</span></summary>';
 refresh();
 // 小タブ切替で指標セレクトがプログラム的に差し替わるページがあるため、
 // 表示中の指標ラベルが変わったときだけ軽く追随する（1.5秒間隔・セレクト走査のみ）。
 setInterval(refresh,1500);
-window.GeoExplain={showForSelect:showForSelect,refresh:refresh,lookup:lookup,glossary:GLOSSARY,version:'20261217'};
+window.GeoExplain={showForSelect:showForSelect,refresh:refresh,lookup:lookup,glossary:GLOSSARY,version:'20261229t1'};
 })();

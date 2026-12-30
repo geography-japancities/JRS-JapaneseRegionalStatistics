@@ -766,7 +766,7 @@ var MED_VIEWS = {
   'med-doctors': {file:'medical_doctors_data.js', varName:'MEDICAL_DOCTORS', title:'医師・歯科医師・薬剤師',
     source:'医師・歯科医師・薬剤師統計（厚生労働省）市区町村表、各年12月31日現在。2018・2020・2022・2024年（隔年）。',
     yearSuffix:'年', defMetric:'doc_med_p100k'},
-  'med-kaigo-hoken': {file:'medical_kaigo_hoken_data.js', varName:'MEDICAL_KAIGO_HOKEN', title:'介護保険（保険者）',
+  'med-kaigo-hoken': {file:'medical_kaigo_hoken_data.js?v=20261229t139', varName:'MEDICAL_KAIGO_HOKEN', title:'介護保険（保険者）',
     source:'介護保険事業状況報告（厚生労働省）年報・保険者別表。2019〜2024年度。被保険者数・認定者数は年度末現在、給付費・保険料は年度累計。',
     yearSuffix:'年度', defMetric:'cert_rate1'},
   'med-kaigo-facility': {file:'medical_kaigo_facility_data.js', varName:'MEDICAL_KAIGO_FACILITY', title:'介護施設・事業所',
@@ -838,22 +838,22 @@ var MED_VIEWS = {
   'med-patient-disease5': {file:'medical_patient_disease5_data.js', varName:'MEDICAL_PATIENT_DISEASE5', title:'患者調査（総患者数・傷病小分類）',
     source:'患者調査（厚生労働省）都道府県編の総患者数（傷病小分類×性・年齢階級）、2020・2023年。千人。',
     yearSuffix:'年', defMetric:'m0', scope:'都道府県47のみ（市区町村公表なし）'},
-  'med-life': {file:'medical_life_data.js', varName:'MEDICAL_LIFE', title:'平均寿命・健康寿命',
+  'med-life': {file:'medical_life_data.js?v=20261229t139', varName:'MEDICAL_LIFE', title:'平均寿命・健康寿命',
     source:'市区町村別生命表（厚生労働省）2020年（死亡2019〜2021年・出生2018〜2021年・2020年国勢調査日本人人口、ベイズ推定による安定化。福島県双葉郡8町村・球磨村は対象外で欠測）。健康寿命は厚生労働科学研究による2022年推計（都道府県のみ、日常生活に制限のない期間の平均）。時点・算定方法が異なるため同一系列として比較しないこと。',
     yearSuffix:'年', defMetric:'life_m', scope:'平均寿命は市区町村1,887件（対象外9町村は欠測・無色）。健康寿命は都道府県47のみ（県値で表示、市区町村へ按分なし）'},
   'med-smr': {file:'medical_smr_data.js', varName:'MEDICAL_SMR', title:'標準化死亡比・自殺',
     source:'人口動態統計特殊報告（厚生労働省）2018〜2022年、主要死因別標準化死亡比（ベイズ推定値、全国＝100）。自殺死亡率は自殺対策白書「地域における自殺の基礎資料」自殺日・住居地集計2021〜2025年の5年平均（警察庁自殺統計原票に基づく。人口動態統計の自殺とは定義が異なる）。',
     yearSuffix:'年', defMetric:'smr_all_m', scope:'SMRは市区町村1,887件（対象外9町村は欠測）。100が全国水準で、100超は全国より死亡水準が高い（2色スケール）'},
-  'med-kokuho': {file:'medical_kokuho_data.js', varName:'MEDICAL_KOKUHO', title:'国民健康保険（保険者）',
+  'med-kokuho': {file:'medical_kokuho_data.js?v=20261229t139', varName:'MEDICAL_KOKUHO', title:'国民健康保険（保険者）',
     source:'国民健康保険事業年報（厚生労働省）2024年度、保険者別表（A表・C表・諸率表）。保険者単位の公表で、広域連合・一部事務組合の構成市町村と国民健康保険組合は市区町村値なし（按分しない）。市町村国保の療養給付は2024年3月〜2025年2月診療分。1人当たり額は年間平均被保険者数による。',
     yearSuffix:'年度', defMetric:'cost_per_capita', scope:'保険者が単独市区町村・政令市の1,711保険者のみ。広域連合等の構成市町村はデータなし（無色、0埋めなし）。政令市の区は率・1人当たりに市値を表示'},
-  'med-screening': {file:'medical_screening_data.js', varName:'MEDICAL_SCREENING', title:'がん検診・健康診査（市区町村実施分）',
+  'med-screening': {file:'medical_screening_data.js?v=20261229t139', varName:'MEDICAL_SCREENING', title:'がん検診・健康診査（市区町村実施分）',
     source:'地域保健・健康増進事業報告（厚生労働省）2024年度 第20表。受診率の分子は市区町村が実施した検診の受診者のみで、職域検診・人間ドック等の受診者は含まれない。分母は対象年齢の住民全員に近いため「がん検診を受けた人の割合」ではない。特定健康診査・特定保健指導・メタボ該当割合は厚生労働省公表の2024年度都道府県別表（全保険者分）。',
     yearSuffix:'年度', defMetric:'lung_rate', scope:'がん検診・健康診査は市区町村実施分のみ（職域・個人受診は含まない）。特定健診等は都道府県47のみ（県値表示）'},
-  'med-chiiki': {file:'medical_chiiki_data.js', varName:'MEDICAL_CHIIKI', title:'地域保健・母子保健',
+  'med-chiiki': {file:'medical_chiiki_data.js?v=20261229t139', varName:'MEDICAL_CHIIKI', title:'地域保健・母子保健',
     source:'地域保健・健康増進事業報告（厚生労働省）2024年度。常勤職員数は年度末現在、妊娠届出・妊婦／幼児健康診査は年度中の実績。人口10万対保健師数は住民基本台帳人口（2025年1月1日現在）を分母とする2次指標。',
     yearSuffix:'年度', defMetric:'phn_per_100k', scope:'市区町村・政令市・都道府県の公表行。政令市の区は率・人口対に市値を表示'},
-  'med-kaigo-premium': {file:'medical_premium_data.js', varName:'MEDICAL_PREMIUM', title:'介護保険料基準額（第9期）',
+  'med-kaigo-premium': {file:'medical_premium_data.js?v=20261229t139', varName:'MEDICAL_PREMIUM', title:'介護保険料基準額（第9期）',
     source:'厚生労働省「第9期介護保険事業計画期間における介護保険の第1号保険料について」2024年5月公表、保険者別一覧1,573保険者。第9期は2024〜2026年度、全国平均（被保険者数加重）は月額6,225円。広域連合等の構成市町村は市区町村値なし（按分しない）。福岡県介護保険広域連合などグループ別に基準額が異なる保険者は一覧の全体値のみで、構成市町村への配分はしていない。',
     yearSuffix:'期', defMetric:'premium9', scope:'保険者が単独市区町村・政令市の1,534保険者のみ。広域連合等39保険者の構成市町村はデータなし（無色）。政令市の区は市値を表示'},
   'med-pharmacy': {file:'medical_pharmacy_data.js', varName:'MEDICAL_PHARMACY', title:'薬局・医薬品販売',
@@ -1779,11 +1779,14 @@ ctlDef.innerHTML = '<span>圏域定義 <select id="areaDefSel">' +
   '<option value="d2017">2017年（第6次医療計画・344圏）</option></select></span>' +
   '<span style="font-size:12px;color:#9db4d0;line-height:1.5">圏域形状は構成市区町村ポリゴンの合算。表示の既定は335圏（第7次医療計画）で、他ページの医療圏表示も2026-12-20に335圏へ統一（従来344圏）。年代別定義（2017年344圏／2024年以降330圏）は統計の調査年時点の定義として保持し、ここで切り替えて確認できる。</span>';
 docsBtn.parentNode.insertBefore(ctlDef, docsBtn);
+var areaDefsLoading = null;
 function loadAreaDefs(cb){
   if (window.MEDICAL_AREA){ cb(); return; }
+  if (areaDefsLoading){ areaDefsLoading.push(cb); return; }
+  areaDefsLoading = [cb];
   var sc = document.createElement('script'); sc.src = 'medical_area_data.js';
-  sc.onload = cb;
-  sc.onerror = function(){ document.getElementById('msg').textContent = 'medical_area_data.js が見つかりません。HTMLと同じフォルダに置いてください。'; };
+  sc.onload = function(){ var cbs = areaDefsLoading; areaDefsLoading = null; cbs.forEach(function(f){ f(); }); };
+  sc.onerror = function(){ areaDefsLoading = null; document.getElementById('msg').textContent = 'medical_area_data.js が見つかりません。HTMLと同じフォルダに置いてください。'; };
   document.head.appendChild(sc);
 }
 function drawAreaDefs(){
@@ -2007,7 +2010,7 @@ else if (view === 'medical-2nd' || WELFARE_VIEWS[view]) setView(view);
   setTimeout(align, 300);
 })();
 </script>
-<script src="rightpanel_ui.js?v=20261220"></script>
+<script src="rightpanel_ui.js?v=20261229energyfix"></script>
 <style id="tab-equal-width">
 /* タブ等幅・順序・区切り(2026-12-15修正): 大→中→小の順をCSS orderでも固定し、
    ラベルは折り返さず、各タブに境界線と背景色で区切りをつける。 */
@@ -2061,8 +2064,8 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="ui_common.js?v=20261227m1"></script>
-<script src="geo_focus.js?v=20261227g1"></script>
+<script src="ui_common.js?v=20261229t139"></script>
+<script src="geo_focus.js?v=20261229energyfix"></script>
 <script>/* focus v1220m: 母数連動 */
 document.addEventListener('geo-focus-change',function(){
   try{
@@ -2075,8 +2078,8 @@ document.addEventListener('geo-focus-change',function(){
 });
 </script>
 
-<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261220";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
+<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261229energyfix";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </main>
-<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry.js?v=20261228p1"></script><script src="reflect2026_engine.js?v=20261228p1"></script>
-<script src="jrs_ui_tidy.js?v=20261229t133"></script></body>
+<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_medical.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261229energyfix"></script>
+<script src="jrs_ui_tidy.js?v=20261230arearoad142"></script></body>
 </html>

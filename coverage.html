@@ -225,7 +225,7 @@ function decodeMissing(b64){
 
 function ensureMissing(){
   if(window.COVERAGE_MISSING) return Promise.resolve(window.COVERAGE_MISSING);
-  if(!missingP) missingP=loadScript("coverage_missing.js?v=20261228p1").then(function(){return window.COVERAGE_MISSING});
+  if(!missingP) missingP=loadScript("coverage_missing.js?v=20261230arearoad142").then(function(){return window.COVERAGE_MISSING});
   return missingP;
 }
 
@@ -285,7 +285,7 @@ function renderDatasets(){
   $("dsCount").textContent="条件に合うデータセット "+fmt(rows.length)+"件";
 }
 
-loadScript("coverage_data.js?v=20261228p1").then(function(){
+loadScript("coverage_data.js?v=20261230arearoad142").then(function(){
   D=window.COVERAGE;
   renderSummary(); renderFields();
   D.fields.forEach(function(f,i){
@@ -304,7 +304,7 @@ loadScript("coverage_data.js?v=20261228p1").then(function(){
 });
 })();
 </script>
-<script src="geo_header.js?v=20261227c1"></script>
+<script src="geo_header.js?v=20261230arearoad142"></script>
 <script>/* 背景入れ替え（geo_theme連動） */(function(){var b=document.getElementById("bgBtn");function cur(){return document.documentElement.getAttribute("data-theme")==="light"?"light":"dark"}function sync(){b.textContent=cur()==="light"?"黒背景":"白背景"}b.addEventListener("click",function(){var t=cur()==="light"?"dark":"light";if(t==="light")document.documentElement.setAttribute("data-theme","light");else document.documentElement.removeAttribute("data-theme");try{localStorage.setItem("geo_theme",t)}catch(e){}sync()});sync()})();</script>
-<script src="jrs_ui_tidy.js?v=20261229t133"></script></body>
+<script src="jrs_ui_tidy.js?v=20261230arearoad142"></script></body>
 </html>

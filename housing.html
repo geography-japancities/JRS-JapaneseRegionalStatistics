@@ -1374,7 +1374,7 @@ window.BVIEWER.init({"mapType": "leaflet", "indexVar": "BIDX_housing", "indexFil
   setTimeout(align, 300);
 })();
 </script>
-<script src="rightpanel_ui.js?v=20261220"></script>
+<script src="rightpanel_ui.js?v=20261229energyfix"></script>
 <style id="tab-equal-width">
 /* タブ等幅・順序・区切り(2026-12-15修正): 大→中→小の順をCSS orderでも固定し、
    ラベルは折り返さず、各タブに境界線と背景色で区切りをつける。 */
@@ -1429,8 +1429,8 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
 })();
 </script>
 <script src="housing_addon_20261218.js?v=20261220"></script>
-<script src="ui_common.js?v=20261227m1"></script>
-<script src="geo_focus.js?v=20261227g1"></script>
+<script src="ui_common.js?v=20261229t139"></script>
+<script src="geo_focus.js?v=20261229energyfix"></script>
 <script>/* focus v1220m: 母数連動 */
 document.addEventListener('geo-focus-change',function(){
   try{
@@ -1443,8 +1443,8 @@ document.addEventListener('geo-focus-change',function(){
 });
 </script>
 
-<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261220";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
+<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261229energyfix";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </main>
-<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry.js?v=20261228p2"></script><script src="reflect2026_engine.js?v=20261228p2"></script>
-<script src="jrs_ui_tidy.js?v=20261229t133"></script></body>
+<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_housing.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261229energyfix"></script>
+<script src="jrs_ui_tidy.js?v=20261230arearoad142"></script></body>
 </html>

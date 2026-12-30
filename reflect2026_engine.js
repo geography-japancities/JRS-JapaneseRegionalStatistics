@@ -264,6 +264,16 @@ function labelOf(col){
   }
   return{name:col,unit:inferUnit(col)};
 }
+function tableLabel(tt,i,item){
+  var f=String((tt&&tt.file)||'');
+  var m=f.match(/fdma_hakusho_(\d{4})(?:_(\d{4}))?_pref/);
+  if(m)return '消防白書 自然災害被害 '+(m[2]?m[1]+'・'+m[2]+'年':m[1]+'年')+'（都道府県別）';
+  if(/meteo_disaster_reports_pref/.test(f))return '気象災害報告件数 都道府県別（1971〜2009年累計）';
+  if(/meteo_disaster_reports_year/.test(f))return '気象災害報告件数 年別・全国（1971〜2009年）';
+  if(/meteo_disaster_reports_phenomenon/.test(f))return '気象災害報告件数 現象別・全国（1971〜2009年）';
+  if(/\.csv$/i.test(f))return '表'+(i+1)+'（'+item.name+'）';
+  return f||('表'+(i+1));
+}
 function labelText(col){
   var l=labelOf(col);
   return l.name+(l.unit?'（'+l.unit+'）':'');
@@ -289,7 +299,7 @@ view.innerHTML=
   '<div id="r26ctl"><button id="r26ctlHead" type="button" aria-expanded="true">操作・凡例 ▾</button>'+
   '<div id="r26ctlBody">'+
   '<div><div class="r26-ctlTitle" id="r26-ctlTitle"></div><div class="r26-sub" id="r26-ctlSub"></div></div>'+
-  '<label class="r26-field" id="r26-datasetField" for="r26-dataset">データ<select id="r26-dataset"></select></label>'+
+  '<label class="r26-field" id="r26-datasetField" for="r26-dataset">追加データ<select id="r26-dataset"></select></label>'+
   '<div class="r26-field" id="r26-modeField">表示<div class="r26-seg" role="group" aria-label="表示切替">'+
   '<button type="button" data-r26mode-btn="map" class="active">地図</button>'+
   '<button type="button" data-r26mode-btn="graph">グラフ</button>'+
@@ -298,7 +308,7 @@ view.innerHTML=
   '<div id="r26-legend"></div>'+
   '<div class="r26-meta" id="r26-src"></div>'+
   '<button id="r26-docs" class="r26-docsbtn" type="button">データについて</button>'+
-  '<div class="r26-meta" id="r26-ver">reflect2026 v1227r4＋UI統一 unify v1227u1＋traffic v1227t1＋bank v1227b1</div>'+
+  '<div class="r26-meta" id="r26-ver" style="display:none"></div>'+
   '</div></div></div>'+
   '<aside id="r26side" tabindex="0" aria-label="詳細パネル"></aside>';
 view.setAttribute('data-r26mode','map');
@@ -605,20 +615,47 @@ function curRamp(){
 function colorScale(vals){
   var sorted=vals.slice().sort(function(a,b){return a-b;});
   var hasNeg=sorted.length&&sorted[0]<0;
+  var ramp=curRamp();
   var breaks=[],negBreaks=[];
-  for(var i=1;i<6;i++)breaks.push(sorted[Math.floor(sorted.length*i/6)]);
+  /* 0が多い指標（災害被害など）は0を暗い1階級に分け、正の値だけで分位区切りする */
+  var zeroClass=!hasNeg&&sorted.length&&sorted[0]===0&&sorted[sorted.length-1]>0;
+  var base=zeroClass?sorted.filter(function(v){return v>0;}):sorted;
+  var nClass=ramp.length-(zeroClass?1:0);
+  for(var i=1;i<nClass;i++){
+    var b=base[Math.floor(base.length*i/nClass)];
+    if(b!=null&&breaks.indexOf(b)<0&&b>base[0]&&b<base[base.length-1])breaks.push(b);
+  }
   if(hasNeg){
     var negs=sorted.filter(function(v){return v<0;});
-    for(var j=1;j<4;j++)negBreaks.push(negs[Math.floor(negs.length*j/4)]);
+    for(var j=1;j<4;j++){
+      var nb=negs[Math.floor(negs.length*j/4)];
+      if(negBreaks.indexOf(nb)<0)negBreaks.push(nb);
+    }
   }
-  var ramp=curRamp();
+  var classes=[];
+  if(sorted.length&&sorted[0]===sorted[sorted.length-1]){
+    classes.push({color:ramp[ramp.length-1],label:String(sorted[0])});
+    return{hasNeg:hasNeg,breaks:[],negBreaks:[],ramp:ramp,zeroClass:false,classes:classes,
+      color:function(v){return v==null?(document.documentElement.getAttribute('data-theme')==='light'?'#c7cfd8':'#262c33'):ramp[ramp.length-1];}};
+  }
+  if(zeroClass)classes.push({color:ramp[0],label:'0'});
+  if(base.length){
+    var edges=[base[0]].concat(breaks).concat([base[base.length-1]]);
+    for(var c=0;c<edges.length-1;c++){
+      if(edges[c]===edges[c+1]&&classes.length)continue;
+      classes.push({color:ramp[Math.min(c+(zeroClass?1:0),ramp.length-1)],
+        lo:edges[c],hi:edges[c+1]});
+    }
+  }
   return{hasNeg:hasNeg,breaks:breaks,negBreaks:negBreaks,ramp:ramp,
+    zeroClass:zeroClass,classes:classes,
     color:function(v){
       if(v==null)return document.documentElement.getAttribute('data-theme')==='light'?'#c7cfd8':'#262c33';
       if(hasNeg&&v<0){var k=0;while(k<negBreaks.length&&v>negBreaks[k])k++;
         return RAMP_NEG[Math.min(k,RAMP_NEG.length-1)];}
+      if(zeroClass&&v===0)return ramp[0];
       var m=0;while(m<breaks.length&&v>breaks[m])m++;
-      return ramp[Math.min(m,ramp.length-1)];}};
+      return ramp[Math.min(m+(zeroClass?1:0),ramp.length-1)];}};
 }
 var r26Sel=null; /* {code,name,value,unit,metricLabel,cityNote} */
 function selDetailHtml(metricLabel){
@@ -706,7 +743,8 @@ function renderMap(el,legendEl,kind,values,names,unit,metricLabel,onSelect){
     var sorted=scaleVals.slice().sort(function(a,b){return a-b;});
     var edges=[sorted[0]].concat(sc.breaks).concat([sorted[sorted.length-1]]);
     var lh='<div class="r26-meta"><b>'+esc(metricLabel)+
-      '</b>／分位区切り（色の境目は値の分布で決まります）</div>'+
+      '</b>'+(curUnify?'<br>時点：'+esc(curUnify.yearLabel):'')+
+      '<br>分位区切り（色の境目は値の分布で決まります）</div>'+
       '<div class="r26-legend">';
     if(sc.hasNeg){
       var nEdges=[sorted[0]].concat(sc.negBreaks).concat([0]);
@@ -715,10 +753,10 @@ function renderMap(el,legendEl,kind,values,names,unit,metricLabel,onSelect){
           fmt(nEdges[ni])+'〜'+fmt(nEdges[ni+1])+'</span>';
       }
     }
-    for(var i=0;i<sc.ramp.length;i++){
-      lh+='<span><i style="background:'+sc.ramp[i]+'"></i>'+
-        fmt(edges[i])+'〜'+fmt(edges[i+1])+'</span>';
-    }
+    sc.classes.forEach(function(cl){
+      lh+='<span><i style="background:'+cl.color+'"></i>'+
+        (cl.label?cl.label:(cl.lo===cl.hi?fmt(cl.lo):fmt(cl.lo)+'〜'+fmt(cl.hi)))+'</span>';
+    });
     lh+='<span><i style="background:'+(document.documentElement.getAttribute('data-theme')==='light'?'#c7cfd8':'#262c33')+'"></i>データなし／対象外（0ではない）</span></div>'+
       '<div class="r26-meta">色分け '+(kind==='muni'?'市区町村':'都道府県')+' '+colored+'件'+
       (gray?'／灰色 '+gray+'件':'')+
@@ -920,12 +958,12 @@ function metaFullHtml(item){
   h+='地図化判定: '+esc(item.mapKind)+'／比較カタログ: '+esc(item.compareKind)+'／年度切替: '+esc(item.yearSwitch)+'<br>';
   if(item.url)h+='出典: <a href="'+esc(item.url)+'" target="_blank" rel="noopener">'+esc(item.url)+'</a>';
   h+='<br>欠測・秘匿・対象外は0で埋めていません。表の見出しは日本語ラベルで、元の列名は見出しにカーソルを合わせると確認できます。単位・定義は出典と注記を確認してください。';
-  h+='<br>reflect2026 v1227r4＋UI統一 unify v1227u1</div>';
+  h+='</div>';
   return h;
 }
 function sideHeadHtml(item,st){
   return '<h2>'+esc(item.name)+'</h2><div class="r26-sub">'+
-    esc(st.mid)+' ＞ '+esc(st.label)+
+    esc((window.__R26_GROUP_LABEL__&&window.__R26_GROUP_LABEL__(st.label))||st.mid)+' ＞ '+esc(st.label)+
     (item.gran?'／粒度: '+esc(item.gran):'')+
     (item.years?'／時点: '+esc(item.years):'')+'</div>';
 }
@@ -949,7 +987,7 @@ function showItem(item,st){
       tableEl=view.querySelector('#r26tablepane'),
       side=view.querySelector('#r26side');
   ctlTitle.textContent=st.label;
-  ctlSub.textContent=st.mid;
+  ctlSub.textContent=(window.__R26_GROUP_LABEL__&&window.__R26_GROUP_LABEL__(st.label))||st.mid;
   srcEl.innerHTML='提供: '+esc(item.provider)+'<br>時点: '+esc(item.years)+
     '<br>粒度: '+esc(item.gran)+'<br>出典・注記は右パネルを確認してください。';
   legendEl.innerHTML='';
@@ -1020,8 +1058,8 @@ function showItem(item,st){
       /* 左上操作パネル: 表・年度・区分・指標 */
       var h='';
       if(tables.length>1){
-        h+='<label class="r26-field">表<select id="r26-table">'+tables.map(function(tt,i){
-          return'<option value="'+i+'"'+(i===state.ti?' selected':'')+'>'+esc(tt.file||('表'+(i+1)))+
+        h+='<label class="r26-field">年・表<select id="r26-table">'+tables.map(function(tt,i){
+          return'<option value="'+i+'"'+(i===state.ti?' selected':'')+' title="'+esc(tt.file||'')+'">'+esc(tableLabel(tt,i,item))+
             '（'+(tt.rowcount!=null?tt.rowcount:(tt.rows||[]).length)+'行）</option>';}).join('')+'</select></label>';
       }
       if(info.years.length>1){
@@ -1267,6 +1305,8 @@ function openSubtab(st,itemN){
   }
   setMode('map');
   var dataset=view.querySelector('#r26-dataset');
+  var dsField=view.querySelector('#r26-datasetField');
+  if(dsField)dsField.style.display=(st.items.length<=1)?'none':'';
   var backLabel=(page==='mesh.html')?'メッシュ・町丁':st.label;
   dataset.innerHTML=
     ((!st.isNew||page==='mesh.html')?
@@ -1286,6 +1326,7 @@ function openSubtab(st,itemN){
     if(dataset.value===''){
       closeView();
       if(page!=='mesh.html'){
+        if(window.__R26_BACK__&&window.__R26_BACK__(st.label))return;
         var back=Array.prototype.filter.call(
           document.querySelectorAll('#subtabs a[data-view]'),
           function(a){return a.textContent.trim()===st.label;})[0];
@@ -1349,7 +1390,9 @@ if(page==='mesh.html'){
   function syncCtlDataset(){
     if(ctlSyncing||isOpen())return;
     var active=subtabsEl.querySelector('a[data-view].active');
-    var st=active?subtabByLabel(active.textContent.trim()):null;
+    var activeLabel=(window.__R26_ACTIVE_LABEL__&&window.__R26_ACTIVE_LABEL__())||
+      (active?active.textContent.trim():null);
+    var st=activeLabel?subtabByLabel(activeLabel):null;
     if(st&&st.isNew)st=null;
     var host=document.getElementById('ctlPanelBody')||document.getElementById('bar');
     var row=document.querySelector('.r26-dsrow');
@@ -1361,9 +1404,9 @@ if(page==='mesh.html'){
     row.className='ctl r26-dsrow';
     row.setAttribute('data-r26-for',st.label);
     var lab=document.createElement('span');
-    lab.className='ctlLabel';lab.textContent='データ';
+    lab.className='ctlLabel';lab.textContent='追加データ';
     var sel=document.createElement('select');
-    sel.setAttribute('aria-label','データ');
+    sel.setAttribute('aria-label','追加データ（この表示の別データ）');
     var op0=document.createElement('option');
     op0.value='';op0.textContent=st.label;sel.appendChild(op0);
     st.items.forEach(function(n){
@@ -1514,7 +1557,7 @@ if(page==='mesh.html'){
 var drawer=document.getElementById('docsDrawer');
 if(drawer){
   var sec=document.createElement('div');
-  sec.innerHTML='<h3>このページのデータ (reflect2026 v1227r4＋UI統一 unify v1227u1)</h3><p>小タブ: '+
+  sec.innerHTML='<h3>このページのデータ（追加データ）</h3><p>小タブ: '+
     P.subtabs.map(function(st){return esc(st.label)+'（'+st.items.length+'件）';}).join('、')+
     '。既存の小タブ分は操作・凡例パネル内の「データ」選択から開けます。表示は既存ページと同じ構成（上タブ・左上操作パネル・中央は表示切替で地図／グラフ／表・右パネル）です。地図は市区町村／都道府県の境界に指標値を色分けし、自治体をクリックすると右パネルに名前と数値が出ます。表の見出しは日本語ラベル（元の列名は見出しのtitle）です。'+
     '欠測・秘匿・対象外は灰色で0で埋めず、判定できないものは表のみ表示します。</p>';
@@ -1600,5 +1643,7 @@ document.addEventListener('click',function(e){
 },true);
 window.__R26_UNIFY_CAPTURE__=captureUnifyPng;
 window.__R26_OPEN__=function(label,itemN){var st=subtabByLabel(label);if(st)openSubtab(st,itemN);};
+window.__R26_CLOSE__=function(){closeView();};
+window.__R26_IS_OPEN__=function(){return isOpen();};
 window.__R26_CLOSE__=closeView;
 })();

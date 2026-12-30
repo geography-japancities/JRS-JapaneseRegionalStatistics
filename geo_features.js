@@ -11,23 +11,38 @@
      簡略化境界のため、境界付近では隣の自治体と判定される場合がある。
    - 誤り報告: 受け取り先が未定のため外部送信はしない。画面のURL・ページ名・
      選択中のタブや指標（取れる範囲）を添えた報告文を生成してコピーできる形。
-     報告文の生成（buildReportText）と文脈収集（collectContext）を分けてあるので、
-     将来フォームやメールへ繋ぐ場合は REPORT_ENDPOINT と送信処理だけ足せばよい。
+     設定は REPORT_CONFIG 1か所。form モードでは Googleフォームの entry 番号を
+     formEntries に入れると報告文が入力済みで開く（2026-12-29、手順書
+     README_REPORT_FORM_20261229.txt）。フォームURLが入るまで外部送信は有効化しない。
    既存ページの構成（上タブ・操作凡例・マップ・右タブ）は変えない。 */
 (function () {
   'use strict';
   if (window.GeoFeatures) return;
 
-  var VERSION = 'features1 v1227g1 / residual45 v1228r1';
+  var VERSION = 'features1 v1227g1 / residual45 v1228r1 / reportform v1229t1';
   /* 誤り報告の受け取り先設定（ここ1か所だけ変更すれば有効化できる）。
      mode: 'copy'（既定・外部送信なし）/ 'endpoint'（自サイトの受付APIへPOST）/
            'issue'（GitHub Issues等の新規作成画面を報告文入りで開く）/
-           'form'（Googleフォーム等を開く。報告文はコピーして貼る）/
+           'form'（Googleフォーム等を報告文入りで開く。下記 formEntries 参照）/
            'mail'（メールアプリを開く）
      url:  modeに応じた送信先URLまたはメールアドレス。
+           form の場合はフォームの回答用URL（.../viewform まで。事前入力パラメータは付けない）。
+           url の中に {body} {title} {page} {memo} と書くと、その位置へ各値を
+           URLエンコードして差し込む（Googleフォーム以外の事前入力にも使える）。
+     formEntries: Googleフォームの各質問に対応する entry 番号。
+           body（報告文・必須）/ title（ページ名）/ page（URL）/ memo（内容欄だけ）。
+           'entry.123456789' 形式でも数字だけでもよい。空欄の項目は送らない。
+           body が空で url に {body} も無い場合は、フォームを開くだけで
+           報告文はコピーして貼る形になる（従来動作）。
+           番号の調べ方は README_REPORT_FORM_20261229.txt を参照。
      現在は受け取り先未定のため mode:'copy'。この状態では外部送信は一切しない。
-     有効化は運営者が受け取り先を用意し、ここの mode と url を書き換えた時だけ。 */
-  var REPORT_CONFIG = { mode: 'copy', url: '' };
+     有効化は運営者が受け取り先を用意し、ここの mode と url（と formEntries）を
+     書き換えた時だけ。form でも、開いたフォーム側で送信ボタンを押すまでは送られない。 */
+  var REPORT_CONFIG = {
+    mode: 'copy',
+    url: '',
+    formEntries: { body: '', title: '', page: '', memo: '' }
+  };
   var REPORT_ENDPOINT = REPORT_CONFIG.mode === 'endpoint' ? REPORT_CONFIG.url : '';
 
   function esc(s) {
@@ -298,6 +313,90 @@
     return lines.join('\n');
   }
 
+  /* entry 番号の正規化: '123456789' / 'entry.123456789' のどちらでも受ける。
+     それ以外（空欄・不正な文字列）は事前入力に使わない。 */
+  function normalizeEntry(v) {
+    var s = String(v == null ? '' : v).trim();
+    if (/^\d+$/.test(s)) return 'entry.' + s;
+    if (/^entry\.\d+$/.test(s)) return s;
+    return '';
+  }
+  function reportEntries(config) {
+    var fe = (config && config.formEntries) || {};
+    return {
+      body: normalizeEntry(fe.body),
+      title: normalizeEntry(fe.title),
+      page: normalizeEntry(fe.page),
+      memo: normalizeEntry(fe.memo)
+    };
+  }
+  /* form モードで開くURLを組み立てる。
+     戻り値 { url, prefilled }。prefilled=true の時、報告文が入力済みで開く。
+     url 内の {body} 等の差し込みが優先で、その場合は entry を追加しない
+     （二重に入らないため）。差し込みが無ければ entry パラメータを付ける。
+     URLが長すぎる場合（内容欄が極端に長い等）は事前入力を諦めて
+     フォームだけ開き、コピーして貼る形に落とす（報告文を黙って切り捨てない）。 */
+  var FORM_URL_MAX = 7000;
+  function buildFormUrl(ctx, body, memo, config) {
+    config = config || REPORT_CONFIG;
+    var base = String(config.url || '');
+    var values = {
+      body: body || '',
+      title: (ctx && ctx.title) || '',
+      page: (ctx && ctx.url) || '',
+      memo: (memo || '').trim()
+    };
+    if (/\{(body|title|page|memo)\}/.test(base)) {
+      var filled = base.replace(/\{(body|title|page|memo)\}/g, function (m0, k) {
+        return encodeURIComponent(values[k]);
+      });
+      if (filled.length <= FORM_URL_MAX) return { url: filled, prefilled: true };
+      return { url: base.replace(/\{(body|title|page|memo)\}/g, ''), prefilled: false, tooLong: true };
+    }
+    var entries = reportEntries(config);
+    var params = [];
+    ['body', 'title', 'page', 'memo'].forEach(function (k) {
+      if (entries[k] && values[k]) {
+        params.push(entries[k] + '=' + encodeURIComponent(values[k]));
+      }
+    });
+    if (!params.length) return { url: base, prefilled: false };
+    var sep = base.indexOf('?') >= 0 ? '&' : '?';
+    var url = base + sep + 'usp=pp_url&' + params.join('&');
+    if (url.length > FORM_URL_MAX) return { url: base, prefilled: false, tooLong: true };
+    return { url: url, prefilled: !!entries.body };
+  }
+  function isHttpUrl(u) { return /^https?:\/\//i.test(String(u || '')); }
+  /* 送信ボタンと案内文は mode で言い分ける。
+     form/issue/mail は「開く」だけで、その先で送信するまで送られないため
+     「送信する」とは書かない。 */
+  function reportSendLabel(config) {
+    config = config || REPORT_CONFIG;
+    if (config.mode === 'form') return '報告フォームを開く';
+    if (config.mode === 'issue') return '報告画面を開く';
+    if (config.mode === 'mail') return 'メールアプリを開く';
+    return '送信する';
+  }
+  function reportGuideText(config) {
+    config = config || REPORT_CONFIG;
+    if (config.mode === 'copy' || !config.url) {
+      return '受け取り先は準備中のため、この画面からは送信されません。コピーして、サイト運営者への連絡に貼ってください。';
+    }
+    if (config.mode === 'form') {
+      var e = reportEntries(config);
+      return (e.body || /\{body\}/.test(config.url))
+        ? '「報告フォームを開く」を押すと、報告文が入力済みのフォームが開きます。内容を確認して、フォームの送信ボタンを押した時だけ運営者に送られます。'
+        : '「報告フォームを開く」を押すと報告フォームが開きます。報告文をコピーして、フォームに貼って送信してください。';
+    }
+    if (config.mode === 'issue') {
+      return '「報告画面を開く」を押すと、報告文が入力済みの画面が開きます。内容を確認して送信した時だけ運営者に送られます。';
+    }
+    if (config.mode === 'mail') {
+      return '「メールアプリを開く」を押すと、報告文が入ったメール作成画面が開きます。送信した時だけ運営者に送られます。';
+    }
+    return '「送信する」を押した時だけ、報告文が運営者に送られます。押さなければ送信されません。';
+  }
+
   var dialog = null;
   function openReport() {
     ensureStyle();
@@ -310,9 +409,7 @@
       '<div class="gf-dialog-head"><h2 id="gfReportTitle">誤り報告</h2>' +
       '<button type="button" class="gf-close" aria-label="閉じる">×</button></div>' +
       '<p class="gf-note">見ている画面の情報（URL・ページ名・選択中のタブや指標）を添えた報告文を作ります。' +
-      (REPORT_CONFIG.mode === 'copy' || !REPORT_CONFIG.url
-        ? '受け取り先は準備中のため、この画面からは送信されません。コピーして、サイト運営者への連絡に貼ってください。'
-        : '「送信する」を押した時だけ、報告文が運営者に送られます。押さなければ送信されません。') + '</p>' +
+      esc(reportGuideText(REPORT_CONFIG)) + '</p>' +
       '<label class="gf-label" for="gfMemo">内容（どの数値・表示がどう違うか）</label>' +
       '<textarea id="gfMemo" rows="3" placeholder="例：○○市の人口が、出典の値と違う気がします"></textarea>' +
       '<p class="gf-note">氏名・住所・電話番号などの個人情報は書かないでください。</p>' +
@@ -320,7 +417,7 @@
       '<textarea id="gfReportText" rows="9" readonly></textarea>' +
       '<p class="gf-links"><button type="button" class="gf-btn" id="gfCopyBtn">報告文をコピー</button>' +
       (REPORT_CONFIG.mode !== 'copy' && REPORT_CONFIG.url
-        ? '<button type="button" class="gf-btn" id="gfSendBtn">送信する</button>' : '') +
+        ? '<button type="button" class="gf-btn" id="gfSendBtn">' + esc(reportSendLabel(REPORT_CONFIG)) + '</button>' : '') +
       '<span class="gf-note" id="gfCopyMsg" aria-live="polite"></span></p>' +
       '</div>';
     document.body.appendChild(dialog);
@@ -372,16 +469,30 @@
             copyMsg.textContent = '送信できませんでした。報告文をコピーして連絡に貼ってください。';
           });
         } else if (REPORT_CONFIG.mode === 'issue') {
+          if (!isHttpUrl(REPORT_CONFIG.url)) {
+            copyMsg.textContent = '報告先の設定が正しくありません。報告文をコピーして連絡に貼ってください。';
+            return;
+          }
           var sep = REPORT_CONFIG.url.indexOf('?') >= 0 ? '&' : '?';
           window.open(REPORT_CONFIG.url + sep + 'title=' +
             encodeURIComponent('誤り報告: ' + (ctx.title || '')) +
             '&body=' + encodeURIComponent(body), '_blank', 'noopener');
+          copyMsg.textContent = '報告画面を開きました。内容を確認して送信してください。';
         } else if (REPORT_CONFIG.mode === 'mail') {
           location.href = 'mailto:' + REPORT_CONFIG.url + '?subject=' +
             encodeURIComponent('JRS 誤り報告') + '&body=' + encodeURIComponent(body);
         } else if (REPORT_CONFIG.mode === 'form') {
-          window.open(REPORT_CONFIG.url, '_blank', 'noopener');
-          copyMsg.textContent = 'フォームを開きました。報告文をコピーして貼ってください。';
+          if (!isHttpUrl(REPORT_CONFIG.url)) {
+            copyMsg.textContent = '報告フォームの設定が正しくありません。報告文をコピーして連絡に貼ってください。';
+            return;
+          }
+          var built = buildFormUrl(ctx, body, memo.value, REPORT_CONFIG);
+          window.open(built.url, '_blank', 'noopener');
+          copyMsg.textContent = built.prefilled
+            ? 'フォームを開きました。報告文は入力済みです。内容を確認して、フォームの送信ボタンを押してください。'
+            : (built.tooLong
+              ? '報告文が長すぎて自動入力できませんでした。フォームを開きましたので、報告文をコピーして貼ってください。'
+              : 'フォームを開きました。報告文をコピーして貼ってください。');
         }
       });
     }
@@ -452,6 +563,9 @@
     nearestMuni: nearestMuni,
     collectContext: collectContext,
     buildReportText: buildReportText,
+    buildFormUrl: buildFormUrl,
+    reportGuideText: reportGuideText,
+    reportSendLabel: reportSendLabel,
     openReport: openReport,
     reportConfig: REPORT_CONFIG,
     reportEndpoint: REPORT_ENDPOINT

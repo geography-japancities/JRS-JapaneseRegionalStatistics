@@ -136,7 +136,7 @@
     '<div id="ghResults" hidden role="listbox" aria-label="検索候補"></div></div>' +
     '<nav aria-label="共通ヘッダー">' +
     '<button type="button" class="gh-themeBtn" id="ghThemeBtn" aria-expanded="false" aria-haspopup="true">分野</button>' +
-    '<a href="region_map.html">地域</a><a href="compare.html">比較</a><a href="karte.html">カルテ</a>' +
+    '<a href="region_map.html">地域</a><a href="compare.html">比較</a><a href="karte.html">カルテ</a><a href="area.html">自分の地域</a>' +
     '<a href="learn.html">学ぶ</a><a href="coverage.html">収録状況</a><a href="changelog.html">更新履歴</a>' +
     '<button type="button" class="gh-themeBtn" id="ghReportBtn" title="見ている画面の情報を添えた誤り報告文を作ります">誤り報告</button></nav>' +
     '<span class="gh-ver" title="共通ヘッダー版（適用確認の目印）">header v1226h2 / jrs v1227j2 / features1 v1227g1 / coverage v1227c1</span>' +
@@ -160,7 +160,7 @@
   }
   function ensureInd() {
     if (window.GEO_IND_INDEX) return Promise.resolve(window.GEO_IND_INDEX);
-    if (!indP) indP = loadScript('geo_indicator_index.js?v=20261226h1')
+    if (!indP) indP = loadScript('geo_indicator_index.js?v=20261230arearoad142')
       .then(function () { return window.GEO_IND_INDEX || []; });
     return indP;
   }
@@ -236,7 +236,7 @@
     var timer = null, seq = 0;
 
     /* features1 v1227g1: 誤り報告ボタン＋今日のまち／現在地のまち共通部品 */
-    loadScript('geo_features.js?v=20261227g1').catch(function () { /* noop */ });
+    loadScript('geo_features.js?v=20261229t139').catch(function () { /* noop */ });
     var reportBtn = document.getElementById('ghReportBtn');
     if (reportBtn) {
       reportBtn.addEventListener('click', function () {
@@ -244,7 +244,7 @@
           if (window.GeoFeatures) window.GeoFeatures.openReport();
         };
         if (window.GeoFeatures) open();
-        else loadScript('geo_features.js?v=20261227g1').then(open).catch(function () {
+        else loadScript('geo_features.js?v=20261229t139').then(open).catch(function () {
           reportBtn.textContent = '読み込み失敗';
           setTimeout(function () { reportBtn.textContent = '誤り報告'; }, 2000);
         });

@@ -1082,22 +1082,13 @@ async function ensureLpYear(y, wantPoints){
     await loadData('landprice_' + y);
     window.LPAGG = window['LPAGG_' + y];
   }
-  if (wantPoints){
-    if (y !== 2025 && typeof window['LPPOINTS_' + y] === 'undefined') await loadData('points_' + y);
-    await ensurePoints();
-    const want = y === 2025 ? window.LPPOINTS_2025 : window['LPPOINTS_' + y];
-    if (want && lpPointsYear !== y){
-      window.LPPOINTS = want;
-      lpPointsYear = y;
-      if (pointsAdded && map.getSource('points')) map.getSource('points').setData(want);
-    }
-  }
+  if (wantPoints) await ensurePoints();
 }
 async function setLpYear(y){
   lpYear = y;
   $('msg').textContent = 'データを読み込んでいます…';
   try {
-    await ensureLpYear(y, true);
+    await ensureLpYear(y, map.getZoom() >= 10 || !!lastProps);
   } catch(err){ $('msg').textContent = err.message; return; }
   $('msg').textContent = '';
   if (mode === 'koji' || mode === 'chosa'){
@@ -1150,11 +1141,23 @@ async function ensureDidGeo(){
   didGeoAdded = true;
   updateDidLayer();
 }
+let lpPointsLoading = null;
+function lpPointsNeeded(){ return (mode === 'koji' || mode === 'chosa') && map.getZoom() >= 10; }
 async function ensurePoints(){
-  if (pointsAdded) return;
-  if (lpYear === 2025){ await loadData('points'); window.LPPOINTS_2025 = window.LPPOINTS; }
-  else { await loadData('points_' + lpYear); window.LPPOINTS = window['LPPOINTS_' + lpYear]; }
-  lpPointsYear = lpYear;
+  /* 地点ファイル（約11MB）はズーム10以上で初めて見えるため、初期・低ズームでは読まない。
+     自治体パネルの地点一覧を開いた時と年次切替（パネル表示中）にもここから読む。 */
+  if (pointsAdded && lpPointsYear === lpYear) return;
+  if (lpPointsLoading) { await lpPointsLoading; if (lpPointsYear !== lpYear) return ensurePoints(); return; }
+  const y = lpYear;
+  lpPointsLoading = (async () => {
+    if (y === 2025){ if (typeof window.LPPOINTS_2025 === 'undefined'){ await loadData('points'); window.LPPOINTS_2025 = window.LPPOINTS; } }
+    else if (typeof window['LPPOINTS_' + y] === 'undefined') await loadData('points_' + y);
+  })();
+  try { await lpPointsLoading; } finally { lpPointsLoading = null; }
+  if (y !== lpYear) return ensurePoints();
+  window.LPPOINTS = y === 2025 ? window.LPPOINTS_2025 : window['LPPOINTS_' + y];
+  lpPointsYear = y;
+  if (pointsAdded && map.getSource('points')) map.getSource('points').setData(window.LPPOINTS);
   if (!map.getSource('points')){
     map.addSource('points', { type: 'geojson', data: window.LPPOINTS });
     map.addLayer({ id: 'points', type: 'circle', source: 'points', minzoom: 10, layout: { visibility: 'none' },
@@ -1453,6 +1456,7 @@ const PANEL_PLACEHOLDER = {
 };
 function showPanelFor(p){
   if (unitMode === 'pref'){ showPrefPanel(p); return; }
+  if ((mode === 'koji' || mode === 'chosa') && lpPointsYear !== lpYear) ensurePoints();
   if (mode === 'water') showTerrainPanel(p);
   else if (mode === 'elev') showElevPanel(p);
   else if (mode === 'use') showLandusePanel(p, 'use');
@@ -1509,7 +1513,7 @@ function setMode(m){
     if (lastProps) showPanelFor(lastProps);
     if (m === 'water') ensureWaterGeo();
     if (m === 'did') ensureDidGeo();
-    if (m === 'koji' || m === 'chosa') ensurePoints();
+    if (lpPointsNeeded()) ensurePoints();
   }).catch(err => { $('msg').textContent = err.message; });
 }
 function applyModeToMap(m){
@@ -1596,6 +1600,7 @@ let __modeInitDone=false;const __initMode=()=>{if(__modeInitDone)return;__modeIn
  setTimeout(()=>{if(!__modeInitDone){__initMode();if($('msg'))$('msg').textContent+='（地図タイル／スタイルの読み込みが遅いため、データ表示を先に開始しました）';}},6000);
 map.on('zoom', () => {
   if (mode === 'koji' || mode === 'chosa') $('msg').textContent = map.getZoom() >= 10 ? '地点を表示中です。地点をクリックすると詳細が出ます。' : '自治体をクリックすると地価の内訳を表示します。ズーム10以上で地点が表示されます。';
+  if (lpPointsNeeded()) ensurePoints();
 });
 map.on('click', 'muni-fill', e => {
   const p = e.features[0].properties;
@@ -3031,7 +3036,7 @@ window.BVIEWER.init({"mapType": "maplibre", "indexVar": "BIDX_landprice", "index
   setTimeout(align, 300);
 })();
 </script>
-<script src="rightpanel_ui.js?v=20261220"></script>
+<script src="rightpanel_ui.js?v=20261229energyfix"></script>
 <style id="tab-equal-width">
 /* タブ等幅・順序・区切り(2026-12-15修正): 大→中→小の順をCSS orderでも固定し、
    ラベルは折り返さず、各タブに境界線と背景色で区切りをつける。 */
@@ -3085,9 +3090,9 @@ body.ctl-closed #graphMain,body.ctl-closed #graphView{padding-left:14px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<script src="ui_common.js?v=20261227m1"></script>
-<script src="geo_focus.js?v=20261227g1"></script>
-<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261220";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
+<script src="ui_common.js?v=20261229t139"></script>
+<script src="geo_focus.js?v=20261229energyfix"></script>
+<script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261229energyfix";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 
 <script>
 // フォーカス母数連動（2026-12-20）: 範囲外選択は解除（Q8=A）して現在ビューを再描画
@@ -3105,6 +3110,6 @@ document.addEventListener('geo-focus-change', function(){
 });
 </script>
 </main>
-<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry.js?v=20261227u1"></script><script src="reflect2026_engine.js?v=20261227u1"></script>
-<script src="jrs_ui_tidy.js?v=20261229t133"></script></body>
+<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_landprice.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261229energyfix"></script>
+<script src="jrs_ui_tidy.js?v=20261230arearoad142"></script></body>
 </html>

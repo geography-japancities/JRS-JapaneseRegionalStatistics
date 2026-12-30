@@ -1,0 +1,36 @@
+JRS 保持分併合zip（2026-12-30、JRS.ver.143）
+================================================
+apply132→regionfix→r37_133→tabcompact→regionfull→disasterfix→home136→
+gemini60(137)→orbit138→trust139→energyfix(140)→analysis141→arearoad142→
+export143 の保持分を1つに併合した上書き用zipです。単体の公開一式ではありません。
+古い保持zipは展開不要です。これ1つだけ当ててください。
+
+【展開前に公開フォルダで手で消すもの】
+1. pagefind フォルダを丸ごと削除（このzipの pagefind/ が最新世代）
+2. search/ の旧索引ページ10ファイル:
+   search/indicators_e382a8e3838d.html
+   search/indicators_e4babae58fa3.html
+   search/indicators_e4bd8fe5ae85.html
+   search/indicators_e58cbbe79982.html
+   search/indicators_e59586e6a5ad.html
+   search/indicators_e59c9fe59cb0.html
+   search/indicators_e59cb0e59f9f.html
+   search/indicators_e887aae784b6.html
+   search/indicators_e8a18ce694bf.html
+   search/indicators_e8beb2e69e97.html
+3. reflect2026_registry.js（旧・全ページ共通登録データ）は任意削除可
+展開後 Ctrl+F5。
+
+【確認の目印】
+- 版表示 JRS.ver.143
+- 指標 3,839件・226データセット（ホーム・比較・検索・収録状況で一致）
+- ホームに3つの入口、注目の地図01〜06、大タブ輪＋中タブ扇
+- カルテに「診断」「似たまち」「画像保存（地図・グラフ）」「引用文をコピー」
+- 比較に目的別プリセット10セット
+- ヘッダーから「自分の地域」（area.html）へ入れる
+- 交通「道路」に「道路の方向のそろい具合」、格子度 京都市中京区0.959
+- 環境「緑被率・生産緑地等」先頭が緑被率42指標
+- エネルギー小タブ5グループ、災害 津波36都府県
+
+【DB】SQL・CSVはzipに入れていません。単体ファイルで実行順は
+併合チェックリスト jrs_merge143_checklist_20261230.md を参照。

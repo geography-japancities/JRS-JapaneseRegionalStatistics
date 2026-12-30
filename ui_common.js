@@ -580,28 +580,33 @@
     // 保持高さが中身より大きく空きが目立つ場合は中身に合わせて縮める（2026-12-17）。
     // 説明ボックス修正後もパネル自体が巨大な空箱に見える経路への対策。
     // 読込直後の1回だけ（遅延読込の説明ボックス出現後）。ユーザーがドラッグしたら実行しない。
+    // 2026-12-29 再発確認で判明: 旧判定は子要素の下端を測っていたが、
+    // #ctlPanelBody は flex:1 でパネル高さまで伸びるため下端が常にパネル下端と
+    // 一致し、縮小が一度も効かなかった（ドラッグで伸ばす→再読込で空きが残る）。
+    // 高さを一時的に auto にして中身の実高さを直接測る方式に変更した。
+    // 同一タスク内で測って戻すため、画面に一瞬映ることはない。
     var userDragged = false;
     panel.addEventListener('pointerdown', function (ev) {
       if (ev.target.classList && ev.target.classList.contains('geoResizeHandle')) userDragged = true;
     }, true);
     setTimeout(function () {
       if (userDragged || !panel.style.height) return;
+      if (panel.classList.contains('closed')) return; // 閉じている時は保持値を消さない
       var pr = panel.getBoundingClientRect();
       if (!(pr.height > 0)) return;
-      var maxBottom = pr.top;
-      var kids = panel.querySelectorAll(':scope > *, #ctlPanelBody > *');
-      kids.forEach(function (k) {
-        if (k.classList && k.classList.contains('geoResizeHandle')) return;
-        var r = k.getBoundingClientRect();
-        if (r.height > 0 && r.bottom > maxBottom) maxBottom = r.bottom;
-      });
-      var needed = Math.round(maxBottom - pr.top) + 14;
+      var prevH = panel.style.height, prevMaxH = panel.style.maxHeight;
+      panel.style.height = 'auto';
+      panel.style.maxHeight = 'none';
+      var needed = Math.round(panel.getBoundingClientRect().height);
       if (pr.height - needed > 90 && needed >= MINH) {
         apply(null, needed);
         try {
           var r2 = panel.getBoundingClientRect();
           localStorage.setItem(key, JSON.stringify({ w: Math.round(r2.width), h: Math.round(r2.height) }));
         } catch (e) { /* noop */ }
+      } else {
+        panel.style.height = prevH;
+        panel.style.maxHeight = prevMaxH;
       }
     }, 3000);
     // 画面が小さくなったら保持サイズを画面内に収め直す（異常な保持値対策）

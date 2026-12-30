@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <script>try{if(localStorage.getItem('geo_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <title>メッシュ・町丁 | JRS</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JRS">
+<meta property="og:title" content="メッシュ・町丁 | JRS">
+<meta property="og:description" content="国勢調査・経済センサス・農林業センサス・漁業センサスのメッシュ／集落統計と、土地利用・標高・気候平年値・人口集中地区・大規模盛土造成地のメッシュ／ポリゴンを都道府県単位で遅延読み込みして地図表示する地理データベース。">
+<meta property="og:url" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/mesh.html">
+<meta property="og:image" content="https://geography-japancities.github.io/JRS-JapaneseRegionalStatistics/og_image.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+
 <meta name="description" content="国勢調査・経済センサス・農林業センサス・漁業センサスのメッシュ／集落統計と、土地利用・標高・気候平年値・人口集中地区・大規模盛土造成地のメッシュ／ポリゴンを都道府県単位で遅延読み込みして地図表示する地理データベース。">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -402,7 +411,7 @@ $("townq").oninput=drawTown;
 $("btn3d").onclick=function(){is3d=!is3d;this.setAttribute("aria-pressed",is3d?"true":"false");draw();};
 load();
 </script>
-<script src="geo_header.js?v=20261227c1"></script>
+<script src="geo_header.js?v=20261230arearoad142"></script>
 <script>
 /* 背景入れ替え（他ページと同じ localStorage 'geo_theme'＋data-theme 方式） */
 (function(){
@@ -421,6 +430,6 @@ load();
   setTimeout(function(){if(window.map&&map.resize)map.resize();},60);
 })();
 </script>
-<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry.js?v=20261227u1"></script><script src="reflect2026_engine.js?v=20261227u1"></script>
-<script src="jrs_ui_tidy.js?v=20261229t133"></script></body>
+<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_mesh.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261229energyfix"></script>
+<script src="jrs_ui_tidy.js?v=20261230arearoad142"></script></body>
 </html>

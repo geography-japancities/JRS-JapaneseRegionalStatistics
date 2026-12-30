@@ -1,4 +1,4 @@
-/* JRS UI整理 共通部品 (2026-12-29, JRS.ver.133)
+/* JRS UI整理 共通部品 (2026-12-30, JRS.ver.143)
    段階1(census試作)を共通化し、地図ページへ適用する。
    大・中・小タブの構成・並びは変えず、タブ帯全体を折りたためる形。
    2026-12-29: 上タブ圧迫対策を全ページへ。ヘッダー・タブ帯を1行化して
@@ -9,7 +9,7 @@
 (function(){
 'use strict';
 if(window.__jrsUiTidy) return; window.__jrsUiTidy=1;
-var VER='JRS.ver.133';
+var VER='JRS.ver.143';
 var page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
 var MAP_PAGES=['census.html','economy.html','housing.html','finance.html','agriculture.html','medical.html','education.html','facility.html','tourism.html','traffic.html','environment.html','energy.html','terrain.html','landuse.html','disaster.html','landprice.html','region_map.html'];
 var isMap=MAP_PAGES.indexOf(page)>=0;
@@ -18,6 +18,11 @@ function $(id){return document.getElementById(id);}
 function resizeMap(){try{var m=window.map;if(m){if(m.resize)m.resize();if(m.invalidateSize)m.invalidateSize();}}catch(e){}window.dispatchEvent(new Event('resize'));}
 
 var css=''
++'#jrsShareBtn,#jrsLayerBtn,#jrsDetailBtn,#jrsShareMenu button,#jrsLayerMenu button{background:#16263f;color:#e8eef7;border:1px solid #35507a;border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer;font-family:inherit;font-size:13px}'
++'html[data-theme="light"] #jrsShareBtn,html[data-theme="light"] #jrsLayerBtn,html[data-theme="light"] #jrsDetailBtn,html[data-theme="light"] #jrsShareMenu button,html[data-theme="light"] #jrsLayerMenu button{background:#fff;color:#16263f;border-color:#b9c9de}'
++'#ctlPanelBody .r26-dsrow{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;gap:6px;height:44px;max-height:44px}'
++'#ctlPanelBody .r26-dsrow select{flex:1 1 auto!important;height:36px;min-height:36px;max-height:36px;min-width:0}'
++'@media (max-width:700px){#geoHeader .gh-ver{display:inline!important;font-size:10px}}'
 /* 版表示はヘッダー1箇所のみ: 旧版表示の残骸（「版」ピル等）を全ページで消す */
 +'#geoUiVer,.geoVer,.geoMobileMapVer,details.ver-fold{display:none!important}'
 /* 下部固定ボタンはヘッダーへ格納。開くパネルはヘッダー直下に出す */
@@ -65,7 +70,15 @@ var css=''
 +'body.jrs-ui:not(.jrs-panel-open) #panel{display:none!important}'
 +'body.jrs-ui.jrs-panel-open #panel{flex:0 0 360px!important;width:360px!important}'
 +'body.jrs-ui #map{min-width:0}'
-+'#jrsPanelClose{float:right;margin:0 0 6px 8px}'
++'#jrsPanelClose{float:right;margin:0 0 6px 8px;position:sticky;top:0;z-index:30;background:#16263f;color:#e8eef7;border:1px solid #35507a;border-radius:6px;padding:4px 10px}'
++'html[data-theme="light"] #jrsPanelClose{background:#fff;color:#16263f}'
++'body.jrs-ui.jrs-panel-open #jrsShareWrap,body.jrs-ui.jrs-panel-open #jrsLayerWrap{right:368px}'
++'body.jrs-ui.jrs-panel-open #geoFocusBar{right:368px}'
++'#jrsDispSet{position:relative;display:inline-block}'
++'#jrsDispSet>summary{cursor:pointer;list-style:none;min-height:30px;padding:4px 7px;font-size:13px;white-space:nowrap}'
++'#jrsDispBody{position:absolute;right:0;top:calc(100% + 4px);z-index:10004;display:flex;flex-direction:column;gap:6px;background:rgba(13,22,38,.97);border:1px solid #35507a;border-radius:8px;padding:8px;min-width:190px}'
++'html[data-theme="light"] #jrsDispBody{background:rgba(255,255,255,.98);border-color:#b9c9de}'
++'#jrsDispBody #themeBtn,#jrsDispBody #tiltCtl{position:static!important}'
 +'#jrsShareWrap{position:absolute;top:44px;right:8px;z-index:1060}'
 +'#jrsShareMenu,#jrsLayerMenu{position:absolute;right:0;top:calc(100% + 4px);display:flex;flex-direction:column;gap:4px;background:rgba(13,22,38,.95);border:1px solid #35507a;border-radius:8px;padding:6px;min-width:170px;max-height:70vh;overflow:auto}'
 +'html[data-theme="light"] #jrsShareMenu,html[data-theme="light"] #jrsLayerMenu{background:rgba(255,255,255,.97);border-color:#b9c9de}'
@@ -79,7 +92,7 @@ var css=''
 +'#jrsSchemeFold>summary{cursor:pointer;font-weight:bold;padding:4px 2px}'
 +'body.jrs-ui .geoSchemeList{max-height:min(300px,38vh)!important}'
 +'body.jrs-ui #ctlPanel{max-height:calc(100% - 16px)!important}'
-+'body.jrs-ui #ctlScheme{order:-2!important}'
++'body.jrs-ui #ctlScheme{order:-2!important}body.jrs-ui #ctlPanelBody .r26-dsrow{order:-3!important}body.jrs-ui #ctlFocus{order:-1!important}body.jrs-ui #ctlPanelBody #legend{order:0!important}body.jrs-ui #ctlPanelBody #msg{order:1!important}'
 +'}';
 var st=document.createElement('style');st.id='jrsUiTidyStyle';st.textContent=css;document.head.appendChild(st);
 
@@ -113,9 +126,23 @@ function ensureDetail(){
  var dest=$('jrsDetailBody');
  ['unitSel','valSel'].forEach(function(id){var el=$(id);if(!el)return;var h=el.closest('span')||el;if(h.parentNode!==dest)dest.appendChild(h);});
  ['geoTileSel','dtagBar'].forEach(function(id){var el=$(id);if(el&&el.parentNode!==dest)dest.appendChild(el);});
+ var sm=$('schemeMetric');if(sm){var h=sm.closest('span');if(h&&h.parentNode!==dest)dest.appendChild(h);}
+ var dsrow=document.querySelector('.r26-dsrow');
+ if(dsrow){
+  var lab=dsrow.querySelector('.ctlLabel');
+  if(lab&&lab.textContent!=='追加データ')lab.textContent='追加データ';
+  var dsel=dsrow.querySelector('select');
+  if(dsel)dsel.setAttribute('aria-label','追加データ（この小タブの別データ）');
+  if(dsrow.parentNode!==dest)dest.appendChild(dsrow);
+ }
+ var lg=$('legend'),fc=$('ctlFocus'),cs=$('ctlScheme'),msg=$('msg');
+ if(cs&&fc&&fc.parentNode===cs.parentNode&&cs.nextSibling!==fc)cs.parentNode.insertBefore(fc,cs.nextSibling);
+ if(lg&&fc&&lg.parentNode===fc.parentNode&&fc.nextSibling!==lg)fc.parentNode.insertBefore(lg,fc.nextSibling);
+ if(msg&&lg&&msg.parentNode===lg.parentNode&&lg.nextSibling!==msg)lg.parentNode.insertBefore(msg,lg.nextSibling);
 }
 function ensureInfo(){
  var docs=$('docsBtn');if(!docs)return;
+ if(page==='energy.html'){if(docs.textContent!=='データについて')docs.textContent='データについて';return;}
  if(docs.textContent.indexOf('この指標')<0)docs.textContent='ⓘ この指標（出典・定義）';
  var metric=$('metric');
  if(metric&&docs.parentNode!==metric.parentNode)metric.parentNode.appendChild(docs);
@@ -203,7 +230,7 @@ function stage4(){
  if(page==='search.html'){document.querySelectorAll('p.note span[style]').forEach(function(e){if(/search v/.test(e.textContent))e.style.display='none';});}
  if(page==='flows.html'){document.querySelectorAll('.def').forEach(function(el){foldEl(el,'根拠・定義');});}
  /* 共通フッター（出典一覧／更新履歴／版） */
- if(!$('jrsFooter')){
+ if(!isMap&&!$('jrsFooter')){
   var f=document.createElement('footer');f.id='jrsFooter';
   f.innerHTML='<nav><a href="sources.html">出典一覧</a> <a href="changelog.html">更新履歴</a> <a href="learn.html">学ぶ</a> <span class="jrsFooterVer">'+VER+'</span></nav>';
   f.style.cssText='padding:14px 16px;font-size:12px;opacity:.85;display:flex;gap:14px;flex-wrap:wrap';
@@ -220,8 +247,21 @@ function ensureHeaderStore(){
  });
  if(isPC()){
   ['themeBtn','tiltCtl'].forEach(function(id){
-   var el=$(id);if(el&&el.parentNode!==nav)nav.appendChild(el);
+   var el=$(id);if(el&&el.parentNode!==nav&&!el.closest('#jrsDispBody'))nav.appendChild(el);
   });
+  var th=$('themeBtn'),ti=$('tiltCtl');
+  if(th||ti){
+   var det=$('jrsDispSet');
+   if(!det){
+    det=document.createElement('details');det.id='jrsDispSet';
+    det.innerHTML='<summary>表示設定</summary><div id="jrsDispBody"></div>';
+    nav.appendChild(det);
+    document.addEventListener('click',function(ev){
+     if(det.open&&!det.contains(ev.target))det.open=false;});
+   }
+   var db=$('jrsDispBody');
+   [th,ti].forEach(function(el){if(el&&el.parentNode!==db)db.appendChild(el);});
+  }
  }
  /* 空になった操作行は場所を取らない */
  document.querySelectorAll('.geoBarCtl').forEach(function(w){
@@ -256,4 +296,68 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 new MutationObserver(schedule).observe(document.body,{childList:true,subtree:false});
 window.addEventListener('resize',schedule);
 setTimeout(organize,800);setTimeout(organize,2500);setInterval(organize,2000);
+})();
+
+/* ===== Gemini60項目対応 (2026-12-29, JRS.ver.139) =====
+   信頼性フッター（非公式・免責・出典/収録状況/更新履歴への導線・
+   外部送信ゼロ明記）、引用テキストコピー、比較可能性ガード注記、
+   印刷・フォーカス可視化・動き低減。データ・計算は変更しない。 */
+(function(){
+'use strict';
+if(window.__jrsG60) return; window.__jrsG60=1;
+var page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
+var css=''
++'#jrsTrust{padding:12px 16px 20px;font-size:12px;line-height:1.7;opacity:.92;border-top:1px solid rgba(128,150,180,.35);margin-top:18px}'
++'#jrsTrust nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:6px}'
++'#jrsTrust a{color:inherit;text-decoration:underline}'
++'#jrsCiteBtn{min-height:36px;padding:4px 12px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:12.5px;background:transparent;color:inherit;border:1px solid rgba(128,150,180,.6)}'
++':focus-visible{outline:3px solid #f2b705;outline-offset:2px}'
++'@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}'
++'table td,table th{font-variant-numeric:tabular-nums}'
++'#jrsGuardNote{font-size:12px;line-height:1.6;padding:8px 12px;margin:8px 0;border:1px solid rgba(242,183,5,.55);border-radius:8px}'
++'@media print{#geoHeader,#tabs,#midtabs,#subtabs,#jrsShareWrap,#jrsLayerWrap,#jrsTabsToggle,#geoFavPanel,#muniSearchPanel,button{display:none!important}body{background:#fff!important;color:#000!important}#jrsTrust{opacity:1}table{page-break-inside:auto}tr{page-break-inside:avoid}}';
+var st=document.createElement('style');st.id='jrsG60Style';st.textContent=css;document.head.appendChild(st);
+function citationText(){
+ var t=(document.title||'JRS').replace(/\s+/g,' ').trim();
+ // 引用日は固定日付にせず、コピーした日の日本時間の日付を入れる
+ var d;
+ try{d=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+ catch(e){var n=new Date(Date.now()+9*3600*1000);d=n.toISOString().slice(0,10);}
+ return 'JRS（Japanese Regional Statistics）「'+t+'」'+location.href
+  +'（'+d+'閲覧、JRS.ver.143）。数値の出典・定義・時点・分母は各指標の「この指標（出典・定義）」と出典一覧（sources.html）を参照。欠測・秘匿・対象外は0ではありません。';
+}
+function ensureTrust(){
+ if(document.getElementById('jrsTrust'))return;
+ var f=document.createElement('footer');f.id='jrsTrust';
+ f.innerHTML='<nav><a href="sources.html">出典・利用条件・免責</a>'
+  +'<a href="coverage.html">データ収録状況・欠測一覧</a>'
+  +'<a href="changelog.html">更新履歴</a>'
+  +'<a href="learn.html">学ぶ（用語・読み方）</a>'
+  +'<button id="jrsCiteBtn" type="button">引用テキストをコピー</button>'
+  +'<span id="jrsCiteMsg" aria-live="polite"></span></nav>'
+  +'<div>JRSは公的機関の公式サービスではなく、個人が運営する独立系の地域統計サイトです。'
+  +'数値は原典を加工・集計したもので、正確性は原典と各指標の注記でご確認ください。'
+  +'欠測・秘匿・対象外は0で埋めていません。調査年・定義が異なる指標同士の比較には注意が必要です。'
+  +'誤りを見つけたらヘッダーの「誤り報告」から報告文を作成できます。'
+  +'お気に入り・現在地などの処理はこの端末の中だけで行い、外部へ送信しません（アクセス解析も行っていません）。</div>';
+ document.body.appendChild(f);
+ document.getElementById('jrsCiteBtn').addEventListener('click',function(){
+  var msg=document.getElementById('jrsCiteMsg');var txt=citationText();
+  function done(){msg.textContent='コピーしました';}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(txt).then(done,function(){msg.textContent=txt;});
+  }else{msg.textContent=txt;}
+ });
+}
+function ensureGuard(){
+ if(page!=='compare.html'&&page!=='karte.html')return;
+ if(document.getElementById('jrsGuardNote'))return;
+ var anchor=document.querySelector('h1');if(!anchor)return;
+ var d=document.createElement('div');d.id='jrsGuardNote';
+ d.textContent='読み方の注意：相関は因果関係を示しません。調査年・定義（産業分類や会計基準の改定など）が異なる指標同士は単純比較できません。人口の少ない自治体では比率が極端な値になりやすいため、実数と母数（n）もあわせて確認してください。順位・偏差値は欠測・秘匿・対象外を除いた母数で計算しています。';
+ anchor.parentNode.insertBefore(d,anchor.nextSibling);
+}
+function run(){ensureTrust();ensureGuard();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+setTimeout(run,900);
 })();

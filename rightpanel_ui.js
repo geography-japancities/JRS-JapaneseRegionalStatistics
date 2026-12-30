@@ -236,27 +236,37 @@
     return h;
   }
 
-  // 構成比・割合の横棒（パネル内の行から。値が%で構成比/割合を含む行が3件以上ある時）
+  // 構成比の横棒（同じ分母の内訳だけ。分母の違う割合・率を大きい順に並べない）
+  // 「部門別構成比・産業／業務他／家庭」のように、構成比の前置きが同じ行だけを
+  // 1つの内訳としてグラフ化する。自給率・域外依存率・構成比のように分母が
+  // 違う指標同士は表のままにし、棒グラフでは比べない。
   function shareBars(rows) {
-    var items = [];
+    var groups = {}, order = [];
     rows.forEach(function (r) {
-      if (!/構成比|割合|率/.test(r.label) || /増減|変化|前年|伸び/.test(r.label)) return;
+      var m = r.label.match(/^(.+?構成比)[・:：\s]*(.*)$/);
+      if (!m) return;
+      if (/増減|変化|前年|伸び/.test(r.label)) return;
       var mm = r.valueText.replace(/,/g, '').match(/-?\d+(?:\.\d+)?\s*%/);
       if (!mm) return;
       var v = parseFloat(mm[0]);
       if (!isFinite(v) || v < 0 || v > 100) return;
-      items.push({ label: r.label.replace(/\s*[12]次(データ)?\s*$/, ''), v: v });
+      var key = m[1];
+      if (!groups[key]) { groups[key] = []; order.push(key); }
+      groups[key].push({ label: (m[2] || r.label).replace(/\s*[12]次(データ)?\s*$/, ''), v: v });
     });
-    if (items.length < 3) return '';
-    items.sort(function (a, b) { return b.v - a.v; });
-    var top = items.slice(0, 12);
-    var h = '<h4>構成比・割合・率の内訳（大きい順・上位' + top.length + '件）</h4>';
-    top.forEach(function (it) {
-      h += '<div class="rpShareRow"><span class="rpShareLab" title="' + esc(it.label) + '">' + esc(it.label) + '</span>' +
-        '<span class="rpShareBarWrap"><span class="rpShareBar" style="display:block;width:' + Math.min(100, it.v).toFixed(1) + '%"></span></span>' +
-        '<span class="rpShareVal">' + it.v.toFixed(1) + '%</span></div>';
+    var h = '';
+    order.forEach(function (key) {
+      var items = groups[key];
+      if (items.length < 2) return;
+      var sum = items.reduce(function (a, it) { return a + it.v; }, 0);
+      h += '<h4>' + esc(key) + 'の内訳（同じ分母・合計' + sum.toFixed(1) + '%）</h4>';
+      items.forEach(function (it) {
+        h += '<div class="rpShareRow"><span class="rpShareLab" title="' + esc(it.label) + '">' + esc(it.label) + '</span>' +
+          '<span class="rpShareBarWrap"><span class="rpShareBar" style="display:block;width:' + Math.min(100, it.v).toFixed(1) + '%"></span></span>' +
+          '<span class="rpShareVal">' + it.v.toFixed(1) + '%</span></div>';
+      });
+      h += '<p class="rpNote">同じ分母の構成比だけを図示しています（分母の違う割合・率は表で確認してください）。</p>';
     });
-    h += '<p class="rpNote">パネル内の構成比・割合指標をそのまま図示（分母は指標ごとに異なる場合がある）。</p>';
     return h;
   }
 
