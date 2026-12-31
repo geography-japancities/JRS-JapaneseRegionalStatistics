@@ -16,6 +16,7 @@
 var REG = window.__R26__;
 if(!REG) return;
 var page = (location.pathname.split('/').pop() || 'index.html');
+if(page.indexOf('.html')<0) page = page + '.html'; /* 公開URL（拡張子なし）でも追加データを開けるようにする (primary155) */
 var P = REG.pages[page];
 if(!P) return;
 

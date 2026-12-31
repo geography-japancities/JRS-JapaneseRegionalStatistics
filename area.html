@@ -91,7 +91,7 @@ details .note{font-size:12.5px}
  table{min-width:560px}
 }
 </style>
-<link rel="stylesheet" href="motion.css?v=20261231catch153">
+<link rel="stylesheet" href="motion.css?v=20261231yearplay154">
 </head>
 <body>
 <div class="wrap">
@@ -773,7 +773,7 @@ function ensureCatalog(){
  if(CAT)return Promise.resolve(CAT);
  if(catalogPromise)return catalogPromise;
  $('catalogStatus').textContent='指標カタログを読み込み中…（約2.2MB。比較・カルテページと同じカタログです）';
- catalogPromise=loadScript('compare_catalog.js?v=20261230facilityfix').then(()=>{
+ catalogPromise=loadScript('compare_catalog.js?v=20261231primary157').then(()=>{
   CAT=window.COMPARE_CATALOG;
   CAT.indicators.forEach(i=>IND_BY[i.id]=i);
   const fields=[...new Set(CAT.indicators.map(i=>CAT.datasets[i.ds].field))];
@@ -1546,8 +1546,8 @@ $('exportGeo').onclick=async()=>{
  }
 })();
 </script>
-<script src="geo_header.js?v=20261231catch153"></script>
-<script src="motion.js?v=20261231catch153"></script>
-<script src="jrs_ui_tidy.js?v=20261231catch153"></script>
+<script src="geo_header.js?v=20261231yearplay154"></script>
+<script src="motion.js?v=20261231yearplay154"></script>
+<script src="jrs_ui_tidy.js?v=20261231yearplay154"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* JRS アニメーション共通部品 (2026-12-31, JRS.ver.150 motion)
+/* JRS アニメーション共通部品 (2026-12-31, JRS.ver.161 primary155／154 yearplay（年次再生）／150 motion)
    データ・計算・URL・既存機能は変えない。操作をアニメーション完了待ちにしない。
    数値の途中値は作らない。欠測・秘匿の表示は変えない。点滅は使わない。
    2秒を超えて続く動き（フローのドット）には停止ボタンを付ける。 */
@@ -7,7 +7,7 @@
   if (window.__jrsMotion) return; window.__jrsMotion = 1;
   var reduced = false;
   try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  window.JrsMotion = { reduced: reduced, version: 'JRS.ver.150' };
+  window.JrsMotion = { reduced: reduced, version: 'JRS.ver.161' };
 
   function ready(fn) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
@@ -228,5 +228,147 @@
       }
       setTimeout(startFlow, 800);
     }
+
+    /* ---- 年次再生（154）: 色区切りを全年代で固定して年を順に切り替える ----
+       ページ側が window.JRS_YEAR_PLAY_HOOKS = {prepare, setFixed} を用意した
+       ページだけにボタンを出す。prepare() は再生する年（選択肢の値・昇順）と
+       全年代の値を合わせた固定スケールをページ側に用意し、setFixed(true/false)
+       で描画側のスケール切替を行う。数値の途中値は作らず、各年の公表値だけを出す。
+       欠測・秘匿の表示は各ページの従来どおり。手動操作（年次・指標・単位・タブ・
+       表示切替・フォーカス）で即座に止め、固定スケールも外す。 */
+    (function yearPlay() {
+      var hooks = window.JRS_YEAR_PLAY_HOOKS;
+      var sel = document.getElementById('yearSel');
+      if (!hooks || !sel || !sel.parentNode) return;
+      var btn = document.createElement('button');
+      btn.id = 'jrsYearPlayBtn'; btn.type = 'button';
+      btn.textContent = '▶ 年次再生';
+      btn.title = '色の区切りを全年代で固定して、年を古い順に切り替えます';
+      var status = document.createElement('span');
+      status.id = 'jrsYearPlayStatus'; status.setAttribute('aria-live', 'polite');
+      sel.parentNode.insertBefore(btn, sel.nextSibling);
+      sel.parentNode.insertBefore(status, btn.nextSibling);
+
+      var playing = false, preparing = false, internal = false, fixedOn = false;
+      var runId = 0;
+      function setBtn() {
+        btn.textContent = playing ? '■ 停止' : '▶ 年次再生';
+        btn.classList.toggle('playing', playing);
+        btn.disabled = preparing;
+      }
+      function clearFixed() {
+        if (fixedOn) { try { hooks.setFixed(false); } catch (e) {} fixedOn = false; }
+      }
+      function dispatchYear() {
+        internal = true;
+        try { sel.dispatchEvent(new Event('change', { bubbles: true })); }
+        finally { internal = false; }
+      }
+      function stop(reason, redraw) {
+        if (!playing && !fixedOn) return;
+        runId++;
+        playing = false;
+        clearFixed();
+        setBtn();
+        if (reason) status.textContent = reason;
+        if (redraw) dispatchYear();
+      }
+      function waitSettle() {
+        return new Promise(function (resolve) {
+          var done = false;
+          var legend = document.getElementById('legend');
+          var msg = document.getElementById('msg');
+          var obs = null;
+          function finish() {
+            if (done) return; done = true;
+            if (obs) obs.disconnect();
+            resolve();
+          }
+          if (window.MutationObserver && (legend || msg)) {
+            obs = new MutationObserver(function () {
+              /* 描き直しの凡例・メッセージ更新を見たら、少し置いて次へ */
+              setTimeout(finish, 120);
+            });
+            if (legend) obs.observe(legend, { childList: true });
+            if (msg) obs.observe(msg, { childList: true, characterData: true, subtree: true });
+          }
+          setTimeout(finish, 4000);
+        });
+      }
+      function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+      function labelOf(v) {
+        for (var i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].value === String(v)) return sel.options[i].textContent;
+        }
+        return String(v);
+      }
+      btn.addEventListener('click', function () {
+        if (playing) { stop('年次再生を止めました。色の区切りは通常の年次別に戻しました。', true); return; }
+        if (preparing) return;
+        if (reduced) {
+          status.textContent = '視差効果を減らす設定のため、自動再生はしません。年次を手で切り替えてください。';
+          return;
+        }
+        if (sel.disabled) {
+          status.textContent = '地図表示のときに年次再生できます。';
+          return;
+        }
+        preparing = true; setBtn();
+        status.textContent = '全年代の値を集めて、色の区切りを固定しています…';
+        var myRun = ++runId;
+        Promise.resolve().then(function () { return hooks.prepare(); }).then(function (res) {
+          preparing = false;
+          if (myRun !== runId) { setBtn(); return; }
+          if (!res || res.error || !res.values || res.values.length < 2) {
+            setBtn();
+            status.textContent = (res && res.error) ||
+              'この指標は、値のある年が2年分以上ないため年次再生できません。';
+            return;
+          }
+          try { hooks.setFixed(true); fixedOn = true; } catch (e) {}
+          playing = true; setBtn();
+          var values = res.values;
+          (function step(i) {
+            if (!playing || myRun !== runId) return;
+            if (i >= values.length) {
+              stop('年次再生が終わりました。色の区切りは通常の年次別に戻しました。', true);
+              return;
+            }
+            sel.value = String(values[i]);
+            status.textContent = '再生中 ' + labelOf(values[i]) + '（' + (i + 1) + '／' +
+              values.length + '時点）・色の区切りは全年代で固定';
+            dispatchYear();
+            waitSettle().then(function () { return sleep(1150); }).then(function () {
+              if (playing && myRun === runId) step(i + 1);
+            });
+          })(0);
+        }).catch(function (e) {
+          preparing = false; setBtn();
+          status.textContent = '年次再生の準備に失敗しました: ' + (e && e.message ? e.message : e);
+        });
+      });
+      /* 手動操作で止める（ページ側の描き直しより前に固定スケールを外す） */
+      document.addEventListener('change', function (ev) {
+        if (internal || (!playing && !fixedOn)) return;
+        var id = ev.target && ev.target.id;
+        if (id === 'yearSel' || id === 'metric' || id === 'unitSel' || id === 'valSel' ||
+            id === 'limGroup' || id === 'limTable' ||
+            (ev.target.closest && ev.target.closest('#geoFocusBar'))) {
+          stop('手動操作のため年次再生を止めました。', false);
+        }
+      }, true);
+      document.addEventListener('click', function (ev) {
+        if (!playing && !fixedOn) return;
+        var t = ev.target;
+        if (!t.closest) return;
+        if (t.closest('#subtabs a,.viewBtn,#geoFocusBar')) {
+          stop('手動操作のため年次再生を止めました。', false);
+        }
+      }, true);
+      window.JrsMotion.yearPlay = {
+        isPlaying: function () { return playing; },
+        stop: function () { stop('年次再生を止めました。', true); }
+      };
+    })();
   });
 })();

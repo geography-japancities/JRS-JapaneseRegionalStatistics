@@ -167,7 +167,7 @@ html,body{height:100dvh;overflow:hidden}
 
 </style>
 <script src="geo_pref_scale.js?v=20261220"></script>
-<link rel="stylesheet" href="motion.css?v=20261231catch153">
+<link rel="stylesheet" href="motion.css?v=20261231yearplay154">
 </head>
 <body>
 <main id="geoMain">
@@ -267,7 +267,7 @@ window.GB=(function(){
 })();
 </script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="leaflet_maplibre_shim.js?v=20261231catch153"></script>
+<script src="leaflet_maplibre_shim.js?v=20261231yearplay154"></script>
 <script src="pref_underlay.js?v=20261220"></script>
 <script src="muni_geo.js?v=20261220l3"></script>
 <script>
@@ -366,14 +366,16 @@ async function draw(){
   if(isPref){const pv=housingPrefVals(m);for(const pc in pv){vals[pc]=pv[pc].v;if(pv[pc].v!==null&&pv[pc].v!==undefined){pairs.push([pc,pv[pc].v]);if(!window.GeoFocus||GeoFocus.inScale(pc))arr.push(pv[pc].v);}}}
   else for(const f of GJ.features){const row=rowOf(f.properties.code);const v=(row.st===0)?mval(row,m):null;vals[f.properties.code]=v;if(v!==null&&v!==undefined){pairs.push([f.properties.code,v]);if(!window.GeoFocus||GeoFocus.inScale(f.properties.code))arr.push(v);}}
   arr.sort((a,b)=>a-b);
-  const cap=arr.length?arr[Math.min(arr.length-1,Math.floor(arr.length*0.98))]:0;const gbSc=window.GB.scale(arr),gbInv=window.GB.invert(m.label);
-  const cls=window.GeoPrefScale?GeoPrefScale.classify(arr,m.label):null;
+  const __fx=(__ypFixedOn&&__ypFixed&&__ypFixed.key===m.key)?__ypFixed:null;
+  const gbSc=__fx?__fx.gbSc:window.GB.scale(arr),gbInv=window.GB.invert(m.label);
+  const cls=__fx?__fx.cls:(window.GeoPrefScale?GeoPrefScale.classify(arr,m.label):null);
   const diverging=cls&&cls.type==='div';
   muniLayer=L.geoJSON(isPref?window.PREF_GJ:GJ,{
     style:f=>{const v=vals[f.properties.code];if(v===null||v===undefined)return{color:'#0d1626',weight:0.4,fillColor:'#252f42',fillOpacity:0.55};if(diverging)return{color:'#0d1626',weight:0.4,fillColor:GeoPrefScale.divColor((v-cls.center)/(cls.extent||1)),fillOpacity:0.85};const t=gbSc.t(v,gbInv);return{color:'#0d1626',weight:0.4,fillColor:ramp(t),fillOpacity:0.85};},
     onEachFeature:(f,layer)=>layer.on('click',()=>{lastFeature=f;if(isPref)showPrefInfo(f);else showInfo(f);})
   }).addTo(map);
   let lg=diverging?'<span>'+GeoPrefScale.legendNote(cls,v=>fmt(v,m.dec),m.unit)+'</span>':window.GB.legend(RAMP,gbSc,m,fmt);
+  if(__fx)lg+='<span style="flex:1 1 100%">年次再生中：色の区切りは再生する全年代（'+__fx.yearsLabel+'）の値を合わせて決め、固定しています。凡例の件数は全年代の合計です。灰色はその年のデータなし・対象外・部分カバーで、0ではありません。</span>';
   if(window.GeoFocus)GeoFocus.setMother({pairs:pairs,unit:m.unit,fmt:v=>fmt(v,m.dec)});
   $('legend').innerHTML=lg+(window.GeoFocus?GeoFocus.legendNote(pairs,m.unit,v=>fmt(v,m.dec)):'')+'<span style="margin-left:8px">'+escS(m.label)+'（'+escS(m.unit)+'）／灰色はデータなし・対象外・部分カバー</span>';
   $('msg').textContent=curYear+'年 住宅・土地統計調査 '+TABS[curTab].label+'：'+(isPref?'都道府県表示（県内完全カバー自治体の合計から再計算。表章対象外町村分を含まず公表県計とは一致しません。平均・割合のみの指標は出しません）値のある'+arr.length+'都道府県を表示':'完全カバーの'+arr.length+'自治体を表示（対象外・部分カバーは灰色）');
@@ -409,12 +411,49 @@ function setTab(view){curTab=view;curMetric=0;document.querySelectorAll('#subtab
 document.querySelectorAll('#subtabs a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();setTab(a.dataset.view);}));
 $('metric').addEventListener('change',()=>{curMetric=Number($('metric').value);onTabOrMetric();});
 $('unitSel').addEventListener('change',()=>{unitMode=$('unitSel').value;curMetric=0;lastFeature=null;$('panel').innerHTML='<div class="empty">地図上の自治体をクリックすると、ここに情報が表示されます。</div>';draw();});
-$('yearSel').addEventListener('change',()=>{curYear=$('yearSel').value;curMetric=0;draw();});
+$('yearSel').addEventListener('change',()=>{curYear=$('yearSel').value;draw();});
 $('docsBtn').addEventListener('click',()=>{$('docsDrawer').classList.add('open');$('docsOverlay').classList.add('open');});
 const closeDocs=()=>{$('docsDrawer').classList.remove('open');$('docsOverlay').classList.remove('open');};
 $('docsClose').addEventListener('click',closeDocs);
 $('docsOverlay').addEventListener('click',closeDocs);
 if(location.hash){const v=location.hash.replace('#housing-','');if(TABS[v]){curTab=v;document.querySelectorAll('#subtabs a').forEach(a=>a.classList.toggle('active',a.dataset.view===v));}}
+
+/* ===== 年次再生（154）: 色区切りを全年代で固定 ===== */
+let __ypFixed=null,__ypFixedOn=false;
+async function __ypPrepare(){
+  await ensureMap();
+  const m=tabMetrics()[curMetric];
+  if(!m)return{error:'表示中の指標がないため年次再生できません。'};
+  const years=[...$('yearSel').options].filter(o=>!o.disabled).map(o=>o.value)
+    .sort((a,b)=>Number(a)-Number(b));
+  const savedYear=curYear;
+  const pooled=[],playable=[];
+  try{
+    for(const y of years){
+      curYear=y;
+      let cnt=0;
+      if(unitMode==='pref'){
+        const pv=housingPrefVals(m);
+        for(const pc in pv){const v=pv[pc].v;
+          if(v!==null&&v!==undefined&&(!window.GeoFocus||GeoFocus.inScale(pc))){pooled.push(v);cnt++;}}
+      }else{
+        for(const f of GJ.features){
+          const row=rowOf(f.properties.code);
+          const v=(row.st===0)?mval(row,m):null;
+          if(v!==null&&v!==undefined&&(!window.GeoFocus||GeoFocus.inScale(f.properties.code))){pooled.push(v);cnt++;}
+        }
+      }
+      if(cnt)playable.push(y);
+    }
+  }finally{curYear=savedYear;}
+  if(playable.length<2)return{error:'「'+m.label+'」は値のある年が'+playable.length+'年分しかないため年次再生できません（2年分以上必要です）。基本集計系の指標は2023年・2018年のみ収録です。'};
+  pooled.sort((a,b)=>a-b);
+  __ypFixed={key:m.key,gbSc:window.GB.scale(pooled),
+    cls:window.GeoPrefScale?GeoPrefScale.classify(pooled,m.label):null,
+    yearsLabel:playable[0]+'〜'+playable[playable.length-1]+'年・'+playable.length+'時点'};
+  return{values:playable};
+}
+window.JRS_YEAR_PLAY_HOOKS={prepare:__ypPrepare,setFixed:on=>{__ypFixedOn=!!on;}};
 buildMetricSelect();
 draw();
 </script>
@@ -1477,7 +1516,7 @@ document.addEventListener('geo-focus-change',function(){
 
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261230envfix";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </main>
-<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_housing.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261231ninetabs"></script>
-<script src="motion.js?v=20261231catch153"></script>
-<script src="jrs_ui_tidy.js?v=20261231catch153"></script></body>
+<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_housing.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261231primary157"></script>
+<script src="motion.js?v=20261231yearplay154"></script>
+<script src="jrs_ui_tidy.js?v=20261231yearplay154"></script></body>
 </html>

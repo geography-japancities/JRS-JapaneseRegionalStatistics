@@ -5,7 +5,7 @@
    GitHub Pagesのサブパス配下で動くよう、すべて相対パスで扱う。 */
 'use strict';
 
-var CACHE = 'geo-skeleton-20261230envfix';
+var CACHE = 'geo-skeleton-20270101primary161';
 var SKELETON = [
   './',
   'index.html',
