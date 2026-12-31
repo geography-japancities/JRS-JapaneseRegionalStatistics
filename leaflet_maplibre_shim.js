@@ -84,6 +84,10 @@
     return 'invert';
   }
   function isLight() { return document.documentElement.getAttribute('data-theme') === 'light'; }
+  /* JRS.ver.150 motion: 色の切り替えをなめらかに（視差効果を減らす設定では止める） */
+  var MOTION_REDUCED = false;
+  try { MOTION_REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  var PAINT_TRANSITION = MOTION_REDUCED ? { duration: 0, delay: 0 } : { duration: 300, delay: 0 };
 
   // ---------- 小物 ----------
   var uid = 0;
@@ -314,12 +318,12 @@
       var fid = this._sourceId + '-fill';
       ml.addLayer({ id: fid, type: 'fill', source: this._sourceId,
         filter: ['any', ['==', ['geometry-type'], 'Polygon'], ['==', ['geometry-type'], 'MultiPolygon']],
-        paint: { 'fill-color': pe.fillColor, 'fill-opacity': pe.fillOpacity } });
+        paint: { 'fill-color': pe.fillColor, 'fill-opacity': pe.fillOpacity, 'fill-color-transition': PAINT_TRANSITION, 'fill-opacity-transition': PAINT_TRANSITION } });
       this._layerIds.push(fid);
     }
     if (hasPoly || hasLine) {
       var lid = this._sourceId + '-line';
-      var paint = { 'line-color': pe.lineColor, 'line-opacity': pe.lineOpacity, 'line-width': pe.lineWidth };
+      var paint = { 'line-color': pe.lineColor, 'line-opacity': pe.lineOpacity, 'line-width': pe.lineWidth, 'line-color-transition': PAINT_TRANSITION, 'line-opacity-transition': PAINT_TRANSITION, 'line-width-transition': PAINT_TRANSITION };
       if (this._dash) paint['line-dasharray'] = [2, 1.5];
       ml.addLayer({ id: lid, type: 'line', source: this._sourceId,
         filter: ['any', ['==', ['geometry-type'], 'Polygon'], ['==', ['geometry-type'], 'MultiPolygon'],
@@ -333,14 +337,14 @@
         filter: ['any', ['==', ['geometry-type'], 'Point'], ['==', ['geometry-type'], 'MultiPoint']],
         paint: { 'circle-color': pe.fillColor, 'circle-opacity': pe.fillOpacity,
                  'circle-stroke-color': pe.lineColor, 'circle-stroke-opacity': pe.lineOpacity,
-                 'circle-stroke-width': pe.lineWidth, 'circle-radius': ['get', '__r'] } });
+                 'circle-stroke-width': pe.lineWidth, 'circle-radius': ['get', '__r'], 'circle-color-transition': PAINT_TRANSITION, 'circle-opacity-transition': PAINT_TRANSITION, 'circle-radius-transition': PAINT_TRANSITION } });
       this._layerIds.push(cid);
     }
     // 選択強調用 (setStyle されたフィーチャの輪郭を最上位に描く)
     var hid = this._sourceId + '-hl';
     ml.addLayer({ id: hid, type: 'line', source: this._sourceId,
       filter: ['==', ['get', '__idx'], -1],
-      paint: { 'line-color': isLight() ? '#c77400' : '#ffd94d', 'line-width': 2.5, 'line-opacity': 0.95 } });
+      paint: { 'line-color': isLight() ? '#c77400' : '#ffd94d', 'line-width': 2.5, 'line-opacity': 0.95, 'line-width-transition': PAINT_TRANSITION, 'line-opacity-transition': PAINT_TRANSITION } });
     this._hlId = hid;
     this._layerIds.push(hid);
   };
@@ -492,7 +496,7 @@
       filter: ['==', ['geometry-type'], 'Point'],
       paint: { 'circle-color': pe.fillColor, 'circle-opacity': pe.fillOpacity,
                'circle-stroke-color': pe.lineColor, 'circle-stroke-opacity': pe.lineOpacity,
-               'circle-stroke-width': pe.lineWidth, 'circle-radius': ['get', '__r'] } });
+               'circle-stroke-width': pe.lineWidth, 'circle-radius': ['get', '__r'], 'circle-color-transition': PAINT_TRANSITION, 'circle-opacity-transition': PAINT_TRANSITION, 'circle-radius-transition': PAINT_TRANSITION } });
     this._layerIds = [lid, cid];
     this._children.forEach(function (c) { if (c instanceof MarkerLayer) c._attach(map); });
   };
@@ -713,6 +717,11 @@
       // GeoJSON の選択強調 (setStyle された輪郭) を最上位に表示
       if (r.owner instanceof GeoJsonLayer && r.owner._hlId && this._ml.getLayer(r.owner._hlId)) {
         try { this._ml.setFilter(r.owner._hlId, ['==', ['get', '__idx'], hit._idx]); } catch (err) {}
+        if (!MOTION_REDUCED) { /* 輪郭が一度だけ光る */
+          var ml2 = this._ml, hlId = r.owner._hlId;
+          try { ml2.setPaintProperty(hlId, 'line-width', 4.5); } catch (err) {}
+          setTimeout(function () { try { if (ml2.getLayer(hlId)) ml2.setPaintProperty(hlId, 'line-width', 2.5); } catch (err) {} }, 220);
+        }
       }
       hit._fire('click', { latlng: { lat: e.lngLat.lat, lng: e.lngLat.lng }, layer: hit });
       if (hit._popupHtml) this._showPopup(e.lngLat, hit._popupHtml);

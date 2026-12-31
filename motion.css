@@ -1,0 +1,83 @@
+/* JRS アニメーション共通部品 (2026-12-31, JRS.ver.150 motion)
+   方針: 動きは「何が変わったか」「どこを押したか」を伝えるためだけ。
+   150〜400ms、transform/opacity優先、数値の途中値は作らない、点滅なし。
+   prefers-reduced-motion では移動・拡大・自動再生を止める。 */
+:root{
+  --jrs-motion-fast:150ms;
+  --jrs-motion:250ms;
+  --jrs-motion-slow:400ms;
+  --jrs-motion-ease:cubic-bezier(.2,.7,.2,1);
+}
+/* ボタン・タブ: 押すと少し沈む */
+button,[role="button"],#tabs a,#midtabs a,#subtabs a,.viewBtn{
+  transition:transform var(--jrs-motion-fast) var(--jrs-motion-ease),
+    background-color var(--jrs-motion-fast) var(--jrs-motion-ease),
+    color var(--jrs-motion-fast) var(--jrs-motion-ease),
+    box-shadow var(--jrs-motion-fast) var(--jrs-motion-ease),
+    opacity var(--jrs-motion-fast) var(--jrs-motion-ease);
+}
+button:active,[role="button"]:active,#tabs a:active,#midtabs a:active,#subtabs a:active{
+  transform:translateY(1px) scale(.98);
+}
+/* 選択中タブの下線が滑る */
+#tabs a,#midtabs a,#subtabs a{position:relative}
+#tabs a::after,#midtabs a::after,#subtabs a::after{
+  content:"";position:absolute;left:12%;right:12%;bottom:2px;height:2px;
+  background:currentColor;border-radius:2px;opacity:.85;pointer-events:none;
+  transform:scaleX(0);transform-origin:center;
+  transition:transform var(--jrs-motion) var(--jrs-motion-ease);
+}
+#tabs a.active::after,#midtabs a.active::after,#subtabs a.active::after{transform:scaleX(1)}
+/* 読み込み進行バー（細いバー、操作は待たせない） */
+#jrsMotionBar{
+  position:fixed;top:0;left:0;height:3px;width:100%;z-index:3000;
+  background:linear-gradient(90deg,transparent,#4db6e2,#f39c3c,transparent);
+  transform-origin:left center;transform:scaleX(0);opacity:0;pointer-events:none;
+}
+#jrsMotionBar.on{opacity:1;animation:jrsMotionBar var(--jrs-motion-slow) var(--jrs-motion-ease) infinite alternate}
+@keyframes jrsMotionBar{from{transform:scaleX(.15)}to{transform:scaleX(1)}}
+/* パネル・引き出し: 内容が変わったら端から滑り込むように見せる */
+@keyframes jrsMotionEnter{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+.jrs-motion-enter{animation:jrsMotionEnter var(--jrs-motion) var(--jrs-motion-ease)}
+@keyframes jrsMotionFade{from{opacity:.35}to{opacity:1}}
+.jrs-motion-fade{animation:jrsMotionFade var(--jrs-motion) var(--jrs-motion-ease)}
+/* 地図の色切り替え: キャンバス側の短いフェード（データ・色区切りは不変） */
+#map{transition:opacity var(--jrs-motion) var(--jrs-motion-ease)}
+#map.jrs-motion-mapfade{opacity:.72}
+/* 凡例: 押した区分以外を薄く */
+#legend>*{transition:opacity var(--jrs-motion-fast) var(--jrs-motion-ease);cursor:pointer}
+#legend>.jrs-legend-dim{opacity:.32}
+#legend>.jrs-legend-sel{outline:1px solid currentColor;outline-offset:2px;border-radius:4px}
+/* お気に入り・URLコピーのチェック印 */
+#jrsMotionCheck{
+  position:fixed;right:16px;bottom:16px;z-index:3000;width:40px;height:40px;
+  border-radius:50%;background:#1d7a4f;color:#fff;font-size:22px;line-height:40px;
+  text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.4);pointer-events:none;
+  opacity:0;transform:scale(.6);
+  transition:opacity var(--jrs-motion-fast) var(--jrs-motion-ease),
+    transform var(--jrs-motion-fast) var(--jrs-motion-ease);
+}
+#jrsMotionCheck.on{opacity:1;transform:scale(1)}
+/* ホームのカード: 重ねると少し拡大 */
+@media (hover:hover){
+  .card,.gf-card{transition:transform var(--jrs-motion) var(--jrs-motion-ease),
+    box-shadow var(--jrs-motion) var(--jrs-motion-ease)}
+  .card:hover,.gf-card:hover{transform:translateY(-2px) scale(1.01)}
+}
+/* AI回答・グラフ等の順次表示 */
+@keyframes jrsMotionRise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.jrs-motion-rise{animation:jrsMotionRise var(--jrs-motion) var(--jrs-motion-ease) both}
+/* フローの流れドット用ボタン */
+#jrsFlowMotionBtn{margin:6px 0}
+/* 視差効果を減らす設定: 移動・拡大・自動再生を止める */
+@media (prefers-reduced-motion:reduce){
+  :root{--jrs-motion-fast:0ms;--jrs-motion:0ms;--jrs-motion-slow:0ms}
+  button:active,[role="button"]:active,#tabs a:active,#midtabs a:active,#subtabs a:active{transform:none}
+  #tabs a::after,#midtabs a::after,#subtabs a::after{transition:none}
+  #jrsMotionBar.on{animation:none;transform:scaleX(1)}
+  .jrs-motion-enter,.jrs-motion-fade,.jrs-motion-rise{animation:none}
+  #map{transition:none}
+  #map.jrs-motion-mapfade{opacity:1}
+  .card:hover,.gf-card:hover{transform:none}
+  #jrsMotionCheck{transition:none;transform:none}
+}

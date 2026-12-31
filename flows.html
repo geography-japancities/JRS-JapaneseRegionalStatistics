@@ -83,6 +83,7 @@ svg .leader{stroke:rgba(200,215,235,.55);stroke-width:.7}
 .sankeywrap{overflow-x:auto}
 .sankeywrap svg{min-width:720px}
 </style>
+<link rel="stylesheet" href="motion.css?v=20261231motion150">
 </head>
 <body>
 <header>
@@ -536,5 +537,6 @@ loadScript('flows_od_data.js',function(){loaded++;if(loaded===2){OD=window.FLOWS
 </script>
 <script src="geo_header.js?v=20261230envfix"></script>
 <script>/* 背景入れ替え（geo_theme連動） */(function(){var b=document.getElementById("bgBtn");function cur(){return document.documentElement.getAttribute("data-theme")==="light"?"light":"dark";}function sync(){b.textContent=cur()==="light"?"黒背景":"白背景";}b.addEventListener("click",function(){var t=cur()==="light"?"dark":"light";if(t==="light")document.documentElement.setAttribute("data-theme","light");else document.documentElement.removeAttribute("data-theme");try{localStorage.setItem("geo_theme",t);}catch(e){}sync();});sync();})();</script>
-<script src="jrs_ui_tidy.js?v=20261231ninetabs"></script></body>
+<script src="motion.js?v=20261231motion150"></script>
+<script src="jrs_ui_tidy.js?v=20261231motion150"></script></body>
 </html>
