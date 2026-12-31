@@ -1,4 +1,4 @@
-/* JRS UI整理 共通部品 (2026-12-30, JRS.ver.150 motion（アニメーション追加）／149 ninetabs（交通〜財政9タブ監査対応）)
+/* JRS UI整理 共通部品 (2026-12-30, JRS.ver.151 tabfix（中タブ表示修正）／150 motion（アニメーション追加）／149 ninetabs（交通〜財政9タブ監査対応）)
    段階1(census試作)を共通化し、地図ページへ適用する。
    大・中・小タブの構成・並びは変えず、タブ帯全体を折りたためる形。
    2026-12-29: 上タブ圧迫対策を全ページへ。ヘッダー・タブ帯を1行化して
@@ -9,7 +9,7 @@
 (function(){
 'use strict';
 if(window.__jrsUiTidy) return; window.__jrsUiTidy=1;
-var VER='JRS.ver.150';
+var VER='JRS.ver.151';
 var page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
 var MAP_PAGES=['census.html','economy.html','housing.html','finance.html','agriculture.html','medical.html','education.html','facility.html','tourism.html','traffic.html','environment.html','energy.html','terrain.html','landuse.html','disaster.html','landprice.html','region_map.html'];
 var isMap=MAP_PAGES.indexOf(page)>=0;
@@ -46,12 +46,13 @@ var css=''
 /* 大・中・小タブ: 折り返し2行をやめ横スクロール1行に（縦タブ時は対象外） */
 +'body.jrs-compact:not(.geo-vtabs) #tabs,body.jrs-compact:not(.geo-vtabs) #subtabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 6px!important;gap:2px!important;scrollbar-width:none;min-height:0!important;height:auto!important}'
 +'body.jrs-compact:not(.geo-vtabs) #tabs::-webkit-scrollbar,body.jrs-compact:not(.geo-vtabs) #subtabs::-webkit-scrollbar{display:none}'
-+'body.jrs-compact:not(.geo-vtabs) #tabs a{flex:1 1 auto;min-width:max-content;min-height:26px!important;height:26px;padding:1px 5px!important;font-size:12.5px!important;line-height:1.25}'
-+'body.jrs-compact:not(.geo-vtabs) #subtabs a{flex:1 1 auto;min-width:max-content;min-height:22px!important;height:22px;padding:1px 5px!important;font-size:12px!important;line-height:1.25}'
-/* 中タブは地図ページのみ（learn/compareの#midtabsは別部品のため除外） */
-+'body.jrs-ui:not(.geo-vtabs) #midtabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 6px!important;gap:2px!important;scrollbar-width:none;min-height:0!important;height:auto!important}'
-+'body.jrs-ui:not(.geo-vtabs) #midtabs::-webkit-scrollbar{display:none}'
-+'body.jrs-ui:not(.geo-vtabs) #midtabs a{flex:1 1 auto;min-width:max-content;min-height:24px!important;height:24px;padding:1px 5px!important;font-size:12.5px!important;line-height:1.25}'
++'body.jrs-compact:not(.geo-vtabs) #tabs a{flex:1 1 auto;min-width:max-content;min-height:28px!important;height:28px;padding:1px 5px!important;font-size:12.5px!important;line-height:1.25}'
++'body.jrs-compact:not(.geo-vtabs) #subtabs a{flex:1 1 auto;min-width:max-content;min-height:24px!important;height:24px;padding:1px 5px!important;font-size:12px!important;line-height:1.25}'
+/* 中タブ: 公開URLは拡張子が消える（/terrain）ため地図ページ判定(jrs-ui)に依存させず、
+   全ページ共通のjrs-compact側でそろえる（learn/compareの#midtabsは別部品のため除外） */
++'body.jrs-compact:not(.geo-vtabs):not(.jrs-p-learn):not(.jrs-p-compare) #midtabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 6px!important;gap:2px!important;scrollbar-width:none;min-height:0!important;height:auto!important}'
++'body.jrs-compact:not(.geo-vtabs):not(.jrs-p-learn):not(.jrs-p-compare) #midtabs::-webkit-scrollbar{display:none}'
++'body.jrs-compact:not(.geo-vtabs):not(.jrs-p-learn):not(.jrs-p-compare) #midtabs a{flex:1 1 auto;min-width:max-content;min-height:26px!important;height:26px;padding:1px 5px!important;font-size:12.5px!important;line-height:1.25}'
 /* タブを内包する#barの余白と、空になった操作行を消す */
 +'body.jrs-compact #bar{padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important;min-height:0!important;height:auto!important}'
 +'body.jrs-compact .geoBarCtl{padding:0!important;margin:0!important;min-height:0!important}'
@@ -418,7 +419,7 @@ setTimeout(organize,800);setTimeout(organize,2500);setInterval(organize,2000);
 'use strict';
 if(window.__jrsG60) return; window.__jrsG60=1;
 var page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
-var VER='JRS.ver.150';
+var VER='JRS.ver.151';
 var css=''
 +'#jrsTrust{padding:3px 10px;font-size:11.5px;line-height:1.5;opacity:.92;border-top:1px solid rgba(128,150,180,.35);margin-top:6px}'
 +'#jrsTrust{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;box-sizing:border-box;max-width:100%}'

@@ -1,4 +1,4 @@
-/* JRS アニメーション共通部品 (2026-12-31, JRS.ver.150 motion)
+/* JRS アニメーション共通部品 (2026-12-31, JRS.ver.151 tabfix)
    方針: 動きは「何が変わったか」「どこを押したか」を伝えるためだけ。
    150〜400ms、transform/opacity優先、数値の途中値は作らない、点滅なし。
    prefers-reduced-motion では移動・拡大・自動再生を止める。 */
@@ -22,7 +22,7 @@ button:active,[role="button"]:active,#tabs a:active,#midtabs a:active,#subtabs a
 /* 選択中タブの下線が滑る */
 #tabs a,#midtabs a,#subtabs a{position:relative}
 #tabs a::after,#midtabs a::after,#subtabs a::after{
-  content:"";position:absolute;left:12%;right:12%;bottom:2px;height:2px;
+  content:"";position:absolute;left:18%;right:18%;bottom:1px;height:2px;
   background:currentColor;border-radius:2px;opacity:.85;pointer-events:none;
   transform:scaleX(0);transform-origin:center;
   transition:transform var(--jrs-motion) var(--jrs-motion-ease);
