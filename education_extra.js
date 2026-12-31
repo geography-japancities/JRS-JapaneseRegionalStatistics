@@ -77,7 +77,7 @@ function buildControls(view){
  var st=cur(view),list=VIEWS[view]||[];
  wrap.innerHTML='<span>データセット <select id="eduExtraDs"></select></span> <span>地図の指標 <select id="eduExtraMetric"></select></span>';
  var dsSel=$('eduExtraDs'),mSel=$('eduExtraMetric');
- list.forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=REG[k].name+'（'+REG[k].status+'）';dsSel.appendChild(o);});
+ list.forEach(function(k){var o=document.createElement('option');o.value=k;var um=(REG[k].unit==='pref'||REG[k].unit==='pref_city')?'［県単位］':'';o.textContent=REG[k].name+um+'（'+REG[k].status+'）';dsSel.appendChild(o);});
  dsSel.value=st.ds;
  function fillMetrics(){
   var ds=REG[st.ds];mSel.innerHTML='';
@@ -100,37 +100,74 @@ window.drawEduExtra=function(view){
    .catch(function(e){$('msg').textContent=e.message;});
   return;
  }
- var mi=st.mi,metric=ds.metrics[mi],isPref=(unitMode==='pref');
+ var mi=st.mi,metric=ds.metrics[mi];
+ var isPrefData=(ds.unit==='pref'||ds.unit==='pref_city');
+ var isPref=isPrefData||unitMode==='pref';
+ var unitSel=document.getElementById('unitSel');
+ if(unitSel){unitSel.disabled=isPrefData;
+  unitSel.title=isPrefData?'このデータは都道府県単位のため、市区町村表示には切り替えられません':'';}
  var light=document.documentElement.getAttribute('data-theme')==='light';
  if(layer){layer.remove();layer=null;}
  if(distLayer){distLayer.remove();distLayer=null;}
  function paint(){
   var gj=isPref?window.PREF_GJ:GJ;
   var vals=gj.features.map(function(f){return valueFor(ds,mi,f.properties.code,isPref);});
-  var pairs=gj.features.map(function(f,i){return [f.properties.code,vals[i]];}).filter(function(p){return p[1]!=null;}); /* focus v1220m */
+  var pairs=gj.features.map(function(f,i){return [f.properties.code,vals[i]];}).filter(function(p){return p[1]!=null;});
   if(window.GeoFocus)GeoFocus.setMother({pairs:pairs,unit:metric.unit||'',fmt:function(x){return fmt(x,metric.dec);}});
-  var b=breaks(vals.filter(function(v,i){return !window.GeoFocus||GeoFocus.inScale(gj.features[i].properties.code);}));
+  var arr=pairs.map(function(p){return p[1];}).sort(function(a,b){return a-b;});
+  var uniq=[];arr.forEach(function(v){if(!uniq.length||uniq[uniq.length-1]!==v)uniq.push(v);});
+  var counts={};arr.forEach(function(v){counts[v]=(counts[v]||0)+1;});
+  var mode='quantile',b=[];
+  if(uniq.length&&uniq.every(function(v){return v===0||v===1;}))mode='binary';
+  else if(uniq.length>1&&uniq.length<=7&&uniq.every(function(v){return Number.isInteger(v);})&&uniq[uniq.length-1]<=10)mode='discrete';
+  else if(arr.length>1){
+   for(var bi=1;bi<5;bi++){var bv=arr[Math.floor(arr.length*bi/5)];
+    if(bv>arr[0]&&bv<arr[arr.length-1]&&b.indexOf(bv)<0)b.push(bv);}
+   if(b.length<=1&&uniq.every(function(v){return Number.isInteger(v);}))
+    b=[1,2,3,5,10,20,50].filter(function(x){return x>arr[0]&&x<arr[arr.length-1];});
+  }
+  var nClass=mode==='binary'?2:(mode==='discrete'?uniq.length:b.length+1);
+  var pal=metric.neutral?PAL_N:PAL;
+  if(/差/.test(metric.label))pal=PAL_D;
+  function palAt(p){return pal[Math.min(pal.length-1,Math.max(0,Math.round(p*(pal.length-1))))];}
+  function classOf(v){
+   if(mode==='binary')return v>=1?1:0;
+   if(mode==='discrete')return Math.max(0,uniq.indexOf(v));
+   var c=0;while(c<b.length&&v>=b[c])c++;return c;
+  }
+  function colOf(v){
+   if(v==null||!isFinite(v))return light?'#d9dee6':'#39424e';
+   if(mode==='binary')return v>=1?palAt(1):'#2e3a4d';
+   return palAt(nClass<=1?0.6:classOf(v)/(nClass-1));
+  }
   layer=L.geoJSON(gj,{
    style:function(f){var v=valueFor(ds,mi,f.properties.code,isPref);
-    return{color:light?'#ffffff':'#0b1220',weight:0.5,fillColor:color(v,b,metric,light),fillOpacity:0.88};},
+    return{color:light?'#ffffff':'#0b1220',weight:isPref?0.8:0.5,fillColor:colOf(v),fillOpacity:0.88};},
    onEachFeature:function(f,l){l.on('click',function(){
     if(selected)layer.resetStyle(selected);
     selected=l;l.setStyle({color:'#ffd94d',weight:2.5,fillOpacity:0.92});l.bringToFront();
     lastFeature=f;showInfo(f);});}
   }).addTo(map);
-  var pal=metric.neutral?PAL_N:(/差/.test(metric.label)?PAL_D:PAL);
-  var lg='<span>'+esc(metric.label)+'（'+esc(metric.unit)+'）［'+metric.tag+'次'+(metric.estimate?'・推計':'')+'］</span> ';
-  var prev=null;
-  b.concat([null]).forEach(function(br,i){
-   var label=br==null?(prev==null?'全件':fmt(prev,metric.dec)+'以上'):(prev==null?fmt(br,metric.dec)+'未満':fmt(prev,metric.dec)+'〜'+fmt(br,metric.dec));
-   lg+='<span style="display:inline-block;width:12px;height:12px;background:'+pal[Math.min(i,pal.length-1)]+';margin:0 2px 0 8px"></span>'+esc(label);
-   prev=br;});
-  lg+='<span style="display:inline-block;width:12px;height:12px;background:'+(light?'#d9dee6':'#39424e')+';margin:0 2px 0 8px"></span>データなし・対象外';
+  var lg='<span>'+esc(metric.label)+'（'+esc(metric.unit)+'）［'+metric.tag+'次'+(metric.estimate?'・推計':'')+'］'+(isPrefData?'／県の値':'')+'／時点：'+esc(ds.date||'')+'</span> ';
+  function sw(c){return '<span style="display:inline-block;width:12px;height:12px;background:'+c+';margin:0 2px 0 8px"></span>';}
+  if(mode==='binary'){
+   lg+=sw(palAt(1))+'あり（'+(counts[1]||0).toLocaleString('ja-JP')+'件）'+sw('#2e3a4d')+'なし（'+(counts[0]||0).toLocaleString('ja-JP')+'件）';
+  }else if(mode==='discrete'){
+   uniq.forEach(function(v){lg+=sw(colOf(v))+esc(fmt(v,metric.dec))+'（'+(counts[v]||0).toLocaleString('ja-JP')+'件）';});
+  }else if(arr.length){
+   var integer=uniq.every(function(v){return Number.isInteger(v);});
+   for(var c2=0;c2<nClass;c2++){
+    var lo=c2===0?arr[0]:b[c2-1],hi=c2<b.length?b[c2]:null;
+    var label=hi==null?fmt(lo,metric.dec)+'以上':(integer?(hi-lo<=1?fmt(lo,metric.dec):fmt(lo,metric.dec)+'〜'+fmt(hi-1,metric.dec)):fmt(lo,metric.dec)+'〜'+fmt(hi,metric.dec)+'未満');
+    lg+=sw(palAt(nClass<=1?0.6:c2/(nClass-1)))+esc(label);
+   }
+  }
+  lg+=sw(light?'#d9dee6':'#39424e')+'データなし・対象外（0ではありません）';
   if(metric.neutral)lg+='<div>※この指標は多い＝悪いではありません（認知・把握の積極性等も反映します）。色は中立色です。</div>';
-  if(ds.unit==='pref'||ds.unit==='pref_city')lg+='<div>※都道府県・指定都市別統計です。市区町村へ按分せず、所属都道府県（指定都市は市）の値を同色表示しています。</div>';
+  if(isPrefData)lg+='<div>※都道府県単位の統計です（県の境界で塗り、平均・順位の母数は47都道府県。市区町村へ按分していません'+(ds.unit==='pref_city'?'。指定都市の内訳は県をクリックすると表示します':'')+'）。</div>';
   if(isPref&&ds.unit==='muni')lg+='<div>※都道府県表示では件数系（1次・整数）のみ県内合計し、比率・当たり量は対象外（データなし）です。</div>';
   $('legend').innerHTML=lg+(window.GeoFocus?GeoFocus.legendNote(pairs,metric.unit||'',function(x){return fmt(x,metric.dec);}):'');
-  $('msg').textContent=ds.name+'（'+ds.date+'）education v1218';
+  $('msg').textContent=ds.name+'（'+ds.date+'）'+(isPrefData?'／県単位（母数47都道府県）':'');
  }
  if(isPref&&!window.PREF_GJ){
   $('msg').textContent='都道府県境界を読み込んでいます…';
@@ -140,7 +177,7 @@ window.drawEduExtra=function(view){
 };
 window.showEduExtraInfo=function(view,f,basicHtml){
  var st=cur(view),ds=REG[st.ds],p=f.properties;
- var isPref=(unitMode==='pref');
+ var isPref=(ds.unit==='pref'||ds.unit==='pref_city'||unitMode==='pref');
  if(!window.EDUCATION_EXTRA_DATA){
   $('panel').innerHTML='<h2>'+esc(p.name)+'</h2><div class="sub">'+esc(p.pref||'')+'</div>'+basicHtml+'<p class="empty">データを読み込んでいます…</p>';
   ensureData().then(function(){if(window.__eduView===view)window.showEduExtraInfo(view,f,basicHtml);});
@@ -157,13 +194,21 @@ window.showEduExtraInfo=function(view,f,basicHtml){
    return '<tr><td class="k">'+esc(m.label)+' <span class="dtag t'+m.tag+'">'+m.tag+'次'+(m.estimate?'・推計':'')+'</span></td><td>'+fmt(row[i],m.dec)+(m.unit?' '+esc(m.unit):'')+(nat!=null?'（全国 '+fmt(nat,m.dec)+'）':'')+'</td></tr>';
   }).join('')+'</table>';
  }
+ if(ds.unit==='pref_city'&&row){
+  var cityCodes=Object.keys(d.rows).filter(function(c){return c.length===5&&c.slice(0,2)===p.code.slice(0,2);});
+  if(cityCodes.length){
+   body+='<h3>指定都市の内訳（県の値の内数）</h3><table>'+cityCodes.map(function(c){
+    return '<tr><td class="k">'+esc(c)+'</td><td>'+fmt(d.rows[c][st.mi],ds.metrics[st.mi].dec)+(ds.metrics[st.mi].unit?' '+esc(ds.metrics[st.mi].unit):'')+'</td></tr>';
+   }).join('')+'</table><p class="empty">指定都市の値は県の値に含まれます。平均・順位では県47件だけを数え、二重に数えていません。</p>';
+  }
+ }
  body+='<div class="sub">定義：'+esc(ds.definition)+'<br>出典：'+esc(ds.source)+'<br>時点：'+esc(ds.date)+'<br>注釈：'+esc(ds.notes)+'</div>';
  $('panel').innerHTML='<h2>'+esc(p.name)+'</h2><div class="sub">'+esc(p.pref||'都道府県表示')+'</div>'+basicHtml+body;
 };
 // データについてドロワーへ全データセット説明を追加
 document.addEventListener('DOMContentLoaded',function(){
  var dr=document.getElementById('docsDrawer');if(!dr)return;
- var html='<h3>教育強化（2026-12-18追加、education v1218）</h3><dl>';
+ var html='<h3>教育強化（2026-12-18追加）</h3><dl>';
  Object.keys(REG).forEach(function(k){var ds=REG[k];
   html+='<dt>'+esc(ds.name)+'（'+esc(ds.ids.join('・'))+'／'+esc(ds.status)+'）</dt><dd>定義：'+esc(ds.definition)+' 出典：'+esc(ds.source)+' 時点：'+esc(ds.date)+' 注釈：'+esc(ds.notes)+'</dd>';});
  html+='</dl>';

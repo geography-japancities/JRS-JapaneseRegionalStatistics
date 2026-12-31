@@ -71,7 +71,7 @@ function unifyOf(item){
     excludeNote:base.excludeNote||
       '政令指定都市・東京都区部の合計行は、行政区と二重計上しないため地図・ランキング・分布・平均の母数から除外しています（表には原典行として表示。行政区の行が無い表では市単位の行として数えます）。',
     missingNote:base.missingNote||
-      '欠測・秘匿・対象外は灰色で、0ではありません。平均・ランキング・分布からも除外しています。',
+      '秘匿は紫、欠測・対象外は灰色で、0ではありません。平均・ランキング・分布からも除外しています。',
     meanNote:base.meanNote||
       '平均は値のある地域の単純平均で、人口で重み付けした全国・都道府県の平均ではありません。'
   };
@@ -613,9 +613,28 @@ function curRamp(){
   return document.documentElement.getAttribute('data-theme')==='light'?RAMP_LIGHT:RAMP_DARK;
 }
 function colorScale(vals){
-  var sorted=vals.slice().sort(function(a,b){return a-b;});
+  var sorted=vals.filter(function(v){return v!=null&&isFinite(v);}).slice().sort(function(a,b){return a-b;});
   var hasNeg=sorted.length&&sorted[0]<0;
   var ramp=curRamp();
+  var uniq=[];sorted.forEach(function(v){if(!uniq.length||uniq[uniq.length-1]!==v)uniq.push(v);});
+  var counts={};sorted.forEach(function(v){counts[v]=(counts[v]||0)+1;});
+  var gray=document.documentElement.getAttribute('data-theme')==='light'?'#c7cfd8':'#262c33';
+  if(uniq.length&&uniq.every(function(v){return v===0||v===1;})){
+    return{hasNeg:false,breaks:[],negBreaks:[],ramp:ramp,zeroClass:false,mode:'binary',
+      classes:[{color:ramp[ramp.length-1],label:'あり（1・'+(counts[1]||0).toLocaleString('ja-JP')+'件）'},
+               {color:'#2e3a4d',label:'なし（0・'+(counts[0]||0).toLocaleString('ja-JP')+'件）'}],
+      color:function(v){return v==null?gray:(v>=1?ramp[ramp.length-1]:'#2e3a4d');}};
+  }
+  if(uniq.length>1&&uniq.length<=7&&uniq.every(function(v){return Number.isInteger(v);})&&uniq[uniq.length-1]<=10){
+    var dclasses=uniq.map(function(v,i){
+      var pi=uniq.length<=1?0.6:i/(uniq.length-1);
+      return{color:ramp[Math.min(ramp.length-1,Math.round(pi*(ramp.length-1)))],
+        label:fmtFull(v)+'（'+(counts[v]||0).toLocaleString('ja-JP')+'件）'};
+    });
+    return{hasNeg:false,breaks:[],negBreaks:[],ramp:ramp,zeroClass:false,mode:'discrete',classes:dclasses,
+      color:function(v){if(v==null)return gray;var i=uniq.indexOf(v);
+        return i<0?gray:dclasses[i].color;}};
+  }
   var breaks=[],negBreaks=[];
   /* 0が多い指標（災害被害など）は0を暗い1階級に分け、正の値だけで分位区切りする */
   var zeroClass=!hasNeg&&sorted.length&&sorted[0]===0&&sorted[sorted.length-1]>0;
@@ -625,6 +644,8 @@ function colorScale(vals){
     var b=base[Math.floor(base.length*i/nClass)];
     if(b!=null&&breaks.indexOf(b)<0&&b>base[0]&&b<base[base.length-1])breaks.push(b);
   }
+  if(!hasNeg&&breaks.length<=1&&uniq.every(function(v){return Number.isInteger(v);})&&sorted.length>1)
+    breaks=[1,2,3,5,10,20,50].filter(function(b){return b>sorted[0]&&b<sorted[sorted.length-1];});
   if(hasNeg){
     var negs=sorted.filter(function(v){return v<0;});
     for(var j=1;j<4;j++){
@@ -702,7 +723,7 @@ function unifyRankHtml(){
   }
   return note?'<div class="r26-selsub">'+esc(note)+'</div>':'';
 }
-function renderMap(el,legendEl,kind,values,names,unit,metricLabel,onSelect){
+function renderMap(el,legendEl,kind,values,names,unit,metricLabel,onSelect,secretCodes){
   el.removeAttribute('data-r26-colored');el.removeAttribute('data-r26-gray');
   el.innerHTML=mapMsgHtml('地図を読み込み中…');
   return loadGeo(kind).then(function(geo){
@@ -726,13 +747,14 @@ function renderMap(el,legendEl,kind,values,names,unit,metricLabel,onSelect){
       var v=values[p.code],city=false;
       if(v==null&&p.city&&values[p.city]!=null){v=values[p.city];city=true;cityNote=true;}
       var nm=names[p.code]||p.name||p.code;
+      var isSecret=v==null&&secretCodes&&(secretCodes[p.code]||(p.city&&secretCodes[p.city]));
       if(v==null)gray++;else colored++;
       var sel=(r26Sel&&r26Sel.code===p.code)?' class="r26-selected"':
         ((focusOn&&!GeoFocus.inFocus(p.code))?' class="r26-outfocus"':'');
       svg.push('<path'+sel+' data-r26code="'+esc(p.code)+'" data-r26name="'+esc(nm)+'"'+
         ' data-r26value="'+(v==null?'':v)+'" data-r26city="'+(city?'1':'')+'"'+
-        ' d="'+p.d+'" fill="'+sc.color(v)+'" stroke="rgba(10,14,18,.55)" stroke-width="0.4"><title>'+
-        esc(nm)+'：'+(v==null?'データなし／対象外':fmtFull(v)+(unit?' '+esc(unit):''))+'</title></path>');
+        ' d="'+p.d+'" fill="'+(isSecret?'#7e57c2':sc.color(v))+'" stroke="rgba(10,14,18,.55)" stroke-width="0.4"><title>'+
+        esc(nm)+'：'+(v==null?(isSecret?'秘匿（公表なし）':'データなし／対象外'):fmtFull(v)+(unit?' '+esc(unit):''))+'</title></path>');
     });
     svg.push('</svg>');
     el.innerHTML=svg.join('');
@@ -744,7 +766,7 @@ function renderMap(el,legendEl,kind,values,names,unit,metricLabel,onSelect){
     var edges=[sorted[0]].concat(sc.breaks).concat([sorted[sorted.length-1]]);
     var lh='<div class="r26-meta"><b>'+esc(metricLabel)+
       '</b>'+(curUnify?'<br>時点：'+esc(curUnify.yearLabel):'')+
-      '<br>分位区切り（色の境目は値の分布で決まります）</div>'+
+       '<br>'+(sc.mode==='binary'?'有無の2色で表示しています':sc.mode==='discrete'?'値ごとに色を分けています':'地域の件数がそろう区切り（重複区切りなし）')+'</div>'+
       '<div class="r26-legend">';
     if(sc.hasNeg){
       var nEdges=[sorted[0]].concat(sc.negBreaks).concat([0]);
@@ -757,6 +779,8 @@ function renderMap(el,legendEl,kind,values,names,unit,metricLabel,onSelect){
       lh+='<span><i style="background:'+cl.color+'"></i>'+
         (cl.label?cl.label:(cl.lo===cl.hi?fmt(cl.lo):fmt(cl.lo)+'〜'+fmt(cl.hi)))+'</span>';
     });
+    if(secretCodes&&Object.keys(secretCodes).length)
+      lh+='<span><i style="background:#7e57c2"></i>秘匿（公表なし・0ではない）</span>';
     lh+='<span><i style="background:'+(document.documentElement.getAttribute('data-theme')==='light'?'#c7cfd8':'#262c33')+'"></i>データなし／対象外（0ではない）</span></div>'+
       '<div class="r26-meta">色分け '+(kind==='muni'?'市区町村':'都道府県')+' '+colored+'件'+
       (gray?'／灰色 '+gray+'件':'')+
@@ -1101,7 +1125,9 @@ function showItem(item,st){
       controls.innerHTML=h||'<div class="r26-meta">選択できる指標がありません。</div>';
       /* 値の抽出 */
       var rows=sliceRows(t,info,state.year,state.cats);
-      var values={},names={},dup=false,unit='';
+      var values={},names={},dup=false,unit='',secretCodes={};
+      var secretCol=-1;
+      info.cols.forEach(function(c,ci){if(SECRET_COL.test(c))secretCol=ci;});
       if(info.codeCol!=null&&state.col!=null){
         var rawVals={},rawNames={};
         rows.forEach(function(r){
@@ -1109,7 +1135,12 @@ function showItem(item,st){
           var code=codeOf(info,r);if(!code)return;
           if(info.nameCol!=null&&r[info.nameCol])rawNames[code]=String(r[info.nameCol]);
           if(info.long&&info.long.unitCol!=null&&r[info.long.unitCol])unit=String(r[info.long.unitCol]);
-          var v=parseNum(r[state.col]);if(v==null)return;
+          var v=parseNum(r[state.col]);
+          if(v==null){
+            var sv=secretCol>=0?String(r[secretCol]==null?'':r[secretCol]).trim():'';
+            if(sv&&!/^(0|false|no|なし|-)$/i.test(sv))secretCodes[code]=1;
+            return;
+          }
           if(rawVals[code]!=null&&rawVals[code]!==v)dup=true;
           rawVals[code]=v;
         });
@@ -1240,7 +1271,7 @@ function showItem(item,st){
       drawSide();
       if(canMap){
         renderMap(mapEl,legendEl,info.codeKind==='muni'?'muni':'pref',values,names,unit,
-          metricLabel,drawSide);
+          metricLabel,drawSide,secretCodes);
         renderRank(graphEl,values,names,unit);
       }else{
         mapEl.removeAttribute('data-r26-colored');mapEl.removeAttribute('data-r26-gray');
@@ -1252,7 +1283,12 @@ function showItem(item,st){
             return info.numCols.indexOf(i)<0&&i!==info.codeCol;});
           var opCol=info.cols.indexOf('事業者'),lnCol=info.cols.indexOf('線区');
           rows.forEach(function(r){
-            var v=parseNum(r[state.col]);if(v==null)return;
+            var v=parseNum(r[state.col]);
+          if(v==null){
+            var sv=secretCol>=0?String(r[secretCol]==null?'':r[secretCol]).trim():'';
+            if(sv&&!/^(0|false|no|なし|-)$/i.test(sv))secretCodes[code]=1;
+            return;
+          }
             var nm=(opCol>=0&&lnCol>=0)?(String(r[opCol]||'')+' '+String(r[lnCol]||'')):
               labelCols.slice(0,2).map(function(i){return String(r[i]==null?'':r[i]);})
                 .filter(Boolean).join(' ');
@@ -1573,7 +1609,7 @@ if(drawer){
   sec.innerHTML='<h3>このページのデータ（追加データ）</h3><p>小タブ: '+
     P.subtabs.map(function(st){return esc(st.label)+'（'+st.items.length+'件）';}).join('、')+
     '。既存の小タブ分は操作・凡例パネル内の「データ」選択から開けます。表示は既存ページと同じ構成（上タブ・左上操作パネル・中央は表示切替で地図／グラフ／表・右パネル）です。地図は市区町村／都道府県の境界に指標値を色分けし、自治体をクリックすると右パネルに名前と数値が出ます。表の見出しは日本語ラベル（元の列名は見出しのtitle）です。'+
-    '欠測・秘匿・対象外は灰色で0で埋めず、判定できないものは表のみ表示します。</p>';
+    '秘匿は紫、欠測・対象外は灰色で0で埋めず、判定できないものは表のみ表示します。</p>';
   drawer.appendChild(sec);
 }
 

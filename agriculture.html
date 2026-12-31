@@ -254,24 +254,53 @@ window.GB=(function(){
  var INVERT=/空き家率|腐朽|死亡率|従属人口指数|老年人口指数|老年化指数|老年人口割合|平均年齢|年齢中位数|居住面積水準未満|1室当たり人員|費用率|原材料.*対出荷額比|人件費率|低出生体重児割合|高齢単独世帯割合|ひとり親世帯割合|耕作放棄地割合|65歳以上割合/;
  function invert(label){return INVERT.test(label||'');}
  function scale(arr){
-  var s=arr.slice().sort(function(a,b){return a-b;});
-  function q(p){if(!s.length)return 0;var i=Math.min(s.length-1,Math.max(0,Math.floor(p*s.length)));return s[i];}
-  function t(v,inv){
-   if(!s.length)return 0;
-   var lo=0,hi=s.length;while(lo<hi){var mid=(lo+hi)>>1;if(s[mid]<v)lo=mid+1;else hi=mid;}
-   var first=lo;hi=s.length;while(lo<hi){var m2=(lo+hi)>>1;if(s[m2]<=v)lo=m2+1;else hi=m2;}
-   var pct=s.length>1?((first+lo-1)/2)/(s.length-1):0.5;
-   return inv?1-pct:pct;
+  var s=arr.filter(function(v){return v!=null&&isFinite(v);}).slice().sort(function(a,b){return a-b;});
+  var uniq=[];s.forEach(function(v){if(!uniq.length||uniq[uniq.length-1]!==v)uniq.push(v);});
+  var mode='quantile',breaks=[];
+  if(uniq.length&&uniq.every(function(v){return v===0||v===1;}))mode='binary';
+  else if(uniq.length>1&&uniq.length<=7&&uniq.every(function(v){return Number.isInteger(v);})&&uniq[uniq.length-1]<=10)mode='discrete';
+  else if(s.length>1){
+   for(var i=1;i<6;i++){var b=s[Math.min(s.length-1,Math.floor(s.length*i/6))];
+    if(b>s[0]&&b<s[s.length-1]&&breaks.indexOf(b)<0)breaks.push(b);}
+   if(breaks.length<=1&&uniq.every(function(v){return Number.isInteger(v);}))
+    breaks=[1,2,3,5,10,20,50].filter(function(b){return b>s[0]&&b<s[s.length-1];});
   }
-  return {t:t,bounds:[q(0),q(.2),q(.4),q(.6),q(.8),q(1)],n:s.length};
+  function classOf(v){
+   if(mode==='binary')return v>=1?1:0;
+   if(mode==='discrete')return Math.max(0,uniq.indexOf(v));
+   var c=0;while(c<breaks.length&&v>=breaks[c])c++;return c;
+  }
+  var nClass=mode==='binary'?2:(mode==='discrete'?uniq.length:breaks.length+1);
+  function t(v,inv){
+   if(!s.length||v==null||!isFinite(v))return 0;
+   var p=nClass<=1?0.6:classOf(v)/(nClass-1);
+   return inv?1-p:p;
+  }
+  var counts={};s.forEach(function(v){counts[v]=(counts[v]||0)+1;});
+  return {t:t,bounds:uniq.length?[uniq[0]].concat(breaks).concat([uniq[uniq.length-1]]):[],n:s.length,mode:mode,uniq:uniq,breaks:breaks,nClass:nClass,counts:counts,classOf:classOf};
  }
  function legend(RAMP,sc,m,fmt){
   var inv=invert(m.label),h='';
-  for(var i=0;i<RAMP.length;i++){
-   var v=sc.bounds[inv?RAMP.length-1-i:i];
-   h+='<span><i class="sw" style="background:'+RAMP[i]+'"></i>'+fmt(v,m.dec)+'</span>';
+  function col(i,n){var p=n<=1?0.6:i/(n-1);if(inv)p=1-p;return RAMP[Math.min(RAMP.length-1,Math.max(0,Math.round(p*(RAMP.length-1))))];}
+  if(sc.mode==='binary'){
+   var n1=sc.counts[1]||0,n0=sc.counts[0]||0;
+   h+='<span><i class="sw" style="background:'+col(1,2)+'"></i>あり（1・'+n1.toLocaleString('ja-JP')+'件）</span>';
+   h+='<span><i class="sw" style="background:'+col(0,2)+'"></i>なし（0・'+n0.toLocaleString('ja-JP')+'件）</span>';
+  }else if(sc.mode==='discrete'){
+   sc.uniq.forEach(function(v,i){h+='<span><i class="sw" style="background:'+col(i,sc.uniq.length)+'"></i>'+fmt(v,m.dec)+'（'+(sc.counts[v]||0).toLocaleString('ja-JP')+'件）</span>';});
+  }else if(sc.uniq.length){
+   var integer=sc.uniq.every(function(v){return Number.isInteger(v);});
+   for(var c=0;c<sc.nClass;c++){
+    var lo=c===0?sc.uniq[0]:sc.breaks[c-1];
+    var hi=c<sc.breaks.length?sc.breaks[c]:null;
+    var label;
+    if(hi==null)label=fmt(lo,m.dec)+'以上';
+    else if(integer)label=(hi-lo<=1?fmt(lo,m.dec):fmt(lo,m.dec)+'〜'+fmt(hi-1,m.dec));
+    else label=fmt(lo,m.dec)+'〜'+fmt(hi,m.dec)+'未満';
+    h+='<span><i class="sw" style="background:'+col(c,sc.nClass)+'"></i>'+label+'</span>';
+   }
   }
-  h+='<span style="flex:1 1 100%">色：分位数スケール（各色は概ね20%ile刻み、境界値は上記）。'
+  h+='<span style="flex:1 1 100%">色：'+(sc.mode==='binary'?'有無の2色':sc.mode==='discrete'?'値ごとに色分け':'地域の件数がそろう区切り（重複区切りなし）')+'。'
     +(inv?'明るい＝小さい（優れている方に反転）'
       :(m.better==='high'?'明るい＝大きい（優れている方）'
         :'明るい＝大きい（優劣は一概に言えない指標）'))+'</span>';
@@ -409,6 +438,8 @@ function statusText(entry,yi){
  if(st===5)return '市単位公表';
  return '';
 }
+
+const AGRI_REGION_OF={'01':'北海道','02':'東北','03':'東北','04':'東北','05':'東北','06':'東北','07':'東北','15':'北陸','16':'北陸','17':'北陸','18':'北陸','08':'関東','09':'関東','10':'関東','11':'関東','12':'関東','13':'関東','14':'関東','19':'東山','20':'東山','21':'東海','22':'東海','23':'東海','24':'東海','25':'近畿','26':'近畿','27':'近畿','28':'近畿','29':'近畿','30':'近畿','31':'中国','32':'中国','33':'中国','34':'中国','35':'中国','36':'四国','37':'四国','38':'四国','39':'四国','40':'九州','41':'九州','42':'九州','43':'九州','44':'九州','45':'九州','46':'九州','47':'沖縄'};
 function isSecret(entry,m,yi){
  const sec=entry&&entry.sec&&entry.sec[String(yi)];
  return !!(sec&&(sec.includes(m.num)||(m.den&&sec.includes(m.den))));
@@ -448,9 +479,15 @@ async function draw(){
  const m=metricOf(data),yi=curYearIdx,year=data.years[yi],ym=yearMeta(data,yi);
  if(muniLayer){map.removeLayer(muniLayer);muniLayer=null;}
  const vals={};const cats={};const arr=[];const pairs=[]; /* focus v1220m */
+ const isRegional=(tab==='agrdept'||(tab==='agrclass'&&/公表単位は全国農業地域/.test(m.def||'')));
  if(isPrefView(tab,data)){
+  const seenRegion={};
   for(const pc in data.pref){const e=data.pref[pc];const v=mval(e,m,yi);vals[pc]=v;
-   if(v!==null){pairs.push([pc,v]);if(!window.GeoFocus||GeoFocus.inScale(pc))arr.push(v);}else cats[pc]='missing';}
+   if(v!==null){
+    if(isRegional){const rg=AGRI_REGION_OF[pc]||pc;
+     if(!seenRegion[rg]){seenRegion[rg]=1;pairs.push([rg,v]);arr.push(v);}}
+    else{pairs.push([pc,v]);if(!window.GeoFocus||GeoFocus.inScale(pc))arr.push(v);}
+   }else cats[pc]='missing';}
  }else{
  for(const c in data.muni){const e=data.muni[c];
   const v=(e.st[yi]===0)?mval(e,m,yi):null;vals[c]=v;
@@ -499,7 +536,7 @@ async function draw(){
   +'<span><i class="sw" style="background:#252f42"></i>欠測・分割・部分カバー</span>'
   +(data.mapNote?'<span>'+escS(data.mapNote)+'</span>':'');
  $('msg').textContent=yLab(data,year)+' '+(ym.survey?ym.survey+' ':'')+TABS[tab].label+'：'
-  +'値のある'+arr.length+(isPrefView(tab,data)?'都道府県':'自治体')+'を表示。'+(isPrefView(tab,data)&&!isPrefOnly(tab)?'都道府県表示（公表の県計。比率は分子・分母の合計から再計算。灰色は対象外・データなしで0ではありません）。':'')+(data.mapNote||'')+(ym.note||'');
+  +'値のある'+arr.length+(isRegional?'農業地域（都道府県に地域値を表示。都道府県値ではありません。平均・順位は地域単位）':isPrefView(tab,data)?'都道府県':'自治体')+'を表示。'+(isPrefView(tab,data)&&!isPrefOnly(tab)?'都道府県表示（公表の県計。比率は分子・分母の合計から再計算。灰色は対象外・データなしで0ではありません）。':'')+(data.mapNote||'')+(ym.note||'');
  if(isPrefView(tab,data)&&lastPrefCode)showPrefPanel(lastPrefCode);else if(lastMuniCode)showMuniPanel(lastMuniCode);
 }
 function onMapClick(code){
@@ -1374,7 +1411,7 @@ draw();
 <script>
 /* 中タブ: 小タブを最大7件ずつのグループに分け、大(ページ)>中>小の3階層表示にする */
 (function(){
-  var GROUPS = [["農業・林業・漁業", ["farming", "forestry", "fisheries", "sansyutu", "sakumotsu", "gyoko", "wildlife"]], ["農業・林業詳細", ["tameike", "agr2025pref", "agripref", "agripref2", "agrclass", "agrdept", "agrprefdetail"]], ["漁業（都道府県詳細）", ["fishpref", "fishdist", "fishprod"]]];
+  var GROUPS = [["農・林・漁（市区町村）", ["farming", "forestry", "fisheries", "sansyutu", "sakumotsu", "gyoko", "wildlife"]], ["農・林（都道府県・地域）", ["tameike", "agr2025pref", "agripref", "agripref2", "agrclass", "agrdept", "agrprefdetail"]], ["漁（都道府県）", ["fishpref", "fishdist", "fishprod"]]];
   var sub = document.getElementById('subtabs');
   var tabs = document.getElementById('tabs');
   if (!sub || !tabs) return;
@@ -1504,6 +1541,6 @@ document.addEventListener('geo-focus-change',function(){
 
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261230envfix";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </main>
-<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_agriculture.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261230facilityfix"></script>
-<script src="jrs_ui_tidy.js?v=20261230facilityfix"></script></body>
+<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_agriculture.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261231ninetabs"></script>
+<script src="jrs_ui_tidy.js?v=20261231ninetabs"></script></body>
 </html>

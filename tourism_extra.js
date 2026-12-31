@@ -2,7 +2,7 @@
 // 需要側（宿泊・入込・インバウンド）／資源側（国指定文化財・日本遺産・温泉・自然公園・祭り・水浴場・道の駅更新）／
 // 供給・受入側（旅館業・JNTO案内所・観光圏・DMO・スキー場未実施）。
 // データ本体 tourism_extra_data.js は追加データセットを開いたときだけ遅延読込する。
-// 都道府県単位統計は市区町村へ按分しない（市区町村表示では所属都道府県の値を同色表示し明記）。
+// 都道府県単位統計は市区町村へ按分せず、都道府県境界で塗り母数も47都道府県にする。
 // 特定都市のみ・未導入・未実施は対象外として無色にし、0埋めしない。複合観光力スコアは作らない。
 (function(){
 'use strict';
@@ -124,7 +124,8 @@ function buildDsSelectForView(){
   var v=VIEWS[curView];
   $('ds').innerHTML=v.ds.map(function(k){
     var name=isExtra(k)?meta(k).name:(DS[k]?DS[k].name:k);
-    return '<option value="'+k+'">'+esc(name)+'</option>';
+    var unitMark=isExtra(k)?(meta(k).unit==='pref'?'［県単位］':meta(k).unit==='city'?'［市単位］':meta(k).unit==='district130'?'［130区分］':''):'';
+    return '<option value="'+k+'">'+esc(name+unitMark)+'</option>';
   }).join('');
   if(v.ds.indexOf(curDs)<0) curDs=v.ds[0];
   $('ds').value=curDs;
@@ -193,52 +194,98 @@ async function drawExtra(){
   if(muniLayer){ map.removeLayer(muniLayer); muniLayer=null; }
   if(pointLayer){ map.removeLayer(pointLayer); pointLayer=null; }
   if(mode!=='fill'){ mode='fill'; var dm=$('dmode'); if(dm) dm.value='fill'; }
-  var usePrefPolys=isPref;
+  var isPrefData=(m.unit==='pref');
+  var usePrefPolys=isPrefData||isPref;
+  var unitSel=$('unitSel');
+  if(unitSel){unitSel.disabled=isPrefData;
+    unitSel.title=isPrefData?'このデータは都道府県単位のため、市区町村表示には切り替えられません':'';}
   var feats=usePrefPolys?window.PREF_GJ.features:GJ.features;
   var mi=Math.min(curMetric, Math.max(0,m.metrics.length-1));
   var metric=m.metrics[mi];
-  var vals={}, arr=[], pairs=[]; /* focus v1220m */
+  var vals={}, arr=[], pairs=[], seenPair={};
   feats.forEach(function(f){
-    var v=m.metrics.length?valueFor(key,f.properties.code,mi):null;
-    vals[f.properties.code]=v;
-    if(v!=null && v!==0){ pairs.push([f.properties.code, v]); if(!window.GeoFocus || GeoFocus.inScale(f.properties.code)) arr.push(v); }
-  });
-  arr.sort(function(a,b){return a-b;});
-  var cap=arr.length?arr[Math.min(arr.length-1,Math.floor(arr.length*0.98))]:0;
-  var minV=arr.length?arr[0]:0;
-  var diverging=minV<0;
-  function color(v){
-    if(v==null) return '#1a2436';
-    if(diverging){
-      var t=Math.max(-1,Math.min(1,v/(Math.max(Math.abs(minV),Math.abs(cap))||1)));
-      return t>=0?('rgb('+Math.round(240-40*t)+','+Math.round(200-150*t)+','+Math.round(190-150*t)+')')
-                 :('rgb('+Math.round(190+50*t)+','+Math.round(210+30*t)+','+Math.round(240)+')');
+    var code=f.properties.code;
+    var v=m.metrics.length?valueFor(key,code,mi):null;
+    vals[code]=v;
+    if(v==null)return;
+    /* 母数は元の公表単位で数える: 県=47、市=市コード、130区分=区分、市区町村=自治体。
+       行政区へ同色展開した市値を区の数だけ数えない。0は0として含める。 */
+    var pairKey=code;
+    if(m.unit==='district130'){
+      var dd=dataOf(key)||{};pairKey='district:'+((dd.district_of||{})[code]||code);
+    }else if(CITY_OF_WARD[code]&&dataOf(key)&&dataOf(key).rows&&dataOf(key).rows[CITY_OF_WARD[code]]){
+      pairKey=CITY_OF_WARD[code];
     }
-    return ramp(Math.sqrt(Math.max(0,v)/(cap||1)));
+    if(!seenPair[pairKey]){seenPair[pairKey]=1;pairs.push([pairKey,v]);}
+    if(!window.GeoFocus||GeoFocus.inScale(code))arr.push(v);
+  });
+  /* 色の区切りは母数側の値（重複展開を除く）で決める */
+  arr=pairs.map(function(pr){return pr[1];}).sort(function(a,b){return a-b;});
+  var uniq=[];arr.forEach(function(v){if(!uniq.length||uniq[uniq.length-1]!==v)uniq.push(v);});
+  var counts={};arr.forEach(function(v){counts[v]=(counts[v]||0)+1;});
+  var mode='quantile',breaks=[];
+  if(uniq.length&&uniq.every(function(v){return v===0||v===1;}))mode='binary';
+  else if(uniq.length>1&&uniq.length<=7&&uniq.every(function(v){return Number.isInteger(v);})&&uniq[uniq.length-1]<=10)mode='discrete';
+  else if(arr.length>1){
+    for(var bi=1;bi<6;bi++){var bv=arr[Math.min(arr.length-1,Math.floor(arr.length*bi/6))];
+      if(bv>arr[0]&&bv<arr[arr.length-1]&&breaks.indexOf(bv)<0)breaks.push(bv);}
+    if(breaks.length<=1&&uniq.every(function(v){return Number.isInteger(v);}))
+      breaks=[1,2,3,5,10,20,50].filter(function(b){return b>arr[0]&&b<arr[arr.length-1];});
+  }
+  var nClass=mode==='binary'?2:(mode==='discrete'?uniq.length:breaks.length+1);
+  function classOf(v){
+    if(mode==='binary')return v>=1?1:0;
+    if(mode==='discrete')return Math.max(0,uniq.indexOf(v));
+    var c=0;while(c<breaks.length&&v>=breaks[c])c++;return c;
+  }
+  function rampAt(p){return RAMP[Math.min(RAMP.length-1,Math.max(0,Math.round(p*(RAMP.length-1))))];}
+  function color(v){
+    if(v==null)return '#1a2436';
+    if(mode==='binary')return v>=1?rampAt(1):'#2e3a4d';
+    return rampAt(nClass<=1?0.6:classOf(v)/(nClass-1));
   }
   muniLayer=L.geoJSON(usePrefPolys?window.PREF_GJ:GJ,{
-    style:function(f){ var v=vals[f.properties.code];
-      return {color:'#0d1626',weight:0.4,fillColor:color(v),fillOpacity:v==null?0.5:0.85}; },
-    onEachFeature:function(f,layer){ layer.on('click',function(){ lastFeature=f; $('panel').innerHTML=panelHtml(key,f); }); }
+    style:function(f){var v=vals[f.properties.code];
+      return {color:'#0d1626',weight:usePrefPolys?0.8:0.4,fillColor:color(v),fillOpacity:v==null?0.5:0.85};},
+    onEachFeature:function(f,layer){layer.on('click',function(){lastFeature=f;$('panel').innerHTML=panelHtml(key,f);});}
   }).addTo(map);
-  var nVal=Object.keys(vals).filter(function(k){return vals[k]!=null;}).length;
+  var nVal=pairs.length;
   if(metric){
-    var lg='';
-    for(var i=0;i<RAMP.length;i++){ var v=cap*Math.pow(i/(RAMP.length-1),2);
-      lg+='<span><i style="background:'+RAMP[i]+'"></i>'+fmt(v,metric.dec||0)+(i===RAMP.length-1?'+':'')+'</span>'; }
-    if(window.GeoFocus) GeoFocus.setMother({pairs:pairs, unit:metric.unit||'', fmt:function(x){return fmt(x,metric.dec||0);}});
-    $('legend').innerHTML=lg+(window.GeoFocus?GeoFocus.legendNote(pairs, metric.unit||'', function(x){return fmt(x,metric.dec||0);}):'')+'<span style="margin-left:8px">'+esc(metric.label)+'（'+esc(metric.unit||'')+'）'+(metric.estimate?'［推計］':'')+'／灰色は対象外・データなしで0ではありません／明るいほど大きい（優劣は指標による）／平方根スケール・98%ileキャップ</span>';
-  } else {
+    var lg='',dec=metric.dec||0;
+    if(mode==='binary'){
+      lg+='<span><i style="background:'+rampAt(1)+'"></i>指定・所在あり（'+(counts[1]||0).toLocaleString('ja-JP')+'件）</span>';
+      lg+='<span><i style="background:#2e3a4d"></i>指定・所在なし（'+(counts[0]||0).toLocaleString('ja-JP')+'件）</span>';
+    }else if(mode==='discrete'){
+      uniq.forEach(function(v,i){lg+='<span><i style="background:'+color(v)+'"></i>'+fmt(v,dec)+'（'+(counts[v]||0).toLocaleString('ja-JP')+'件）</span>';});
+    }else if(arr.length){
+      var integer=uniq.every(function(v){return Number.isInteger(v);});
+      for(var c2=0;c2<nClass;c2++){
+        var lo=c2===0?arr[0]:breaks[c2-1],hi=c2<breaks.length?breaks[c2]:null;
+        var label=hi==null?fmt(lo,dec)+'以上':(integer?(hi-lo<=1?fmt(lo,dec):fmt(lo,dec)+'〜'+fmt(hi-1,dec)):fmt(lo,dec)+'〜'+fmt(hi,dec)+'未満');
+        lg+='<span><i style="background:'+rampAt(nClass<=1?0.6:c2/(nClass-1))+'"></i>'+label+'</span>';
+      }
+    }
+    lg+='<span><i style="background:#1a2436"></i>対象外・データなし（0ではありません）</span>';
+    if(window.GeoFocus)GeoFocus.setMother({pairs:pairs,unit:mode==='binary'?'（ありの割合）':(metric.unit||''),fmt:function(x){return fmt(x,dec);}});
+    $('legend').innerHTML=lg+(window.GeoFocus?GeoFocus.legendNote(pairs,metric.unit||'',function(x){return fmt(x,dec);}):'')+
+      '<span style="margin-left:8px">'+esc(metric.label)+'（'+esc(metric.unit||'')+'）'+(metric.estimate?'［推計］':'')+
+      (isPrefData?'／県の値（都道府県単位）':'')+
+      '／時点：'+esc(m.date||'')+'／明るいほど大きい（優劣は指標による）／'+
+      (mode==='binary'?'有無の2色':mode==='discrete'?'値ごとに色分け':'地域の件数がそろう区切り')+'</span>';
+  }else{
+    if(window.GeoFocus)GeoFocus.setMother(null);
     $('legend').innerHTML='<span>地図指標なし（全国参照値／未実施）。右パネルと「データについて」に理由・全国値を表示します。</span>';
     $('panel').innerHTML='<h2>'+esc(m.name)+'</h2><p class="note">'+esc(m.national||'')+'</p><p class="note">定義：'+esc(m.definition||'')+'<br>出典：'+esc(m.source||'')+'<br>時点：'+esc(m.date||'')+'<br>注釈：'+esc(m.notes||'')+'</p>';
   }
   var unitNote='';
-  if(m.unit==='pref' && !isPref) unitNote='／市区町村表示では所属都道府県の値を同色表示（按分なし）';
-  if(m.unit==='district130') unitNote='／130区分単位（構成自治体を同色表示、按分なし）';
-  if(m.unit==='city') unitNote='／市単位の値は行政区を同色表示（按分なし）、対象外は無色';
-  if(isPref && m.unit!=='pref') unitNote='／都道府県表示は合計可能な指標のみ市区町村合計、比率・当たり量は対象外';
-  var dRows=dataOf(key)||{}; var nRows=m.unit==='district130'?Object.keys(dRows.district_rows||{}).length:Object.keys(dRows.rows||{}).length;
-  $('msg').textContent=m.name+'：値のある'+nVal.toLocaleString('ja-JP')+(usePrefPolys?'都道府県':'自治体ポリゴン')+'を表示（データ行'+nRows.toLocaleString('ja-JP')+'件、市単位値は行政区へ同色展開）'+unitNote+'／時点：'+(m.date||'');
+  if(isPrefData)unitNote='／都道府県単位の統計です（県の境界で塗り、平均・順位の母数は47都道府県。市区町村へ按分していません）';
+  if(m.unit==='district130')unitNote='／130区分単位（構成自治体を同色表示、按分なし。平均・順位は区分単位）';
+  if(m.unit==='city')unitNote='／市単位の値は行政区を同色表示（按分なし。平均・順位は市単位）、対象外は無色';
+  if(isPref&&!isPrefData)unitNote='／都道府県表示は合計可能な指標のみ市区町村合計、比率・当たり量は対象外';
+  var dRows=dataOf(key)||{};var nRows=m.unit==='district130'?Object.keys(dRows.district_rows||{}).length:Object.keys(dRows.rows||{}).length;
+  $('msg').textContent=m.name+'：値のある'+nVal.toLocaleString('ja-JP')+
+    (isPrefData?'都道府県':m.unit==='district130'?'区分':m.unit==='city'?'市・自治体':usePrefPolys?'都道府県':'自治体')+
+    'を表示（データ行'+nRows.toLocaleString('ja-JP')+'件）'+unitNote+'／時点：'+(m.date||'');
 }
 function graphExtra(gp){
   var key=curDs, m=meta(key);
@@ -277,7 +324,7 @@ if(window.DTAG_REG){
 // データについてドロワーへ追加分を追記
 var drawer=$('docsDrawer');
 if(drawer){
-  var html='<h3>観光強化（2026-12-17追加）</h3><p class="note">需要側（宿泊・入込・インバウンド）・資源側（国指定文化財・日本遺産・温泉・自然公園・祭り・水浴場・道の駅更新）・供給受入側（旅館業・JNTO案内所・観光圏・DMO）を追加。都道府県単位統計は市区町村へ按分せず、市区町村表示では所属都道府県の値を同色表示する。特定都市のみ・未導入（大阪府の共通基準等）・未実施（スキー場等）は対象外として無色にし0埋めしない。複合観光力スコアは作らない。既存データセットの年代混在（2010〜2022年度）は各データ名・時点表示で分離し、時点の違う値を合算しない。博物館・都市公園・自然公園面積・宿泊業事業所数等は施設・地域地形・経済タブが正本のため再掲しない。</p><dl>';
+  var html='<h3>観光強化（2026-12-17追加）</h3><p class="note">需要側（宿泊・入込・インバウンド）・資源側（国指定文化財・日本遺産・温泉・自然公園・祭り・水浴場・道の駅更新）・供給受入側（旅館業・JNTO案内所・観光圏・DMO）を追加。都道府県単位統計は市区町村へ按分せず、都道府県境界で塗り平均・順位の母数も47都道府県にする。特定都市のみ・未導入（大阪府の共通基準等）・未実施（スキー場等）は対象外として無色にし0埋めしない。複合観光力スコアは作らない。既存データセットの年代混在（2010〜2022年度）は各データ名・時点表示で分離し、時点の違う値を合算しない。博物館・都市公園・自然公園面積・宿泊業事業所数等は施設・地域地形・経済タブが正本のため再掲しない。</p><dl>';
   Object.keys(REG).forEach(function(k){
     var m=REG[k];
     html+='<dt>'+esc(m.name)+'［'+esc(m.status||'')+'］</dt><dd>定義：'+esc(m.definition||'')+'<br>出典：'+esc(m.source||'')+'<br>時点：'+esc(m.date||'')+'<br>注釈：'+esc(m.notes||'')+(m.national?'<br>全国・突合：'+esc(m.national):'')+(m.verification?'<br>検証：'+esc(m.verification):'')+'</dd>';

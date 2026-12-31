@@ -155,7 +155,7 @@ html,body{height:100dvh;overflow:hidden}
 <h3>表示単位の切替（市区町村／二次医療圏／都道府県）</h3><dl>
 <dt>方式</dt><dd>各小タブで表示単位を切り替えられる。二次医療圏表示は構成市区町村ポリゴンを圏域の値で塗る（圏域形状＝市区町村ポリゴンの合算）。都道府県表示は pref_geo.js の都道府県ポリゴン47件で塗る。市区町村選択時は所属二次医療圏とその値を右パネルに明示し、按分はしない。</dd>
 <dt>圏域定義</dt><dd>二次医療圏の定義は年代で異なる：2017年344圏（第6次医療計画）、2018〜2023年335圏（第7次医療計画。福島・神奈川・愛知・兵庫・香川・熊本の17圏が8圏へ統合）、2024年以降330圏（第8次医療計画。秋田県8圏→3圏）。統計側の圏域は調査年時点の定義で、構成市区町村は医療施設調査N1表の行順から作成した。国土数値情報A38の最新版は2020年度版（335圏）。2026-12-20に二次医療圏表示を335圏（第7次医療計画）へ統一し、他ページ（region_map・education）の医療圏表示と本ページの表示既定は335圏である（従来は他ページがA38・2014年度版・344圏）。年代別統計の圏域は調査年時点の定義を保持するため、2017年は344圏・2024年以降は330圏のまま付け替えない。介護施設・事業所の圏域表示のみ、公表の圏域表がないため335圏構成で市区町村値を集計した2次集計（従来の344圏構成集計から再集計。定義変更であり数値の書き換えではない）。</dd>
-<dt>切替できない場合</dt><dd>介護保険は保険者単位（広域連合・一部事務組合を含む）のため二次医療圏へ集計できず、圏域表示を無効化している。都道府県のみ公表の指標（開設者別・居宅/地域密着型事業所数等）は圏域表示を、二次医療圏・都道府県のみ公表の指標（静態詳細・標榜診療科目）は市区町村表示を無効化している。</dd></dl>
+<dt>切替できない場合</dt><dd>介護保険は保険者単位（広域連合・一部事務組合を含む）のため二次医療圏へ集計できず、圏域表示を無効化している。都道府県のみ公表の指標（開設者別・居宅/地域密着型事業所数等）は圏域表示を、二次医療圏・都道府県のみ公表の指標（静態詳細・標榜診療科目）は市区町村・都道府県表示を無効化している。</dd></dl>
 <h3>医療施設・静態詳細（医療施設静態調査）</h3><dl>
 <dt>出典</dt><dd>厚生労働省「医療施設調査」静態調査 二次医療圏編 N3〜N37表（2020・2023年）、2017年はE表（E3〜E38）。各年10月1日現在、実施件数・患者数・患者延数は9月中。e-Stat政府統計コード00450021。</dd>
 <dt>単位</dt><dd>二次医療圏・都道府県・全国のみ（市区町村単位の公表はない）。全国値は都道府県行の合計。標榜診療科目・在宅医療・特殊診療設備・検査等は重複計上であり、合計しても施設総数にはならない。</dd>
@@ -417,9 +417,9 @@ function draw(){
     const medColor = (() => { const codes = [...new Set(Object.values(window.MEDICAL || {}).map(a => a[1]))].sort(); const m = {}; codes.forEach((c, i) => { m[c] = MED_PALETTE[i % MED_PALETTE.length]; }); return code => m[code] || '#39424e'; })();
     layer = L.geoJSON(GJ, {
       style: f => { const a = (window.MEDICAL || {})[f.properties.code]; return { color: '#0b1220', weight: 0.5, fillColor: a ? medColor(a[1]) : '#39424e', fillOpacity: 0.85 }; },
-      onEachFeature: (f, l) => { l.on('click', () => { if (selected) layer.resetStyle(selected); selected = l; l.setStyle({ color: '#ffd94d', weight: 2.5, fillOpacity: 0.9 }); l.bringToFront(); lastFeature = f; showInfo(f); }); }
+      onEachFeature: (f, l) => { const a=(window.MEDICAL||{})[f.properties.code]; if(a&&l.bindTooltip)l.bindTooltip('二次医療圏：'+a[0],{sticky:true}); l.on('click', () => { if (selected) layer.resetStyle(selected); selected = l; l.setStyle({ color: '#ffd94d', weight: 2.5, fillOpacity: 0.9 }); l.bringToFront(); lastFeature = f; showInfo(f); }); }
     }).addTo(map);
-    $('legend').innerHTML = '<span>二次医療圏（335圏・第7次医療計画）ごとに色分け（色は圏コードから自動割当のため、近い色の圏もあります）</span>';
+    $('legend').innerHTML = '<span><b>二次医療圏（335区分・第7次医療計画）</b>／色は隣との区別用です（色の濃淡や種類に大小・優劣の意味はありません）。地図にカーソルを合わせる／クリックすると圏域名が出ます。</span>';
     $('msg').textContent = '二次医療圏（第7次医療計画・335圏。国土数値情報A38 2020年度版相当。2026-12-20に344圏から統一）: 全国335圏';
     return;
   }
@@ -1107,7 +1107,7 @@ function enforceUnit(v){
     b.title = ok ? '' : (u === 'area' && v === 'med-kaigo-hoken'
       ? '介護保険は保険者単位（広域連合等を含む）のため二次医療圏へ集計できない'
       : u === 'area' ? 'この指標は都道府県単位のみ公表のため二次医療圏表示はできない'
-      : 'この指標は二次医療圏・都道府県単位のみ公表のため市区町村表示はできない（市区町村選択時は所属圏の値を表示）');
+      : 'この指標は二次医療圏・都道府県単位のみ公表のため市区町村・都道府県表示はできない（市区町村選択時は所属圏の値を表示）');
   });
 }
 function isMed(v){ return !!MED_VIEWS[v]; }
@@ -1807,7 +1807,7 @@ function drawAreaDefs(){
         lastFeature = f; showAreaPanel(f);
       }); }
     }).addTo(map);
-    document.getElementById('legend').innerHTML = '<span>二次医療圏（' + esc(def.label) + '）ごとに色分け（色は圏コードから自動割当のため、近い色の圏もあります）。表示既定・他ページは335圏へ統一済み</span>';
+    document.getElementById('legend').innerHTML = '<span>二次医療圏（' + esc(def.label) + '）ごとに色分け。色は隣との区別用です（色の種類・濃淡に大小・優劣の意味はありません。近い色の圏もあります）。地図にカーソルを合わせる／クリックすると圏域名が出ます。表示既定・他ページは335圏へ統一済み</span>';
     document.getElementById('msg').textContent = '二次医療圏（' + def.label + '）: 全国' + codes.length + '圏';
   });
 }
@@ -1884,7 +1884,7 @@ function drawWelfareAreas(){
         lastFeature = f; showWelfarePanel(f);
       }); }
     }).addTo(map);
-    document.getElementById('legend').innerHTML = '<span>' + esc(def.scheme) + 'ごとに色分け（色は圏コードから自動割当のため、近い色の圏もあります）</span>';
+    document.getElementById('legend').innerHTML = '<span>' + esc(def.scheme) + 'ごとに色分け。色は隣との区別用です（色の種類・濃淡に大小・優劣の意味はありません）。地図にカーソルを合わせる／クリックすると区域名が出ます</span>';
     document.getElementById('msg').textContent = def.label + ': 全国' + codes.length + '圏';
     document.getElementById('welfareNote').textContent = '例外県・下位区分は右パネルと「データについて」参照。';
   });
@@ -1951,7 +1951,7 @@ else if (view === 'medical-2nd' || WELFARE_VIEWS[view]) setView(view);
 <script>
 /* 中タブ: 小タブを最大7件ずつのグループに分け、大(ページ)>中>小の3階層表示にする */
 (function(){
-  var GROUPS = [["医療圏・施設", ["medical-2nd", "med-elderly-area", "med-disability-area", "med-facility", "med-static", "med-facility-supp"]], ["医療施設・都道府県詳細", ["med-facility-pref", "med-facility-pref2", "med-facility-pref3"]], ["医師・歯科医師・薬剤師", ["med-doctors", "med-doctors-pref", "med-doctors-muni", "med-doctors-muni2", "med-doctors-pref2", "med-doctors-muni3", "med-doctors-pref3"]], ["介護", ["med-kaigo-hoken", "med-kaigo-facility", "med-kaigo-detail"]], ["患者調査", ["med-patient", "med-patient-area", "med-patient2", "med-patient-rate", "med-patient-out", "med-patient-matrix"]], ["患者調査・傷病分類", ["med-patient-disease", "med-patient-disease2", "med-patient-disease3", "med-patient-disease4", "med-patient-disease5"]], ["健康・費用・予防", ["med-life", "med-smr", "med-kokuho", "med-screening", "med-chiiki", "med-kaigo-premium", "med-pharmacy"]]];
+  var GROUPS = [["病院をさがす", ["medical-2nd", "med-elderly-area", "med-disability-area", "med-facility", "med-static", "med-facility-supp", "med-pharmacy"]], ["病院をさがす（県詳細）", ["med-facility-pref", "med-facility-pref2", "med-facility-pref3", "med-kaigo-hoken", "med-kaigo-facility", "med-kaigo-detail"]], ["人と費用", ["med-doctors", "med-doctors-pref", "med-doctors-muni", "med-doctors-muni2", "med-doctors-pref2", "med-doctors-muni3", "med-doctors-pref3"]], ["人と費用（保険・介護料）", ["med-kokuho", "med-kaigo-premium"]], ["健康の状態", ["med-patient", "med-patient-area", "med-patient2", "med-patient-rate", "med-patient-out", "med-patient-matrix"]], ["健康の状態（傷病分類）", ["med-patient-disease", "med-patient-disease2", "med-patient-disease3", "med-patient-disease4", "med-patient-disease5"]], ["健康の状態（寿命・予防）", ["med-life", "med-smr", "med-screening", "med-chiiki"]]];
   var sub = document.getElementById('subtabs');
   var tabs = document.getElementById('tabs');
   if (!sub || !tabs) return;
@@ -2080,6 +2080,6 @@ document.addEventListener('geo-focus-change',function(){
 
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261230envfix";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </main>
-<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_medical.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261230facilityfix"></script>
-<script src="jrs_ui_tidy.js?v=20261230facilityfix"></script></body>
+<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_medical.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261231ninetabs"></script>
+<script src="jrs_ui_tidy.js?v=20261231ninetabs"></script></body>
 </html>

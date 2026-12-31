@@ -275,28 +275,59 @@ html,body{height:100dvh;overflow:hidden}
 <script>
 /* グループB共通: 色スケール（分位数・向き反転）と凡例。背景黒で「優れている方」を明るく。 */
 window.GB=(function(){
- var INVERT=/空き家率|腐朽|死亡率|従属人口指数|老年人口指数|老年化指数|老年人口割合|平均年齢|年齢中位数|居住面積水準未満|1室当たり人員|費用率|原材料.*対出荷額比|人件費率|低出生体重児割合|高齢単独世帯割合|ひとり親世帯割合|完全失業率|有訴者率|通院者率|日常生活に影響のある者率|喫煙率|エンゲル係数|食料費割合|消費者物価 前年比|物価地域差指数|自覚症状あり割合|通院あり割合|睡眠6時間未満割合|毎日飲酒/;
+ var INVERT=/空き家率|腐朽|死亡率|従属人口指数|老年人口指数|老年化指数|老年人口割合|平均年齢|年齢中位数|居住面積水準未満|1室当たり人員|費用率|原材料.*対出荷額比|人件費率|低出生体重児割合|高齢単独世帯割合|ひとり親世帯割合|耕作放棄地割合|65歳以上割合/;
  function invert(label){return INVERT.test(label||'');}
  function scale(arr){
-  var s=arr.slice().sort(function(a,b){return a-b;});
-  function q(p){if(!s.length)return 0;var i=Math.min(s.length-1,Math.max(0,Math.floor(p*s.length)));return s[i];}
-  function t(v,inv){
-   if(!s.length)return 0;
-   var lo=0,hi=s.length;while(lo<hi){var mid=(lo+hi)>>1;if(s[mid]<v)lo=mid+1;else hi=mid;}
-   var first=lo;hi=s.length;while(lo<hi){var m2=(lo+hi)>>1;if(s[m2]<=v)lo=m2+1;else hi=m2;}
-   var pct=s.length>1?((first+lo-1)/2)/(s.length-1):0.5;
-   return inv?1-pct:pct;
+  var s=arr.filter(function(v){return v!=null&&isFinite(v);}).slice().sort(function(a,b){return a-b;});
+  var uniq=[];s.forEach(function(v){if(!uniq.length||uniq[uniq.length-1]!==v)uniq.push(v);});
+  var mode='quantile',breaks=[];
+  if(uniq.length&&uniq.every(function(v){return v===0||v===1;}))mode='binary';
+  else if(uniq.length>1&&uniq.length<=7&&uniq.every(function(v){return Number.isInteger(v);})&&uniq[uniq.length-1]<=10)mode='discrete';
+  else if(s.length>1){
+   for(var i=1;i<6;i++){var b=s[Math.min(s.length-1,Math.floor(s.length*i/6))];
+    if(b>s[0]&&b<s[s.length-1]&&breaks.indexOf(b)<0)breaks.push(b);}
+   if(breaks.length<=1&&uniq.every(function(v){return Number.isInteger(v);}))
+    breaks=[1,2,3,5,10,20,50].filter(function(b){return b>s[0]&&b<s[s.length-1];});
   }
-  return {t:t,bounds:[q(0),q(.2),q(.4),q(.6),q(.8),q(1)],n:s.length};
+  function classOf(v){
+   if(mode==='binary')return v>=1?1:0;
+   if(mode==='discrete')return Math.max(0,uniq.indexOf(v));
+   var c=0;while(c<breaks.length&&v>=breaks[c])c++;return c;
+  }
+  var nClass=mode==='binary'?2:(mode==='discrete'?uniq.length:breaks.length+1);
+  function t(v,inv){
+   if(!s.length||v==null||!isFinite(v))return 0;
+   var p=nClass<=1?0.6:classOf(v)/(nClass-1);
+   return inv?1-p:p;
+  }
+  var counts={};s.forEach(function(v){counts[v]=(counts[v]||0)+1;});
+  return {t:t,bounds:uniq.length?[uniq[0]].concat(breaks).concat([uniq[uniq.length-1]]):[],n:s.length,mode:mode,uniq:uniq,breaks:breaks,nClass:nClass,counts:counts,classOf:classOf};
  }
  function legend(RAMP,sc,m,fmt){
   var inv=invert(m.label),h='';
-  for(var i=0;i<RAMP.length;i++){
-   var v=sc.bounds[inv?RAMP.length-1-i:i];
-   h+='<span><i class="sw" style="background:'+RAMP[i]+'"></i>'+fmt(v,m.dec)+'</span>';
+  function col(i,n){var p=n<=1?0.6:i/(n-1);if(inv)p=1-p;return RAMP[Math.min(RAMP.length-1,Math.max(0,Math.round(p*(RAMP.length-1))))];}
+  if(sc.mode==='binary'){
+   var n1=sc.counts[1]||0,n0=sc.counts[0]||0;
+   h+='<span><i class="sw" style="background:'+col(1,2)+'"></i>あり（1・'+n1.toLocaleString('ja-JP')+'件）</span>';
+   h+='<span><i class="sw" style="background:'+col(0,2)+'"></i>なし（0・'+n0.toLocaleString('ja-JP')+'件）</span>';
+  }else if(sc.mode==='discrete'){
+   sc.uniq.forEach(function(v,i){h+='<span><i class="sw" style="background:'+col(i,sc.uniq.length)+'"></i>'+fmt(v,m.dec)+'（'+(sc.counts[v]||0).toLocaleString('ja-JP')+'件）</span>';});
+  }else if(sc.uniq.length){
+   var integer=sc.uniq.every(function(v){return Number.isInteger(v);});
+   for(var c=0;c<sc.nClass;c++){
+    var lo=c===0?sc.uniq[0]:sc.breaks[c-1];
+    var hi=c<sc.breaks.length?sc.breaks[c]:null;
+    var label;
+    if(hi==null)label=fmt(lo,m.dec)+'以上';
+    else if(integer)label=(hi-lo<=1?fmt(lo,m.dec):fmt(lo,m.dec)+'〜'+fmt(hi-1,m.dec));
+    else label=fmt(lo,m.dec)+'〜'+fmt(hi,m.dec)+'未満';
+    h+='<span><i class="sw" style="background:'+col(c,sc.nClass)+'"></i>'+label+'</span>';
+   }
   }
-  h+='<span style="flex:1 1 100%">色：分位数スケール（各色は概ね20%ile刻み、境界値は上記）。'
-    +(inv?'明るい＝小さい（優れている方に反転）':'明るい＝大きい')+'</span>';
+  h+='<span style="flex:1 1 100%">色：'+(sc.mode==='binary'?'有無の2色':sc.mode==='discrete'?'値ごとに色分け':'地域の件数がそろう区切り（重複区切りなし）')+'。'
+    +(inv?'明るい＝小さい（優れている方に反転）'
+      :(m.better==='high'?'明るい＝大きい（優れている方）'
+        :'明るい＝大きい（優劣は一概に言えない指標）'))+'</span>';
   return h;
  }
  return {invert:invert,scale:scale,legend:legend};
@@ -487,6 +518,10 @@ function updateTagBar(data){
  $('metricTag').innerHTML=' '+tagChip(m);
  $('dtagCurrent').innerHTML='表示中：'+escS(m.label)+' '+tagChip(m)+(m.def?' <span class="dtagDef">'+escS(m.def)+'</span>':'');
 }
+function isSecretE(entry,m,yi){
+ const sec=entry&&entry.sec&&entry.sec[String(yi)];
+ return !!(sec&&(sec.includes(m.num)||(m.den&&sec.includes(m.den))));
+}
 function statusText(entry,yi){
  const st=entry&&entry.st?entry.st[yi]:3;
  if(st===1)return '部分カバー';
@@ -510,13 +545,13 @@ async function draw(){
  const m=metricOf(data),yi=curYearIdx,year=data.years[yi],ym=yearMeta(data,yi);
  if(muniLayer){map.removeLayer(muniLayer);muniLayer=null;}
  if(cityLayer){map.removeLayer(cityLayer);cityLayer=null;}
- const vals={};const arr=[];const pairs=[]; /* focus v1220m */
+ const vals={};const cats={};const arr=[];const pairs=[]; /* focus v1220m */
  if(isPrefView(tab,data)){
-  for(const pc in data.pref){const v=mval(data.pref[pc],m,yi);vals[pc]=v;if(v!==null){pairs.push([pc,v]);if(!window.GeoFocus||GeoFocus.inScale(pc))arr.push(v);}}
+  for(const pc in data.pref){const e=data.pref[pc];const v=mval(e,m,yi);vals[pc]=v;if(v!==null){pairs.push([pc,v]);if(!window.GeoFocus||GeoFocus.inScale(pc))arr.push(v);}else if(isSecretE(e,m,yi))cats[pc]='secret';}
  }else{
-  for(const c in data.muni){const e=data.muni[c];const v=(e.st[yi]===0)?mval(e,m,yi):null;vals[c]=v;if(v!==null){pairs.push([c,v]);if(!window.GeoFocus||GeoFocus.inScale(c))arr.push(v);}}
+  for(const c in data.muni){const e=data.muni[c];const v=(e.st[yi]===0)?mval(e,m,yi):null;vals[c]=v;if(v!==null){pairs.push([c,v]);if(!window.GeoFocus||GeoFocus.inScale(c))arr.push(v);}else if(isSecretE(e,m,yi))cats[c]='secret';}
   const w2c=wardToCity(data);
-  for(const ward in w2c){const e=data.cityAgg[w2c[ward]];vals[ward]=(e.st[yi]===0)?mval(e,m,yi):null;}
+  for(const ward in w2c){const e=data.cityAgg[w2c[ward]];vals[ward]=(e.st[yi]===0)?mval(e,m,yi):null;if(vals[ward]===null&&isSecretE(e,m,yi))cats[ward]='secret';}
  }
  arr.sort((a,b)=>a-b);
  const cap=arr.length?arr[Math.min(arr.length-1,Math.floor(arr.length*0.98))]:0;const gbSc=window.GB.scale(arr),gbInv=window.GB.invert(m.label);
@@ -527,7 +562,7 @@ async function draw(){
  const capAbs=diverging?(cls?cls.extent:Math.max(Math.abs(arr[Math.floor(arr.length*0.02)]||0),cap)):cap;
  muniLayer=L.geoJSON(gj,{
   style:f=>{const code=f.properties.code;const v=vals[code];
-   if(v===null||v===undefined)return{color:'#0d1626',weight:0.4,fillColor:'#252f42',fillOpacity:0.55};
+   if(v===null||v===undefined)return{color:'#0d1626',weight:0.4,fillColor:cats[code]==='secret'?'#7a4a8a':'#252f42',fillOpacity:0.75};
    if(diverging){const t=capAbs>0?Math.max(-1,Math.min(1,(v-divCenter)/capAbs)):0;
     return{color:'#0d1626',weight:0.4,fillColor:divRamp(t),fillOpacity:0.85};}
    const t=gbSc.t(v,gbInv);
@@ -559,11 +594,11 @@ async function draw(){
    lg+='<span style="flex:1 1 100%">'+(window.GeoPrefScale?GeoPrefScale.legendNote(cls,v=>fmt(v,m.dec),escS(m.unit)):'発散スケール：負（青）〜0〜正（赤）')+'</span>';}
  else lg=window.GB.legend(RAMP,gbSc,m,fmt);
  if(window.GeoFocus)GeoFocus.setMother({pairs:pairs,unit:m.unit,fmt:v=>fmt(v,m.dec)});
- $('legend').innerHTML=lg+(window.GeoFocus?GeoFocus.legendNote(pairs,m.unit,v=>fmt(v,m.dec)):'')+'<span style="margin-left:8px">'+escS(m.label)+'（'+escS(m.unit)+'）／灰色はデータなし・対象外・部分カバー・分割・秘匿'+(data.mapNote?'／'+escS(data.mapNote):'')+'</span>';
+ $('legend').innerHTML=lg+(window.GeoFocus?GeoFocus.legendNote(pairs,m.unit,v=>fmt(v,m.dec)):'')+'<span style="margin-left:8px">'+escS(m.label)+'（'+escS(m.unit)+'）</span><span><i class="sw" style="background:#7a4a8a"></i>秘匿（公表なし）</span><span><i class="sw" style="background:#252f42"></i>データなし・対象外・部分カバー・分割（灰色）</span>'+(data.mapNote?'<span>'+escS(data.mapNote)+'</span>':'');
  $('msg').textContent=yLab(data,year)+' '+ym.survey+' '+TABS[tab].label+'：'
   +(arr.length===0?'この指標は'+yLab(data,year)+'には公表値がありません（データなしであり、0ではありません。年次を変えてください）。':'')
-  +(isPrefView(tab,data)&&!isPrefOnly(tab)?'都道府県表示（公表の県計。比率は分子・分母の合計から再計算。灰色は県計未収録・対象外で0ではありません）。値のある'+arr.length+'都道府県を表示。':data.mapNote?('値のある'+arr.length+(isPrefOnly(tab)?'都道府県':'市区町村')+'を表示。'+data.mapNote)
-    :(tab==='factory'?'都道府県単位のみ公表（'+arr.length+'都道府県を表示）':'完全カバーの'+arr.length+'自治体を表示'))
+  +(isPrefView(tab,data)&&!isPrefOnly(tab)?'このデータは県単位。値のある'+arr.length+'都道府県を表示。':data.mapNote?('値のある'+arr.length+(isPrefOnly(tab)?'都道府県':'市区町村')+'を表示。'+data.mapNote)
+    :(isPrefOnly(tab)?'このデータは県単位（'+arr.length+'都道府県を表示）':'完全カバーの'+arr.length+'自治体を表示'))
   +'。'+(ym.note||'');
  if(isPrefView(tab,data)&&lastPrefCode)showPrefPanel(lastPrefCode);
  else if(isPrefOnly(tab)){if(lastMuniCode)showMuniPanel(lastMuniCode);else if(lastPrefCode)showPrefPanel(lastPrefCode);}
@@ -1572,7 +1607,7 @@ draw();
 <script>
 /* 中タブ: 小タブを最大7件ずつのグループに分け、大(ページ)>中>小の3階層表示にする */
 (function(){
-  var GROUPS = [["事業所・企業", ["establishment", "enterprise", "commerce", "manufacturing", "factory"]], ["地域経済計算", ["kenmin", "municipal", "resas"]], ["家計・物価・労働・生活", ["kakei", "cpi", "roudou", "seikatsu"]], ["経済センサス詳細", ["cestab", "cent", "cserv", "ccomm", "cmfg", "cfact"]]];
+  var GROUPS = [["会社と仕事", ["establishment", "enterprise", "commerce", "manufacturing", "factory"]], ["会社と仕事（詳細）", ["cestab", "cent", "cserv", "ccomm", "cmfg", "cfact"]], ["地域のお金", ["kenmin", "municipal", "resas"]], ["家計", ["kakei", "cpi", "roudou", "seikatsu"]]];
   var sub = document.getElementById('subtabs');
   var tabs = document.getElementById('tabs');
   if (!sub || !tabs) return;
@@ -1702,6 +1737,6 @@ document.addEventListener('geo-focus-change',function(){
 
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261230envfix";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </main>
-<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_economy.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261230facilityfix"></script>
-<script src="jrs_ui_tidy.js?v=20261230facilityfix"></script></body>
+<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_economy.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261231ninetabs"></script>
+<script src="jrs_ui_tidy.js?v=20261231ninetabs"></script></body>
 </html>

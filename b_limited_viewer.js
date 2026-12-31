@@ -133,6 +133,27 @@ Viewer.prototype.buildCtl=function(){
   var modes=this.regionModes();
   if(modes.length>1){h+='<label class="blLab">地図の表示地域</label><select id="blRegionMode">'+modes.map(function(m){return '<option value="'+m[0]+'"'+(m[0]===self.effRegionMode()?' selected':'')+'>'+m[1]+'</option>';}).join('')+'</select>';}
   ctl.innerHTML=h;
+  /* 分類選択は最初の2つだけ常時表示し、残りと表示方法は詳細設定へ */
+  (function(){
+   var pairs=[];
+   Array.prototype.slice.call(ctl.children).forEach(function(ch){
+    if(ch.classList&&ch.classList.contains('blLab'))pairs.push([ch]);
+    else if(ch.tagName==='SELECT'&&pairs.length&&pairs[pairs.length-1].length===1)pairs[pairs.length-1].push(ch);
+   });
+   var clsPairs=pairs.filter(function(pr){return pr[1]&&(pr[1].hasAttribute('data-rowdim')||pr[1].hasAttribute('data-coldim'));});
+   var move=pairs.filter(function(pr){
+    if(!pr[1])return false;
+    if(clsPairs.indexOf(pr)>=2)return true;
+    return pr[1].id==='blShare'||pr[1].id==='blRegionMode';
+   });
+   if(move.length){
+    var det=document.createElement('details');det.id='blDetail';
+    det.innerHTML='<summary style="cursor:pointer;font-weight:bold;padding:4px 2px">詳細設定（分類・表示方法）</summary>';
+    var anchor=clsPairs.length>=2?clsPairs[1][1]:ctl.lastChild;
+    if(anchor&&anchor.parentNode===ctl)ctl.insertBefore(det,anchor.nextSibling);else ctl.appendChild(det);
+    move.forEach(function(pr){det.appendChild(pr[0]);det.appendChild(pr[1]);});
+   }
+  })();
   var q=function(s){return ctl.querySelector(s);};
   if(q('#blSet'))q('#blSet').addEventListener('change',function(e){self.setId=e.target.value;self.groupIdx=0;self.selectTable(0);});
   q('#blGroup').addEventListener('change',function(e){self.groupIdx=+e.target.value;self.selectTable(0);});
@@ -175,6 +196,7 @@ Viewer.prototype.valueOf=function(code,measure,rowSel,colSel){
 Viewer.prototype.currentValues=function(){
   var self=this,t=this.table,mode=this.effRegionMode();
   var regs=t.regions.filter(function(r){
+    if(mode==='rows')return true;
     if(r.code==='00000')return false;
     if(mode==='pref')return /^\d{2}000$/.test(r.code);
     if(mode==='city')return window.BSEIREI&&window.BSEIREI.indexOf(r.code)>=0;
@@ -187,7 +209,7 @@ Viewer.prototype.currentValues=function(){
     denRow=t.rowdims.map(function(d){var i=d.cats.findIndex(isTotalCat);return i>=0?i:0;});
     denCol={};t.coldims.forEach(function(d,di){var i=d.cats.findIndex(isTotalCat);denCol[di]=i>=0?i:0;});
   }
-  if(!regs.length)regs=t.regions.slice();
+  /* 全国値しかない表を地域値として地図・平均に使わない（regsが空なら表・グラフ専用） */
   return regs.map(function(r){
     var v=self.valueOf(r.code,self.measure,self.rowSel,self.colSel);
     if(self.share&&v!=null){var d=self.valueOf(r.code,self.measure,denRow,denCol);v=(d)?v/d*100:null;}
@@ -197,23 +219,49 @@ Viewer.prototype.currentValues=function(){
 Viewer.prototype.quantiles=function(vals){
   var a=vals.filter(function(v){return v!=null&&!isNaN(v);}).sort(function(x,y){return x-y;});
   if(!a.length)return null;
-  var qs=[];for(var i=0;i<=6;i++)qs.push(a[Math.min(a.length-1,Math.floor(i/6*a.length))]);
-  qs[6]=a[a.length-1];return qs;
+  var uniq=[];a.forEach(function(v){if(!uniq.length||uniq[uniq.length-1]!==v)uniq.push(v);});
+  var mode='quantile',breaks=[];
+  if(uniq.every(function(v){return v===0||v===1;}))mode='binary';
+  else if(uniq.length>1&&uniq.length<=7&&uniq.every(function(v){return Number.isInteger(v);})&&uniq[uniq.length-1]<=10)mode='discrete';
+  else if(a.length>1){
+   for(var i=1;i<6;i++){var b=a[Math.min(a.length-1,Math.floor(a.length*i/6))];
+    if(b>a[0]&&b<a[a.length-1]&&breaks.indexOf(b)<0)breaks.push(b);}
+   if(breaks.length<=1&&uniq.every(function(v){return Number.isInteger(v);}))
+    breaks=[1,2,3,5,10,20,50].filter(function(b){return b>a[0]&&b<a[a.length-1];});
+  }
+  var counts={};a.forEach(function(v){counts[v]=(counts[v]||0)+1;});
+  return {mode:mode,uniq:uniq,breaks:breaks,counts:counts,min:a[0],max:a[a.length-1],
+    nClass:mode==='binary'?2:(mode==='discrete'?uniq.length:breaks.length+1)};
 };
 var DIV_RAMP=['#2166ac','#67a9cf','#dbe9f6','#fde3d3','#f4a582','#b2182b'];
-Viewer.prototype.divCap=function(qs){return (qs&&qs[0]<0&&qs[6]>0)?Math.max(Math.abs(qs[1]),Math.abs(qs[5]))||Math.max(Math.abs(qs[0]),Math.abs(qs[6])):0;};
+Viewer.prototype.divCap=function(qs){return (qs&&qs.min<0&&qs.max>0)?Math.max(Math.abs(qs.min),Math.abs(qs.max))*0.8||Math.max(Math.abs(qs.min),Math.abs(qs.max)):0;};
+Viewer.prototype.classOf=function(v,qs){
+  if(qs.mode==='binary')return v>=1?1:0;
+  if(qs.mode==='discrete')return Math.max(0,qs.uniq.indexOf(v));
+  var c=0;while(c<qs.breaks.length&&v>=qs.breaks[c])c++;return c;
+};
+Viewer.prototype.rampColor=function(i,n){
+  var p=n<=1?0.6:i/(n-1);
+  return RAMP[Math.min(RAMP.length-1,Math.max(0,Math.round(p*(RAMP.length-1))))];
+};
 Viewer.prototype.colorOf=function(v,qs){
   if(v==null||!qs)return GRAY;
   var cap=this.divCap(qs);
   if(cap){var t=Math.max(-1,Math.min(1,v/cap));return DIV_RAMP[Math.min(5,Math.floor((t+1)/2*6))];}
-  for(var i=0;i<6;i++){if(v<=qs[i+1]||i===5)return RAMP[i];}
-  return RAMP[5];
+  if(qs.mode==='binary')return v>=1?RAMP[RAMP.length-1]:'#2e3a4d';
+  return this.rampColor(this.classOf(v,qs),qs.nClass);
 };
 Viewer.prototype.render=function(){
   if(!this.table)return;
   var self=this,t=this.table,set=this.curSet();
   this.panel.querySelectorAll('#blViewBtns button').forEach(function(b){b.classList.toggle('active',b.dataset.v===self.view);});
   var vals=this.currentValues();
+  var noMap=(this.effRegionMode()==='rows')||!vals.some(function(x){return x.value!=null;});
+  if(noMap&&(this.view==='map'||this.view==='compare'))this.view='table';
+  this.panel.querySelectorAll('#blViewBtns button').forEach(function(b){
+   if(b.dataset.v==='map'){b.disabled=noMap;b.title=noMap?'全国値・行項目のみのため地図には塗りません':'';}
+   b.classList.toggle('active',b.dataset.v===self.view);
+  });
   var qs=this.quantiles(vals.map(function(x){return x.value;}));
   var m=t.measures[this.measure];
   var unit=this.share?'%':(m.unit||'');
@@ -221,13 +269,28 @@ Viewer.prototype.render=function(){
   var tag=this.share?'<span class="blTag blTag2">2次</span>構成比（総数比）':'<span class="blTag blTag1">1次</span>公表値';
   var lh='<span>'+tag+'</span><span>対象: '+esc(t.target||set.target||'')+'</span>';
   var cap=this.divCap(qs);
-  if(cap){for(var i=0;i<6;i++)lh+='<span><span class="blSw" style="background:'+DIV_RAMP[i]+'"></span>'+fmt(-cap+cap/3*i)+'〜'+fmt(-cap+cap/3*(i+1))+esc(unit)+'</span>';}
-  else if(qs){for(var i=0;i<6;i++)lh+='<span><span class="blSw" style="background:'+RAMP[i]+'"></span>'+fmt(qs[i])+'〜'+fmt(qs[i+1])+esc(unit)+'</span>';}
-  lh+='<span><span class="blSw" style="background:'+GRAY+'"></span>対象外・データなし（0埋めなし）</span><span>'
-    +(cap?'2色発散スケール（負=青・0付近=淡色・正=赤。上下限は分位数でキャップ）':'分位数スケール・大きいほど明るい')+'</span>';
+  if(noMap){
+   lh+='<span>全国値・行項目のみのため地図には塗らず、表とグラフで表示します（全国値を各地域の値として平均・順位にも使いません）。</span>';
+  }else if(cap){for(var i=0;i<6;i++)lh+='<span><span class="blSw" style="background:'+DIV_RAMP[i]+'"></span>'+fmt(-cap+cap/3*i)+'〜'+fmt(-cap+cap/3*(i+1))+esc(unit)+'</span>';}
+  else if(qs&&qs.mode==='binary'){
+   lh+='<span><span class="blSw" style="background:'+RAMP[RAMP.length-1]+'"></span>あり（1・'+(qs.counts[1]||0)+'件）</span>';
+   lh+='<span><span class="blSw" style="background:#2e3a4d"></span>なし（0・'+(qs.counts[0]||0)+'件）</span>';
+  }else if(qs&&qs.mode==='discrete'){
+   var self2=this;qs.uniq.forEach(function(v,i){lh+='<span><span class="blSw" style="background:'+self2.rampColor(i,qs.uniq.length)+'"></span>'+fmt(v)+esc(unit)+'（'+(qs.counts[v]||0)+'件）</span>';});
+  }else if(qs){
+   var integer=qs.uniq.every(function(v){return Number.isInteger(v);});
+   for(var c=0;c<qs.nClass;c++){
+    var lo=c===0?qs.min:qs.breaks[c-1],hi=c<qs.breaks.length?qs.breaks[c]:null;
+    var label=hi==null?fmt(lo)+'以上':(integer?(hi-lo<=1?fmt(lo):fmt(lo)+'〜'+fmt(hi-1)):fmt(lo)+'〜'+fmt(hi)+'未満');
+    lh+='<span><span class="blSw" style="background:'+this.rampColor(c,qs.nClass)+'"></span>'+label+esc(unit)+'</span>';
+   }
+  }
+  if(!noMap)lh+='<span><span class="blSw" style="background:'+GRAY+'"></span>対象外・データなし（0埋めなし）</span><span>'
+    +(cap?'2色発散スケール（負=青・0付近=淡色・正=赤）':qs&&qs.mode==='binary'?'有無の2色':qs&&qs.mode==='discrete'?'値ごとに色分け':'地域の件数がそろう区切り・大きいほど明るい')+'</span>';
   lg.innerHTML=lh;
   document.getElementById('blNote').innerHTML=esc(set.note||'')+(t.note?' '+esc(t.note):'');
-  this.drawMap(vals,qs);
+  if(noMap){if(this.layer&&this.cfg.mapType==='leaflet'){try{window.map.removeLayer(this.layer);}catch(e){}this.layer=null;}}
+  else this.drawMap(vals,qs);
   var body=document.getElementById('blBody');
   if(this.view==='map'){body.innerHTML=this.detailHtml(vals,unit);}
   else if(this.view==='graph'){body.innerHTML=this.graphHtml(vals,unit);}
@@ -306,7 +369,7 @@ Viewer.prototype.bindRows=function(vals){
   document.querySelectorAll('#blBody tr[data-code]').forEach(function(tr){
     tr.addEventListener('click',function(e){
       if(e.target.dataset&&e.target.dataset.cmp)return;
-      self.selectedCode=tr.dataset.code;self.view='map';self.render();
+      self.selectedCode=tr.dataset.code;if(self.effRegionMode()!=='rows')self.view='map';self.render();
     });
   });
   document.querySelectorAll('#blBody input[data-cmp]').forEach(function(cb){

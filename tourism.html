@@ -294,22 +294,52 @@ async function draw() {
     if (v !== null && v !== undefined && isFinite(v)){ pairs.push([f.properties.code, v]); if (v > 0 && (!window.GeoFocus || GeoFocus.inScale(f.properties.code))) arr.push(v); } /* 0も平均・順位の母数 */
     if (row) { nMuni++; sum0 += ds.metrics[0].get(row, f.properties.area, f.properties.code); }
   }
-  arr.sort((a, b) => a - b);
-  const cap = arr.length ? arr[Math.min(arr.length - 1, Math.floor(arr.length * 0.98))] : 0;
+  const allVals = pairs.map(p=>p[1]).sort((a,b)=>a-b);
+  const uniq=[]; allVals.forEach(v=>{if(!uniq.length||uniq[uniq.length-1]!==v)uniq.push(v);});
+  const counts={}; allVals.forEach(v=>counts[v]=(counts[v]||0)+1);
+  let lmode='quantile', breaks=[];
+  if(uniq.length&&uniq.every(v=>v===0||v===1))lmode='binary';
+  else if(uniq.length>1&&uniq.length<=7&&uniq.every(v=>Number.isInteger(v))&&uniq[uniq.length-1]<=10)lmode='discrete';
+  else if(allVals.length>1){
+    for(let i=1;i<6;i++){const b=allVals[Math.min(allVals.length-1,Math.floor(allVals.length*i/6))];
+      if(b>allVals[0]&&b<allVals[allVals.length-1]&&breaks.indexOf(b)<0)breaks.push(b);}
+    if(breaks.length<=1&&uniq.every(v=>Number.isInteger(v)))
+      breaks=[1,2,3,5,10,20,50].filter(b=>b>allVals[0]&&b<allVals[allVals.length-1]);
+  }
+  const nClass=lmode==='binary'?2:(lmode==='discrete'?uniq.length:breaks.length+1);
+  const classOf=v=>{if(lmode==='binary')return v>=1?1:0;
+    if(lmode==='discrete')return Math.max(0,uniq.indexOf(v));
+    let c=0;while(c<breaks.length&&v>=breaks[c])c++;return c;};
+  const colorOf=v=>(v===null||v===undefined)?'#1a2436':(lmode==='binary'?(v>=1?ramp(1):'#2e3a4d'):ramp(nClass<=1?0.6:classOf(v)/(nClass-1)));
   muniLayer = L.geoJSON(isPref ? window.PREF_GJ : GJ, {
-    style: f => { const v = vals[f.properties.code]; return {color: '#0d1626', weight: 0.4, fillColor: (v === null || v === undefined) ? '#1a2436' : ramp(Math.sqrt(Math.max(0, v) / (cap || 1))), fillOpacity: (v === null || v === undefined) ? 0.5 : 0.85}; },
+    style: f => { const v = vals[f.properties.code]; return {color: '#0d1626', weight: isPref?0.8:0.4, fillColor: colorOf(v), fillOpacity: (v === null || v === undefined) ? 0.5 : 0.85}; },
     onEachFeature: (f, layer) => layer.on('click', () => { lastFeature = f; if (isPref) showPrefInfo(f); else showInfo(f); })
   }).addTo(map);
   let lg = '';
-  for (let i = 0; i < RAMP.length; i++) { const v = cap * Math.pow(i / (RAMP.length - 1), 2); lg += '<span><i style="background:' + RAMP[i] + '"></i>' + fmt(v, m.dec) + (i === RAMP.length - 1 ? '+' : '') + '</span>'; }
+  const at=p=>RAMP[Math.min(RAMP.length-1,Math.max(0,Math.round(p*(RAMP.length-1))))];
+  if(lmode==='binary'){
+    lg+='<span><i style="background:'+at(1)+'"></i>あり（'+(counts[1]||0).toLocaleString('ja-JP')+'件）</span>';
+    lg+='<span><i style="background:#2e3a4d"></i>なし（'+(counts[0]||0).toLocaleString('ja-JP')+'件）</span>';
+  }else if(lmode==='discrete'){
+    uniq.forEach((v,i)=>{lg+='<span><i style="background:'+at(uniq.length<=1?0.6:i/(uniq.length-1))+'"></i>'+fmt(v,m.dec)+'（'+(counts[v]||0).toLocaleString('ja-JP')+'件）</span>';});
+  }else if(allVals.length){
+    const integer=uniq.every(v=>Number.isInteger(v));
+    for(let c=0;c<nClass;c++){
+      const lo=c===0?allVals[0]:breaks[c-1], hi=c<breaks.length?breaks[c]:null;
+      const label=hi==null?fmt(lo,m.dec)+'以上':(integer?(hi-lo<=1?fmt(lo,m.dec):fmt(lo,m.dec)+'〜'+fmt(hi-1,m.dec)):fmt(lo,m.dec)+'〜'+fmt(hi,m.dec)+'未満');
+      lg+='<span><i style="background:'+at(nClass<=1?0.6:c/(nClass-1))+'"></i>'+label+'</span>';
+    }
+  }
+  lg+='<span><i style="background:#1a2436"></i>データなし・対象外（0ではありません）</span>';
   if (window.GeoFocus) GeoFocus.setMother({pairs:pairs, unit:m.unit, fmt:v=>fmt(v,m.dec)});
-  $('legend').innerHTML = lg + (window.GeoFocus ? GeoFocus.legendNote(pairs, m.unit, v=>fmt(v,m.dec)) : '') + '<span style="margin-left:8px">' + m.label + '（' + m.unit + '）／灰色はデータなし／明るいほど大きい（優劣は指標による）／平方根スケール・98%ileキャップ（上端の境界値以上は同色）</span>';
+  $('legend').innerHTML = '<span><b>'+ds.name+'</b></span>' + lg + (window.GeoFocus ? GeoFocus.legendNote(pairs, m.unit, v=>fmt(v,m.dec)) : '') + '<span style="margin-left:8px">' + m.label + '（' + m.unit + '）／明るいほど大きい（優劣は指標による）</span>';
   $('msg').textContent = isPref ? ds.name + ': 都道府県表示（県内自治体の合計から再計算。密度・被覆率・1施設当たり等は分子・分母合計。灰色は対象外・データなしで0ではありません）値のある' + nMuni + '都道府県を表示' + (m.note || '')
     : ds.name + ': ' + nMuni.toLocaleString('ja-JP') + '自治体にデータ／' + ds.metrics[0].label + '合計 ' + fmt(sum0, ds.metrics[0].dec) + ds.metrics[0].unit + (m.note || '');
   if (lastFeature) showInfo(lastFeature);
 }
 function buildMuniRows(f) {
   const p = f.properties; const ds = DS[curDs];
+  if (!ds) return '<p class="note">追加データセットの値は地図クリックで表示されます。</p>';
   const row = (window.TOURISM[p.code] || {})[curDs];
   let h = '<h3>' + ds.name + '</h3>';
   if (row) h += '<table>' + ds.metrics.map(mm => '<tr><td>' + mm.label + '</td><td>' + fmt(mm.get(row, p.area, p.code), mm.dec) + ' ' + mm.unit + '</td></tr>').join('') + '</table>';
@@ -348,6 +378,7 @@ function showPrefInfo(f){
   +'<p class="note">県内自治体の合計から再計算した値です（密度・被覆率・1施設当たり等は分子・分母の合計）。行のない自治体は合計に含めていないため、対象外・未収録分がある場合は県計と一致しません（0埋めしません）。</p>';}
 function showInfo(f) {
   const p = f.properties;
+  if (!DS[curDs]) return;
   $('panel').innerHTML = '<h2>' + escS(p.name) + '</h2><div class="sub">' + escS(p.pref) + '／面積 ' + fmt(p.area, 2) + ' km²</div>' + buildMuniRows(f);
 }
 function showPointInfo(p) {
@@ -733,6 +764,7 @@ async function gxRender(){
   h += gxBars(rows, W);
   h += '<div class="gnote">バーは県内合計に対する割合（%）です。指標の単位はデータセットごとに異なります（件数・面積・人数等）。年次もデータセットごとに異なるため、データセット間の単純な比較には使えません。橙色は選択中のデータセットです。</div>';
   const ds = DS[curDs];
+  if (!ds || !ds.metrics){ gp.innerHTML = h + '<p class="gnote">このデータセットはグラフの対象外です。</p>'; gxWireMuni(); return; }
   h += '<h3>選択中のデータセット：' + gxEsc(ds.name) + '</h3>';
   let selRank = null;
   ds.metrics.forEach((m, mi) => {
@@ -759,13 +791,16 @@ $('metric').addEventListener('change', () => { if (gxMode === 'graph') setTimeou
 
 // ---------- 県集計表示 (観光): 自治体値の合計/再計算 (県内シェア計算と同じ方法) ----------
 function gxCmpMeta(){
-  const ds = DS[curDs], m = ds.metrics[curMetric];
+  const ds = DS[curDs];
+  if (!ds || !ds.metrics || !ds.metrics[curMetric]) return null; /* 追加データセットではDSに無いため比較不可として扱う（reading 'metrics'防止） */
+  const m = ds.metrics[curMetric];
   const summable = !(m.unit.indexOf('/') >= 0 || m.unit === '%');
   return { label: ds.name + ' ' + m.label, unit: m.unit, dec: m.dec, summable, note: m.note ? m.note.replace(/^／/, '') : null,
     get: code => { const r = (window.TOURISM[code] || {})[curDs]; if (!r) return null; const f = GJ.features.find(x => x.properties.code === code); try { return m.get(r, f.properties.area, code); } catch (e) { return null; } } };
 }
 function gxPrefHtml(){
   const ds = DS[curDs];
+  if (!ds || !ds.metrics) return '<p class="gnote">このデータセットは県集計グラフの対象外です。地図と右パネルで値を確認してください。</p>';
   const feats = GJ.features.filter(f => f.properties.pref === gxTargetPref);
   const areaTot = feats.reduce((a, f) => a + (f.properties.area || 0), 0);
   let h = '<h3>' + gxEsc(gxTargetPref) + '（都道府県全体）／' + gxEsc(ds.name) + '</h3><table>';
@@ -1227,9 +1262,9 @@ document.addEventListener('geo-focus-change',function(){
 
 <script src="tourism_extra_registry.js?v=20261220c"></script>
 <script src="tourism_collect_rest_registry_patch.js?v=20261221"></script>
-<script src="tourism_extra.js?v=20261227h1"></script>
+<script src="tourism_extra.js?v=20261231ninetabs"></script>
 <script data-geo-explain-loader>(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement("script");s.src="metric_explain.js?v=20261230envfix";document.body.appendChild(s);}document.addEventListener("change",load,true);document.addEventListener("pointerdown",load,true);if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500);})();</script>
 </main>
-<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_tourism.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261230facilityfix"></script>
-<script src="jrs_ui_tidy.js?v=20261230facilityfix"></script></body>
+<!-- reflect2026 v1227r4＋UI統一 unify v1227u1 --><script src="reflect2026_registry_tourism.js?v=20261229f1"></script><script src="reflect2026_engine.js?v=20261231ninetabs"></script>
+<script src="jrs_ui_tidy.js?v=20261231ninetabs"></script></body>
 </html>
