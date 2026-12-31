@@ -1,4 +1,4 @@
-/* JRS UI整理 共通部品 (2026-12-30, JRS.ver.151 tabfix（中タブ表示修正）／150 motion（アニメーション追加）／149 ninetabs（交通〜財政9タブ監査対応）)
+/* JRS UI整理 共通部品 (2026-12-31, JRS.ver.152 header（上部項目整理・高さ統一）／151 tabfix（中タブ表示修正）／150 motion（アニメーション追加）／149 ninetabs（交通〜財政9タブ監査対応）)
    段階1(census試作)を共通化し、地図ページへ適用する。
    大・中・小タブの構成・並びは変えず、タブ帯全体を折りたためる形。
    2026-12-29: 上タブ圧迫対策を全ページへ。ヘッダー・タブ帯を1行化して
@@ -9,7 +9,7 @@
 (function(){
 'use strict';
 if(window.__jrsUiTidy) return; window.__jrsUiTidy=1;
-var VER='JRS.ver.151';
+var VER='JRS.ver.152';
 var page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
 var MAP_PAGES=['census.html','economy.html','housing.html','finance.html','agriculture.html','medical.html','education.html','facility.html','tourism.html','traffic.html','environment.html','energy.html','terrain.html','landuse.html','disaster.html','landprice.html','region_map.html'];
 var isMap=MAP_PAGES.indexOf(page)>=0;
@@ -28,6 +28,20 @@ var css=''
 /* 下部固定ボタンはヘッダーへ格納。開くパネルはヘッダー直下に出す */
 +'#geoFavPanel,#muniSearchPanel{top:54px!important;bottom:auto!important;z-index:10003!important}'
 +'#geoHeader nav #geoFavBtn,#geoHeader nav #muniSearchBtn,#geoHeader nav #themeBtn{position:static!important;min-height:44px;padding:0 7px;border:none;background:none;box-shadow:none;border-radius:8px;color:inherit;font-size:13px;white-space:nowrap;cursor:pointer;font-family:inherit}'
+/* 152: 上部項目は ホーム・比較・AI・カルテ・学ぶ・収録状況・更新履歴・メニュー・表示設定。
+   高さはスマホ44px／PC30pxで全項目そろえる（summary含む）。 */
++'#jrsDispSet,#jrsHeadMenu{position:relative;display:inline-flex;align-items:center;height:44px;box-sizing:border-box}'
++'#jrsHeadMenu>summary,#jrsDispSet>summary{display:inline-flex;align-items:center;height:44px;min-height:44px;box-sizing:border-box;cursor:pointer;list-style:none;padding:0 7px;border-radius:8px;font-size:13.5px;white-space:nowrap}'
++'#jrsHeadMenu>summary::-webkit-details-marker,#jrsDispSet>summary::-webkit-details-marker{display:none}'
++'#jrsHeadMenu>summary:hover,#jrsDispSet>summary:hover{background:rgba(127,160,210,.18)}'
++'#jrsHeadMenuBody{position:absolute;right:0;top:calc(100% + 4px);z-index:10004;display:flex;flex-direction:column;gap:2px;padding:6px;min-width:170px;background:#101c30;color:#e8eef7;border:1px solid #35507a;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45)}'
++'html[data-theme="light"] #jrsHeadMenuBody{background:#fff;color:#16263f;border-color:#b9c9de}'
++'#jrsHeadMenuBody a,#jrsHeadMenuBody button{display:flex!important;align-items:center;height:36px!important;min-height:36px!important;box-sizing:border-box;width:100%;padding:0 10px!important;border:none!important;background:none!important;box-shadow:none!important;border-radius:7px;color:inherit!important;text-decoration:none;font-size:13.5px!important;white-space:nowrap;text-align:left;cursor:pointer;font-family:inherit;position:static!important}'
++'#jrsHeadMenuBody a:hover,#jrsHeadMenuBody button:hover{background:rgba(127,160,210,.2)!important}'
++'#jrsDispBody{position:absolute;right:0;top:calc(100% + 4px);z-index:10004;display:flex;flex-direction:column;gap:6px;background:rgba(13,22,38,.97);color:#e8eef7;border:1px solid #35507a;border-radius:8px;padding:8px;min-width:190px}'
++'html[data-theme="light"] #jrsDispBody{background:rgba(255,255,255,.98);color:#16263f;border-color:#b9c9de}'
++'#jrsDispBody #themeBtn,#jrsDispBody #tiltCtl{position:static!important}'
++'#jrsDispBody #themeBtn{display:inline-flex;align-items:center;height:36px;min-height:36px;box-sizing:border-box;padding:0 10px;border-radius:7px;cursor:pointer;font-family:inherit;font-size:13.5px}'
 +'#geoHeader nav #tiltCtl{display:inline-flex;align-items:center;gap:2px;font-size:12px;white-space:nowrap}'
 +'#geoHeader nav #tiltCtl button{min-height:30px;padding:0 6px}'
 +'#jrsFooter .jrsFooterVer{display:none}'
@@ -36,10 +50,12 @@ var css=''
 /* ヘッダー: 全ページ共通で1行コンパクト化 */
 +'body.jrs-compact #geoHeader{padding:2px 8px!important;gap:6px}'
 +'body.jrs-compact #geoHeader .gh-search{max-width:420px}'
-+'body.jrs-compact #geoHeader .gh-search input{min-height:30px!important;font-size:14px;padding:0 10px}'
-+'body.jrs-compact #geoHeader nav a,body.jrs-compact #geoHeader .gh-themeBtn,body.jrs-compact #geoHeader .gh-logo{min-height:30px!important}'
++'body.jrs-compact #geoHeader .gh-search input{height:30px!important;min-height:30px!important;font-size:14px;padding:0 10px}'
++'body.jrs-compact #geoHeader nav a,body.jrs-compact #geoHeader .gh-themeBtn,body.jrs-compact #geoHeader .gh-logo{height:30px!important;min-height:30px!important;box-sizing:border-box}'
++'body.jrs-compact #jrsDispSet,body.jrs-compact #jrsHeadMenu{height:30px}'
++'body.jrs-compact #jrsHeadMenu>summary,body.jrs-compact #jrsDispSet>summary{height:30px;min-height:30px;padding:0 7px;font-size:13px}'
 +'body.jrs-compact #geoHeader nav a,body.jrs-compact #geoHeader .gh-themeBtn{padding:0 7px;font-size:13px}'
-+'body.jrs-compact #geoHeader nav #geoFavBtn,body.jrs-compact #geoHeader nav #muniSearchBtn,body.jrs-compact #geoHeader nav #themeBtn{min-height:30px}'
++'body.jrs-compact #geoHeader nav #geoFavBtn,body.jrs-compact #geoHeader nav #muniSearchBtn,body.jrs-compact #geoHeader nav #themeBtn{height:30px;min-height:30px}'
 +'body.jrs-compact #geoHeader .gh-logo img{width:22px;height:22px}'
 +'body.jrs-compact #geoHeader .gh-brand b{font-size:15px}'
 +'body.jrs-compact #geoHeader .gh-brand small{display:none}'
@@ -75,14 +91,6 @@ var css=''
 +'html[data-theme="light"] #jrsPanelClose{background:#fff;color:#16263f}'
 +'body.jrs-ui.jrs-panel-open #jrsShareWrap,body.jrs-ui.jrs-panel-open #jrsLayerWrap{right:368px}'
 +'body.jrs-ui.jrs-panel-open #geoFocusBar{right:368px}'
-+'#jrsDispSet,#jrsHeadMenu{position:relative;display:inline-block}'
-+'#jrsHeadMenu>summary{cursor:pointer;list-style:none;min-height:30px;padding:4px 7px;font-size:13px;white-space:nowrap}'
-+'#jrsHeadMenuBody{position:absolute;right:0;top:100%;z-index:60;display:flex;flex-direction:column;gap:2px;padding:6px;min-width:150px;background:#101c30;border:1px solid #35507a;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45)}'
-+'#jrsHeadMenuBody a,#jrsHeadMenuBody button{text-align:left;white-space:nowrap}'
-+'#jrsDispSet>summary{cursor:pointer;list-style:none;min-height:30px;padding:4px 7px;font-size:13px;white-space:nowrap}'
-+'#jrsDispBody{position:absolute;right:0;top:calc(100% + 4px);z-index:10004;display:flex;flex-direction:column;gap:6px;background:rgba(13,22,38,.97);border:1px solid #35507a;border-radius:8px;padding:8px;min-width:190px}'
-+'html[data-theme="light"] #jrsDispBody{background:rgba(255,255,255,.98);border-color:#b9c9de}'
-+'#jrsDispBody #themeBtn,#jrsDispBody #tiltCtl{position:static!important}'
 +'#jrsShareWrap{position:absolute;top:44px;right:8px;z-index:1060}'
 +'#jrsShareMenu,#jrsLayerMenu{position:absolute;right:0;top:calc(100% + 4px);display:flex;flex-direction:column;gap:4px;background:rgba(13,22,38,.95);border:1px solid #35507a;border-radius:8px;padding:6px;min-width:170px;max-height:70vh;overflow:auto}'
 +'html[data-theme="light"] #jrsShareMenu,html[data-theme="light"] #jrsLayerMenu{background:rgba(255,255,255,.97);border-color:#b9c9de}'
@@ -115,7 +123,7 @@ function ensureTabsToggle(){
  b.title='大・中・小タブの帯を畳んで地図を大きくする／戻す';
  function label(){var c=document.body.classList.contains('jrs-tabs-closed');b.textContent=c?'タブを開く ▾':'タブを畳む ▴';b.setAttribute('aria-expanded',String(!c));}
  b.addEventListener('click',function(){document.body.classList.toggle('jrs-tabs-closed');label();setTimeout(resizeMap,60);});
- nav.appendChild(b);label();
+ var mb=$('jrsHeadMenuBody');(mb||nav).appendChild(b);label();
 }
 function unifyVersion(){
  var v=document.querySelector('#geoHeader .gh-ver');
@@ -334,7 +342,9 @@ function stage4(){
  }
 }
 function ensureHeaderMenu(){
- /* ヘッダー項目が増えて表示設定が折れるため、自分の地域・お気に入り・誤り報告をメニューへ格納 */
+ /* 152: 上部は ホーム・比較・AI・カルテ・学ぶ・収録状況・更新履歴・メニュー・表示設定 のみ。
+    自分の地域・お気に入り・自治体を探す・分野・地域・タブ畳み・誤り報告はメニュー内へ移し、
+    機能は失わない（分野14件と地域は大タブからも辿れる。自治体を探すは検索欄でも代替可）。 */
  var nav=document.querySelector('#geoHeader nav');if(!nav)return;
  var det=$('jrsHeadMenu');
  if(!det){
@@ -346,41 +356,71 @@ function ensureHeaderMenu(){
    if(det.open&&!det.contains(ev.target))det.open=false;});
  }
  var body=$('jrsHeadMenuBody');
- var area=nav.querySelector('a[href="area.html"]');
- [area,$('geoFavBtn'),$('ghReportBtn')].forEach(function(el){
-  if(el&&el.parentNode!==body)body.appendChild(el);
+ var items=[
+  nav.querySelector('a[href="area.html"]'),
+  $('geoFavBtn'),$('muniSearchBtn'),$('ghThemeBtn'),
+  nav.querySelector('a[href="region_map.html"]'),
+  $('jrsTabsToggle'),$('ghReportBtn')
+ ];
+ /* 既にメニュー内にあるものも含め、決めた順に並べ直す（同じ順なら触らない） */
+ var want=items.filter(Boolean);
+ var cur=Array.prototype.slice.call(body.children);
+ var same=cur.length===want.length&&cur.every(function(el,i){return el===want[i];});
+ if(!same)want.forEach(function(el){body.appendChild(el);});
+}
+function ensureThemeBtn(){
+ /* ui_common.js が無いページでも表示設定（黒⇔白）を使えるようにする。
+    ui_common 側は既存 #themeBtn があれば作らないため二重にならない。 */
+ if($('themeBtn'))return;
+ var btn=document.createElement('button');
+ btn.id='themeBtn';btn.type='button';
+ btn.title='ページ全体の配色を黒⇔白で切り替える';
+ function label(){btn.textContent=document.documentElement.getAttribute('data-theme')==='light'?'黒背景':'白背景';}
+ label();
+ btn.addEventListener('click',function(){
+  var t=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';
+  if(t==='light')document.documentElement.setAttribute('data-theme','light');
+  else document.documentElement.removeAttribute('data-theme');
+  try{localStorage.setItem('geo_theme',t);}catch(e){}
+  label();
+  if(window.__geoOnTheme)window.__geoOnTheme(t);
  });
+ document.body.appendChild(btn);
 }
 function ensureHeaderStore(){
- /* 下部固定ボタン（お気に入り／自治体を探す）と白背景・傾きをヘッダーへ格納。
+ /* 白背景・傾きを表示設定へ格納（PC・スマホ共通）。
     遅れて生成される部品もあるため organize のたびに確認する。 */
  var nav=document.querySelector('#geoHeader nav');if(!nav)return;
- ['geoFavBtn','muniSearchBtn'].forEach(function(id){
-  var el=$(id);if(el&&el.parentNode!==nav)nav.appendChild(el);
- });
- if(isPC()){
-  ['themeBtn','tiltCtl'].forEach(function(id){
-   var el=$(id);if(el&&el.parentNode!==nav&&!el.closest('#jrsDispBody'))nav.appendChild(el);
-  });
-  var th=$('themeBtn'),ti=$('tiltCtl');
-  if(th||ti){
-   var det=$('jrsDispSet');
-   if(!det){
-    det=document.createElement('details');det.id='jrsDispSet';
-    det.innerHTML='<summary>表示設定</summary><div id="jrsDispBody"></div>';
-    nav.appendChild(det);
-    document.addEventListener('click',function(ev){
-     if(det.open&&!det.contains(ev.target))det.open=false;});
-   }
-   var db=$('jrsDispBody');
-   [th,ti].forEach(function(el){if(el&&el.parentNode!==db)db.appendChild(el);});
+ ensureThemeBtn();
+ var th=$('themeBtn'),ti=$('tiltCtl');
+ if(th||ti){
+  var det=$('jrsDispSet');
+  if(!det){
+   det=document.createElement('details');det.id='jrsDispSet';
+   det.innerHTML='<summary>表示設定</summary><div id="jrsDispBody"></div>';
+   nav.appendChild(det);
+   document.addEventListener('click',function(ev){
+    if(det.open&&!det.contains(ev.target))det.open=false;});
   }
+  var db=$('jrsDispBody');
+  [th,ti].forEach(function(el){if(el&&el.parentNode!==db)db.appendChild(el);});
  }
  /* 空になった操作行は場所を取らない */
  document.querySelectorAll('.geoBarCtl').forEach(function(w){
   var vis=[].some.call(w.children,function(c){return getComputedStyle(c).display!=='none';});
   w.style.display=vis?'':'none';
  });
+}
+function ensureHeaderOrder(){
+ /* 上部の並びを固定する: ホーム・比較・AI・カルテ・学ぶ・収録状況・更新履歴・メニュー・表示設定 */
+ var nav=document.querySelector('#geoHeader nav');if(!nav)return;
+ var want=[];
+ ['index.html','compare.html','ai.html','karte.html','learn.html','coverage.html','changelog.html']
+  .forEach(function(h){var a=nav.querySelector('a[href="'+h+'"]:not([data-gh-menu])');if(a)want.push(a);});
+ [$('jrsHeadMenu'),$('jrsDispSet')].forEach(function(el){if(el&&el.parentNode===nav)want.push(el);});
+ var cur=Array.prototype.slice.call(nav.children);
+ var same=cur.length===want.length&&cur.every(function(el,i){return el===want[i];});
+ if(!same&&want.length)want.forEach(function(el){nav.appendChild(el);});
 }
 var scrolledActive=false;
 function scrollActiveTab(){
@@ -393,14 +433,14 @@ function scrollActiveTab(){
  });
 }
 function organize(){
- unifyVersion();stage3();stage4();ensureHeaderStore();ensureHeaderMenu();
+ unifyVersion();stage3();stage4();ensureHeaderStore();ensureHeaderMenu();ensureHeaderOrder();
  document.body.classList.toggle('jrs-compact',isPC());
  document.body.classList.add('jrs-p-'+page.replace('.html','').replace(/_/g,'-'));
  if(!isMap)return;
  if(!isPC()){document.body.classList.remove('jrs-ui');ensureTabNav();ensureInfo();return;}
  document.body.classList.add('jrs-ui');scrollActiveTab();
  var fb=$('geoFocusBar'),mn=$('main');if(fb&&mn&&fb.parentNode!==mn)mn.appendChild(fb);
- ensureTabsToggle();ensureTabNav();ensureDetail();ensureInfo();ensureShare();ensureLayer();ensureSchemeFold();watchPanel();
+ ensureTabsToggle();ensureHeaderMenu();ensureHeaderOrder();ensureTabNav();ensureDetail();ensureInfo();ensureShare();ensureLayer();ensureSchemeFold();watchPanel();
  if(window.__jrsUiTidyPage)try{window.__jrsUiTidyPage({page:page,menuWrap:menuWrap,$:$});}catch(e){}
 }
 var timer=null;
@@ -419,7 +459,7 @@ setTimeout(organize,800);setTimeout(organize,2500);setInterval(organize,2000);
 'use strict';
 if(window.__jrsG60) return; window.__jrsG60=1;
 var page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
-var VER='JRS.ver.151';
+var VER='JRS.ver.152';
 var css=''
 +'#jrsTrust{padding:3px 10px;font-size:11.5px;line-height:1.5;opacity:.92;border-top:1px solid rgba(128,150,180,.35);margin-top:6px}'
 +'#jrsTrust{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;box-sizing:border-box;max-width:100%}'

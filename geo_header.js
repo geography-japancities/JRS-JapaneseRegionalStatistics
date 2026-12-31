@@ -1,5 +1,8 @@
-/* 共通ヘッダー＋統合検索 (2026-12-26 header v1226h2 / 2026-12-27 jrs v1227j2: JRSブランド表示)
-   ロゴ／統合検索（自治体＋指標）／テーマ14件／地域／比較。
+/* 共通ヘッダー＋統合検索 (2026-12-26 header v1226h2 / 2026-12-27 jrs v1227j2: JRSブランド表示
+   / 2026-12-31 JRS.ver.152: 上部項目を ホーム・比較・AI・カルテ・学ぶ・収録状況・
+   更新履歴・メニュー・表示設定 に整理し高さを統一。分野・地域・自分の地域・誤り報告は
+   jrs_ui_tidy.js がメニュー内へ移す（機能は維持）。
+   ロゴ／統合検索（自治体＋指標）／上記9項目。
    索引（muni_search_data.js・geo_indicator_index.js・compare_readings.js）は
    初回入力時に遅延読み込みし、初期表示を重くしない。
    データ・分類・計算・出典・既存URLは変えない。遷移先は既存URLのみ:
@@ -74,17 +77,17 @@
     'padding:6px 12px;background:var(--surface,#16233a);color:var(--text,#e8eef7);' +
     'border-bottom:1px solid var(--border,#39424e);position:relative;z-index:10002}' +
     '#geoHeader .gh-logo{display:flex;align-items:center;gap:8px;flex:none;color:inherit;' +
-    'text-decoration:none;min-height:44px}' +
+    'text-decoration:none;height:44px;min-height:44px;box-sizing:border-box}' +
     '#geoHeader .gh-logo img{width:28px;height:28px;border-radius:6px}' +
     '#geoHeader .gh-brand{display:flex;flex-direction:column;line-height:1.15;min-width:0}' +
     '#geoHeader .gh-brand b{font-size:19px;font-weight:800;letter-spacing:.14em}' +
     '#geoHeader .gh-brand small{font-size:9px;letter-spacing:.08em;opacity:.72;white-space:nowrap}' +
     '#geoHeader .gh-search{flex:1 1 auto;min-width:0;max-width:560px;position:relative}' +
-    '#geoHeader .gh-search input{width:100%;box-sizing:border-box;min-height:44px;' +
+    '#geoHeader .gh-search input{width:100%;box-sizing:border-box;height:44px;min-height:44px;' +
     'padding:0 12px;border-radius:8px;border:1px solid var(--border,#39424e);' +
     'background:var(--bg,#0b1220);color:var(--text,#e8eef7);font-size:16px;font-family:inherit}' +
-    '#geoHeader nav{display:flex;gap:2px;flex:none}' +
-    '#geoHeader nav a,#geoHeader .gh-themeBtn{display:inline-flex;align-items:center;min-height:44px;' +
+    '#geoHeader nav{display:flex;gap:2px;flex:none;align-items:center}' +
+    '#geoHeader nav a,#geoHeader .gh-themeBtn{display:inline-flex;align-items:center;height:44px;min-height:44px;box-sizing:border-box;' +
     'padding:0 10px;border-radius:8px;color:inherit;text-decoration:none;font-size:14px;' +
     'background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap}' +
     '#geoHeader nav a:hover,#geoHeader .gh-themeBtn:hover{background:rgba(127,160,210,.18)}' +
@@ -135,10 +138,14 @@
     'placeholder="自治体・指標を検索（例：水戸、空き家）" aria-label="自治体と指標の統合検索">' +
     '<div id="ghResults" hidden role="listbox" aria-label="検索候補"></div></div>' +
     '<nav aria-label="共通ヘッダー">' +
-    '<button type="button" class="gh-themeBtn" id="ghThemeBtn" aria-expanded="false" aria-haspopup="true">分野</button>' +
-    '<a href="region_map.html">地域</a><a href="compare.html">比較</a><a href="karte.html">カルテ</a><a href="area.html">自分の地域</a>' +
-    '<a href="learn.html">学ぶ</a><a href="coverage.html">収録状況</a><a href="changelog.html">更新履歴</a>' +
-    '<button type="button" class="gh-themeBtn" id="ghReportBtn" title="見ている画面の情報を添えた誤り報告文を作ります">誤り報告</button></nav>' +
+    '<a href="index.html">ホーム</a><a href="compare.html">比較</a><a href="ai.html">AI</a>' +
+    '<a href="karte.html">カルテ</a><a href="learn.html">学ぶ</a><a href="coverage.html">収録状況</a>' +
+    '<a href="changelog.html">更新履歴</a>' +
+    /* 以下は jrs_ui_tidy.js が「メニュー」内へ移す（上部には出さない） */
+    '<a href="area.html" data-gh-menu="1">自分の地域</a>' +
+    '<button type="button" class="gh-themeBtn" id="ghThemeBtn" data-gh-menu="1" aria-expanded="false" aria-haspopup="true">分野</button>' +
+    '<a href="region_map.html" data-gh-menu="1">地域</a>' +
+    '<button type="button" class="gh-themeBtn" id="ghReportBtn" data-gh-menu="1" title="見ている画面の情報を添えた誤り報告文を作ります">誤り報告</button></nav>' +
     '<span class="gh-ver" title="共通ヘッダー版（適用確認の目印）">header v1226h2 / jrs v1227j2 / features1 v1227g1 / coverage v1227c1</span>' +
     '<div id="ghThemeMenu" hidden>' +
     THEMES.map(function (t) { return '<a href="' + t[0] + '">' + esc(t[1]) + '</a>'; }).join('') +
@@ -296,7 +303,7 @@
           '言い換え（例：高齢化率、空き家）や、かな入力も試せます。' +
           '比較ページに収録されていない指標・限定表はここには出ません。</p>';
       } else {
-        html += '<p class="gh-note">指標は比較ページで開きます。分野ページへは「分野」から入れます。</p>';
+        html += '<p class="gh-note">指標は比較ページで開きます。分野ページへはメニューの「分野」から入れます。</p>';
       }
       box.innerHTML = html;
       box.hidden = false;
