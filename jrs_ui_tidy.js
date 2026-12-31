@@ -1,4 +1,4 @@
-/* JRS UI整理 共通部品 (2026-12-31, JRS.ver.152 header（上部項目整理・高さ統一）／151 tabfix（中タブ表示修正）／150 motion（アニメーション追加）／149 ninetabs（交通〜財政9タブ監査対応）)
+/* JRS UI整理 共通部品 (2026-12-31, JRS.ver.153 catch（ホーム見出し表示修正）／152 header（上部項目整理・高さ統一）／151 tabfix（中タブ表示修正）／150 motion（アニメーション追加）／149 ninetabs（交通〜財政9タブ監査対応）)
    段階1(census試作)を共通化し、地図ページへ適用する。
    大・中・小タブの構成・並びは変えず、タブ帯全体を折りたためる形。
    2026-12-29: 上タブ圧迫対策を全ページへ。ヘッダー・タブ帯を1行化して
@@ -9,7 +9,7 @@
 (function(){
 'use strict';
 if(window.__jrsUiTidy) return; window.__jrsUiTidy=1;
-var VER='JRS.ver.152';
+var VER='JRS.ver.153';
 var page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
 var MAP_PAGES=['census.html','economy.html','housing.html','finance.html','agriculture.html','medical.html','education.html','facility.html','tourism.html','traffic.html','environment.html','energy.html','terrain.html','landuse.html','disaster.html','landprice.html','region_map.html'];
 var isMap=MAP_PAGES.indexOf(page)>=0;
@@ -459,7 +459,7 @@ setTimeout(organize,800);setTimeout(organize,2500);setInterval(organize,2000);
 'use strict';
 if(window.__jrsG60) return; window.__jrsG60=1;
 var page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
-var VER='JRS.ver.152';
+var VER='JRS.ver.153';
 var css=''
 +'#jrsTrust{padding:3px 10px;font-size:11.5px;line-height:1.5;opacity:.92;border-top:1px solid rgba(128,150,180,.35);margin-top:6px}'
 +'#jrsTrust{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;box-sizing:border-box;max-width:100%}'

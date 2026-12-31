@@ -798,7 +798,7 @@
 (function(){var s=document.createElement('script');s.src='geo_comments.js?v=20261221cm1';document.head.appendChild(s);})();
 
 /* 共通ヘッダー＋統合検索 (2026-12-26 header v1226h2) */
-(function(){var s=document.createElement('script');s.src='geo_header.js?v=20261231header152';document.head.appendChild(s);})();
+(function(){var s=document.createElement('script');s.src='geo_header.js?v=20261231catch153';document.head.appendChild(s);})();
 
 /* plugins3 v1221p3 */
 
