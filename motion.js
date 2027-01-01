@@ -1,4 +1,4 @@
-/* JRS アニメーション共通部品 (2026-12-31, JRS.ver.161 primary155／154 yearplay（年次再生）／150 motion)
+/* JRS アニメーション共通部品 (2026-12-31, JRS.ver.162 home162／161 primary155／154 yearplay（年次再生）／150 motion)
    データ・計算・URL・既存機能は変えない。操作をアニメーション完了待ちにしない。
    数値の途中値は作らない。欠測・秘匿の表示は変えない。点滅は使わない。
    2秒を超えて続く動き（フローのドット）には停止ボタンを付ける。 */
@@ -7,7 +7,7 @@
   if (window.__jrsMotion) return; window.__jrsMotion = 1;
   var reduced = false;
   try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  window.JrsMotion = { reduced: reduced, version: 'JRS.ver.161' };
+  window.JrsMotion = { reduced: reduced, version: 'JRS.ver.162' };
 
   function ready(fn) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);

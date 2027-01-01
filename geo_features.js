@@ -19,7 +19,7 @@
   'use strict';
   if (window.GeoFeatures) return;
 
-  var VERSION = 'features1 v1227g1 / residual45 v1228r1 / reportform v1229t1 / reportform-live v1230r147';
+  var VERSION = 'features1 v1227g1 / residual45 v1228r1 / reportform v1229t1 / reportform-live v1230r147 / home162 v20270101';
   /* 誤り報告の受け取り先設定（ここ1か所だけ変更すれば有効化できる）。
      mode: 'copy'（既定・外部送信なし）/ 'endpoint'（自サイトの受付APIへPOST）/
            'issue'（GitHub Issues等の新規作成画面を報告文入りで開く）/
@@ -55,7 +55,19 @@
     if (!loadedScripts[src]) {
       loadedScripts[src] = new Promise(function (res, rej) {
         var sc = document.createElement('script');
-        sc.src = src; sc.onload = res; sc.onerror = rej;
+        var done = false;
+        var timer = setTimeout(function () {
+          if (done) return; done = true;
+          delete loadedScripts[src];
+          rej(new Error('load timeout: ' + src));
+        }, 15000);
+        sc.src = src;
+        sc.onload = function () { if (done) return; done = true; clearTimeout(timer); res(); };
+        sc.onerror = function (e) {
+          if (done) return; done = true; clearTimeout(timer);
+          delete loadedScripts[src];
+          rej(e || new Error('load failed: ' + src));
+        };
         document.head.appendChild(sc);
       });
     }
@@ -97,7 +109,10 @@
   }
 
   function renderToday(el) {
-    el.innerHTML = '<p class="gf-note">今日のまちを読み込み中…</p>';
+    el.setAttribute('aria-busy', 'true');
+    el.innerHTML = '<p class="gf-eyebrow">今日のまち</p>' +
+      '<div class="gf-skel" aria-hidden="true"><span></span><span></span><span></span></div>' +
+      '<p class="gf-note">今日のまちを読み込み中…</p>';
     Promise.all([
       loadScript('muni_search_data.js?v=20261221s1'),
       loadScript('pop2020.js?v=20261227g1')
@@ -105,6 +120,7 @@
       var rows = window.MUNI_SEARCH || [];
       var pop = window.POP2020 || {};
       if (!rows.length) throw new Error('muni list empty');
+      el.removeAttribute('aria-busy');
       var dateStr = jstDateStr();
       var row = pickTodayTown(rows, dateStr);
       var code = row[0], name = row[1], pref = row[2], reading = row[3];
@@ -123,7 +139,12 @@
         '<a class="gf-btn gf-btn-sub" href="compare.html?tab=profile&amp;base=' + encodeURIComponent(code) + '">比較ページで見る</a></p>' +
         '<p class="gf-note">日付で決まる日替わりの紹介です。同じ日は全員同じまちで、順位や優劣を示すものではありません。</p>';
     }).catch(function () {
-      el.innerHTML = '<p class="gf-note">今日のまちを読み込めませんでした。通信環境を確認して再読み込みしてください。</p>';
+      el.removeAttribute('aria-busy');
+      el.innerHTML = '<p class="gf-eyebrow">今日のまち</p>' +
+        '<p class="gf-note">今日のまちを読み込めませんでした。通信環境を確認してもう一度お試しください。上の検索から自治体名で探すこともできます。</p>' +
+        '<p class="gf-links"><button type="button" class="gf-btn" id="gfTodayRetry">もう一度読み込む</button></p>';
+      var rb = el.querySelector('#gfTodayRetry');
+      if (rb) rb.addEventListener('click', function () { renderToday(el); });
     });
   }
 
@@ -197,6 +218,7 @@
   }
 
   function renderHere(el) {
+    el.removeAttribute('aria-busy');
     el.innerHTML =
       '<p class="gf-eyebrow">現在地のまち</p>' +
       '<p class="gf-facts">いまいる場所がどの市区町村・行政区か判定して、カルテへ案内します。</p>' +
@@ -251,7 +273,8 @@
         } else {
           msg = '位置情報を取得できませんでした。端末の位置情報設定を確認するか、上の検索から自治体名で探してください。';
         }
-        out.innerHTML = '<p class="gf-note">' + esc(msg) + '</p>';
+        out.innerHTML = '<p class="gf-note">' + esc(msg) + '</p>' +
+          '<p class="gf-links"><a class="gf-btn gf-btn-sub" href="search.html">自治体・指標を検索する</a></p>';
       }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 });
     });
   }

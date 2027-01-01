@@ -1,4 +1,4 @@
-/* JRS アニメーション共通部品 (2026-12-31, JRS.ver.151 tabfix)
+/* JRS アニメーション共通部品 (2026-12-31, JRS.ver.162 home162／154 yearplay（年次再生）／151 tabfix)
    方針: 動きは「何が変わったか」「どこを押したか」を伝えるためだけ。
    150〜400ms、transform/opacity優先、数値の途中値は作らない、点滅なし。
    prefers-reduced-motion では移動・拡大・自動再生を止める。 */
@@ -67,6 +67,11 @@ button:active,[role="button"]:active,#tabs a:active,#midtabs a:active,#subtabs a
 /* AI回答・グラフ等の順次表示 */
 @keyframes jrsMotionRise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .jrs-motion-rise{animation:jrsMotionRise var(--jrs-motion) var(--jrs-motion-ease) both}
+/* 年次再生（154）: ボタンと状態表示。操作パネル内で折り返す */
+#jrsYearPlayBtn{flex:none;white-space:nowrap}
+#jrsYearPlayBtn.playing{background:#7a2d1d;color:#fff}
+#jrsYearPlayStatus{flex:1 1 100%;font-size:12px;line-height:1.5;color:#9db4d0}
+#jrsYearPlayStatus:empty{display:none}
 /* フローの流れドット用ボタン */
 #jrsFlowMotionBtn{margin:6px 0}
 /* 視差効果を減らす設定: 移動・拡大・自動再生を止める */

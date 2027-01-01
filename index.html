@@ -506,7 +506,37 @@
     .orbit-btn:hover,.orbit-btn:focus-visible{transform:translate(-50%,-50%)}
   }
 </style>
-<link rel="stylesheet" href="motion.css?v=20261231yearplay154">
+<style>
+  /* home162 (2027-01-01 GPT案裏取り): 小さい画面で本文が414px幅に固定され右が切れる問題の修正ほか */
+  #geoMain{min-width:0}
+  .wrap{width:100%;min-width:0}
+  .wrap>*{min-width:0}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+  .read-grid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+  .gf-skel{display:grid;gap:8px;margin:10px 0}
+  .gf-skel span{display:block;height:14px;border-radius:6px;background:var(--surface2)}
+  .gf-skel span:nth-child(1){width:55%}.gf-skel span:nth-child(2){width:85%}.gf-skel span:nth-child(3){width:40%}
+  .featured-list .arr{transition:transform .2s ease}
+  .featured-list a:hover .arr,.featured-list a:focus-visible .arr{transform:translateX(3px)}
+  details.fold-sec>summary{flex-wrap:wrap}
+  .fm-controls>*{max-width:100%}
+  .fm-search{min-width:0;box-sizing:border-box}
+  @media(max-width:430px){
+    .wrap{padding:16px 14px 56px}
+    .jrs-brandline{flex-wrap:wrap;gap:6px 10px}
+    .jrs-brandline .bf{font-size:11px;letter-spacing:.06em}
+    .home-search-row{gap:8px}
+    .home-search input{font-size:16px;padding:0 14px}
+    .home-search-btn{padding:0 16px}
+    .jrs-eyebrow{letter-spacing:.14em}
+    .focus-box{padding:12px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .featured-list .arr{transition:none}
+    .featured-list a:hover .arr{transform:none}
+  }
+</style>
+<link rel="stylesheet" href="motion.css?v=20270101home162">
 </head>
 <body>
 <div id="scrollProgress" aria-hidden="true"></div>
@@ -558,21 +588,21 @@
     <h2 id="h-town">まちへの入口</h2>
     <p class="sec-lead">日替わりで1つのまちを紹介します。現在地から自分のまちのカルテへも行けます。</p>
     <div class="gf-grid">
-      <div class="gf-card" id="gfToday"><p>今日のまちを読み込み中…</p></div>
-      <div class="gf-card" id="gfHere"><p>現在地のまちを読み込み中…</p></div>
+      <div class="gf-card" id="gfToday" aria-busy="true"><p class="gf-eyebrow">今日のまち</p><div class="gf-skel" aria-hidden="true"><span></span><span></span><span></span></div><p class="gf-note">今日のまちを読み込み中…</p><noscript><p class="gf-note">JavaScriptが無効のため表示できません。上の検索から自治体名で探してください。</p></noscript></div>
+      <div class="gf-card" id="gfHere" aria-busy="true"><p class="gf-eyebrow">現在地のまち</p><div class="gf-skel" aria-hidden="true"><span></span><span></span><span></span></div><p class="gf-note">現在地のまちを読み込み中…</p><noscript><p class="gf-note">JavaScriptが無効のため表示できません。上の検索から自治体名で探してください。</p></noscript></div>
     </div>
-  </section>
-
-  <section aria-labelledby="h-learn">
-    <h2 id="h-learn">分野から学ぶ</h2>
-    <p class="sec-lead">ことば・クイズ・計算ラボを、分野ごとに分けて学習ページへつなぎます。</p>
-    <nav class="learn-fields" aria-label="分野別の学習入口"><a href="learn.html?big=region#midtabs">地域・地形・土地</a><a href="learn.html?big=disaster#midtabs">災害</a><a href="learn.html?big=energy#midtabs">エネルギー・発電</a><a href="learn.html?big=environment#midtabs">都市環境</a><a href="learn.html?big=facility#midtabs">施設</a><a href="learn.html?big=traffic#midtabs">交通</a><a href="learn.html?big=tourism#midtabs">観光</a><a href="learn.html?big=education#midtabs">教育</a><a href="learn.html?big=medical#midtabs">医療・介護</a><a href="learn.html?big=census#midtabs">人口・世帯</a><a href="learn.html?big=housing#midtabs">住宅・土地</a><a href="learn.html?big=economy#midtabs">経済</a><a href="learn.html?big=agriculture#midtabs">農林漁業</a><a href="learn.html?big=finance#midtabs">財政</a></nav>
   </section>
 
   <section aria-labelledby="h-featured">
     <h2 id="h-featured">注目の地図</h2>
     <p class="sec-lead">まず見てほしい地図と入口を6つ置きました。出典・時点・定義は各ページの「データについて」に記載しています。</p>
     <div class="featured-list"><a class="strong" href="census.html"><span class="no">01</span><span><span class="t">人口・世帯の地図</span><span class="d" style="display:block">国勢調査の人口・年齢構成・世帯を市区町村ごとに色分けして見比べられます。</span></span><span class="arr" aria-hidden="true">→</span></a><a class="strong" href="disaster.html"><span class="no">02</span><span><span class="t">災害の地図</span><span class="d" style="display:block">洪水・土砂・津波などの被災区域と避難施設を地図で確認できます。</span></span><span class="arr" aria-hidden="true">→</span></a><a class="strong" href="terrain.html"><span class="no">03</span><span><span class="t">標高・傾斜の地図</span><span class="d" style="display:block">平均標高や傾斜など、地形の性質を市区町村ごとに比べられます。</span></span><span class="arr" aria-hidden="true">→</span></a><a class="" href="landprice.html"><span class="no">04</span><span><span class="t">地価の地図</span><span class="d" style="display:block">公示地価などの地点と市区町村集計を地図で見られます。</span></span><span class="arr" aria-hidden="true">→</span></a><a class="" href="mesh.html"><span class="no">05</span><span><span class="t">メッシュ・町丁の地図</span><span class="d" style="display:block">500m・250mメッシュや町丁単位の人口などを細かい単位で見られます。</span></span><span class="arr" aria-hidden="true">→</span></a><a class="" href="compare.html"><span class="no">06</span><span><span class="t">指標同士を比べる</span><span class="d" style="display:block">4,964指標から選んで、数値比較・相関・地図重ね・ランキングで比べられます。</span></span><span class="arr" aria-hidden="true">→</span></a></div>
+  </section>
+
+  <section aria-labelledby="h-learn">
+    <h2 id="h-learn">分野から学ぶ</h2>
+    <p class="sec-lead">ことば・クイズ・計算ラボを、分野ごとに分けて学習ページへつなぎます。</p>
+    <nav class="learn-fields" aria-label="分野別の学習入口"><a href="learn.html?big=region#midtabs">地域・地形・土地</a><a href="learn.html?big=disaster#midtabs">災害</a><a href="learn.html?big=energy#midtabs">エネルギー・発電</a><a href="learn.html?big=environment#midtabs">都市環境</a><a href="learn.html?big=facility#midtabs">施設</a><a href="learn.html?big=traffic#midtabs">交通</a><a href="learn.html?big=tourism#midtabs">観光</a><a href="learn.html?big=education#midtabs">教育</a><a href="learn.html?big=medical#midtabs">医療・介護</a><a href="learn.html?big=census#midtabs">人口・世帯</a><a href="learn.html?big=housing#midtabs">住宅・土地</a><a href="learn.html?big=economy#midtabs">経済</a><a href="learn.html?big=agriculture#midtabs">農林漁業</a><a href="learn.html?big=finance#midtabs">財政</a></nav>
   </section>
 
     <nav class="home-nav" aria-label="ホーム内の案内">
@@ -690,12 +720,12 @@
   <details class="fold-sec"><summary><h2 id="h-scale">収録規模をもう少し</h2><span class="sum-note">比較カタログ登録4,964件・291データセット</span><span class="chev" aria-hidden="true">▾</span></summary>
     <p class="sec-lead">指標数は、比較・検索・収録状況で共通に使う比較カタログ登録分で4,964件（291データセット）です。年度・男女・年齢・分類の切り口を分けて数えた数や、分類の掛け算まで開いた数は使っていません。</p>
     <div class="big-stats">
-      <div class="big-stat reveal"><div class="n count-num" data-count="2171">2,171</div><div class="l">1次データの指標（公表値をそのまま用いたもの）</div></div>
-      <div class="big-stat reveal"><div class="n count-num" data-count="1291">1,291</div><div class="l">2次データの指標（割合・密度・カバー率など計算したもの）</div></div>
-      <div class="big-stat reveal"><div class="n count-num" data-count="445">445</div><div class="l">推計の指標</div></div>
-      <div class="big-stat reveal"><div class="n count-num" data-count="226">226</div><div class="l">データセット（比較カタログ登録分）</div></div>
-      <div class="big-stat reveal"><div class="n count-num" data-count="47">47</div><div class="l">ホームから辿れる中タブ</div></div>
-      <div class="big-stat reveal"><div class="n count-num" data-count="219">219</div><div class="l">ホームから辿れる小タブ</div></div>
+      <div class="big-stat reveal"><div class="n">3,198</div><div class="l">1次データの指標（公表値をそのまま用いたもの）</div></div>
+      <div class="big-stat reveal"><div class="n">1,321</div><div class="l">2次データの指標（割合・密度・カバー率など計算したもの）</div></div>
+      <div class="big-stat reveal"><div class="n">445</div><div class="l">推計の指標</div></div>
+      <div class="big-stat reveal"><div class="n">291</div><div class="l">データセット（比較カタログ登録分）</div></div>
+      <div class="big-stat reveal"><div class="n">47</div><div class="l">ホームから辿れる中タブ</div></div>
+      <div class="big-stat reveal"><div class="n">219</div><div class="l">ホームから辿れる小タブ</div></div>
     </div>
     <p class="note">対象は全国1,896市区町村・行政区（2020年時点の境界）と47都道府県です。比較できる指標として登録した範囲の数で、登録外の表まで含めた総数ではありません。</p>
   </details>
@@ -1201,18 +1231,11 @@
       });
       gsap.from('.hero h1 .ch',{opacity:0,y:14,duration:.5,stagger:.045,ease:'power2.out'});
       gsap.from('.hero .lead',{opacity:0,y:10,duration:.6,delay:.25,ease:'power2.out'});
+      gsap.from('.home-search',{opacity:0,y:10,duration:.5,delay:.35,ease:'power2.out',clearProps:'transform'});
+      gsap.from('.search-examples button',{opacity:0,y:6,duration:.35,delay:.45,stagger:.05,ease:'power2.out',clearProps:'transform'});
+      gsap.from('.entrance3 a',{opacity:0,y:10,duration:.45,delay:.5,stagger:.07,ease:'power2.out',clearProps:'transform'});
     }
-    /* 数字カウントアップ（実数のみ） */
-    document.querySelectorAll('.stat .n[data-count]').forEach(function(el,i){
-      var target=parseFloat(el.getAttribute('data-count'));
-      var dec=parseInt(el.getAttribute('data-decimals')||'0',10);
-      var pre=el.getAttribute('data-prefix')||'',suf=el.getAttribute('data-suffix')||'';
-      var obj={v:0};
-      gsap.to(obj,{v:target,duration:1.2,delay:.15*i,ease:'power2.out',onUpdate:function(){
-        var txt=dec?obj.v.toFixed(dec):Math.round(obj.v).toLocaleString('ja-JP');
-        el.textContent=pre+txt+suf;
-      }});
-    });
+    /* 162: 数値の途中値を作らないためカウントアップはしない（最終値をそのまま表示） */
     gsap.from('.stat',{opacity:0,y:16,duration:.55,stagger:.08,ease:'power2.out'});
     /* homelong v1222h1: 追加モーション */
     if(window.ScrollTrigger){
@@ -1226,13 +1249,6 @@
       document.querySelectorAll('.field-grid').forEach(function(grid){
         gsap.from(grid.querySelectorAll('.field-card'),{opacity:0,y:18,duration:.5,stagger:.06,ease:'power2.out',clearProps:'transform',
           scrollTrigger:{trigger:grid,start:'top 88%',once:true}});
-      });
-      /* 収録規模の数字は画面に入ってから数える */
-      document.querySelectorAll('.count-num[data-count]').forEach(function(el){
-        var target=parseFloat(el.getAttribute('data-count'));var obj={v:0};
-        gsap.to(obj,{v:target,duration:1.2,ease:'power2.out',
-          scrollTrigger:{trigger:el,start:'top 90%',once:true},
-          onUpdate:function(){el.textContent=Math.round(obj.v).toLocaleString('ja-JP');}});
       });
       /* フォーカス地図は都道府県が順に現れる（終わったら inline style を消してホバー表示に戻す） */
       gsap.from('.fm-map .bg-pref',{opacity:0,duration:.45,stagger:.018,ease:'power1.out',clearProps:'opacity',
@@ -1374,6 +1390,15 @@
   });
 })();
 </script>
-<script src="motion.js?v=20261231yearplay154"></script>
-<script src="jrs_ui_tidy.js?v=20261231yearplay154"></script></body>
+<script>/* home162: 追加機能の読み込み自体に失敗しても「読み込み中」で止まらない代替表示 */
+setTimeout(function(){
+  var t=document.getElementById('gfToday'),h=document.getElementById('gfHere');
+  if(t&&t.textContent.indexOf('読み込み中')>=0){t.removeAttribute('aria-busy');
+    t.innerHTML='<p class="gf-eyebrow">今日のまち</p><p class="gf-note">今日のまちを表示できませんでした。通信環境を確認してページを再読み込みするか、上の検索から自治体名で探してください。</p>';}
+  if(h&&h.textContent.indexOf('読み込み中')>=0){h.removeAttribute('aria-busy');
+    h.innerHTML='<p class="gf-eyebrow">現在地のまち</p><p class="gf-note">現在地の判定を表示できませんでした。上の検索から自治体名で探してください。</p><p class="gf-links"><a class="gf-btn" href="search.html">自治体・指標を検索する</a></p>';}
+},12000);
+</script>
+<script src="motion.js?v=20270101home162"></script>
+<script src="jrs_ui_tidy.js?v=20270101home162"></script></body>
 </html>
